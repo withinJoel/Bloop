@@ -1,0 +1,14 @@
+✔ gate accepts active Step 01 with assigned model and effort (2881.8279ms)
+✔ gate rejects wrong model and wrong effort (803.646ms)
+✔ gate rejects Step 02 while Step 01 is pending (974.127ms)
+✔ gate rejects missing evidence, absent approval, and invalid artifact commit (4409.1661ms)
+✔ logger writes sanitized actual timestamps and rejects malformed arguments (1662.1353ms)
+✔ approval script is human-only and does not auto-approve (93.3089ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11050.6396
