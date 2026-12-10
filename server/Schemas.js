@@ -99,6 +99,11 @@ export const frame = z.discriminatedUnion("type", [
       candidate: z.string().regex(/^candidate:[^\p{Cc}]+$/u),
       sdpMid: z.string().max(64).nullable(),
       sdpMLineIndex: z.int().min(0).max(65535).nullable(),
+      usernameFragment: z
+        .string()
+        .regex(/^[a-zA-Z0-9+/]{4,256}$/)
+        .nullable()
+        .optional(),
     }).refine((value) => Buffer.byteLength(JSON.stringify(value)) <= 2048),
   }),
   object({ ...signal, type: z.enum(["end", "restart"]), payload: z.null() }),

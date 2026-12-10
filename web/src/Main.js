@@ -1,4 +1,5 @@
 import janeUrl from "./Jane.svg";
+import { mountSessionPanel } from "./session/SessionPanel.js";
 
 const STORAGE_KEY = "bloop.profile";
 const app = document.querySelector("#app");
@@ -7,6 +8,7 @@ const dialog = document.querySelector("#profile-dialog");
 const editForm = document.querySelector("#edit-form");
 const editInput = document.querySelector("#edit-input");
 let storageAvailable = true;
+let sessionPanelOpen = false;
 function takeInvite() {
   if (location.pathname !== "/join") return null;
   const { hash, search, protocol, hostname, username, password } = location;
@@ -106,6 +108,21 @@ function updateProfile() {
   document.querySelector("#sound").checked = profile.sound;
   applyTheme();
 }
+
+function openSession(invitation) {
+  sessionPanelOpen = true;
+  mountSessionPanel(app, {
+    invite: invitation,
+    name: profile.name,
+    onExit: () => {
+      sessionPanelOpen = false;
+      if (invitation) history.replaceState(null, "", "/");
+      render();
+      app.querySelector("#connect").focus();
+    },
+  });
+}
+
 function render() {
   profileButton.hidden = !profile.onboarded;
   if (!profile.onboarded) {
@@ -135,14 +152,17 @@ function render() {
     return;
   }
   updateProfile();
+  if (sessionPanelOpen) return;
   const joining = location.pathname === "/join";
-  app.innerHTML = `<section class="home"><div class="home-intro"><div><p class="eyebrow">${joining ? "YOUR INVITATION" : "GOOD TO SEE YOU"}</p><h1 tabindex="-1"></h1><p>${joining ? "Invitations aren’t available yet. Your destination is kept for this visit." : "What would you like to do today?"}</p></div><img class="home-jane" src="${janeUrl}" alt="" /></div><p class="availability">Bloop is in development. Sharing is currently unavailable.</p><div class="actions"><button disabled><span class="action-icon">↗</span><strong>Send</strong><small>Share files and folders</small></button><button disabled><span class="action-icon">∞</span><strong>Connect</strong><small>Start a live link</small></button><button disabled><span class="action-icon">◉</span><strong>Call</strong><small>Talk face to face</small></button><button disabled><span class="action-icon">▦</span><strong>Scan</strong><small>Open an invitation</small></button></div><p class="home-footer">Made for the moments you want to share <span aria-hidden="true">✳</span></p></section>`;
+  if (joining && invite) {
+    openSession(invite);
+    return;
+  }
+  app.innerHTML = `<section class="home"><div class="home-intro"><div><p class="eyebrow">${joining ? "YOUR INVITATION" : "GOOD TO SEE YOU"}</p><h1 tabindex="-1"></h1><p>${joining ? "This invitation is missing or invalid. Reopen the full link from the sender." : "What would you like to do today?"}</p></div><img class="home-jane" src="${janeUrl}" alt="" /></div><p class="availability">Live links are available. File sharing, calls and scanning are in development.</p><div class="actions"><button disabled><span class="action-icon">↗</span><strong>Send</strong><small>Share files and folders</small></button><button id="connect"><span class="action-icon">∞</span><strong>Connect</strong><small>Start a live link</small></button><button disabled><span class="action-icon">◉</span><strong>Call</strong><small>Talk face to face</small></button><button disabled><span class="action-icon">▦</span><strong>Scan</strong><small>Open an invitation</small></button></div><p class="home-footer">Made for the moments you want to share <span aria-hidden="true">✳</span></p></section>`;
   document.querySelector("h1").textContent = joining
     ? "Your invitation"
     : `Hi, ${profile.name}.`;
-  if (joining && !invite)
-    document.querySelector(".home-intro p:not(.eyebrow)").textContent =
-      "This invitation is missing or invalid. Reopen the full link from the sender.";
+  app.querySelector("#connect").onclick = () => openSession();
 }
 profileButton.addEventListener("click", () => {
   updateProfile();

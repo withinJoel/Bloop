@@ -15,9 +15,7 @@ test("first visit validates a name and saves a local profile", async ({
   ).toBeVisible();
   await expect
     .poll(() =>
-      page
-        .getByAltText("Jane, your Bloop companion")
-        .evaluate((image) => image.naturalWidth),
+      page.locator(".mascot img").evaluate((image) => image.naturalWidth),
     )
     .toBeGreaterThan(0);
   await page.getByRole("button", { name: "Continue" }).click();
@@ -61,10 +59,8 @@ test("first-time invite keeps its destination in memory and removes the fragment
     page.getByRole("heading", { name: "Your invitation" }),
   ).toBeVisible();
   await expect(
-    page.getByText("Your destination is kept for this visit.", {
-      exact: false,
-    }),
-  ).toBeVisible();
+    page.getByRole("button", { name: "Join session" }),
+  ).toBeEnabled();
   expect(new URL(page.url()).pathname).toBe("/join");
   expect(
     await page.evaluate(() => localStorage.getItem("bloop.profile")),

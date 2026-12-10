@@ -2,6 +2,14 @@
 
 Step 03 design, 10 December 2026. No deployment, provider account or runtime test is implied. [Requirements](Requirements.md) define the user journeys. [Protocol](Protocol.md) defines the wire rules and proposed limits.
 
+## Step 08 browser connections
+
+`ConnectionSession` opens a `PeerConnection` for each live owner–guest grant. The owner creates reliable, ordered `control` and `file` data channels. The guest accepts those labels only. The application reports connected after the peer connection and both channels open. The browser uses the selected ICE candidate pair to report `Direct`, `TURN relay`, or `Route unknown` if the browser lacks usable stats. Step 08 opens the channels. File selection, manifests, writes and transfer verification belong to later steps.
+
+Direct ICE includes host candidates and addresses discovered through STUN. The default is the public STUN endpoint listed in the [WebRTC getting-started guide](https://webrtc.org/getting-started/peer-connections). STUN sees connection metadata such as public IP. A restrictive firewall, carrier network, VPN or proxy may prevent a direct connection. If expressly enabled by the operator, the existing grant-gated endpoint issues temporary TURN credentials for the recovery attempt. Transport payload on that path is encrypted WebRTC traffic through TURN. Express and Redis carry admission and signalling data only.
+
+The Vite preview build and Node functions share an HTTPS origin. Vercel's generated preview URL can serve as the one allowed origin when no override is configured. The signalling function has a 300-second maximum duration and the browser rotates sockets in 240–270 seconds. Hosted preview setup and network checks are [in the test guide](TestGuide.md#step-08-vercel-preview-and-separate-networks). [Vercel WebSocket limits](https://vercel.com/kb/guide/do-vercel-serverless-functions-support-websocket-connections#websocket-limits-and-pricing-on-vercel).
+
 ## Step 07 implementation
 
 The local launchers bind to loopback and explicitly construct a development runtime. The local adapter sweeps expired records and has a 2,048-record cap. Redis mode never switches to memory on failure. Hosted functions require the Vercel environment, Redis and an exact HTTPS origin. Only the hosted entry trusts the platform's [ingress headers](https://vercel.com/docs/headers/request-headers). Each API file maps to its corresponding route. `api/signal.js` exports a Node [HTTP server with upgrade support](https://vercel.com/changelog/websocket-support-is-now-in-public-beta). The Vite proxy preserves Host and Origin. Production pages use a same-origin CSP. Vite alone allows inline styles for development CSS injection.

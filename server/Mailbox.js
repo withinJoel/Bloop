@@ -1,4 +1,4 @@
-import { requireAccess } from "./Auth.js";
+import { digest, requireAccess } from "./Auth.js";
 
 export function remember(actor, operationId, now) {
   actor.operations = actor.operations.filter((item) => item.until > now);
@@ -109,15 +109,30 @@ export function enqueue(room, peer, message, now) {
       (peer.id === room.host || other.id === room.host),
   );
   const guest = peer.id === room.host ? other : peer;
+  const signature = digest("signal", JSON.stringify(message));
+  const replay = peer.operations.find(
+    (item) => item.operationId === message.operationId && item.until > now,
+  );
+  if (replay) {
+    requireAccess(guest.scopes.length && replay.signature === signature, 409);
+    return;
+  }
   requireAccess(guest.scopes.length && guest.generation === message.generation);
   remember(peer, message.operationId, now);
+  peer.operations.at(-1).signature = signature;
+  const offers =
+    typeof guest.offer === "string"
+      ? { [guest.offer]: true }
+      : (guest.offer ?? {});
   switch (message.type) {
     case "offer":
-      requireAccess(!guest.offer || guest.offer !== peer.id, 409);
-      guest.offer = peer.id;
+      requireAccess(!offers[peer.id], 409);
+      guest.offer = { ...offers, [peer.id]: true };
       break;
     case "answer":
-      requireAccess(guest.offer === other.id, 409);
+      requireAccess(offers[other.id], 409);
+      // Only the higher ID can answer during glare. It rolls back its offer.
+      requireAccess(!offers[peer.id] || peer.id > other.id, 409);
       guest.offer = null;
       guest.established = true;
       break;

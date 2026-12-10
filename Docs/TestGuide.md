@@ -2,7 +2,38 @@
 
 ## Current status
 
-The user confirmed Step 01 setup. Steps 02–06 are present and their checks await user reports. Step 07 results are pending.
+The user confirmed Step 01 setup. Steps 02–08 are present and their checks await user reports.
+
+## Step 08 automated checks (Windows CMD)
+
+Use Node 24.x and leave port 4173 free. The browser suite starts its own loopback server.
+
+```cmd
+cd /d D:\Projects\Bloop
+node --version
+set "BLOOP_TEST_ORIGIN="
+set "BLOOP_TEST_GUEST_ORIGIN="
+set "BLOOP_TEST_REDIS="
+set "BLOOP_STORE=local"
+set "TURN_ZERO_OVERAGE_APPROVED=false"
+npm ci
+npx --no-install playwright install chromium firefox webkit
+npm run verify
+```
+
+`verify` runs lint, formatting, Node tests, the build and the Playwright suite. The unit tests simulate collision, early and duplicate ICE, lease expiry, restart, and route stats. Integration tests check offer glare, replay with the same operation ID, and rejection of changed replays. Playwright pairs Chromium with Firefox and WebKit, exchanges small synthetic payloads on both native data channels, interrupts signalling, then checks that stopping the room closes the peer connection. These browser tests use one machine and a temporary local store. The optional Redis and live tests skip in this configuration. For targeted checks after setup, run `node --test tests/unit/PeerConnection.test.js tests/integration/Signaling.test.js` or `npm run test:e2e -- Connection.spec.js`.
+
+### Step 08 local manual check
+
+Run `npm run dev` and open [the loopback app](http://127.0.0.1:5173/) in two separate browser profiles. Use **Connect → Create live link**, open the link in the second profile and confirm the URL fragment is removed. Explicitly join, then approve from the sender. Both should show `Connected`. Expect `Direct` when both browsers report a selected host path. `Route unknown` means the browser did not expose enough selected-pair stats. Stop or leave and confirm the other browser loses its connection. Repeat and deny the join to check the waiting and rejection messages. Check tab order and the live announcement of status.
+
+### Step 08 Vercel preview and separate networks
+
+1. Use a Vercel project for the repository root with Node.js 24.x, Fluid Compute, and a disposable shared Upstash Redis database. Confirm organizer permission and provider spending limits first. Configure Preview-only `BLOOP_STORE=redis`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` and `TURN_ZERO_OVERAGE_APPROVED=false` in the dashboard. Enable exposure of Vercel system environment variables. Leave `BLOOP_ORIGIN` unset to use the exact generated deployment URL. Set it to the exact HTTPS origin without a trailing slash only if intentionally testing an alternate domain. Keep tokens in server-side environment settings.
+2. From an installed and signed-in Vercel CLI, run `vercel link` in `D:\Projects\Bloop` to select that project, then `vercel deploy` for a Preview. Use the generated deployment URL shown by the CLI on both devices. Keep deployment protection in place and give both test devices authorized access. Open `/api/health` on that URL and confirm HTTP 200. The signalling route is configured for up to 300 seconds. [Vercel preview deployments](https://vercel.com/docs/deployments/environments) · [WebSocket duration and limits](https://vercel.com/kb/guide/do-vercel-serverless-functions-support-websocket-connections#websocket-limits-and-pricing-on-vercel).
+3. From a laptop on Wi-Fi, create a live link. On a phone with Wi-Fi off, use mobile data to open that invitation, join, and wait for approval. Approve on the laptop. Record each browser and OS, the network types, the actual connection and path labels, and approximate time to connect. A restrictive network may prevent a direct path. Try another permitted network if direct ICE fails. A reusable test may also reverse the roles. These checks use the connection UI and synthetic test traffic only.
+4. Keep both pages in the foreground for at least five minutes to cover signalling rollover. Switch the phone to a different permitted network and record whether it reconnects, shows a retry, or loses access. Try **Retry connection** when available. Stop from the laptop and confirm the phone reports ended access. Report any console error without URLs containing invite fragments, credentials, SDP or ICE addresses.
+5. An optional second test can enable the server's TURN settings only with authorization and an enforced zero-overage quota. Use a permitted network that blocks direct ICE but allows the configured `turns:` relay. Confirm `TURN relay` when the selected pair actually uses it, check that the connection recovers through signalling rollover, and disable the relay after the test. The default run keeps TURN off.
 
 ## Step 07 sessions and authorization
 
@@ -16,7 +47,7 @@ set "BLOOP_TEST_REDIS="
 set "BLOOP_STORE=local"
 set "TURN_ZERO_OVERAGE_APPROVED=false"
 npm ci
-npx --no-install playwright install chromium
+npx --no-install playwright install chromium firefox webkit
 npm run verify
 npm run dev
 ```
@@ -32,7 +63,7 @@ node --test tests/integration/Live.test.js
 set "BLOOP_TEST_ORIGIN="
 ```
 
-Expect 200 with no-store and no-referrer, then 403 without any allowed cross-origin response. The live test creates a disposable protected room, checks denial and approval, exchanges a synthetic SDP frame and stops the room. Give the create and join windows a minute to reset after repeated runs. Stop Vite with Ctrl+C. To check the built shell run `npm run build && npm start` and repeat the second window with port 3000. Check Jane renders, controls remain disabled and a malformed fragment at `/join#bad` disappears and shows an invalid invitation after onboarding. The browser suite supplies a correctly shaped synthetic fragment. Reload must lose the invitation. Never send real credentials in reports.
+Expect 200 with no-store and no-referrer, then 403 without any allowed cross-origin response. The live test creates a disposable protected room, checks denial and approval, exchanges a synthetic SDP frame and stops the room. Give the create and join windows a minute to reset after repeated runs. Stop Vite with Ctrl+C. To check the built shell run `npm run build && npm start` and repeat the second window with port 3000. Check Jane renders and a malformed fragment at `/join#bad` disappears and shows an invalid invitation after onboarding. The browser suite supplies a correctly shaped synthetic fragment. Reload must lose the invitation. Never send real credentials in reports.
 
 ### Optional Redis and hosted checks
 
@@ -78,7 +109,7 @@ Use the latest Node.js 24.x LTS patch. Expect `node --version` to report `v24.x.
 cd /d D:\Projects\Bloop
 node --version
 npm ci
-npx --no-install playwright install chromium
+npx --no-install playwright install chromium firefox webkit
 npm run verify
 ```
 
@@ -100,7 +131,7 @@ start "" "http://127.0.0.1:5173/"
 curl.exe -i "http://127.0.0.1:5173/api/health"
 ```
 
-Expect the Bloop welcome screen, Jane, and a notice that sharing is unavailable. Check light and dark system themes and that the page fits at 320 px without horizontal scrolling. The health request should return HTTP 200, `Cache-Control: no-store` and `{"status":"ok"}`. In the first window press Ctrl+C, then check the built app:
+Expect the Bloop welcome screen, Jane, and the Connect action after onboarding. Check light and dark system themes and that the page fits at 320 px without horizontal scrolling. The health request should return HTTP 200, `Cache-Control: no-store` and `{"status":"ok"}`. In the first window press Ctrl+C, then check the built app:
 
 ```cmd
 npm run build
@@ -214,4 +245,4 @@ cd /d D:\Projects\Bloop
 npm run verify
 ```
 
-The browser suite covers onboarding, return visits, direct invitations, name editing, theme and sound preferences, blocked storage, and the health endpoint. All results remain pending until reported. For manual checks run `npm run dev`, open `http://127.0.0.1:5173/`, and use a fresh browser profile. Check welcome and name validation, return visits and stable avatar, keyboard focus and Escape, editing save/cancel, all themes and sound, 320 px/mobile sheet, dark system preference, reduced motion, and browser storage blocked. Open `http://127.0.0.1:5173/join#example-invite` in a fresh profile: confirm the compact prompt, fragment removal, and unavailable invitation notice after naming. Reloading loses the in-memory invite. Do not use a real invite for this check.
+The browser suite covers onboarding, return visits, direct invitations, name editing, theme and sound preferences, blocked storage, and the health endpoint. All results remain pending until reported. For manual checks run `npm run dev`, open `http://127.0.0.1:5173/`, and use a fresh browser profile. Check welcome and name validation, return visits and stable avatar, keyboard focus and Escape, editing save/cancel, all themes and sound, 320 px/mobile sheet, dark system preference, reduced motion, and browser storage blocked. Open `http://127.0.0.1:5173/join#example-invite` in a fresh profile and confirm the compact prompt, fragment removal, and invalid invitation notice after naming. Reloading loses the in-memory invite.

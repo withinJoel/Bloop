@@ -1,0 +1,341 @@
+import { ConnectionSession } from "./ConnectionSession.js";
+import { operationId, sessionRequest } from "./SessionApi.js";
+
+const PEER_STATES = {
+  connecting: "Connecting…",
+  connected: "Connected",
+  reconnecting: "Recovering the browser connection…",
+  rebuilding: "Opening a fresh browser connection…",
+  closed: "Connection closed.",
+  expired: "Connection paused because permission could not be renewed.",
+  failed: "Couldn’t connect the browsers. Try another network or retry.",
+};
+const ROUTES = {
+  direct: "Direct",
+  relay: "TURN relay",
+  unknown: "Route unknown",
+};
+
+function requestError(error, joining) {
+  if (error.status === 403 && joining)
+    return "Couldn’t join. Check the invitation and password, and ask the sender to keep Bloop open.";
+  if (error.status === 409 && joining)
+    return "This session is full. Ask the sender when a spot is available.";
+  if (error.status === 429)
+    return "There have been too many attempts. Wait a few minutes before retrying.";
+  if (error.status === 400 && joining)
+    return "Check the invitation and password length, then try again.";
+  return "Couldn’t reach the session service. Check your connection and try again.";
+}
+
+export function mountSessionPanel(root, { invite, name, onExit }) {
+  const joining = Boolean(invite);
+  root.innerHTML = `<section class="session-panel" aria-labelledby="session-title">
+    <h1 id="session-title" tabindex="-1">${joining ? "Your invitation" : "Connect"}</h1>
+    <p class="session-intro">${joining ? "Ask the sender to approve this device." : "Create a live link and keep this page open while the other device connects."}</p>
+    <form class="session-form">
+      ${joining ? '<div><label for="join-password">Password (if the sender gave you one)</label><input id="join-password" type="password" autocomplete="off" /></div>' : ""}
+      <button class="primary" type="submit">${joining ? "Join session" : "Create live link"}</button>
+    </form>
+    <div class="session-invite" hidden>
+      <label for="session-link">Invitation link</label>
+      <div class="session-link"><input id="session-link" readonly /><button class="secondary" type="button" data-copy>Copy link</button></div>
+    </div>
+    <p class="session-feedback" role="status"></p>
+    <p class="error session-error" role="alert"></p>
+    <ul class="connection-list" role="list" aria-label="Browser connections" hidden></ul>
+    <button class="text-button" type="button" data-exit>${joining ? "Back to Bloop" : "Back"}</button>
+  </section>`;
+
+  const form = root.querySelector("form");
+  const intro = root.querySelector(".session-intro");
+  const feedback = root.querySelector(".session-feedback");
+  const error = root.querySelector(".session-error");
+  const exit = root.querySelector("[data-exit]");
+  const invitation = root.querySelector(".session-invite");
+  const link = root.querySelector("#session-link");
+  const list = root.querySelector(".connection-list");
+  const controller = new AbortController();
+  const rows = new Map();
+  let room;
+  let connections;
+  let renewTimer;
+  let rosterReady = false;
+  let online = false;
+  let busy = false;
+  let closed = false;
+
+  const supported =
+    globalThis.isSecureContext &&
+    typeof globalThis.RTCPeerConnection === "function";
+  if (!supported) {
+    form.hidden = true;
+    error.textContent =
+      "This browser can’t open a WebRTC connection. Open Bloop in a current browser over HTTPS.";
+  }
+  root.querySelector("h1").focus();
+
+  function updateRow(peerId, details) {
+    let row = rows.get(peerId);
+    if (!row) {
+      const element = document.createElement("li");
+      element.innerHTML = `<div class="connection-peer"><strong></strong><p role="status"></p></div>
+        <div class="connection-actions"><button class="secondary" type="button" data-approve hidden>Approve</button>
+        <button class="text-button" type="button" data-deny hidden>Deny</button><button class="secondary" type="button" data-retry hidden>Retry connection</button></div>`;
+      row = {
+        element,
+        name: joining ? "Sender" : "Approved device",
+        pending: false,
+      };
+      row.approve = element.querySelector("[data-approve]");
+      row.deny = element.querySelector("[data-deny]");
+      row.retry = element.querySelector("[data-retry]");
+      row.approve.onclick = () => void decide(peerId, row, "approve");
+      row.deny.onclick = () => void decide(peerId, row, "deny");
+      row.retry.onclick = () => connections?.retry(peerId);
+      rows.set(peerId, row);
+      list.append(element);
+      list.hidden = false;
+    }
+    Object.assign(row, details);
+    row.element.querySelector("strong").textContent = row.name;
+    const description = row.pending
+      ? "Waiting for approval"
+      : (PEER_STATES[row.state] ?? "Waiting for signalling…");
+    const status =
+      row.state === "connected" && !row.pending
+        ? `${description} · ${ROUTES[row.route]}`
+        : description;
+    const message = row.element.querySelector("p");
+    if (message.textContent !== status) message.textContent = status;
+    row.approve.hidden = row.deny.hidden = !row.pending;
+    row.retry.hidden = row.state !== "failed";
+    row.retry.disabled = !online;
+  }
+
+  function removeRow(peerId) {
+    const row = rows.get(peerId);
+    if (row?.element.contains(document.activeElement)) exit.focus();
+    row?.element.remove();
+    rows.delete(peerId);
+    list.hidden = rows.size === 0;
+  }
+
+  function startConnections() {
+    if (connections) return;
+    connections = new ConnectionSession({
+      peerId: room.peerId,
+      peerToken: room.peerToken,
+      isOwner: !joining,
+      onStatus: (status) => {
+        online = status === "online";
+        for (const row of rows.values()) row.retry.disabled = !online;
+        if (status === "denied" || status === "unavailable") {
+          endUnavailable(
+            status === "denied"
+              ? "This session ended or your access was removed."
+              : "Signalling is unavailable. Check your connection and start or reopen the invitation.",
+          );
+        } else {
+          feedback.textContent =
+            status === "reconnecting"
+              ? "Reconnecting to signalling…"
+              : status === "online"
+                ? "Signalling connected."
+                : "Connecting to signalling…";
+        }
+      },
+      onPeer: (peerId, status) => {
+        if (closed) return;
+        if (status) updateRow(peerId, { ...status, pending: false });
+        else if (joining)
+          endUnavailable("The sender ended this connection or access expired.");
+        else if (rows.has(peerId))
+          updateRow(peerId, { state: "expired", route: "unknown" });
+      },
+    });
+    connections.start();
+  }
+
+  async function decide(peerId, row, decision) {
+    row.approve.disabled = row.deny.disabled = true;
+    error.textContent = "";
+    try {
+      await sessionRequest(
+        "decision",
+        {
+          operationId: operationId(),
+          peerId,
+          decision,
+          ...(decision === "approve" && { scopes: ["connect"] }),
+        },
+        room.ownerToken,
+        controller,
+      );
+      if (closed) return;
+      if (decision === "deny") removeRow(peerId);
+      else updateRow(peerId, { pending: false });
+    } catch (failure) {
+      if (!closed)
+        error.textContent =
+          failure.status === 409
+            ? "This request was already handled."
+            : requestError(failure, false);
+    } finally {
+      row.approve.disabled = row.deny.disabled = false;
+    }
+  }
+
+  async function renew() {
+    const pending = joining && room.status === "pending";
+    try {
+      const state = await sessionRequest(
+        "renew",
+        {},
+        joining ? room.peerToken : room.ownerToken,
+        controller,
+      );
+      if (closed) return;
+      if (pending && state.status === "active") {
+        room.status = "active";
+        startConnections();
+      } else if (!joining) {
+        const ids = new Set(state.peers.map((peer) => peer.peerId));
+        for (const id of rows.keys()) if (!ids.has(id)) removeRow(id);
+        for (const peer of state.peers)
+          updateRow(peer.peerId, {
+            name: peer.name,
+            pending: peer.status === "pending",
+          });
+        if (!rosterReady) startConnections();
+        rosterReady = true;
+      }
+    } catch (failure) {
+      if (closed) return;
+      if (failure.status === 403)
+        endUnavailable(
+          pending
+            ? "This request ended or was declined. Ask the sender for a new invitation."
+            : "This session has ended.",
+        );
+      else feedback.textContent = "Couldn’t refresh access. Retrying…";
+    }
+    if (!closed && (!joining || room.status === "pending"))
+      renewTimer = setTimeout(renew, pending ? 3000 : 10000);
+  }
+
+  function close() {
+    if (closed) return;
+    closed = true;
+    window.removeEventListener("pagehide", onPageHide);
+    controller.abort();
+    clearTimeout(renewTimer);
+    connections?.close();
+    for (const id of rows.keys()) removeRow(id);
+    invitation.hidden = true;
+    link.value = "";
+    feedback.textContent = "";
+  }
+
+  function endUnavailable(message) {
+    if (closed) return;
+    close();
+    room = undefined;
+    exit.textContent = "Back to Bloop";
+    error.textContent = message;
+  }
+
+  async function stop() {
+    const token = joining ? room?.peerToken : room?.ownerToken;
+    room = undefined;
+    close();
+    if (token)
+      await sessionRequest(
+        "revoke",
+        { operationId: operationId(), target: joining ? "self" : "room" },
+        token,
+        { keepalive: true },
+      );
+  }
+
+  function onPageHide() {
+    form.hidden = true;
+    exit.textContent = "Back to Bloop";
+    error.textContent =
+      "Create or reopen a link to connect after leaving this page.";
+    void stop().catch(() => {});
+  }
+
+  window.addEventListener("pagehide", onPageHide);
+  exit.onclick = async () => {
+    exit.disabled = true;
+    try {
+      await stop();
+      onExit();
+    } catch {
+      exit.disabled = false;
+      exit.textContent = "Back to Bloop";
+      error.textContent =
+        "This browser disconnected. The server couldn’t confirm the stop; access will expire.";
+    }
+  };
+  root.querySelector("[data-copy]").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(link.value);
+      if (!closed) feedback.textContent = "Invitation link copied.";
+    } catch {
+      if (closed) return;
+      link.select();
+      feedback.textContent = "Select and copy the link to share it.";
+    }
+  };
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    if (!supported || busy || closed) return;
+    busy = true;
+    const submit = form.querySelector("button");
+    const field = form.querySelector("input");
+    const password = field?.value;
+    if (field) field.value = "";
+    submit.disabled = true;
+    error.textContent = "";
+    try {
+      room = joining
+        ? await sessionRequest(
+            "join",
+            { ...invite, name, ...(password && { password }) },
+            null,
+            controller,
+          )
+        : await sessionRequest(
+            "create",
+            { name, expiry: "session", requireApproval: true },
+            null,
+            controller,
+          );
+      if (closed) return;
+      form.hidden = true;
+      intro.textContent = joining
+        ? "Keep this page open to connect to the sender."
+        : "Keep this page open and approve the other device when it appears.";
+      exit.textContent = joining ? "Leave session" : "Stop session";
+      root.querySelector("h1").focus();
+      if (!joining) {
+        link.value = room.inviteUrl;
+        invitation.hidden = false;
+      }
+      if (joining && room.status === "active") startConnections();
+      else {
+        if (joining)
+          feedback.textContent =
+            "Waiting for the sender to approve this device…";
+        void renew();
+      }
+    } catch (failure) {
+      if (!closed) error.textContent = requestError(failure, joining);
+    } finally {
+      busy = false;
+      submit.disabled = false;
+    }
+  };
+}

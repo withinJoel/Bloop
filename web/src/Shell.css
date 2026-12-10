@@ -458,3 +458,63 @@ button:not(:disabled):active::after {
   opacity: 0.12;
   transform: scale(1);
 }
+.session-panel {
+  max-width: 44rem;
+}
+.session-intro,
+.session-feedback,
+.connection-peer p {
+  color: var(--muted);
+  line-height: 1.55;
+}
+.session-form,
+.session-invite {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  margin-block: 1.75rem 1.25rem;
+}
+.session-form > div,
+.session-link {
+  width: 100%;
+}
+.session-link,
+.connection-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.session-link input {
+  flex: 1 1 14rem;
+}
+.session-invite label {
+  font-weight: 650;
+}
+.session-panel .error:empty,
+.session-feedback:empty {
+  margin: 0;
+}
+.connection-list {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0;
+  list-style: none;
+}
+.connection-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  padding: 1rem 1.2rem;
+  background: var(--surface);
+  border-radius: 1.5rem;
+  border: 1px solid var(--line);
+}
+.connection-peer {
+  flex: 1 1 13rem;
+  overflow-wrap: anywhere;
+}
+.connection-peer p {
+  margin: 0.3rem 0 0;
+}

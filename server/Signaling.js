@@ -91,8 +91,17 @@ function serve(ws, sessions) {
         await poll();
       } else {
         await sessions.socket(connection, parsed.data, data.length);
-        if (!["heartbeat", "ack"].includes(parsed.data.type))
+        if (!["heartbeat", "ack"].includes(parsed.data.type)) {
           busyUntil = Date.now() + 15000;
+          requireAccess(ws.bufferedAmount <= 131072, 429);
+          ws.send(
+            JSON.stringify({
+              v: 1,
+              type: "receipt",
+              operationId: parsed.data.operationId,
+            }),
+          );
+        }
       }
     }),
   );

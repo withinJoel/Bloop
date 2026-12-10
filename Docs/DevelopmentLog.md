@@ -20,3 +20,8 @@
 
 - GPT-6.2 Astra / High was selected by the user. Runtime model and effort were not independently exposed. Confirmed Steps 01–06 in the repository. Added session admission, scoped credentials, approval, revocation, authenticated signalling, Redis and local storage, optional budget-gated TURN, tests and setup guidance.
 - Installed pinned dependencies and formatted the changes using Node 26. Node 24 verification, manual checks, live sockets and hosted Redis results await user reports. No deployment or relay use.
+
+## 2026-12-10 — Step 08
+
+- GPT-6.2 Sol / High was selected for this step. The runtime did not independently expose the model or effort. Confirmed the committed Step 01–07 deliverables and retained the recorded verification status.
+- Added WebRTC browser pairs, polite glare handling, ICE recovery and route reporting, with approval, signalling resume, reliable data channels and early Vercel preview configuration. Added unit, signalling and cross-browser tests. Automated, hosted and separate-network checks await user results.

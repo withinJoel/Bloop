@@ -43,7 +43,15 @@ async function distributed(a, b) {
     const second = await connect(b, guest.peerToken);
     const message = offer(guest.peerId);
     await a.socket(first, message, 150);
-    await assert.rejects(a.socket(first, message, 150), { status: 409 });
+    await a.socket(first, message, 150);
+    await assert.rejects(
+      a.socket(
+        first,
+        { ...message, payload: { sdp: "v=0\r\ns=changed\r\n" } },
+        150,
+      ),
+      { status: 409 },
+    );
     const [, event] = await b.socket(second);
     assert.equal(event.fromPeerId, room.peerId);
     const replacement = await connect(a, guest.peerToken);
@@ -79,6 +87,35 @@ async function distributed(a, b) {
 test("cross-instance delivery, replay, ACK, fencing and revocation", async () => {
   const store = new LocalStore();
   await distributed(new Sessions(store), new Sessions(store));
+});
+
+test("crossed offers admit only the polite peer's answer", async () => {
+  const api = new Sessions(new LocalStore());
+  const room = await api.create(create);
+  const guest = await api.join(invite(room), "example");
+  const peers = [room, guest].sort((a, b) => (a.peerId > b.peerId ? 1 : -1));
+  const [impolite, polite] = await Promise.all(
+    peers.map(({ peerToken }) => connect(api, peerToken)),
+  );
+  await api.socket(impolite, offer(polite.peerId), 150);
+  await api.socket(polite, offer(impolite.peerId), 150);
+  const [, first] = await api.socket(impolite);
+  const [, second] = await api.socket(polite);
+  assert.equal(first.fromPeerId, polite.peerId);
+  assert.equal(second.fromPeerId, impolite.peerId);
+  await assert.rejects(
+    api.socket(impolite, { ...offer(polite.peerId), type: "answer" }, 150),
+    { status: 409 },
+  );
+  const answer = { ...offer(impolite.peerId), type: "answer" };
+  await api.socket(polite, answer, 150);
+  const replacement = await connect(api, peers[1].peerToken);
+  await api.socket(replacement, answer, 150);
+  const [, ...replies] = await api.socket(impolite);
+  assert.deepEqual(
+    replies.map((event) => event.operationId),
+    [answer.operationId],
+  );
 });
 test(
   "two independent Redis clients share admission, fences and mailboxes",

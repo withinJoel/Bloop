@@ -8,4 +8,8 @@ export default defineConfig([
     files: ["*.config.js", "{api,scripts,server,tests}/**/*.js"],
     languageOptions: { globals: globals.nodeBuiltin },
   },
+  {
+    files: ["{web/src,tests/e2e}/**/*.js"],
+    languageOptions: { globals: globals.browser },
+  },
 ]);

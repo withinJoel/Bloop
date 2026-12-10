@@ -224,6 +224,7 @@ export class Sessions {
           until: Math.min(room.until, peer.until),
           now,
           grants: grants(room, peer, now),
+          turnAvailable: Boolean(this.turn),
         };
         if (input.ticket) {
           result.ticket = roomId + "." + secret();

@@ -50,8 +50,13 @@ export function localRuntime(port, env = process.env) {
 export function hostedRuntime(env = process.env) {
   try {
     if (env.VERCEL !== "1" || env.BLOOP_STORE !== "redis") throw new Error();
+    const previewOrigin =
+      env.VERCEL_ENV === "preview" &&
+      /^[a-z0-9-]+\.vercel\.app$/.test(env.VERCEL_URL ?? "")
+        ? `https://${env.VERCEL_URL}`
+        : undefined;
     return runtime(
-      env.BLOOP_ORIGIN,
+      env.BLOOP_ORIGIN || previewOrigin,
       new RedisStore(env.UPSTASH_REDIS_REST_URL, env.UPSTASH_REDIS_REST_TOKEN),
       env,
       true,

@@ -4,7 +4,7 @@ Bloop is planned as a browser-based way to share files, screens, cameras, audio,
 
 ## Status
 
-Step 07 adds scoped session credentials, optional passwords, approval, revocation and authenticated signalling. The browser supports onboarding and local preferences. The sharing buttons remain disabled while browser WebRTC and transfer work is pending. Tests and hosted checks await user reports.
+Step 08 connects approved browsers over WebRTC. Open **Connect → Create live link**, open the invitation on another browser, and approve it from the sender’s browser. Both browsers show connection and route status. File sharing, calls and scanning are still in development. Automated checks and hosted device results await user reports.
 
 ## Run locally
 
