@@ -25,3 +25,5 @@ Read `Blueprint.html` and this file before making changes. Follow the product re
 ## Git and evidence
 - Keep commits small and meaningful, preserve `package-lock.json` when one exists, and do not add generated dependency folders or credentials.
 - Do not invent test, deployment, review, contest or demo evidence. Keep the development log concise and natural.
+
+- Check earlier steps against the repository and available evidence. If their work is present but the development log is incomplete, update the log from verifiable evidence and continue; do not require the user to maintain it. Keep unreported test results pending and never invent results. Stop only when required earlier work is actually missing, and identify the earliest missing step and its assigned model.

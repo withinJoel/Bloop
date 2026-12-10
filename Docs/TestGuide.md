@@ -67,3 +67,14 @@ git remote -v
 Confirm that `Blueprint.html` remains at the root, all files listed in the README structure exist, `.env.example` contains placeholders only, and `git branch --show-current` reports the branch shown in the Git handoff. Inspect `.gitignore` and confirm that no real credentials are present in `.env.example`.
 
 There are no automated test commands for this setup-only step.
+
+## Step 04 preview checks (Windows CMD)
+
+```cmd
+cd /d D:\Projects\Bloop
+git diff --check
+git status --short --untracked-files=all
+start "" "Docs\DesignPreview\index.html"
+```
+
+Inspect the welcome, setup, avatar name edit and theme options, four actions, invite and password, per-recipient progress, room and permission/error examples. Toggle both themes, navigate by keyboard, check focus, resize to 320 px, tablet, desktop and a large TV-like viewport, and enable reduced motion in Windows. The controls marked disabled are illustrative. No application functionality or accessibility conformance has been tested. Report actual results and any failures.
