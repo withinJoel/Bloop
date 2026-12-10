@@ -8,7 +8,7 @@
 <p>Use Bloop for the application, project folder, repository, UI, documentation and competition submission. Use Jane exclusively for the mascot. Preserve the existing violet light/dark colour values and Material 3 Expressive design system; the palette is a visual treatment, not a separate brand. Use the tagline exactly as written, including lowercase. Never substitute another product or mascot name.</p>
 </section>
 <p>A browser-first, privacy-first sharing and communication workspace. Violet palette / Material 3 Expressive. No accounts, native app, paid AI runtime or permanent cloud content storage.</p>
-<div class="table-wrap"><table><thead><tr><th scope="col">Project metadata</th><th scope="col">Execution requirements</th></tr></thead><tbody><tr><td>Competition</td><td>GeeksforGeeks × OpenAI | One-Month Build Challenge</td></tr><tr><td>Prepared for</td><td>Joel | solo developer</td></tr><tr><td>Version</td><td>1.0 | 09 December 2026 | Bloop master HTML document</td></tr><tr><td>Expected deadline</td><td>22 December 2026 (verify exact cutoff with organiser)</td></tr><tr><td>Execution policy</td><td>One exclusive Codex model per step; tests, docs, timestamped work logs, Git evidence and human approval at every gate.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Project metadata</th><th scope="col">Execution requirements</th></tr></thead><tbody><tr><td>Competition</td><td>GeeksforGeeks × OpenAI | One-Month Build Challenge</td></tr><tr><td>Prepared for</td><td>Joel | solo developer</td></tr><tr><td>Version</td><td>1.0 | 09 December 2026 | Bloop master HTML document</td></tr><tr><td>Expected deadline</td><td>22 December 2026 (verify exact cutoff with organiser)</td></tr><tr><td>Execution policy</td><td>One exclusive Codex model per step; tests, docs, concise timestamped work logs, and Joel-owned Git handoff.</td></tr></tbody></table></div>
 <h2>Start here</h2>
 <p>Place Blueprint.html in the Bloop project directory. Open the folder in Codex. Select GPT-6 Luna / Low and execute ONLY Step 01 if it is pending. Create Docs first. If work already exists, preserve it and find the earliest incomplete step. Do not build the whole app in one run.</p>
 <h2>How to navigate</h2>
@@ -39,15 +39,15 @@ Create Docs first, then the governance, work log and test scripts.
 Follow all universal gates and the exact Step 01 instructions.
 Write tests and docs during the work. Record real timestamps.
 Report verification and exact Windows CMD Git commands.
-Do not approve your own work or start the next step.</code></pre>
+Do not commit, push, or start the next step.</code></pre>
 <h2>Every subsequent run</h2>
 <pre><code>Read Blueprint.html, AGENTS.md, Docs/STEP-PLAN.md, Docs/PROGRESS.json.
 I selected [exact model] / [effort] for Step [NN].
-Validate prerequisites, human approval, evidence and pushed commits.
+Validate prerequisites, Joel-confirmed prior pushes and the recorded ledger.
 Execute only Step [NN], including tests, docs, work log and Git handoff.
 Stop and report results, blockers and next exact model/effort.</code></pre>
 <h2>Mandatory blocking behaviour</h2>
-<p>If Step 01 is missing or any earlier required step is not PASS and human-approved, do not edit product code. Reply: BLOCKED: Step XX is pending. Select [assigned model] / [effort] and finish Step XX first. If the requested step is already passed, do not repeat it unless a defect reopens it. Model identity is not reliably introspectable from a prompt or HTML. Joel must select the exact UI model and effort before each run and attest them in the ledger, with a screenshot or real run metadata when available. If the selected model is unknown, unavailable or wrong, stop. Never silently substitute or claim automatic switching. Default/auto routing is prohibited for planned steps.</p>
+<p>If Step 01 is missing or any earlier required step is not PASS and pushed by Joel, do not edit product code. Reply: BLOCKED: Step XX is pending. Select [assigned model] / [effort] and finish Step XX first. If the requested step is already passed, do not repeat it unless a defect reopens it. Model identity is not reliably introspectable from a prompt or HTML. Joel must select the exact UI model and effort before each run and attest them in the ledger, with a screenshot or real run metadata when available. If the selected model is unknown, unavailable or wrong, stop. Never silently substitute or claim automatic switching. Default/auto routing is prohibited for planned steps.</p>
 <h2>Change control</h2>
 <p>If an assigned model fails, retain its failed log and retry with the same model and effort. If genuinely blocked, propose a documented plan amendment for Joel to approve before any different model or effort works on that task. A reopened step invalidates dependent approvals until relevant tests are rerun. Reviewers may report findings but the owning step executor makes fixes.</p>
 <h2>Read and maintain this HTML</h2>
@@ -62,10 +62,10 @@ type Blueprint.html</code></pre>
 <p>Applies to every step and retry, including planning, review, deployment and automation. Step 01 must create the scripts and demonstrate the log format. Do not invent a timestamp or backdate an entry.</p>
 <h2>1. Record each work session</h2>
 <p class="bullet">Create Docs/WORKLOG/YYYY-MM-DD.md based on the actual Asia/Kolkata calendar date, and append events in chronological order. Each timestamp must include ISO 8601 with +05:30 and UTC equivalent, captured from the system clock at the event. If crossing midnight, append to the correct daily file. Never overwrite earlier entries.</p>
-<p class="bullet">Create scripts/log-step.mjs using Node built-ins. Interface: --step NN --event START|ACTION|TEST|DOC|BLOCKER|END|APPROVAL --message &quot;summary&quot;; capture real Date.now(), declared model/effort from the active run, timestamp and sanitized detail. Record actual command exit status and log paths. Do not log passwords, invite tokens, names of real peers, coordinates, media, raw credentials or secret-bearing command lines.</p>
+<p class="bullet">Create scripts/log-step.mjs using Node built-ins. Interface: --step NN --event START|ACTION|TEST|DOC|BLOCKER|END|HANDOFF --message &quot;summary&quot;; capture real Date.now(), declared model/effort from the active run, timestamp and sanitized detail. Record actual command exit status and log paths. Do not log passwords, invite tokens, names of real peers, coordinates, media, raw credentials or secret-bearing command lines.</p>
 <p class="bullet">At entry log START before edits, or for Step 01 capture actual start in the terminal and bootstrap the log script, then write that real captured timestamp. Log notable actions, tests and fixes as they occur; record END before handoff even when blocked. Do not invent intermediate timestamps retroactively; mark any missing event time unknown.</p>
 <h2>2. Required fields in every daily entry</h2>
-<div class="table-wrap"><table><thead><tr><th scope="col">Field</th><th scope="col">Required value</th></tr></thead><tbody><tr><td>Timestamp / run ID</td><td>Actual IST + UTC; unique run ID; start, events, end</td></tr><tr><td>Step / lifecycle</td><td>Step NN, stage, action</td></tr><tr><td>Model / effort</td><td>Exact assigned and human-declared actual model and effort; evidence reference</td></tr><tr><td>Work performed</td><td>What was changed and why; affected paths; command/exit code where applicable</td></tr><tr><td>Verification</td><td>Test IDs, actual results, artifact paths, failures/fixes and known limits</td></tr><tr><td>Handoff</td><td>Status, remaining blockers, Git artifact commit when known, next exact step/model</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Field</th><th scope="col">Required value</th></tr></thead><tbody><tr><td>Timestamp / run ID</td><td>Actual IST + UTC; unique run ID; start, events, end</td></tr><tr><td>Step / lifecycle</td><td>Step NN, stage, action</td></tr><tr><td>Model / effort</td><td>Exact assigned and human-declared actual model and effort; evidence reference</td></tr><tr><td>Work performed</td><td>What was changed and why; affected paths; command/exit code where applicable</td></tr><tr><td>Verification</td><td>Test IDs and concise outcome; detailed generated output is optional local evidence</td></tr><tr><td>Handoff</td><td>Status, remaining blockers, Git artifact commit when known, next exact step/model</td></tr></tbody></table></div>
 <h2>3. Example format (illustration only — never submit as actual evidence)</h2>
 <pre><code>## YYYY-MM-DD — Step NN / run &lt;id&gt;
 - &lt;actual ISO timestamp +05:30&gt; | START | &lt;model / effort&gt;
@@ -84,30 +84,25 @@ type Blueprint.html</code></pre>
 <h2>During every implementation step</h2>
 <div class="table-wrap"><table><thead><tr><th scope="col">Required test type</th><th scope="col">What to cover</th></tr></thead><tbody><tr><td>Unit</td><td>Pure parsing, validation, state machines, helpers, edge conditions.</td></tr><tr><td>Integration</td><td>API authorization, shared state, expiry, protocol boundaries and failure paths.</td></tr><tr><td>Browser / E2E</td><td>Playwright, separate contexts/peers, UI workflows, accessibility and denied permissions.</td></tr><tr><td>Real device / network</td><td>Actual laptop, mobile, different networks, media, large files when relevant. Record hardware and topology; mocks are not real connectivity.</td></tr><tr><td>Regression</td><td>Run all applicable prior tests; do not remove assertions or silently skip failures.</td></tr></tbody></table></div>
 <h2>After implementation, before handoff</h2>
-<p class="bullet">Run applicable tests and npm run verify from Step 05 onward (lint, formatting check, unit/integration and build; E2E separately if environment requires). Step 01 uses node --test and governance validation; Steps 02–04 verify their own artifacts. Save actual stdout/stderr, exit status, timestamp, environment and test IDs in Docs/Evidence/NN/. Mark not run with reason; never mark it PASS.</p>
-<p class="bullet">Update README for user-facing changes, relevant architecture/protocol/design/security docs for technical changes, Docs/TEST-PLAN.md and Docs/TEST-RESULTS.md for tests, Docs/TRACEABILITY.md for requirement → step → test → evidence, CHANGELOG.md for summary and Docs/Evidence/NN/REPORT.md. Update Docs/EVIDENCE-PACK.md index incrementally from Step 01; finalize in Step 18/21. Keep docs factual, including known browser limitations.</p>
+<p class="bullet">Run applicable tests and npm run verify from Step 05 onward (lint, formatting check, unit/integration and build; E2E separately if environment requires). Step 01 uses node --test and governance validation; Steps 02–04 verify their own artifacts. Run applicable tests and report the actual command and outcome to Joel. Keep test code and test plans in Git; generated stdout/stderr, result logs and screenshots are optional local evidence and are not required in the commit. Mark tests not run with a reason; never claim a pass.</p>
+<p class="bullet">Update README for user-facing changes, relevant architecture/protocol/design/security docs for technical changes, Docs/TEST-PLAN.md and Docs/TRACEABILITY.md, CHANGELOG.md and Docs/Evidence/NN/REPORT.md where applicable. Do not add generated test output to Git by default. Update Docs/EVIDENCE-PACK.md index incrementally from Step 01; finalize in Step 18/21. Keep docs factual, including known browser limitations.</p>
 <p class="bullet">If a new dependency is needed, stop and document justification, version, license, size and security impact for Joel approval. If a test fails, fix it within the owning step/model; log both the failure and rerun. If an earlier step is defective, reopen it, invalidate dependent gates, and return to its assigned model.</p>
 <h2>Ready-for-review gate</h2>
-<p>A step is READY_FOR_REVIEW only when all mandatory work and applicable tests pass, required docs are current, real evidence is saved and the timestamped log is complete. Otherwise mark BLOCKED or IN_PROGRESS. The model cannot set PASS or human approval. Joel reviews and runs the human-only approval command.</p>
+<p>A step is READY_FOR_REVIEW only when all mandatory work and applicable tests pass, required docs are current, real evidence is saved and the timestamped log is complete. Otherwise mark BLOCKED or IN_PROGRESS. The model sets READY_FOR_REVIEW and stops. Joel reviews, commits, and pushes the changes; that push is the approval. On a later run, verify the pushed commit before proceeding.</p>
 </section>
 <p class="kicker">UNIVERSAL EXECUTION GATE C</p>
 <section id="git-handoff-after-every-step" class="chapter">
 <h1>Git handoff after every step</h1>
-<p>The per-step command blocks are Windows Command Prompt (CMD), run from the repository root. The model must print commands tailored to the actual branch, remote and changed files, then STOP. Do not execute a commit, push, tag, deploy or publish without Joel’s explicit authorization. No fabricated commit IDs or screenshots.</p>
+<p>The model prepares the changes, verifies what it can, prints concise commands tailored to the actual branch and remote, then stops. Joel reviews, commits and pushes. The model never commits or pushes. Joel’s push is the human approval; there is no separate approval script, approval file, or approval commit.</p>
 <h2>One-time setup (Step 01)</h2>
-<p>Use a fresh repository and main branch. Joel creates an empty public GitHub repo when ready and authorizes remote configuration. Replace the example URL with the actual repo; never use a credential-bearing URL. Check status and remote. If there are pre-existing uncommitted edits, stop and ask Joel to protect them.</p>
-<pre><code>git init -b main
-git remote -v
-git remote add origin https://github.com/YOUR_USERNAME/Bloop.git
-git status --short</code></pre>
-<h2>Two-commit pattern (all 21 steps)</h2>
-<p class="bullet">First review the complete diff and ensure only expected step files, tests, docs and redacted evidence are included. Check .gitignore, secret scan, untracked files and staged diff. Use git add -A only if every change is intended; otherwise stage exact reviewed paths. Commit the artifact with the step-specific message.</p>
-<p class="bullet">Step 01 creates scripts/approve-step.mjs: Joel runs it himself after verifying the artifact commit. It checks READY_FOR_REVIEW, required tests, evidence, declared model/effort, prior gates and real HEAD commit; records full artifact SHA, human attestation, actual approval timestamp, and a separate approval file Docs/Evidence/NN/APPROVAL.md. It updates Docs/PROGRESS.json and appends a daily APPROVAL event. It does not prove human identity cryptographically. It must not be invoked by Codex.</p>
-<p class="bullet">Stage approval files only, commit approval, then push both commits. Step 01 uses git push -u origin main; subsequent steps use git push origin main. If push fails, preserve actual error; do not advance. Gate checks actual local commits and remote tracking ancestry (git fetch origin before checking) for prior approval. Never force-push.</p>
+<p>Use the existing intended project repository and main branch when Joel confirms they are the Bloop workspace. Preserve existing Git history and remotes. Do not create a replacement repository or modify remotes without Joel asking. Stop if unrelated uncommitted changes need protection.</p>
+<h2>One commit per step</h2>
+<p class="bullet">Review the full diff and status. Ensure only intended source, tests, docs and necessary evidence are included. Keep generated test output, result logs and screenshots out of Git by default; test code and test plans belong in Git. Stage the reviewed files and commit once with the step-specific message.</p>
+<p class="bullet">Joel pushes that commit using the existing branch and remote. The push is the approval. If a push fails, preserve the error and do not advance. On the next run, verify the prior step commit is present on the configured remote before starting the next step. Never force-push.</p>
 <h2>Remote-dependent gates (Steps 08, 19, 20 and 21)</h2>
-<p>If preview, CI or release evidence requires a push first, Joel approves a candidate artifact commit/push while status remains IN_PROGRESS. Obtain actual remote result; append logs, tests and docs, then commit evidence and use the normal human approval flow. Record tested/deployed SHA separately from later docs-only commits. Never mark CI green before it runs.</p>
-<h2>Final report to Joel (mandatory)</h2>
-<p>State step/model/effort, start and end times, changed files, tests and exit codes, updated docs, evidence paths, status and risks; provide exact git add/commit/push commands, approval command, next step’s exact model/effort and prerequisite. On Step 21, report “No next step — human submission pending.” The next run must refuse to proceed until all earlier gates are approved and pushed.</p>
+<p>If preview, CI or release evidence requires a push first, Joel pushes the candidate commit. Obtain actual remote results before recording them. Never mark CI green before it runs. Keep optional generated logs local unless Joel asks to include them.</p>
+<h2>Final report to Joel</h2>
+<p>State step/model/effort, changed files, tests run and concise outcomes, updated docs, status and risks; provide exact git add/commit/push commands and the next step’s exact model/effort and prerequisite. On Step 21, report “No next step — human submission pending.” A later run must verify prior step commits were pushed before proceeding.</p>
 </section>
 <p class="kicker">MODEL ROUTING</p>
 <section id="use-the-right-model-not-every-model" class="chapter">
@@ -118,7 +113,7 @@ git status --short</code></pre>
 <h2>How to preserve model discipline</h2>
 <p class="bullet">Use a fresh Codex run/thread for each step or explicitly confirm selection after switching. Turn off delegated agents/automatic multi-model routing for strict executor steps.</p>
 <p class="bullet">Capture model label, effort, date, step ID, prompt summary, capability used, actual outcome and proof. Record real duration or token usage only if visible.</p>
-<p class="bullet">Human reviews diffs and gates; no model may mark its own gate as human-approved. Separate review step may inspect all earlier work without rewriting it.</p>
+<p class="bullet">Joel reviews diffs and pushes each step; no model may commit or push. A separate review step may inspect earlier work without rewriting it.</p>
 <h2>Capabilities worth demonstrating</h2>
 <p>Repo instructions (AGENTS.md), terminal/file edits, focused debugging, browser-based Playwright testing, visual inspection, explicit code review, repo-local skill and GitHub Actions. Use the Codex GitHub @codex review integration only if enabled and its model can be controlled or the owner approves a separate documented optional review; never silently route a planned step to an unknown model.</p>
 </section>
@@ -187,19 +182,19 @@ api/ scripts/ tests/{unit,integration,e2e}/
 <section id="ordered-work-packages" class="chapter">
 <h1>Ordered work packages</h1>
 <div class="table-wrap"><table><thead><tr><th scope="col">Step</th><th scope="col">Stage / work</th><th scope="col">Model / effort</th></tr></thead><tbody><tr><td>01</td><td>Understand / bootstrap and gates</td><td>GPT-6 Luna / Low</td></tr><tr><td>02</td><td>Understand / problem, rubric, feasibility</td><td>GPT-6.2 Sol / Medium</td></tr><tr><td>03</td><td>Plan / architecture, threat model, packages</td><td>GPT-6.2 Astra / High</td></tr><tr><td>04</td><td>Plan / UI prototype and design tokens</td><td>GPT-6.1 Terra / Medium</td></tr><tr><td>05</td><td>Build / project skeleton and shell</td><td>GPT-6.2 Sol / Medium</td></tr><tr><td>06</td><td>Build / onboarding, profile, feedback</td><td>GPT-6.1 Terra / Medium</td></tr><tr><td>07</td><td>Build / distributed signalling and access</td><td>GPT-6.2 Astra / High</td></tr><tr><td>08</td><td>Build / WebRTC and cross-network spike</td><td>GPT-6.2 Sol / High</td></tr><tr><td>09</td><td>Build / binary streaming and integrity</td><td>GPT-6.2 Astra / High</td></tr><tr><td>10</td><td>Build / link, QR, password, multi-recipient</td><td>GPT-6.2 Sol / High</td></tr><tr><td>11</td><td>Build / resume, scheduling and diagnostics</td><td>GPT-6.2 Astra / High</td></tr><tr><td>12</td><td>Build / chat, requests and clipboard</td><td>GPT-6.2 Sol / Medium</td></tr><tr><td>13</td><td>Build / calls, screen and local media</td><td>GPT-6.2 Sol / High</td></tr><tr><td>14</td><td>Build / location, cleanup and responsive polish</td><td>GPT-6.1 Terra / Medium</td></tr><tr><td>15</td><td>Test / functional and cross-network QA</td><td>GPT-6.2 Sol / High</td></tr><tr><td>16</td><td>Test / performance, leak and UX testing</td><td>GPT-6.1 Terra / Medium</td></tr><tr><td>17</td><td>Review / independent security and code review</td><td>GPT-6.2 Astra / Extra High</td></tr><tr><td>18</td><td>Document / README, evidence, user guide</td><td>GPT-6.2 Sol / Medium</td></tr><tr><td>19</td><td>Ship / deploy and public smoke tests</td><td>GPT-6.2 Sol / Medium</td></tr><tr><td>20</td><td>Automate / CI, skill and release workflow</td><td>GPT-6 Luna / Low</td></tr><tr><td>21</td><td>Automate / final evidence and submit handoff</td><td>GPT-6 Luna / Low</td></tr></tbody></table></div>
-<p>The following sections are executable step cards. Each gate requires actual results and human approval. The final release requires Steps 01-21; defer optional features only via approved scope amendments, not silent skips.</p>
+<p>The following sections are executable step cards. Each gate requires verified work; Joel's commit and push is the approval. The final release requires Steps 01-21; defer optional features only via approved scope amendments, not silent skips.</p>
 <p class="small">Each step also includes mandatory continuous tests, docs, timestamps and exact Git handoff commands.</p>
 </section>
 <p class="kicker">STEP 01 / UNDERSTAND</p>
 <section id="step-01" class="chapter">
 <h1>Create repository and governance files</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6 Luna</td><td>Low</td><td>Empty/new repository; human confirms model</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6 Luna</td><td>Low</td><td>Bloop workspace with no product implementation; Joel confirms the assigned model</td></tr></tbody></table></div>
 <h2>Why this model</h2>
 <p>Deterministic scaffolding, not architectural reasoning. OpenAI recommends Luna for small bounded tasks.</p>
 <h2>Execute in order</h2>
 <p class="bullet">First create Docs/, Docs/Evidence/, Docs/DECISIONS/; make numbered evidence directories 01 through 21. Keep the supplied HTML at the project root, without duplicating it as another authoritative document.</p>
 <p class="bullet">Initialize new git repo if none. Create root README.md with project title, short purpose, work-in-progress note; create AGENTS.md, .gitignore, .env.example (empty placeholders), Docs/STEP-PLAN.md and Docs/PROGRESS.json.</p>
-<p class="bullet">Transcribe all step IDs, titles, exact models, efforts and prerequisites from this HTML into STEP-PLAN.md and ledger. All entries start PENDING except active step. Create scripts/check-step.mjs (Node built-ins only): validate requested ID, declared model/effort, all previous PASS plus human approval, evidence files and recorded commit/hash; no auto-approval.</p>
+<p class="bullet">Transcribe all step IDs, titles, exact models, efforts and prerequisites from this HTML into STEP-PLAN.md and ledger. All entries start PENDING except active step. Create scripts/check-step.mjs (Node built-ins only): validate requested ID, declared model/effort, all previous steps PASS and pushed by Joel, required evidence and recorded commit; no agent commit or push.</p>
 <p class="bullet">AGENTS.md: concise rules from execution contract; read ledger before edits, one step only, stop on skipped dependency, no secrets, no unsupported claims, no model substitution, tests and evidence required. Keep the root HTML as source of truth; require its emotional-design and evidence acceptance checks in the relevant steps.</p>
 <h2>Commands / implementation reference</h2>
 <pre><code>if not exist Docs mkdir Docs
@@ -208,27 +203,24 @@ node scripts/check-step.mjs --step 1 --model &quot;GPT-6 Luna&quot; --effort Low
 git status --short</code></pre>
 <h2>Acceptance gate</h2>
 <p class="bullet">Directory names and all 21 entries match. Git status inspected; no secrets. Negative gate test: Step 02 rejected while Step 01 pending; wrong model rejected.</p>
-<p class="bullet">Record real model screenshot/attestation. Joel reviews files and runs the human-only approval command after the artifact commit.</p>
+<p class="bullet">Record the human-declared model and effort. Joel reviews the changes and performs the single commit and push.</p>
 <h2>Evidence and handoff</h2>
-<p>Record initial prompt, tree, git diff and gate test output; initial commit after approval. Save actual logs under Docs/Evidence/01/.</p>
+<p>Record the initial prompt, changed paths, and concise verification summary in the step report. Joel makes one reviewed commit and push. Generated test output is not required in Git.</p>
 <h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Unit-test the gate with temporary ledgers: wrong model/effort, missing evidence, skipped step, absent approval and bad commit. Use node --test before npm exists. Test the log/approval scripts and a clean Git fixture. Update Create Docs/WORKLOG/, Docs/TEST-RESULTS.md, Docs/TRACEABILITY.md and CHANGELOG.md; create scripts/log-step.mjs and scripts/approve-step.mjs as specified in the universal gates. Read the HTML source; optionally derive Docs/BLUEPRINT.txt locally. Transcribe the full step cards and new UX checks into STEP-PLAN.md. Append TEST-RESULTS, TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
+<p class="small">Unit-test the gate with temporary ledgers: wrong model/effort, missing evidence, skipped step, and invalid commit. Use node --test before npm exists. Test the work-log script and a clean Git fixture. Keep test source in the repository; generated test output is optional local evidence and is not required in Git. Create Docs/WORKLOG/, Docs/TRACEABILITY.md and CHANGELOG.md; create scripts/log-step.mjs. Read the HTML source; optionally derive Docs/BLUEPRINT.txt locally. Transcribe all step cards and UX checks into STEP-PLAN.md. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG. Report test outcomes to Joel in the handoff. Follow universal gates.</p>
 <h2>Windows CMD — handoff commands</h2>
 <pre><code>git status --short
 git add -A
 git diff --cached --stat
 git diff --cached
 git commit -m &quot;step 01: create repository and governance files&quot;
-node scripts/approve-step.mjs --step 01 --commit HEAD
-git add Docs/PROGRESS.json Docs/WORKLOG Docs/Evidence/01/APPROVAL.md
-git commit -m &quot;docs: approve step 01&quot;
 git push -u origin main</code></pre>
-<p class="small">Joel executes these only after inspecting staged changes and evidence. Approval script is human-only. If a prerequisite, test, commit or push fails, stop and report it; see Git handoff rules.</p>
+<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
 </section>
 <p class="kicker">STEP 02 / UNDERSTAND</p>
 <section id="step-02" class="chapter">
 <h1>Validate problem and competition scope</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Sol</td><td>Medium</td><td>Step 01 PASS + human approval</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Sol</td><td>Medium</td><td>Step 01 PASS + Joel-confirmed push</td></tr></tbody></table></div>
 <h2>Why this model</h2>
 <p>Research synthesis and structured requirements require more judgment than file scaffolding.</p>
 <h2>Execute in order</h2>
@@ -241,23 +233,20 @@ git push -u origin main</code></pre>
 <h2>Evidence and handoff</h2>
 <p>Save research notes, genuine problem examples, competitor matrix, and Codex summary. No product coding. Save actual logs under Docs/Evidence/02/.</p>
 <h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Add requirement IDs, test IDs and traceability matrix; validate every requirement has an owner and planned positive/negative test. No production code. Update REQUIREMENTS.md, TRACEABILITY.md, competition sources and problem validation. Append TEST-RESULTS, TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
+<p class="small">Add requirement IDs, test IDs and traceability matrix; validate every requirement has an owner and planned positive/negative test. No production code. Update REQUIREMENTS.md, TRACEABILITY.md, competition sources and problem validation. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
 <h2>Windows CMD — handoff commands</h2>
 <pre><code>git status --short
 git add -A
 git diff --cached --stat
 git diff --cached
 git commit -m &quot;step 02: validate problem and competition scope&quot;
-node scripts/approve-step.mjs --step 02 --commit HEAD
-git add Docs/PROGRESS.json Docs/WORKLOG Docs/Evidence/02/APPROVAL.md
-git commit -m &quot;docs: approve step 02&quot;
 git push origin main</code></pre>
-<p class="small">Joel executes these only after inspecting staged changes and evidence. Approval script is human-only. If a prerequisite, test, commit or push fails, stop and report it; see Git handoff rules.</p>
+<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
 </section>
 <p class="kicker">STEP 03 / PLAN</p>
 <section id="step-03" class="chapter">
 <h1>Architecture, packages and threat model</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Astra</td><td>High</td><td>Step 02 PASS + human approval</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Astra</td><td>High</td><td>Step 02 PASS + Joel-confirmed push</td></tr></tbody></table></div>
 <h2>Why this model</h2>
 <p>Distributed signalling, file durability and authentication require careful cross-component trade-offs.</p>
 <h2>Execute in order</h2>
@@ -270,23 +259,20 @@ git push origin main</code></pre>
 <h2>Evidence and handoff</h2>
 <p>Save actual design decisions, package verification logs and source links. No app implementation yet. Save actual logs under Docs/Evidence/03/.</p>
 <h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Add protocol schema/contract examples, threat-to-test mapping and dependency validation; include failure paths and a test-plan completeness check. No production code. Update ARCHITECTURE.md, PROTOCOL.md, THREAT-MODEL.md, TEST-PLAN.md and decision records. Append TEST-RESULTS, TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
+<p class="small">Add protocol schema/contract examples, threat-to-test mapping and dependency validation; include failure paths and a test-plan completeness check. No production code. Update ARCHITECTURE.md, PROTOCOL.md, THREAT-MODEL.md, TEST-PLAN.md and decision records. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
 <h2>Windows CMD — handoff commands</h2>
 <pre><code>git status --short
 git add -A
 git diff --cached --stat
 git diff --cached
 git commit -m &quot;step 03: architecture packages and threat model&quot;
-node scripts/approve-step.mjs --step 03 --commit HEAD
-git add Docs/PROGRESS.json Docs/WORKLOG Docs/Evidence/03/APPROVAL.md
-git commit -m &quot;docs: approve step 03&quot;
 git push origin main</code></pre>
-<p class="small">Joel executes these only after inspecting staged changes and evidence. Approval script is human-only. If a prerequisite, test, commit or push fails, stop and report it; see Git handoff rules.</p>
+<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
 </section>
 <p class="kicker">STEP 04 / PLAN</p>
 <section id="step-04" class="chapter">
 <h1>Design Bloop and prototype UX</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.1 Terra</td><td>Medium</td><td>Step 03 PASS + human approval</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.1 Terra</td><td>Medium</td><td>Step 03 PASS + Joel-confirmed push</td></tr></tbody></table></div>
 <h2>Why this model</h2>
 <p>Visual reasoning and layout inspection are Terra’s documented strengths.</p>
 <h2>Execute in order</h2>
@@ -300,23 +286,20 @@ git push origin main</code></pre>
 <h2>Evidence and handoff</h2>
 <p>Save design screenshots, token table and visual critique. Save actual logs under Docs/Evidence/04/.</p>
 <h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Test design prototype keyboard, contrast, reduced motion and responsive layouts; record actual screenshots and manual findings. Update DESIGN.md, design prototype and screenshot notes. Append TEST-RESULTS, TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
+<p class="small">Test design prototype keyboard, contrast, reduced motion and responsive layouts; record actual screenshots and manual findings. Update DESIGN.md, design prototype and screenshot notes. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
 <h2>Windows CMD — handoff commands</h2>
 <pre><code>git status --short
 git add -A
 git diff --cached --stat
 git diff --cached
 git commit -m &quot;step 04: design bloop and prototype ux&quot;
-node scripts/approve-step.mjs --step 04 --commit HEAD
-git add Docs/PROGRESS.json Docs/WORKLOG Docs/Evidence/04/APPROVAL.md
-git commit -m &quot;docs: approve step 04&quot;
 git push origin main</code></pre>
-<p class="small">Joel executes these only after inspecting staged changes and evidence. Approval script is human-only. If a prerequisite, test, commit or push fails, stop and report it; see Git handoff rules.</p>
+<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
 </section>
 <p class="kicker">STEP 05 / BUILD</p>
 <section id="step-05" class="chapter">
 <h1>Initialize application and reproducible tooling</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Sol</td><td>Medium</td><td>Step 04 PASS + human approval</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Sol</td><td>Medium</td><td>Step 04 PASS + Joel-confirmed push</td></tr></tbody></table></div>
 <h2>Why this model</h2>
 <p>Standard build configuration and modular application structure fit everyday coding.</p>
 <h2>Execute in order</h2>
@@ -331,23 +314,20 @@ git push origin main</code></pre>
 <h2>Evidence and handoff</h2>
 <p>Save install/build logs, diff, dependency report and screenshot of actual shell. Save actual logs under Docs/Evidence/05/.</p>
 <h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Add health/API unit and integration tests, SPA route smoke, build and lint scripts. Verify exact lockfile versions with npm ci. Update README setup, package scripts, architecture and TEST-PLAN.md. Append TEST-RESULTS, TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
+<p class="small">Add health/API unit and integration tests, SPA route smoke, build and lint scripts. Verify exact lockfile versions with npm ci. Update README setup, package scripts, architecture and TEST-PLAN.md. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
 <h2>Windows CMD — handoff commands</h2>
 <pre><code>git status --short
 git add -A
 git diff --cached --stat
 git diff --cached
 git commit -m &quot;step 05: initialize application and reproducible tooling&quot;
-node scripts/approve-step.mjs --step 05 --commit HEAD
-git add Docs/PROGRESS.json Docs/WORKLOG Docs/Evidence/05/APPROVAL.md
-git commit -m &quot;docs: approve step 05&quot;
 git push origin main</code></pre>
-<p class="small">Joel executes these only after inspecting staged changes and evidence. Approval script is human-only. If a prerequisite, test, commit or push fails, stop and report it; see Git handoff rules.</p>
+<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
 </section>
 <p class="kicker">STEP 06 / BUILD</p>
 <section id="step-06" class="chapter">
 <h1>Onboarding, local profile and interaction polish</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.1 Terra</td><td>Medium</td><td>Step 05 PASS + human approval</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.1 Terra</td><td>Medium</td><td>Step 05 PASS + Joel-confirmed push</td></tr></tbody></table></div>
 <h2>Why this model</h2>
 <p>Visual implementation and inspection are focused, reversible UI work.</p>
 <h2>Execute in order</h2>
@@ -361,23 +341,20 @@ git push origin main</code></pre>
 <h2>Evidence and handoff</h2>
 <p>Save browser screenshots across sizes, actual interaction and persistence tests. Save actual logs under Docs/Evidence/06/.</p>
 <h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Add onboarding, deep-link, name validation, theme persistence, reduced-motion and sound/mute tests; add accessibility assertions. Update README onboarding/profile, DESIGN.md and storage/privacy notes. Append TEST-RESULTS, TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
+<p class="small">Add onboarding, deep-link, name validation, theme persistence, reduced-motion and sound/mute tests; add accessibility assertions. Update README onboarding/profile, DESIGN.md and storage/privacy notes. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
 <h2>Windows CMD — handoff commands</h2>
 <pre><code>git status --short
 git add -A
 git diff --cached --stat
 git diff --cached
 git commit -m &quot;step 06: onboarding local profile and interaction polish&quot;
-node scripts/approve-step.mjs --step 06 --commit HEAD
-git add Docs/PROGRESS.json Docs/WORKLOG Docs/Evidence/06/APPROVAL.md
-git commit -m &quot;docs: approve step 06&quot;
 git push origin main</code></pre>
-<p class="small">Joel executes these only after inspecting staged changes and evidence. Approval script is human-only. If a prerequisite, test, commit or push fails, stop and report it; see Git handoff rules.</p>
+<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
 </section>
 <p class="kicker">STEP 07 / BUILD</p>
 <section id="step-07" class="chapter">
 <h1>Distributed signalling and authorization</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Astra</td><td>High</td><td>Step 06 PASS + human approval</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Astra</td><td>High</td><td>Step 06 PASS + Joel-confirmed push</td></tr></tbody></table></div>
 <h2>Why this model</h2>
 <p>Authentication, distributed state and concurrency mistakes can invalidate the entire product.</p>
 <h2>Execute in order</h2>
@@ -390,23 +367,20 @@ git push origin main</code></pre>
 <h2>Evidence and handoff</h2>
 <p>Save integration test results, redacted protocol traces and security decisions. Do not mark deployed cross-instance test passed unless run. Save actual logs under Docs/Evidence/07/.</p>
 <h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Add unauthorized join, password rejection, expiry, room isolation, rate limit, replay, payload cap and multi-instance integration tests. Update PROTOCOL.md, THREAT-MODEL.md, SECURITY.md and environment configuration. Append TEST-RESULTS, TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
+<p class="small">Add unauthorized join, password rejection, expiry, room isolation, rate limit, replay, payload cap and multi-instance integration tests. Update PROTOCOL.md, THREAT-MODEL.md, SECURITY.md and environment configuration. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
 <h2>Windows CMD — handoff commands</h2>
 <pre><code>git status --short
 git add -A
 git diff --cached --stat
 git diff --cached
 git commit -m &quot;step 07: distributed signalling and authorization&quot;
-node scripts/approve-step.mjs --step 07 --commit HEAD
-git add Docs/PROGRESS.json Docs/WORKLOG Docs/Evidence/07/APPROVAL.md
-git commit -m &quot;docs: approve step 07&quot;
 git push origin main</code></pre>
-<p class="small">Joel executes these only after inspecting staged changes and evidence. Approval script is human-only. If a prerequisite, test, commit or push fails, stop and report it; see Git handoff rules.</p>
+<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
 </section>
 <p class="kicker">STEP 08 / BUILD</p>
 <section id="step-08" class="chapter">
 <h1>WebRTC connectivity and early deployment spike</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Sol</td><td>High</td><td>Step 07 PASS + human approval</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Sol</td><td>High</td><td>Step 07 PASS + Joel-confirmed push</td></tr></tbody></table></div>
 <h2>Why this model</h2>
 <p>Peer negotiation and actual cross-network debugging need iterative engineering, not broad redesign.</p>
 <h2>Execute in order</h2>
@@ -419,23 +393,20 @@ git push origin main</code></pre>
 <h2>Evidence and handoff</h2>
 <p>Save actual browser console/network traces (redacted), preview URL, topology and measured connect times. Save actual logs under Docs/Evidence/08/.</p>
 <h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Add negotiation, ICE failure/restart and reconnect tests; document actual two-network results and relay/direct limitations. Update ARCHITECTURE.md, PROTOCOL.md, deployment preview and compatibility notes. Append TEST-RESULTS, TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
+<p class="small">Add negotiation, ICE failure/restart and reconnect tests; document actual two-network results and relay/direct limitations. Update ARCHITECTURE.md, PROTOCOL.md, deployment preview and compatibility notes. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
 <h2>Windows CMD — handoff commands</h2>
 <pre><code>git status --short
 git add -A
 git diff --cached --stat
 git diff --cached
 git commit -m &quot;step 08: webrtc connectivity and early deployment spike&quot;
-node scripts/approve-step.mjs --step 08 --commit HEAD
-git add Docs/PROGRESS.json Docs/WORKLOG Docs/Evidence/08/APPROVAL.md
-git commit -m &quot;docs: approve step 08&quot;
 git push origin main</code></pre>
-<p class="small">Joel executes these only after inspecting staged changes and evidence. Approval script is human-only. If a prerequisite, test, commit or push fails, stop and report it; see Git handoff rules.</p>
+<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
 </section>
 <p class="kicker">STEP 09 / BUILD</p>
 <section id="step-09" class="chapter">
 <h1>Memory-bounded binary file streaming</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Astra</td><td>High</td><td>Step 08 PASS + human approval</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Astra</td><td>High</td><td>Step 08 PASS + Joel-confirmed push</td></tr></tbody></table></div>
 <h2>Why this model</h2>
 <p>Large-file backpressure, integrity and disk durability are central technical risks.</p>
 <h2>Execute in order</h2>
@@ -448,23 +419,20 @@ git push origin main</code></pre>
 <h2>Evidence and handoff</h2>
 <p>Save hash evidence, memory/queue samples and throughput test logs; mark large 10 GB target pending until Step 16. Save actual logs under Docs/Evidence/09/.</p>
 <h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Add incremental hash vectors, binary frame validation, zero-byte files, queue caps, ACK-after-write and cancel cleanup tests. Update PROTOCOL.md, architecture, file-limit and storage guidance. Append TEST-RESULTS, TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
+<p class="small">Add incremental hash vectors, binary frame validation, zero-byte files, queue caps, ACK-after-write and cancel cleanup tests. Update PROTOCOL.md, architecture, file-limit and storage guidance. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
 <h2>Windows CMD — handoff commands</h2>
 <pre><code>git status --short
 git add -A
 git diff --cached --stat
 git diff --cached
 git commit -m &quot;step 09: memorybounded binary file streaming&quot;
-node scripts/approve-step.mjs --step 09 --commit HEAD
-git add Docs/PROGRESS.json Docs/WORKLOG Docs/Evidence/09/APPROVAL.md
-git commit -m &quot;docs: approve step 09&quot;
 git push origin main</code></pre>
-<p class="small">Joel executes these only after inspecting staged changes and evidence. Approval script is human-only. If a prerequisite, test, commit or push fails, stop and report it; see Git handoff rules.</p>
+<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
 </section>
 <p class="kicker">STEP 10 / BUILD</p>
 <section id="step-10" class="chapter">
 <h1>Sharing links, QR and multiple recipients</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Sol</td><td>High</td><td>Step 09 PASS + human approval</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Sol</td><td>High</td><td>Step 09 PASS + Joel-confirmed push</td></tr></tbody></table></div>
 <h2>Why this model</h2>
 <p>Integration of established primitives and independent recipient state requires disciplined feature work.</p>
 <h2>Execute in order</h2>
@@ -478,23 +446,20 @@ git push origin main</code></pre>
 <h2>Evidence and handoff</h2>
 <p>Save actual QR scan evidence, two-recipient screenshot, negative auth tests and transfer log. Save actual logs under Docs/Evidence/10/.</p>
 <h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Add QR roundtrip, link/expiry/password, sender notification, independent two-peer progress and folder traversal tests. Update README share/join, security and folder/QR limitations. Append TEST-RESULTS, TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
+<p class="small">Add QR roundtrip, link/expiry/password, sender notification, independent two-peer progress and folder traversal tests. Update README share/join, security and folder/QR limitations. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
 <h2>Windows CMD — handoff commands</h2>
 <pre><code>git status --short
 git add -A
 git diff --cached --stat
 git diff --cached
 git commit -m &quot;step 10: sharing links qr and multiple recipients&quot;
-node scripts/approve-step.mjs --step 10 --commit HEAD
-git add Docs/PROGRESS.json Docs/WORKLOG Docs/Evidence/10/APPROVAL.md
-git commit -m &quot;docs: approve step 10&quot;
 git push origin main</code></pre>
-<p class="small">Joel executes these only after inspecting staged changes and evidence. Approval script is human-only. If a prerequisite, test, commit or push fails, stop and report it; see Git handoff rules.</p>
+<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
 </section>
 <p class="kicker">STEP 11 / BUILD</p>
 <section id="step-11" class="chapter">
 <h1>Recovery, bandwidth and privacy diagnostics</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Astra</td><td>High</td><td>Step 10 PASS + human approval</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Astra</td><td>High</td><td>Step 10 PASS + Joel-confirmed push</td></tr></tbody></table></div>
 <h2>Why this model</h2>
 <p>Resume correctness and scheduling across live media/data are hard state-machine problems.</p>
 <h2>Execute in order</h2>
@@ -507,23 +472,20 @@ git push origin main</code></pre>
 <h2>Evidence and handoff</h2>
 <p>Save interruption traces and measured recovery, scheduler tests and diagnostics evidence. Save actual logs under Docs/Evidence/11/.</p>
 <h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Add resume at last durable offset, duplicate ACK, revoked resume, slow-peer fairness and bandwidth prioritization tests. Update PROTOCOL.md, recovery and diagnostics guide; architecture and decisions. Append TEST-RESULTS, TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
+<p class="small">Add resume at last durable offset, duplicate ACK, revoked resume, slow-peer fairness and bandwidth prioritization tests. Update PROTOCOL.md, recovery and diagnostics guide; architecture and decisions. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
 <h2>Windows CMD — handoff commands</h2>
 <pre><code>git status --short
 git add -A
 git diff --cached --stat
 git diff --cached
 git commit -m &quot;step 11: recovery bandwidth and privacy diagnostics&quot;
-node scripts/approve-step.mjs --step 11 --commit HEAD
-git add Docs/PROGRESS.json Docs/WORKLOG Docs/Evidence/11/APPROVAL.md
-git commit -m &quot;docs: approve step 11&quot;
 git push origin main</code></pre>
-<p class="small">Joel executes these only after inspecting staged changes and evidence. Approval script is human-only. If a prerequisite, test, commit or push fails, stop and report it; see Git handoff rules.</p>
+<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
 </section>
 <p class="kicker">STEP 12 / BUILD</p>
 <section id="step-12" class="chapter">
 <h1>Messaging, requests and clipboard</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Sol</td><td>Medium</td><td>Step 11 PASS + human approval</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Sol</td><td>Medium</td><td>Step 11 PASS + Joel-confirmed push</td></tr></tbody></table></div>
 <h2>Why this model</h2>
 <p>Routine bounded data-channel features fit the everyday engineering model.</p>
 <h2>Execute in order</h2>
@@ -536,23 +498,20 @@ git push origin main</code></pre>
 <h2>Evidence and handoff</h2>
 <p>Save two-device chat screenshots, XSS test, request denial and delivery verification logs. Save actual logs under Docs/Evidence/12/.</p>
 <h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Add chat delivery, history limits, malicious text, clipboard denial, group authorization and request consent tests. Update README chat/request/clipboard; protocol and privacy notes. Append TEST-RESULTS, TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
+<p class="small">Add chat delivery, history limits, malicious text, clipboard denial, group authorization and request consent tests. Update README chat/request/clipboard; protocol and privacy notes. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
 <h2>Windows CMD — handoff commands</h2>
 <pre><code>git status --short
 git add -A
 git diff --cached --stat
 git diff --cached
 git commit -m &quot;step 12: messaging requests and clipboard&quot;
-node scripts/approve-step.mjs --step 12 --commit HEAD
-git add Docs/PROGRESS.json Docs/WORKLOG Docs/Evidence/12/APPROVAL.md
-git commit -m &quot;docs: approve step 12&quot;
 git push origin main</code></pre>
-<p class="small">Joel executes these only after inspecting staged changes and evidence. Approval script is human-only. If a prerequisite, test, commit or push fails, stop and report it; see Git handoff rules.</p>
+<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
 </section>
 <p class="kicker">STEP 13 / BUILD</p>
 <section id="step-13" class="chapter">
 <h1>Voice, video and screen sharing</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Sol</td><td>High</td><td>Step 12 PASS + human approval</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Sol</td><td>High</td><td>Step 12 PASS + Joel-confirmed push</td></tr></tbody></table></div>
 <h2>Why this model</h2>
 <p>Media negotiation, device selection and compatibility need hands-on iteration.</p>
 <h2>Execute in order</h2>
@@ -565,23 +524,20 @@ git push origin main</code></pre>
 <h2>Evidence and handoff</h2>
 <p>Save real media screenshots with consent, device test matrix and cleanup logs. Save actual logs under Docs/Evidence/13/.</p>
 <h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Add permission denial, track cleanup, mute, screen-ended and simultaneous call/file tests; distinguish mock media from real devices. Update README calls/screen; browser matrix, protocol and media cleanup. Append TEST-RESULTS, TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
+<p class="small">Add permission denial, track cleanup, mute, screen-ended and simultaneous call/file tests; distinguish mock media from real devices. Update README calls/screen; browser matrix, protocol and media cleanup. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
 <h2>Windows CMD — handoff commands</h2>
 <pre><code>git status --short
 git add -A
 git diff --cached --stat
 git diff --cached
 git commit -m &quot;step 13: voice video and screen sharing&quot;
-node scripts/approve-step.mjs --step 13 --commit HEAD
-git add Docs/PROGRESS.json Docs/WORKLOG Docs/Evidence/13/APPROVAL.md
-git commit -m &quot;docs: approve step 13&quot;
 git push origin main</code></pre>
-<p class="small">Joel executes these only after inspecting staged changes and evidence. Approval script is human-only. If a prerequisite, test, commit or push fails, stop and report it; see Git handoff rules.</p>
+<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
 </section>
 <p class="kicker">STEP 14 / BUILD</p>
 <section id="step-14" class="chapter">
 <h1>Location, responsive polish and resource cleanup</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.1 Terra</td><td>Medium</td><td>Step 13 PASS + human approval</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.1 Terra</td><td>Medium</td><td>Step 13 PASS + Joel-confirmed push</td></tr></tbody></table></div>
 <h2>Why this model</h2>
 <p>Focused visual refinement and browser interaction checks leverage Terra without overusing high effort.</p>
 <h2>Execute in order</h2>
@@ -595,23 +551,20 @@ git push origin main</code></pre>
 <h2>Evidence and handoff</h2>
 <p>Save actual screenshots, accessibility check and lifecycle cleanup test output. Save actual logs under Docs/Evidence/14/.</p>
 <h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Add geolocation consent/expiry, cleanup, mobile layouts and accessibility tests; test unsupported browser fallback. Update README location, DESIGN.md, privacy and compatibility notes. Append TEST-RESULTS, TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
+<p class="small">Add geolocation consent/expiry, cleanup, mobile layouts and accessibility tests; test unsupported browser fallback. Update README location, DESIGN.md, privacy and compatibility notes. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
 <h2>Windows CMD — handoff commands</h2>
 <pre><code>git status --short
 git add -A
 git diff --cached --stat
 git diff --cached
 git commit -m &quot;step 14: location responsive polish and resource cleanup&quot;
-node scripts/approve-step.mjs --step 14 --commit HEAD
-git add Docs/PROGRESS.json Docs/WORKLOG Docs/Evidence/14/APPROVAL.md
-git commit -m &quot;docs: approve step 14&quot;
 git push origin main</code></pre>
-<p class="small">Joel executes these only after inspecting staged changes and evidence. Approval script is human-only. If a prerequisite, test, commit or push fails, stop and report it; see Git handoff rules.</p>
+<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
 </section>
 <p class="kicker">STEP 15 / TEST</p>
 <section id="step-15" class="chapter">
 <h1>Functional, failure and cross-network QA</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Sol</td><td>High</td><td>Step 14 PASS + human approval</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Sol</td><td>High</td><td>Step 14 PASS + Joel-confirmed push</td></tr></tbody></table></div>
 <h2>Why this model</h2>
 <p>Broad integration tests and reproducible debugging need sustained normal engineering effort.</p>
 <h2>Execute in order</h2>
@@ -631,23 +584,20 @@ npm run test:e2e</code></pre>
 <h2>Evidence and handoff</h2>
 <p>Save test reports, browser matrix, real vs simulated evidence, failing cases and retest logs. Save actual logs under Docs/Evidence/15/.</p>
 <h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Run complete regression and real cross-network matrix; add reproductions for failures and reopen owner steps for fixes. Update TEST-PLAN.md, TEST-RESULTS.md, browser/network matrix and defect register. Append TEST-RESULTS, TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
+<p class="small">Run complete regression and real cross-network matrix; add reproductions for failures and reopen owner steps for fixes. Update TEST-PLAN.md, browser/network matrix and defect register. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
 <h2>Windows CMD — handoff commands</h2>
 <pre><code>git status --short
 git add -A
 git diff --cached --stat
 git diff --cached
 git commit -m &quot;step 15: functional failure and crossnetwork qa&quot;
-node scripts/approve-step.mjs --step 15 --commit HEAD
-git add Docs/PROGRESS.json Docs/WORKLOG Docs/Evidence/15/APPROVAL.md
-git commit -m &quot;docs: approve step 15&quot;
 git push origin main</code></pre>
-<p class="small">Joel executes these only after inspecting staged changes and evidence. Approval script is human-only. If a prerequisite, test, commit or push fails, stop and report it; see Git handoff rules.</p>
+<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
 </section>
 <p class="kicker">STEP 16 / TEST</p>
 <section id="step-16" class="chapter">
 <h1>Benchmark memory, speed and visual quality</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.1 Terra</td><td>Medium</td><td>Step 15 PASS + human approval</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.1 Terra</td><td>Medium</td><td>Step 15 PASS + Joel-confirmed push</td></tr></tbody></table></div>
 <h2>Why this model</h2>
 <p>Browser inspection, traces and visual validation are suited to Terra; numerical results come from tools, not estimates.</p>
 <h2>Execute in order</h2>
@@ -661,23 +611,20 @@ git push origin main</code></pre>
 <h2>Evidence and handoff</h2>
 <p>Save traces, benchmark CSV, actual screenshots and performance report. If a defect requires architecture change, reopen owner step; Terra does not rewrite it. Save actual logs under Docs/Evidence/16/.</p>
 <h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Add repeatable benchmarks with raw measurements and 20-cycle resource checks; record hardware, browser and misses. Update Performance report, TEST-RESULTS.md, supported limits and raw benchmark CSV. Append TEST-RESULTS, TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
+<p class="small">Add repeatable benchmarks with raw measurements and 20-cycle resource checks; record hardware, browser and misses. Update Performance report, supported limits and raw benchmark CSV. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
 <h2>Windows CMD — handoff commands</h2>
 <pre><code>git status --short
 git add -A
 git diff --cached --stat
 git diff --cached
 git commit -m &quot;step 16: benchmark memory speed and visual quality&quot;
-node scripts/approve-step.mjs --step 16 --commit HEAD
-git add Docs/PROGRESS.json Docs/WORKLOG Docs/Evidence/16/APPROVAL.md
-git commit -m &quot;docs: approve step 16&quot;
 git push origin main</code></pre>
-<p class="small">Joel executes these only after inspecting staged changes and evidence. Approval script is human-only. If a prerequisite, test, commit or push fails, stop and report it; see Git handoff rules.</p>
+<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
 </section>
 <p class="kicker">STEP 17 / REVIEW</p>
 <section id="step-17" class="chapter">
 <h1>Independent security and engineering review</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Astra</td><td>Extra High</td><td>Step 16 PASS + human approval</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Astra</td><td>Extra High</td><td>Step 16 PASS + Joel-confirmed push</td></tr></tbody></table></div>
 <h2>Why this model</h2>
 <p>Highest-risk independent review justifies deepest effort; review is separate from feature implementation.</p>
 <h2>Execute in order</h2>
@@ -691,23 +638,20 @@ git push origin main</code></pre>
 <h2>Evidence and handoff</h2>
 <p>Save reviewer transcript, finding IDs, actual remediation commits, audit output and second-pass approval. Save actual logs under Docs/Evidence/17/.</p>
 <h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Add or specify regression tests for each finding; do not rewrite feature code. Reopen owner step for fixes. Update Security review report, threat model, findings and remediation links. Append TEST-RESULTS, TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
+<p class="small">Add or specify regression tests for each finding; do not rewrite feature code. Reopen owner step for fixes. Update Security review report, threat model, findings and remediation links. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
 <h2>Windows CMD — handoff commands</h2>
 <pre><code>git status --short
 git add -A
 git diff --cached --stat
 git diff --cached
 git commit -m &quot;step 17: independent security and engineering review&quot;
-node scripts/approve-step.mjs --step 17 --commit HEAD
-git add Docs/PROGRESS.json Docs/WORKLOG Docs/Evidence/17/APPROVAL.md
-git commit -m &quot;docs: approve step 17&quot;
 git push origin main</code></pre>
-<p class="small">Joel executes these only after inspecting staged changes and evidence. Approval script is human-only. If a prerequisite, test, commit or push fails, stop and report it; see Git handoff rules.</p>
+<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
 </section>
 <p class="kicker">STEP 18 / DOCUMENT</p>
 <section id="step-18" class="chapter">
 <h1>Write public documentation and evidence pack</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Sol</td><td>Medium</td><td>Step 17 PASS + human approval</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Sol</td><td>Medium</td><td>Step 17 PASS + Joel-confirmed push</td></tr></tbody></table></div>
 <h2>Why this model</h2>
 <p>Structured technical documentation and traceability synthesis are well suited to Sol.</p>
 <h2>Execute in order</h2>
@@ -721,30 +665,27 @@ git push origin main</code></pre>
 <h2>Evidence and handoff</h2>
 <p>Save documentation diff, evidence index and clean-clone validation report. Save actual logs under Docs/Evidence/18/.</p>
 <h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Validate README commands from clean clone; check docs links and feature/test traceability; verify evidence redaction. Update README, SECURITY.md, user/deployment guides and EVIDENCE-PACK.md. Append TEST-RESULTS, TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
+<p class="small">Validate README commands from clean clone; check docs links and feature/test traceability; verify evidence redaction. Update README, SECURITY.md, user/deployment guides and EVIDENCE-PACK.md. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
 <h2>Windows CMD — handoff commands</h2>
 <pre><code>git status --short
 git add -A
 git diff --cached --stat
 git diff --cached
 git commit -m &quot;step 18: write public documentation and evidence pack&quot;
-node scripts/approve-step.mjs --step 18 --commit HEAD
-git add Docs/PROGRESS.json Docs/WORKLOG Docs/Evidence/18/APPROVAL.md
-git commit -m &quot;docs: approve step 18&quot;
 git push origin main</code></pre>
-<p class="small">Joel executes these only after inspecting staged changes and evidence. Approval script is human-only. If a prerequisite, test, commit or push fails, stop and report it; see Git handoff rules.</p>
+<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
 </section>
 <p class="kicker">STEP 19 / SHIP</p>
 <section id="step-19" class="chapter">
 <h1>Deploy public Vercel release</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Sol</td><td>Medium</td><td>Step 18 PASS + human approval</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Sol</td><td>Medium</td><td>Step 18 PASS + Joel-confirmed push</td></tr></tbody></table></div>
 <h2>Why this model</h2>
 <p>Deployment and smoke testing are bounded operational tasks; human authorizes external actions.</p>
 <h2>Execute in order</h2>
 <p class="bullet">Joel creates/authorizes public GitHub repo and Vercel project; confirm noncommercial Hobby eligibility, Fluid Compute and Node runtime. Configure Redis and optional TURN with server-only env. Never put keys in repo or VITE_ vars.</p>
 <p class="bullet">Deploy preview and production via Git integration or official CLI; inspect generated routes and WSS upgrade. Set limits, expiry, health and budget alerts. Verify direct-only mode and relay disabled state.</p>
 <p class="bullet">Run production smoke tests from clean browser and separate network: join link, QR, password, file hash, chat, call/screen, expiry and revoke. Monitor costs and logs without content. If live demo fails, provide runnable release too and document limitation; do not substitute fake URL.</p>
-<p class="bullet">Record release commit, deployment URL, rollback steps and tag after human approval. Update README and evidence with actual URL.</p>
+<p class="bullet">Record release commit, deployment URL, rollback steps and tag after Joel approves and pushes. Update README and evidence with actual URL.</p>
 <h2>Commands / implementation reference</h2>
 <pre><code>npm ci &amp;&amp; npm run verify
 npx vercel --prod</code></pre>
@@ -754,23 +695,20 @@ npx vercel --prod</code></pre>
 <h2>Evidence and handoff</h2>
 <p>Save public URL, deployment logs, redacted screenshots and release smoke report. Save actual logs under Docs/Evidence/19/.</p>
 <h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Run production smoke tests and log actual deployed commit and URL. Document rollback and cost constraints. Update README actual URL, deployment/rollback guide and smoke report. Append TEST-RESULTS, TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
+<p class="small">Run production smoke tests and log actual deployed commit and URL. Document rollback and cost constraints. Update README actual URL, deployment/rollback guide and smoke report. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
 <h2>Windows CMD — handoff commands</h2>
 <pre><code>git status --short
 git add -A
 git diff --cached --stat
 git diff --cached
 git commit -m &quot;step 19: deploy public vercel release&quot;
-node scripts/approve-step.mjs --step 19 --commit HEAD
-git add Docs/PROGRESS.json Docs/WORKLOG Docs/Evidence/19/APPROVAL.md
-git commit -m &quot;docs: approve step 19&quot;
 git push origin main</code></pre>
-<p class="small">Joel executes these only after inspecting staged changes and evidence. Approval script is human-only. If a prerequisite, test, commit or push fails, stop and report it; see Git handoff rules.</p>
+<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
 </section>
 <p class="kicker">STEP 20 / AUTOMATE</p>
 <section id="step-20" class="chapter">
 <h1>Codex skill, CI and repeatable verification</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6 Luna</td><td>Low</td><td>Step 19 PASS + human approval</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6 Luna</td><td>Low</td><td>Step 19 PASS + Joel-confirmed push</td></tr></tbody></table></div>
 <h2>Why this model</h2>
 <p>Small deterministic automation from established scripts is ideal for a bounded efficient model.</p>
 <h2>Execute in order</h2>
@@ -779,31 +717,28 @@ git push origin main</code></pre>
 <p class="bullet">Add deterministic release/evidence script that gathers actual test files, hashes/commit ID and timestamps, checks ledger dependencies and flags missing evidence. Optional scheduled CI health check only if within free limits and approved; no ongoing paid model API.</p>
 <p class="bullet">Run GitHub Actions on actual PR/push, inspect result, rerun verification using skill. If workflow requires novel complex logic, stop and request plan amendment rather than silently use stronger model.</p>
 <h2>Acceptance gate</h2>
-<p class="bullet">Real CI green or honest blocker; skill invoked and verified; negative gate test blocks skipped steps; no fake test output or automatic human approval.</p>
+<p class="bullet">Real CI green or honest blocker; skill invoked and verified; negative gate test blocks skipped steps; no fabricated test output; Joel owns the push.</p>
 <h2>Evidence and handoff</h2>
 <p>Save workflow run URL, actual skill invocation and automation output; include failed run if relevant. Save actual logs under Docs/Evidence/20/.</p>
 <h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Test workflow/skill/gate scripts; push a candidate to run real CI, then capture run URL and status in evidence. Update README verification/CI, skill instructions and evidence pack. Append TEST-RESULTS, TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
+<p class="small">Test workflow/skill/gate scripts; push a candidate to run real CI, then capture run URL and status in evidence. Update README verification/CI, skill instructions and evidence pack. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
 <h2>Windows CMD — handoff commands</h2>
 <pre><code>git status --short
 git add -A
 git diff --cached --stat
 git diff --cached
 git commit -m &quot;step 20: codex skill ci and repeatable verification&quot;
-node scripts/approve-step.mjs --step 20 --commit HEAD
-git add Docs/PROGRESS.json Docs/WORKLOG Docs/Evidence/20/APPROVAL.md
-git commit -m &quot;docs: approve step 20&quot;
 git push origin main</code></pre>
-<p class="small">Joel executes these only after inspecting staged changes and evidence. Approval script is human-only. If a prerequisite, test, commit or push fails, stop and report it; see Git handoff rules.</p>
+<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
 </section>
 <p class="kicker">STEP 21 / AUTOMATE</p>
 <section id="step-21" class="chapter">
 <h1>Finalize evidence and submission handoff</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6 Luna</td><td>Low</td><td>Step 20 PASS + human approval</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6 Luna</td><td>Low</td><td>Step 20 PASS + Joel-confirmed push</td></tr></tbody></table></div>
 <h2>Why this model</h2>
 <p>Mechanical evidence indexing and checklist verification need the smallest fit model.</p>
 <h2>Execute in order</h2>
-<p class="bullet">Verify all Steps 01-20 PASS with human approvals and evidence. Check source code, tests, AGENTS.md, commit history, license, README, public URL and public evidence pack in logged-out browser.</p>
+<p class="bullet">Verify all Steps 01-20 PASS with Joel-confirmed pushed commits and required evidence. Check source code, tests, AGENTS.md, commit history, license, README, public URL and public evidence pack in logged-out browser.</p>
 <p class="bullet">Update evidence pack with actual Ship/Automate proof, final model/effort ledger, honest gaps and known limits, final commit links. Freeze feature work; build final reproducible archive/tag if desired.</p>
 <p class="bullet">Prepare submission fields: email, name, Codex account email, workshop date, project title, GitHub link, evidence pack link, live URL. Joel supplies private fields directly on official form; do not persist them in repo.</p>
 <p class="bullet">Give Joel final checklist and exact official form URL. Joel personally verifies and submits before cutoff; capture confirmation privately. Never claim submission occurred without confirmation.</p>
@@ -813,18 +748,15 @@ git push origin main</code></pre>
 <h2>Evidence and handoff</h2>
 <p>Save final artifact manifest and submission-ready report. Do not auto-submit or invent scorecard. Save actual logs under Docs/Evidence/21/.</p>
 <h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Run final repository/evidence completeness checks and release smoke verification. No fake submission confirmation. Update Final EVIDENCE-PACK.md, release manifest, submission checklist and known limits. Append TEST-RESULTS, TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
+<p class="small">Run final repository/evidence completeness checks and release smoke verification. No fake submission confirmation. Update Final EVIDENCE-PACK.md, release manifest, submission checklist and known limits. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
 <h2>Windows CMD — handoff commands</h2>
 <pre><code>git status --short
 git add -A
 git diff --cached --stat
 git diff --cached
 git commit -m &quot;step 21: finalize evidence and submission handoff&quot;
-node scripts/approve-step.mjs --step 21 --commit HEAD
-git add Docs/PROGRESS.json Docs/WORKLOG Docs/Evidence/21/APPROVAL.md
-git commit -m &quot;docs: approve step 21&quot;
 git push origin main</code></pre>
-<p class="small">Joel executes these only after inspecting staged changes and evidence. Approval script is human-only. If a prerequisite, test, commit or push fails, stop and report it; see Git handoff rules.</p>
+<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
 </section>
 <p class="kicker">IMPLEMENTATION APPENDIX</p>
 <section id="ledger-and-evidence-schema" class="chapter">
@@ -836,17 +768,16 @@ git push origin main</code></pre>
   &quot;actualModel&quot;:null,&quot;actualEffort&quot;:null,&quot;runId&quot;:null,
   &quot;startedAt&quot;:null,&quot;endedAt&quot;:null,&quot;worklogs&quot;:[],
   &quot;tests&quot;:[],&quot;docsUpdated&quot;:[],&quot;evidence&quot;:[],
-  &quot;artifactCommit&quot;:null,&quot;approvedByHuman&quot;:false,
-  &quot;approvalDate&quot;:null,&quot;approvalEvidence&quot;:null,&quot;blockers&quot;:[]}
+  &quot;artifactCommit&quot;:null,&quot;blockers&quot;:[]}
 ]}</code></pre>
-<p>Repeat entries for steps 02–21. Allowed statuses: PENDING, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, PASS, REOPENED. PASS only through Joel’s approval. Store actual paths and exit codes; do not store secrets.</p>
-<p>The artifact commit refers to reviewed step content, not the later ledger approval commit; avoid a self-referential commit hash. Human approval can be a separate small commit. A gate script cannot cryptographically establish model identity or human presence: it checks declared values, actual evidence paths, git commit existence and approval record. Do not store secrets in ledger.</p>
+<p>Repeat entries for steps 02–21. Allowed statuses: PENDING, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, PASS, REOPENED. Mark PASS after Joel confirms the reviewed step commit has been pushed. Store actual paths and exit codes; do not store secrets.</p>
+<p>The artifactCommit field records the reviewed commit. A push by Joel confirms the handoff; on the next run, verify that commit exists on the configured remote before marking the step PASS. Do not store secrets in the ledger.</p>
 <h2>Evidence file template (every step)</h2>
-<p>Docs/Evidence/NN/REPORT.md Step / lifecycle / date / assigned model / actual model / effort Why this model and capability / prompt summary / actual tool use Changed files / test commands / actual exit codes / observed results Evidence links / failed attempts / fixes / risks / remaining gaps Commit hash / human approval (separate) / next exact step</p>
-<p>Optional: model-selection.png, test.log, redacted screenshots, benchmark.csv, review.md, CI URL, deployment URL.</p>
+<p>Docs/Evidence/NN/REPORT.md Step / lifecycle / date / assigned model / actual model / effort Why this model and capability / prompt summary / actual tool use Changed files / test commands and concise outcomes / fixes / risks / remaining gaps Commit hash / Joel push confirmation / next exact step</p>
+<p>Optional local-only artifacts: model-selection.png, generated test output, screenshots, benchmark.csv, review.md. Commit only what the step needs and Joel has reviewed.</p>
 <h2>Minimum AGENTS.md rules</h2>
-<p>Read Docs/STEP-PLAN.md and PROGRESS.json; run gate before any edit. Work one authorized step only. No silent model substitution, delegating to other models, unapproved dependencies, secret exposure, invented tests or automatic approval. Record actual evidence and stop. For missing prerequisites, report the first pending step and its model/effort. Human approval required before next step. Reopen defects and invalidate dependent gates. Use no runtime AI API.</p>
-<p>AGENTS.md must additionally require timestamped work logs, continuous tests and documentation updates and human-only Git handoff. Add tests to the gate script for missing logs/docs/test evidence and remote push validation.</p>
+<p>Read Docs/STEP-PLAN.md and PROGRESS.json; run gate before any edit. Work one authorized step only. No silent model substitution, delegating to other models, unapproved dependencies, secret exposure, invented tests or automatic approval. Record actual evidence and stop. For missing prerequisites, report the first pending step and its model/effort. Joel's prior step commit must be pushed before the next step. Reopen defects and invalidate dependent gates. Use no runtime AI API.</p>
+<p>AGENTS.md must additionally require timestamped work logs, continuous tests and documentation updates and human-owned Git handoff. Add tests to the gate script for missing logs/docs/test evidence and remote push validation.</p>
 </section>
 <p class="kicker">IMPLEMENTATION APPENDIX</p>
 <section id="operational-limits-and-acceptance-matrix" class="chapter">
