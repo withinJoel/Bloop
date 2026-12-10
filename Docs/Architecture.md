@@ -2,6 +2,16 @@
 
 Step 03 design, 10 December 2026. No deployment, provider account or runtime test is implied. [Requirements](Requirements.md) define the user journeys. [Protocol](Protocol.md) defines the wire rules and proposed limits.
 
+## Step 07 implementation
+
+The local launchers bind to loopback and explicitly construct a development runtime. The local adapter sweeps expired records and has a 2,048-record cap. Redis mode never switches to memory on failure. Hosted functions require the Vercel environment, Redis and an exact HTTPS origin. Only the hosted entry trusts the platform's [ingress headers](https://vercel.com/docs/headers/request-headers). Each API file maps to its corresponding route. `api/signal.js` exports a Node [HTTP server with upgrade support](https://vercel.com/changelog/websocket-support-is-now-in-public-beta). The Vite proxy preserves Host and Origin. Production pages use a same-origin CSP. Vite alone allows inline styles for development CSS injection.
+
+The design below describes logical records. Step 07 packs a bounded room, peer leases, single-use ticket digests, operation IDs and mailboxes into one versioned Redis hash per room. Rate counters have separate expiring keys. A Redis TIME snapshot supplies the clock. The mutation script checks the observed version and earliest live deadline, writes the next state or confirms an unchanged version, and sets the remaining owner TTL. A concurrent change causes a fresh authorization check. No state or event is returned before a successful commit. Internal deadlines are checked on access and pruned during transactions. A room stop deletes the hash. Use one primary, without replica reads or eviction of live authority.
+
+This trades extra bandwidth for a single authorization boundary and the same transition code locally. Each poll needs two EVAL calls before contention, plus applicable abuse counters on requests. The estimates below count polls, not the full command or bandwidth bill. Validate maximum record sizes, EVAL/TIME, latency, contention and provider accounting on an approved test database before hosting. A failed write can have an unknown outcome. Reconcile with renewal before retrying, especially after invite rotation. If the new secret was lost, rotate again with a fresh operation ID.
+
+Optional TURN uses a separately operated coturn REST shared secret with TLS. The issuing server signs a username containing expiry, room and peer IDs for at most five minutes or the remaining hard lifetime. New issuance requires an active grant. Configure a hard zero-overage limit at the relay and protect its management interface. A signed username supports attribution, not enforcement of destinations. No managed relay or paid provider has been activated.
+
 ## Step 05 application baseline
 
 `npm run dev` runs Vite at `127.0.0.1:5173` and proxies `/api` requests to Express on a loopback port assigned by the OS. `npm start` serves the built `dist/` and the Express app on loopback port 3000 by default. Vercel is configured to build from the repository root, serve `dist/` as static output, and map `/api/health` to `api/health.js`. The function exports the Express handler without opening a listener. Both use the same health implementation.

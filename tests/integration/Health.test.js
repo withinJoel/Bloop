@@ -1,6 +1,9 @@
 import test from "node:test";
 import request from "supertest";
-import app from "../../api/health.js";
+import { createApp } from "../../server/App.js";
+import { localRuntime } from "../../server/Runtime.js";
+
+const app = createApp(localRuntime(3000, { BLOOP_STORE: "local" }));
 
 test("GET /api/health returns uncached JSON", async () => {
   await request(app)

@@ -2,7 +2,9 @@ import express from "express";
 import { once } from "node:events";
 import { access } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import app from "./App.js";
+import { createApp } from "./App.js";
+import { localRuntime } from "./Runtime.js";
+import { attachSignaling } from "./Signaling.js";
 
 const HOST = "127.0.0.1";
 const port = Number(process.env.PORT ?? 3000);
@@ -24,13 +26,14 @@ try {
 
   const localApp = express();
   localApp.disable("x-powered-by");
-  localApp.use(app);
+  const config = localRuntime(port);
+  localApp.use(createApp(config));
   localApp.use(express.static(fileURLToPath(buildDirectory)));
   localApp.get("/join", (_request, response) => {
     response.sendFile(fileURLToPath(new URL("index.html", buildDirectory)));
   });
 
-  const server = localApp.listen(port, HOST);
+  const server = attachSignaling(localApp.listen(port, HOST), config);
   await once(server, "listening");
   console.log(`Bloop is available at http://${HOST}:${port}`);
 } catch (error) {

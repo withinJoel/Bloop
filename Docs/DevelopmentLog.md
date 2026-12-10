@@ -15,3 +15,8 @@
 
 - Actual model/effort: unavailable to verify from runtime; user selected GPT-6.1 Terra / Medium. Added onboarding, a locally seeded avatar, local preferences, responsive profile and home, and in-memory invite handling. Added browser coverage and local/deployment routing for `/join`.
 - Verification: tests and manual checks pending user results; no hosted routing result claimed.
+
+## 2026-12-10 — Step 07
+
+- GPT-6.2 Astra / High was selected by the user. Runtime model and effort were not independently exposed. Confirmed Steps 01–06 in the repository. Added session admission, scoped credentials, approval, revocation, authenticated signalling, Redis and local storage, optional budget-gated TURN, tests and setup guidance.
+- Installed pinned dependencies and formatted the changes using Node 26. Node 24 verification, manual checks, live sockets and hosted Redis results await user reports. No deployment or relay use.

@@ -13,6 +13,13 @@ test("first visit validates a name and saves a local profile", async ({
   await expect(
     page.getByRole("heading", { name: "A little closer, in a bloop." }),
   ).toBeVisible();
+  await expect
+    .poll(() =>
+      page
+        .getByAltText("Jane, your Bloop companion")
+        .evaluate((image) => image.naturalWidth),
+    )
+    .toBeGreaterThan(0);
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("alert")).toContainText("Enter a name");
   await page.getByLabel("Display name").fill("  Alex  ");
@@ -42,7 +49,8 @@ test("returning visitors keep their name and avatar", async ({ page }) => {
 test("first-time invite keeps its destination in memory and removes the fragment", async ({
   page,
 }) => {
-  await page.goto("/join#example-invite");
+  const fragment = "A".repeat(22) + "." + "B".repeat(42) + "A";
+  await page.goto("/join#" + fragment);
   await expect(
     page.getByRole("heading", { name: "First, what’s your name?" }),
   ).toBeVisible();
@@ -60,7 +68,19 @@ test("first-time invite keeps its destination in memory and removes the fragment
   expect(new URL(page.url()).pathname).toBe("/join");
   expect(
     await page.evaluate(() => localStorage.getItem("bloop.profile")),
-  ).not.toContain("example-invite");
+  ).not.toContain(fragment.split(".")[1]);
+});
+
+test("an invalid fragment is scrubbed and cannot become a destination", async ({
+  page,
+}) => {
+  await page.goto("/join#invalid");
+  await page.getByLabel("Display name").fill("Visitor");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(
+    page.getByText("This invitation is missing or invalid.", { exact: false }),
+  ).toBeVisible();
+  expect(new URL(page.url()).hash).toBe("");
 });
 
 test("profile editing can be cancelled or saved as literal text", async ({

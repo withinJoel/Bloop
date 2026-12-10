@@ -4,7 +4,7 @@ Bloop is planned as a browser-based way to share files, screens, cameras, audio,
 
 ## Status
 
-Step 05 adds a static welcome screen and the `GET /api/health` endpoint. The earlier requirements, architecture and experience design are in `Docs/`. Sharing is currently unavailable. Step 05 smoke tests and the reviews for Steps 02–04 await user results.
+Step 07 adds scoped session credentials, optional passwords, approval, revocation and authenticated signalling. The browser supports onboarding and local preferences. The sharing buttons remain disabled while browser WebRTC and transfer work is pending. Tests and hosted checks await user reports.
 
 ## Run locally
 
@@ -25,7 +25,7 @@ Open [the development shell](http://127.0.0.1:5173/). Vite proxies same-origin A
 - `CHANGELOG.md` — User-facing change history.
 - `SECURITY.md` — Security reporting guidance and current status.
 - `web/` — Vite welcome screen and local art.
-- `server/`, `api/` — Express app, local launcher and Vercel health function entry.
+- `server/`, `api/` — Express endpoints, signalling, local launchers and Redis-backed Vercel functions. See [the Step 07 checks](Docs/TestGuide.md#step-07-sessions-and-authorization) before configuring managed services.
 - `tests/` — HTTP integration and browser smoke tests.
 - `Docs/Requirements.md` — Product requirements and constraints.
 - `Docs/Architecture.md` — Planned system architecture.

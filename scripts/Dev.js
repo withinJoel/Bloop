@@ -1,8 +1,14 @@
 import { once } from "node:events";
 import { createServer } from "vite";
-import app from "../server/App.js";
+import { createApp } from "../server/App.js";
+import { localRuntime } from "../server/Runtime.js";
+import { attachSignaling } from "../server/Signaling.js";
 
-const apiServer = app.listen(0, "127.0.0.1");
+const config = localRuntime(5173);
+const apiServer = attachSignaling(
+  createApp(config).listen(0, "127.0.0.1"),
+  config,
+);
 let vite;
 
 try {
@@ -11,7 +17,7 @@ try {
   vite = await createServer({
     server: {
       proxy: {
-        "^/api(?:/|\\?|$)": `http://127.0.0.1:${port}`,
+        "^/api(?:/|\\?|$)": { target: `http://127.0.0.1:${port}`, ws: true },
       },
     },
   });

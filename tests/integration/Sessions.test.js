@@ -1,0 +1,192 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import request from "supertest";
+import { createApp } from "../../server/App.js";
+import { id, secret } from "../../server/Auth.js";
+import { LocalStore } from "../../server/SessionStore.js";
+import { runtime, hostedRuntime, localRuntime } from "../../server/Runtime.js";
+
+const origin = "http://127.0.0.1:3000";
+const options = { name: "Host", expiry: "5m", requireApproval: false };
+const admission = ({ roomId, inviteToken }, extra = {}) => ({
+  roomId,
+  inviteToken,
+  name: "Guest",
+  ...extra,
+});
+function setup(env = {}) {
+  let now = Date.now();
+  const store = new LocalStore(() => now);
+  const apps = [0, 1].map(() => createApp(runtime(origin, store, env)));
+  let index = 0;
+  function post(path, data, token) {
+    const req = request(apps[index++ % 2])
+      .post("/api/" + path)
+      .set("Host", "127.0.0.1:3000")
+      .set("Origin", origin);
+    if (token) req.auth(token, { type: "bearer" });
+    return req.send(data);
+  }
+  const create = async (extra = {}) =>
+    (await post("create", { ...options, ...extra }).expect(201)).body;
+  const join = async (room) =>
+    (await post("join", admission(room)).expect(200)).body;
+  return { post, create, join, store, advance: (ms) => (now += ms) };
+}
+test("only the configured origin, JSON schema and bounded bodies are accepted", async () => {
+  const { post } = setup();
+  await post("create", options).unset("Origin").expect(403);
+  await post("create", options).set("Origin", "null").expect(403);
+  await post("create", options).set("Host", "attacker.invalid").expect(403);
+  await post("create", { ...options, name: "\tbad" }).expect(400);
+  await post("create", { ...options, password: "💜".repeat(65) }).expect(400);
+  await post("create", { ...options, manifest: [] }).expect(400);
+  await post("create", { ...options, name: "x".repeat(8200) }).expect(413);
+  const response = await post("create", options)
+    .expect("Cache-Control", "no-store")
+    .expect("Referrer-Policy", "no-referrer")
+    .expect("Content-Security-Policy", /frame-ancestors 'none'/)
+    .expect(201);
+  assert.equal(response.headers["access-control-allow-origin"], undefined);
+  await post("create", options)
+    .set("X-Forwarded-For", "192.0.2.1")
+    .expect("Retry-After", /\d+/)
+    .expect(429);
+});
+test("fragment, secrets, throttled self-declared notices and password protection", async () => {
+  const { create, post, store } = setup();
+  const password = "do not store me";
+  const room = await create({ password });
+  assert.equal(
+    room.inviteUrl,
+    origin + "/join#" + room.roomId + "." + room.inviteToken,
+  );
+  await post("join", admission(room, { inviteToken: secret() })).expect(403);
+  for (let i = 0; i < 2; i++)
+    await post("join", admission(room, { password: "incorrect" })).expect(403, {
+      error: "Request denied",
+    });
+  const { body } = await post("renew", {}, room.ownerToken).expect(200);
+  assert.equal(body.notices.length, 1);
+  assert.equal(body.notices[0].selfDeclaredName, "Guest");
+  assert.deepEqual(body.peers, []);
+  const peer = (await post("join", admission(room, { password })).expect(200))
+    .body;
+  const recorded = JSON.stringify([...store.records]);
+  for (const value of [
+    password,
+    "incorrect",
+    room.inviteToken,
+    room.ownerToken,
+    room.peerToken,
+    peer.peerToken,
+  ])
+    assert.ok(!recorded.includes(value));
+  for (let i = 0; i < 3; i++) await post("join", admission(room)).expect(403);
+  await post("join", admission(room, { password })).expect(429);
+});
+test("pending has no grants, owner decisions are scoped and cannot be replayed", async () => {
+  const { post, create, join } = setup();
+  const room = await create({ requireApproval: true });
+  const peer = await join(room);
+  assert.equal(peer.status, "pending");
+  const pending = await post("renew", {}, peer.peerToken).expect(200);
+  assert.deepEqual(Object.keys(pending.body).sort(), ["status", "until"]);
+  await post("renew", { ticket: true }, peer.peerToken).expect(403);
+  await post("renew", { ticket: true }, room.ownerToken).expect(403);
+  await post("renew", { roomId: room.roomId }, room.peerToken).expect(400);
+  const approve = {
+    operationId: id(),
+    decision: "approve",
+    peerId: peer.peerId,
+    scopes: ["sendFiles"],
+  };
+  await post("decision", approve, room.peerToken).expect(403);
+  await post("decision", approve, peer.peerToken).expect(403);
+  await post("decision", approve, room.ownerToken).expect(200);
+  await post("decision", approve, room.ownerToken).expect(409);
+  const active = await post("renew", { ticket: true }, peer.peerToken).expect(
+    200,
+  );
+  assert.equal(active.body.grants[0].peerId, room.peerId);
+  await post("renew", { turn: true }, peer.peerToken).expect(403);
+  const block = { operationId: id(), target: "peer", peerId: peer.peerId };
+  await post("revoke", block, room.ownerToken).expect(200);
+  await post("renew", {}, peer.peerToken).expect(403);
+  await post("join", admission(room)).expect(403);
+  await post(
+    "revoke",
+    { operationId: id(), target: "room" },
+    room.ownerToken,
+  ).expect(200);
+  await post("renew", {}, room.peerToken).expect(403);
+});
+test("ten simultaneous pending slots across two apps, pruning and hard expiry", async () => {
+  const { create, post, advance } = setup();
+  const room = await create({ requireApproval: true });
+  const results = await Promise.all(
+    Array.from({ length: 11 }, () => post("join", admission(room))),
+  );
+  assert.equal(results.filter((result) => result.status === 200).length, 10);
+  assert.equal(results.filter((result) => result.status === 409).length, 1);
+  for (let step = 1; step < 10; step++) {
+    advance(30000);
+    await post("renew", {}, room.ownerToken).expect(200);
+    if (step === 2) await post("join", admission(room)).expect(200);
+  }
+  advance(30000);
+  await post("renew", {}, room.ownerToken).expect(403);
+});
+test("owner presence is independent of peer heartbeats and relay issuance is gated", async () => {
+  const { create, join, post, advance } = setup({
+    TURN_ZERO_OVERAGE_APPROVED: "true",
+    TURN_URL: "turns:example.invalid:5349",
+    TURN_SHARED_SECRET: secret(),
+  });
+  const room = await create();
+  const peer = await join(room);
+  advance(30000);
+  const { body } = await post("renew", { turn: true }, peer.peerToken).expect(
+    200,
+  );
+  assert.ok(body.turn.expiresAt <= room.expiresAt);
+  assert.ok(body.turn.username.endsWith(":" + room.roomId + ":" + peer.peerId));
+  advance(15000);
+  await post("renew", {}, peer.peerToken).expect(403);
+});
+test("store failures deny renewal without leaking infrastructure details", async () => {
+  const { post, store, create } = setup();
+  const room = await create();
+  store.change = async () => {
+    throw new Error("private provider detail");
+  };
+  await post("renew", { ticket: true }, room.peerToken).expect(503, {
+    error: "Unavailable",
+  });
+});
+
+test("denial frees pending authority and invite rotation only permits the new secret", async () => {
+  const { create, post, join } = setup();
+  const room = await create({ requireApproval: true });
+  const guest = await join(room);
+  await post(
+    "decision",
+    { operationId: id(), decision: "deny", peerId: guest.peerId },
+    room.ownerToken,
+  ).expect(200);
+  await post("renew", {}, guest.peerToken).expect(403);
+  const rotated = await post(
+    "revoke",
+    { operationId: id(), target: "invite" },
+    room.ownerToken,
+  ).expect(200);
+  await post("join", admission(room)).expect(403);
+  await join({ ...room, inviteToken: rotated.body.inviteToken });
+});
+
+test("hosted configuration never falls back to in-memory authority", async () => {
+  assert.throws(() => localRuntime(3000, { NODE_ENV: "production" }));
+  const app = createApp(hostedRuntime({ VERCEL: "1", BLOOP_STORE: "local" }));
+  await request(app).get("/api/health").expect(503);
+  await request(app).post("/api/create").send(options).expect(503);
+});

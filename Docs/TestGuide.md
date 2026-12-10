@@ -2,7 +2,73 @@
 
 ## Current status
 
-The user confirmed Step 01 setup. Reviews for Steps 02–04 and the Step 05 smoke tests await user results.
+The user confirmed Step 01 setup. Steps 02–06 are present and their checks await user reports. Step 07 results are pending.
+
+## Step 07 sessions and authorization
+
+Use a fresh Windows CMD with Node 24.x and ports 4173 and 5173 free. The installation environment here reported Node 26.13.0 and an engine warning. npm metadata identified MIT packages ws 8.23.2 (Node >=10), helmet 9.0.0 (>=22), zod 4.6.7 and @upstash/redis 1.41.1 (no declared Node engine for the last two). See [Upstash Node deployment](https://upstash.com/docs/redis/sdks/ts/deployment) and the provider notes in Architecture.
+
+```cmd
+cd /d D:\Projects\Bloop
+node --version
+set "BLOOP_TEST_ORIGIN="
+set "BLOOP_TEST_REDIS="
+set "BLOOP_STORE=local"
+set "TURN_ZERO_OVERAGE_APPROVED=false"
+npm ci
+npx --no-install playwright install chromium
+npm run verify
+npm run dev
+```
+
+The default suite exercises independent Express and session instances sharing memory, real loopback WebSockets, rate limits, malformed data, approval, password handling, isolation, expiry and replay. The live and Redis checks skip unless explicitly selected. Loopback launchers default to local mode and announce it. Never use a public tunnel. Keep the first window open. In a second CMD run
+
+```cmd
+cd /d D:\Projects\Bloop
+set "BLOOP_TEST_ORIGIN=http://127.0.0.1:5173"
+curl.exe -i "%BLOOP_TEST_ORIGIN%/api/health"
+curl.exe -i -H "Origin: https://example.invalid" -H "Content-Type: application/json" -d "{}" "%BLOOP_TEST_ORIGIN%/api/create"
+node --test tests/integration/Live.test.js
+set "BLOOP_TEST_ORIGIN="
+```
+
+Expect 200 with no-store and no-referrer, then 403 without any allowed cross-origin response. The live test creates a disposable protected room, checks denial and approval, exchanges a synthetic SDP frame and stops the room. Give the create and join windows a minute to reset after repeated runs. Stop Vite with Ctrl+C. To check the built shell run `npm run build && npm start` and repeat the second window with port 3000. Check Jane renders, controls remain disabled and a malformed fragment at `/join#bad` disappears and shows an invalid invitation after onboarding. The browser suite supplies a correctly shaped synthetic fragment. Reload must lose the invitation. Never send real credentials in reports.
+
+### Optional Redis and hosted checks
+
+Only use services after confirming organizer permission, provider support and hard spending limits. Use a dedicated, disposable single-region Upstash Redis database. Keep its REST URL and write token in an ignored root .env with the keys from .env.example. Leave TURN disabled. Do not send these values to the browser. With those two variables supplied, run
+
+```cmd
+cd /d D:\Projects\Bloop
+set "BLOOP_TEST_REDIS=1"
+node --env-file=.env --test tests/integration/Signaling.test.js
+set "BLOOP_TEST_REDIS="
+```
+
+Confirm the two-client Redis test ran without a skip. It checks delivery, reconnect, replay, revocation and competing joins for the last slot. Check the provider console for expiring counters and no stopped room hash. To test actual separate processes, start two CMD windows in the project, set `set "BLOOP_STORE=redis"` in both, then run `npm run dev` in one and `npm run build && npm start` in the other. Use the split-origin live command below, which directs the guest to the second instance. Each request uses its own matching Origin.
+
+```cmd
+cd /d D:\Projects\Bloop
+set "BLOOP_TEST_ORIGIN=http://127.0.0.1:5173"
+set "BLOOP_TEST_GUEST_ORIGIN=http://127.0.0.1:3000"
+node --test tests/integration/Live.test.js
+set "BLOOP_TEST_GUEST_ORIGIN="
+set "BLOOP_TEST_ORIGIN="
+```
+
+For an authorized Vercel preview use Node 24, Fluid Compute, system environment variables, the repository root and existing vercel.json. Configure server-only BLOOP_STORE=redis, BLOOP_ORIGIN equal to the exact preview HTTPS origin without trailing slash, UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN. Keep TURN_ZERO_OVERAGE_APPROVED=false. Do not disable access protections to run tests. On an accessible approved deployment replace the example origin and run
+
+```cmd
+cd /d D:\Projects\Bloop
+set "BLOOP_TEST_ORIGIN=https://your-approved-preview.example"
+curl.exe -i "%BLOOP_TEST_ORIGIN%/api/health"
+node --test tests/integration/Live.test.js
+set "BLOOP_TEST_ORIGIN="
+```
+
+Inspect HTTPS headers, WSS upgrade support, rejection of foreign origins, no secret capture in logs, TTLs and provider usage. With missing Redis credentials on an isolated test deployment expect 503 and no socket access. Check that a stopped owner cannot renew and a room without owner renewal disappears after 45 seconds. A single preview run cannot prove separate instances or failover. Recheck provider consistency and cost before broader use.
+
+Only with operator approval and an enforced no-overage relay quota, configure TURN_ZERO_OVERAGE_APPROVED=true, TURN_URL such as turns:relay.example:5349 and TURN_SHARED_SECRET matching coturn (at least 32 high-entropy characters). Request turn on active peer renewal and confirm expiry is within five minutes and the room deadline. Confirm pending and revoked peers are denied. No paid service or relay is needed for ordinary verification.
 
 ## Step 05 setup and automated checks (Windows CMD)
 

@@ -7,8 +7,23 @@ const dialog = document.querySelector("#profile-dialog");
 const editForm = document.querySelector("#edit-form");
 const editInput = document.querySelector("#edit-input");
 let storageAvailable = true;
-let invite = location.pathname === "/join" ? location.hash : "";
-if (invite) history.replaceState(null, "", location.pathname + location.search);
+function takeInvite() {
+  if (location.pathname !== "/join") return null;
+  const { hash, search, protocol, hostname, username, password } = location;
+  history.replaceState(null, "", "/join");
+  if (
+    search ||
+    username ||
+    password ||
+    (protocol !== "https:" && hostname !== "127.0.0.1")
+  )
+    return null;
+  const match = /^#([\w-]{21}[AQgw])\.([\w-]{42}[AEIMQUYcgkosw048])$/.exec(
+    hash,
+  );
+  return match ? { roomId: match[1], inviteToken: match[2] } : null;
+}
+const invite = takeInvite();
 
 function validName(value) {
   const name = value.trim();
@@ -127,7 +142,7 @@ function render() {
     : `Hi, ${profile.name}.`;
   if (joining && !invite)
     document.querySelector(".home-intro p:not(.eyebrow)").textContent =
-      "Invitations aren’t available yet. Reopen your invite link when joining is ready.";
+      "This invitation is missing or invalid. Reopen the full link from the sender.";
 }
 profileButton.addEventListener("click", () => {
   updateProfile();

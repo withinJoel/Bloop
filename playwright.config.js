@@ -8,7 +8,7 @@ export default defineConfig({
   use: { ...devices["Desktop Chrome"], baseURL: BASE_URL },
   webServer: {
     command: "npm start",
-    env: { PORT },
+    env: { PORT, BLOOP_STORE: "local" },
     url: `${BASE_URL}/api/health`,
     reuseExistingServer: false,
   },
