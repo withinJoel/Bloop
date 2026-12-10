@@ -1,858 +1,216 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bloop — Codex Execution Blueprint v1.0</title><style>*{box-sizing:border-box} :root{color-scheme:light dark;--bg:#FAF8FF;--paper:#fff;--text:#1D1B20;--muted:#625B71;--primary:#6750A4;--tonal:#EADDFF;--line:#ded7e6;--code:#F5EFFA} @media(prefers-color-scheme:dark){:root{--bg:#13121A;--paper:#1D1B24;--text:#E6E1E5;--muted:#CCC2DC;--primary:#D0BCFF;--tonal:#4F378B;--line:#494454;--code:#272331}} html{scroll-behavior:auto} body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif} .layout{max-width:1440px;margin:auto;display:grid;grid-template-columns:270px minmax(0,1fr);gap:36px;padding:28px} nav{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto;align-self:start;padding:18px 16px;background:var(--paper);border:1px solid var(--line);border-radius:20px} nav a{display:block;font-size:13px;line-height:1.4;padding:7px 3px;text-decoration:none;color:var(--muted)} nav a:hover,nav a:focus{color:var(--primary);text-decoration:underline} main{min-width:0;max-width:960px;padding:24px 34px;background:var(--paper);border-radius:28px;border:1px solid var(--line)} h1,h2{line-height:1.18;letter-spacing:-.025em} h1{font-size:30px;margin:8px 0 22px} h2{font-size:20px;margin:27px 0 9px} .cover-title{font-size:clamp(38px,7vw,66px);color:var(--primary);margin:8px 0 12px} p{margin:9px 0 13px} .kicker{font-size:11px;letter-spacing:.12em;font-weight:750;color:var(--primary);margin:38px 0 8px} main>.kicker:first-child{margin-top:0} .chapter{scroll-margin-top:18px;padding-bottom:22px;border-bottom:1px solid var(--line)} .small{font-size:14px;color:var(--muted)} .lead{font-size:20px;color:var(--primary)} a{color:var(--primary);overflow-wrap:anywhere} pre{padding:15px;background:var(--code);border:1px solid var(--line);border-radius:14px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 ui-monospace,Consolas,monospace} .table-wrap{overflow-x:auto;margin:16px 0 22px} table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.5} th,td{text-align:left;vertical-align:top;padding:11px 12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere} th{background:var(--tonal);color:var(--text)} .bullet{position:relative;padding-left:22px}.bullet:before{content:"•";position:absolute;left:5px;color:var(--primary)} ul{padding-left:24px} li{margin:8px 0} .concept{max-width:480px;padding:14px;border:1px solid var(--line);border-radius:18px}.concept svg{max-width:240px;width:100%;display:block;margin:auto}.concept p{font-size:13px;color:var(--muted)} .swatches{display:flex;gap:8px;margin:20px 0}.swatches span{width:44px;height:44px;border-radius:14px;border:1px solid var(--line)} :focus-visible{outline:3px solid var(--primary);outline-offset:3px} @media(max-width:800px){.layout{display:block;padding:12px}nav{position:static;max-height:none;margin-bottom:14px}nav a{padding:4px}main{padding:18px;border-radius:20px}h1{font-size:25px}h2{font-size:19px}table{font-size:13px}th,td{padding:8px}} @media print{nav{display:none}.layout{display:block;padding:0} main{border:0;padding:0;max-width:none}body{font-size:11pt;color:#1D1B20;background:#fff}h1,h2{break-after:avoid}pre,tr{break-inside:avoid}a{color:#6750A4}}</style></head><body><div class="layout"><nav aria-label="Blueprint contents"><strong>Bloop / v1.0</strong><p class="small">21 steps · Material 3 Expressive · execution manual</p><a href="#top">Start here</a><a href="#brand-identity">Final brand identity</a><a href="#the-real-scoring-opportunity">The real scoring opportunity</a><a href="#start-codex-correctly">Start Codex correctly</a><a href="#timestamped-daily-work-log">Timestamped daily work log</a><a href="#continuous-tests-and-documentation">Continuous tests and documentation</a><a href="#git-handoff-after-every-step">Git handoff after every step</a><a href="#use-the-right-model-not-every-model">Use the right model, not every model</a><a href="#bloop-design-and-interaction-system">Bloop design and interaction system</a><a href="#emotional-design">Emotional design &amp; UX psychology</a><a href="#functional-scope-and-user-journeys">Functional scope and user journeys</a><a href="#local-first-not-serverless-magic">Local-first, not serverless magic</a><a href="#packages-and-repository-layout">Packages and repository layout</a><a href="#ordered-work-packages">Ordered work packages</a><a href="#step-01">01 · Create repository and governance files</a><a href="#step-02">02 · Validate problem and competition scope</a><a href="#step-03">03 · Architecture, packages and threat model</a><a href="#step-04">04 · Design Bloop and prototype UX</a><a href="#step-05">05 · Initialize application and reproducible tooling</a><a href="#step-06">06 · Onboarding, local profile and interaction polish</a><a href="#step-07">07 · Distributed signalling and authorization</a><a href="#step-08">08 · WebRTC connectivity and early deployment spike</a><a href="#step-09">09 · Memory-bounded binary file streaming</a><a href="#step-10">10 · Sharing links, QR and multiple recipients</a><a href="#step-11">11 · Recovery, bandwidth and privacy diagnostics</a><a href="#step-12">12 · Messaging, requests and clipboard</a><a href="#step-13">13 · Voice, video and screen sharing</a><a href="#step-14">14 · Location, responsive polish and resource cleanup</a><a href="#step-15">15 · Functional, failure and cross-network QA</a><a href="#step-16">16 · Benchmark memory, speed and visual quality</a><a href="#step-17">17 · Independent security and engineering review</a><a href="#step-18">18 · Write public documentation and evidence pack</a><a href="#step-19">19 · Deploy public Vercel release</a><a href="#step-20">20 · Codex skill, CI and repeatable verification</a><a href="#step-21">21 · Finalize evidence and submission handoff</a><a href="#ledger-and-evidence-schema">Ledger and evidence schema</a><a href="#operational-limits-and-acceptance-matrix">Operational limits and acceptance matrix</a><a href="#finish-on-time-demonstrate-real-value">Finish on time, demonstrate real value</a><a href="#official-sources-and-engineering-references">Official sources and engineering references</a></nav><main id="top"><p class="kicker">BUILD WITH CODEX / EXECUTION MANUAL</p>
-<h1 class="cover-title">Bloop</h1>
-<p class="lead">send it in a bloop</p>
-<section id="brand-identity" class="chapter">
-<h2>Final brand identity — mandatory</h2>
-<p><strong>Application:</strong> Bloop. <strong>Tagline:</strong> send it in a bloop. <strong>Mascot:</strong> Jane. <strong>Document:</strong> Blueprint.html, Version 1.0.</p>
-<p>Use Bloop for the application, project folder, repository, UI, documentation and competition submission. Use Jane exclusively for the mascot. Preserve the existing violet light/dark colour values and Material 3 Expressive design system; the palette is a visual treatment, not a separate brand. Use the tagline exactly as written, including lowercase. Never substitute another product or mascot name.</p>
-</section>
-<p>A browser-first, privacy-first sharing and communication workspace. Violet palette / Material 3 Expressive. No accounts, native app, paid AI runtime or permanent cloud content storage.</p>
-<div class="table-wrap"><table><thead><tr><th scope="col">Project metadata</th><th scope="col">Execution requirements</th></tr></thead><tbody><tr><td>Competition</td><td>GeeksforGeeks × OpenAI | One-Month Build Challenge</td></tr><tr><td>Prepared for</td><td>Joel | solo developer</td></tr><tr><td>Version</td><td>1.0 | 09 December 2026 | Bloop master HTML document</td></tr><tr><td>Expected deadline</td><td>22 December 2026 (verify exact cutoff with organiser)</td></tr><tr><td>Execution policy</td><td>One exclusive Codex model per step; tests, docs, concise timestamped work logs, and Joel-owned Git handoff.</td></tr></tbody></table></div>
-<h2>Start here</h2>
-<p>Place Blueprint.html in the Bloop project directory. Open the folder in Codex. Select GPT-6 Luna / Low and execute ONLY Step 01 if it is pending. Create Docs first. If work already exists, preserve it and find the earliest incomplete step. Do not build the whole app in one run.</p>
-<h2>How to navigate</h2>
-<p>Use the linked contents, browser Find, or search the source for id=&quot;step-07&quot; (replace 07 as needed). Read the execution contract and all prerequisites before editing. The emotional design chapter applies to the specific existing steps listed within it.</p>
-<h2>Version 1.0 is authoritative</h2>
-<p>This Version 1.0 master blueprint defines all 21 development steps, model assignments, product scope, engineering gates, research-backed emotional design, measurable UX validation and judge-facing evidence requirements. Blueprint.html is the sole authoritative execution document. Earlier drafts are superseded and must not be used as instructions. No score, security guarantee, connection success or permanent zero-cost operation is promised.</p>
-<p class="kicker">COMPETITION STRATEGY</p>
-<section id="the-real-scoring-opportunity" class="chapter">
-<h1>The real scoring opportunity</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Official criterion</th><th scope="col">Marks</th><th scope="col">Evidence to earn credit</th></tr></thead><tbody><tr><td>Lifecycle coverage and depth</td><td>30</td><td>Eight stages, gates, decisions, tests and traceable commits</td></tr><tr><td>Codex capability use and fit</td><td>25</td><td>Repo instructions, focused implementation, browser tests, review, reusable skill and automation</td></tr><tr><td>Model and reasoning-effort discipline</td><td>20</td><td>Explicit model/effort assignments, honest execution receipts and escalation records</td></tr><tr><td>Working result and engineering craft</td><td>15</td><td>Public live demo, actual transfer and call tests, performance/security results</td></tr><tr><td>Problem worth solving and originality</td><td>10</td><td>Observed user pain, competitor comparison, one live link and verified recovery</td></tr></tbody></table></div>
-<h2>Mandatory deliverables [1-3]</h2>
-<p class="bullet">New solo project started within the one-month challenge window. No employer code, customer data, credentials or private logs.</p>
-<p class="bullet">Public GitHub repository with source, tests, AGENTS.md and genuine commit history.</p>
-<p class="bullet">Public Codex Evidence Pack covering lifecycle stages, capabilities and models used. Live URL or runnable release with setup instructions.</p>
-<p class="bullet">Eight stages in order: Understand, Plan, Build, Test, Review, Document, Ship, Automate.</p>
-<h2>Submission calendar</h2>
-<p>Workshop date assumed 22 Nov 2026; one calendar month gives 22 Dec 2026. Use 20 Dec as an internal submission target; reserve 21-22 Dec for fixes and verification. The public rules do not specify the precise cutoff time. Confirm via the official form/invite.</p>
-<h2>Do not game the rubric</h2>
-<p>Do not manufacture prompts, usage screenshots, test results, users, commits or model claims. Do not use more models or higher effort merely to increase apparent diversity. Show why each capability is fit for the task. Originality is an execution claim, not a claim to have invented peer-to-peer sharing. Source: official access-code page and submission form, accessed 09 Dec 2026. References in the final section.</p>
-</section>
-<p class="kicker">EXECUTION CONTRACT</p>
-<section id="start-codex-correctly" class="chapter">
-<h1>Start Codex correctly</h1>
-<h2>Initial prompt (copy into Codex)</h2>
-<pre><code>Read Blueprint.html completely (raw HTML or rendered text).
-I selected GPT-6 Luna / Light (the UI label for the assigned Low effort). Execute ONLY Step 01.
-Create Docs first, then the governance, work log and test scripts.
-Follow all universal gates and the exact Step 01 instructions.
-Write tests and docs during the work. Record real timestamps.
-Report verification and exact Windows CMD Git commands.
-Do not commit, push, or start the next step.</code></pre>
-<h2>Every subsequent run</h2>
-<pre><code>Read Blueprint.html, AGENTS.md, Docs/STEP-PLAN.md, Docs/PROGRESS.json.
-I selected [exact model] / [effort] for Step [NN].
-Validate prerequisites, Joel-confirmed prior pushes and the recorded ledger.
-Execute only Step [NN], including tests, docs, work log and Git handoff.
-Stop and report results, blockers and next exact model/effort.</code></pre>
-<h2>Mandatory blocking behaviour</h2>
-<p>If Step 01 is missing or any earlier required step is not PASS and pushed by Joel, do not edit product code. Reply: BLOCKED: Step XX is pending. Select [assigned model] / [effort] and finish Step XX first. If the requested step is already passed, do not repeat it unless a defect reopens it. Model identity is not reliably introspectable from a prompt or HTML. Joel must select the exact UI model and effort before each run and attest them in the ledger, with a screenshot or real run metadata when available. If the selected model is unknown, unavailable or wrong, stop. Never silently substitute or claim automatic switching. Default/auto routing is prohibited for planned steps.</p>
-<h2>Change control</h2>
-<p>If an assigned model fails, retain its failed log and retry with the same model and effort. If genuinely blocked, propose a documented plan amendment for Joel to approve before any different model or effort works on that task. A reopened step invalidates dependent approvals until relevant tests are rerun. Reviewers may report findings but the owning step executor makes fixes.</p>
-<h2>Read and maintain this HTML</h2>
-<p>Use the UTF-8 HTML source directly; all requirements are visible in semantic headings, paragraphs, tables and preformatted commands. No JavaScript or external assets are needed. Read in chunks if context is limited; confirm steps 01–21, the universal gates, and references. Stop if any portion is unavailable. Do not send local files to an external converter.</p>
-<pre><code>if not exist Docs mkdir Docs
-type Blueprint.html</code></pre>
-<p class="small">If a text mirror is helpful, generate Docs/BLUEPRINT.txt locally with a standard HTML parser (not a regex stripping arbitrary tags). The mirror and STEP-PLAN.md are derived, not authoritative. Codex may propose edits to this HTML but must not change mandatory scope, model routing, gates, marks or evidence requirements without Joel’s explicit approval; log approved edits in CHANGELOG.md and Docs/DECISIONS/. Update derived files and revalidate step IDs and prerequisites. Keep runtime status in PROGRESS.json, not the blueprint.</p>
-</section>
-<p class="kicker">UNIVERSAL EXECUTION GATE A</p>
-<section id="timestamped-daily-work-log" class="chapter">
-<h1>Timestamped daily work log</h1>
-<p>Applies to every step and retry, including planning, review, deployment and automation. Step 01 must create the scripts and demonstrate the log format. Do not invent a timestamp or backdate an entry.</p>
-<h2>1. Record each work session</h2>
-<p class="bullet">Create Docs/WORKLOG/YYYY-MM-DD.md based on the actual Asia/Kolkata calendar date, and append events in chronological order. Each timestamp must include ISO 8601 with +05:30 and UTC equivalent, captured from the system clock at the event. If crossing midnight, append to the correct daily file. Never overwrite earlier entries.</p>
-<p class="bullet">Create scripts/log-step.mjs using Node built-ins. Interface: --step NN --event START|ACTION|TEST|DOC|BLOCKER|END|HANDOFF --message &quot;summary&quot;; capture real Date.now(), declared model/effort from the active run, timestamp and sanitized detail. Record actual command exit status and log paths. Do not log passwords, invite tokens, names of real peers, coordinates, media, raw credentials or secret-bearing command lines.</p>
-<p class="bullet">At entry log START before edits, or for Step 01 capture actual start in the terminal and bootstrap the log script, then write that real captured timestamp. Log notable actions, tests and fixes as they occur; record END before handoff even when blocked. Do not invent intermediate timestamps retroactively; mark any missing event time unknown.</p>
-<h2>2. Required fields in every daily entry</h2>
-<div class="table-wrap"><table><thead><tr><th scope="col">Field</th><th scope="col">Required value</th></tr></thead><tbody><tr><td>Timestamp / run ID</td><td>Actual IST + UTC; unique run ID; start, events, end</td></tr><tr><td>Step / lifecycle</td><td>Step NN, stage, action</td></tr><tr><td>Model / effort</td><td>Exact assigned and human-declared actual model and effort; evidence reference</td></tr><tr><td>Work performed</td><td>What was changed and why; affected paths; command/exit code where applicable</td></tr><tr><td>Verification</td><td>Test IDs and concise outcome; detailed generated output is optional local evidence</td></tr><tr><td>Handoff</td><td>Status, remaining blockers, Git artifact commit when known, next exact step/model</td></tr></tbody></table></div>
-<h2>3. Example format (illustration only — never submit as actual evidence)</h2>
-<pre><code>## YYYY-MM-DD — Step NN / run &lt;id&gt;
-- &lt;actual ISO timestamp +05:30&gt; | START | &lt;model / effort&gt;
-- &lt;actual timestamp&gt; | ACTION | &lt;changed files / reason&gt;
-- &lt;actual timestamp&gt; | TEST | &lt;command, exit code, log path&gt;
-- &lt;actual timestamp&gt; | DOC | &lt;updated docs&gt;
-- &lt;actual timestamp&gt; | END | &lt;gate status, blockers, next step&gt;</code></pre>
-<p class="small">At the end of every day, append a short summary of completed steps, work still pending and the first step to resume. Duration is the measured difference between start and end, not a guessed estimate.</p>
-</section>
-<p class="kicker">UNIVERSAL EXECUTION GATE B</p>
-<section id="continuous-tests-and-documentation" class="chapter">
-<h1>Continuous tests and documentation</h1>
-<h2>Before writing implementation</h2>
-<p class="bullet">Read the full active step, prerequisites, current test plan and the relevant design/protocol docs. Verify git status and the gate. Write a small test plan listing requirement IDs, expected behaviour, negative cases and what needs manual real-device verification.</p>
-<p class="bullet">For each feature, create or update tests alongside the implementation. Prefer a failing reproduction first when practical; never deliberately fabricate a failure. Use actual assertions against the behaviour, not static snapshots alone.</p>
-<h2>During every implementation step</h2>
-<div class="table-wrap"><table><thead><tr><th scope="col">Required test type</th><th scope="col">What to cover</th></tr></thead><tbody><tr><td>Unit</td><td>Pure parsing, validation, state machines, helpers, edge conditions.</td></tr><tr><td>Integration</td><td>API authorization, shared state, expiry, protocol boundaries and failure paths.</td></tr><tr><td>Browser / E2E</td><td>Playwright, separate contexts/peers, UI workflows, accessibility and denied permissions.</td></tr><tr><td>Real device / network</td><td>Actual laptop, mobile, different networks, media, large files when relevant. Record hardware and topology; mocks are not real connectivity.</td></tr><tr><td>Regression</td><td>Run all applicable prior tests; do not remove assertions or silently skip failures.</td></tr></tbody></table></div>
-<h2>After implementation, before handoff</h2>
-<p class="bullet">Run applicable tests and npm run verify from Step 05 onward (lint, formatting check, unit/integration and build; E2E separately if environment requires). Step 01 uses node --test and governance validation; Steps 02–04 verify their own artifacts. Run applicable tests and report the actual command and outcome to Joel. Keep test code and test plans in Git; generated stdout/stderr, result logs and screenshots are optional local evidence and are not required in the commit. Mark tests not run with a reason; never claim a pass.</p>
-<p class="bullet">Update README for user-facing changes, relevant architecture/protocol/design/security docs for technical changes, Docs/TEST-PLAN.md and Docs/TRACEABILITY.md, CHANGELOG.md and Docs/Evidence/NN/REPORT.md where applicable. Do not add generated test output to Git by default. Update Docs/EVIDENCE-PACK.md index incrementally from Step 01; finalize in Step 18/21. Keep docs factual, including known browser limitations.</p>
-<p class="bullet">If a new dependency is needed, stop and document justification, version, license, size and security impact for Joel approval. If a test fails, fix it within the owning step/model; log both the failure and rerun. If an earlier step is defective, reopen it, invalidate dependent gates, and return to its assigned model.</p>
-<h2>Ready-for-review gate</h2>
-<p>A step is READY_FOR_REVIEW only when all mandatory work and applicable tests pass, required docs are current, real evidence is saved and the timestamped log is complete. Otherwise mark BLOCKED or IN_PROGRESS. The model sets READY_FOR_REVIEW and stops. Joel reviews, commits, and pushes the changes; that push is the approval. On a later run, verify the pushed commit before proceeding.</p>
-</section>
-<p class="kicker">UNIVERSAL EXECUTION GATE C</p>
-<section id="git-handoff-after-every-step" class="chapter">
-<h1>Git handoff after every step</h1>
-<p>The model prepares the changes, verifies what it can, prints concise commands tailored to the actual branch and remote, then stops. Joel reviews, commits and pushes. The model never commits or pushes. Joel’s push is the human approval; there is no separate approval script, approval file, or approval commit.</p>
-<h2>One-time setup (Step 01)</h2>
-<p>Use the existing intended project repository and main branch when Joel confirms they are the Bloop workspace. Preserve existing Git history and remotes. Do not create a replacement repository or modify remotes without Joel asking. Stop if unrelated uncommitted changes need protection.</p>
-<h2>One commit per step</h2>
-<p class="bullet">Review the full diff and status. Ensure only intended source, tests, docs and necessary evidence are included. Keep generated test output, result logs and screenshots out of Git by default; test code and test plans belong in Git. Stage the reviewed files and commit once with the step-specific message.</p>
-<p class="bullet">Joel pushes that commit using the existing branch and remote. The push is the approval. If a push fails, preserve the error and do not advance. On the next run, verify the prior step commit is present on the configured remote before starting the next step. Never force-push.</p>
-<h2>Remote-dependent gates (Steps 08, 19, 20 and 21)</h2>
-<p>If preview, CI or release evidence requires a push first, Joel pushes the candidate commit. Obtain actual remote results before recording them. Never mark CI green before it runs. Keep optional generated logs local unless Joel asks to include them.</p>
-<h2>Final report to Joel</h2>
-<p>State step/model/effort, changed files, tests run and concise outcomes, updated docs, status and risks; provide exact git add/commit/push commands and the next step’s exact model/effort and prerequisite. On Step 21, report “No next step — human submission pending.” A later run must verify prior step commits were pushed before proceeding.</p>
-</section>
-<p class="kicker">MODEL ROUTING</p>
-<section id="use-the-right-model-not-every-model" class="chapter">
-<h1>Use the right model, not every model</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exact menu label</th><th scope="col">Assigned role</th><th scope="col">Effort policy</th></tr></thead><tbody><tr><td>GPT-6 Luna</td><td>Small, repeatable edits, bootstrap, release bookkeeping</td><td>Low</td></tr><tr><td>GPT-6.1 Terra</td><td>Visual design, browser inspection, UX and screenshots</td><td>Medium</td></tr><tr><td>GPT-6.2 Sol</td><td>Routine implementation, tests, docs, integration and CI</td><td>Medium or High, per step</td></tr><tr><td>GPT-6.2 Astra</td><td>Architecture, security, hard protocol and failure review</td><td>High or Extra High, per step</td></tr></tbody></table></div>
-<h2>Why only four models?</h2>
-<p>The provided menu also shows GPT-5.6 Luna, GPT-6 Sol, GPT-6 Astra and GPT-6.1 Sol. They are not assigned by default. OpenAI recommends GPT-6 Luna for bounded work, Terra for visual tasks, Sol for everyday engineering and Astra for demanding tasks [4]. GPT-6 Luna is the lowest-cost current recommended choice for the simple setup step; this is not a verified ranking of every legacy menu option. No artificial requirement to use every model exists in the public rubric. Effort labels here are target UI settings. Extra High corresponds to xhigh where exposed. If the interface does not expose the specified effort, stop and record the actual supported choices; Joel must approve a revised assignment before executing. Never invent token counts or savings.</p>
-<h2>How to preserve model discipline</h2>
-<p class="bullet">Use a fresh Codex run/thread for each step or explicitly confirm selection after switching. Turn off delegated agents/automatic multi-model routing for strict executor steps.</p>
-<p class="bullet">Capture model label, effort, date, step ID, prompt summary, capability used, actual outcome and proof. Record real duration or token usage only if visible.</p>
-<p class="bullet">Joel reviews diffs and pushes each step; no model may commit or push. A separate review step may inspect earlier work without rewriting it.</p>
-<h2>Capabilities worth demonstrating</h2>
-<p>Repo instructions (AGENTS.md), terminal/file edits, focused debugging, browser-based Playwright testing, visual inspection, explicit code review, repo-local skill and GitHub Actions. Use the Codex GitHub @codex review integration only if enabled and its model can be controlled or the owner approves a separate documented optional review; never silently route a planned step to an unknown model.</p>
-</section>
-<p class="kicker">PRODUCT SPECIFICATION</p>
-<section id="bloop-design-and-interaction-system" class="chapter">
-<h1>Bloop design and interaction system</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Token</th><th scope="col">Light</th><th scope="col">Dark</th></tr></thead><tbody><tr><td>Background</td><td>#FAF8FF</td><td>#13121A</td></tr><tr><td>Surface</td><td>#F5EFFA</td><td>#1D1B24</td></tr><tr><td>Primary</td><td>#6750A4</td><td>#D0BCFF</td></tr><tr><td>On primary</td><td>#FFFFFF</td><td>#381E72</td></tr><tr><td>Primary container</td><td>#EADDFF</td><td>#4F378B</td></tr><tr><td>On primary container</td><td>#21005D</td><td>#EADDFF</td></tr><tr><td>Secondary</td><td>#625B71</td><td>#CCC2DC</td></tr><tr><td>Text</td><td>#1D1B20</td><td>#E6E1E5</td></tr><tr><td>Error</td><td>#B3261E</td><td>#F2B8B5</td></tr><tr><td>Success (custom)</td><td>#236B50</td><td>#A1D6BB</td></tr></tbody></table></div>
-<h2>Non-negotiable visual rules</h2>
-<p class="bullet">Default Bloop violet palette; follow system light/dark initially. Offer Light, Dark, System in avatar popover. Optional other tonal palettes only after core works. Use Material 3 Expressive shapes, typography, tonal surfaces and purposeful motion; no generic glassmorphism, excessive gradients, dashboard clutter or stock photos.</p>
-<p class="bullet">Roboto Flex self-hosted subset or system font fallback; inline Material Symbols SVG subset. 44-48 CSS px touch targets; visible focus; WCAG 2.2 AA contrast verified for actual token pairs.</p>
-<p class="bullet">Expressive shape/ripple state changes, press 100-180 ms and transition 200-350 ms as design targets. Animate transform/opacity; no blocking animation; prefers-reduced-motion.</p>
-<p class="bullet">Responsive 320 px through desktop; bottom sheet on mobile, anchored avatar popover on desktop. Keyboard/escape, screen-reader labels, progress announcements throttled.</p>
-<p class="bullet">Use locally synthesized Web Audio success/failure chimes after user gesture; one sound per meaningful outcome, mute preference, never replace visual feedback.</p>
-<h2>Onboarding and profile</h2>
-<p>Two short steps: introduce product with a friendly local illustration, then ask display name only. Generate avatar from random local seed (SVG, no network). Save to localStorage. Direct-link visitors get a compact name prompt, preserving their destination. Top-right avatar opens a menu; edit name inline, save/cancel; theme and sound controls in same menu. No separate profile page, email, login or account backend.</p>
-</section>
-<section id="emotional-design" class="chapter"><p class="kicker">PRODUCT SPECIFICATION / EMOTIONAL DESIGN</p><h1>Emotional design: warm, memorable and credible</h1><p class="lead">The intended feeling is “That was surprisingly easy — and I knew I was in control.” Not “I was tricked into trusting an adorable app.”</p><p>Cute-washing is a critical branding term, not a validated psychological law: friendly characters may soften the image of technology, even when the underlying practices do not deserve trust [22]. Use authentic warmth instead. Research on kawaii stimuli and avatar design suggests some positive affect, attention and approachability benefits in particular study settings [19,20]; those findings do not establish that a mascot increases hackathon scores. Recent research also reports a potential quality-perception penalty for whimsical cuteness in utilitarian products [21]. Therefore use cuteness sparingly and keep technical information clear and serious.</p><p>Google’s Material 3 Expressive research reports 46 studies involving more than 18,000 participants [17]. A separate published task study with 48 participants reported faster element recognition and task completion for its expressive-design variants [18]. These are Google’s study results, not measured Bloop improvements. First-impression and fluency research supports testing uncluttered layouts and familiar patterns [23,24]. Aesthetic appeal can bias perceived ease, so measure actual usability separately [25]. No colour, animation, sound or presentation technique guarantees first place.</p><h2>Design psychology translated into concrete requirements</h2><div class="table-wrap"><table><thead><tr><th scope="col">Principle and evidence</th><th scope="col">Implement in Bloop</th><th scope="col">Boundary / verification</th></tr></thead><tbody><tr><td>Kawaii / baby schema [19,20,21]</td><td>Introduce a small original “Jane” character: two rounded violet lobes connected by a tiny link, optional dot eyes and a simple smile. Use only in welcome, empty state and verified completion. Seeded geometric avatars remain local.</td><td>No anthropomorphic security badge, begging, guilt, sadness when leaving, constant movement or childish voice. Compare a neutral version; prefer trust and clarity.</td></tr><tr><td>First impression and processing fluency [23,24]</td><td>At first paint show one purpose sentence, one primary Send action, Connect/Call/Scan secondary actions and top-right avatar. Predictable labels, consistent grid, generous whitespace.</td><td>No splash delay, fake loading, decorative scroll hijack or hidden controls. Ask testers to describe the purpose and next action without prompting.</td></tr><tr><td>Aesthetic-usability effect [25]</td><td>Polished violet tonal surfaces, coherent typography, rounded cards, high quality empty states and precise alignment.</td><td>Pretty is not proof of ease or safety; measure completion, errors and comprehension separately.</td></tr><tr><td>Recognition and low cognitive load [27]</td><td>Visible text labels with icons, progressive disclosure for password, expiry and advanced permissions, inline name editing. Group actions by task.</td><td>Do not hide password/expiry status, revoke or stop controls in nested menus; test discoverability.</td></tr><tr><td>Visibility of state and user control [27]</td><td>Real progress, peer names labelled self-declared, clear permission states, cancel/pause/retry, direct vs relayed diagnostics.</td><td>Never fabricate percent, success, encryption status, other people or network speed; indeterminate means unknown.</td></tr><tr><td>Peak–end rule [26]</td><td>Make a verified transfer a memorable moment: quiet checkmark morph, one optional chime, truthful hash result, next action. End session with clear confirmation. Recover from failures with calm copy.</td><td>Do not hide negative moments or over-celebrate partial failure. Never play success until verified and saved as supported.</td></tr><tr><td>Accessible comfort [28]</td><td>Respect reduced motion, system theme, contrast, screen readers, keyboard, sound preference and 44–48 px preferred touch targets.</td><td>No essential info conveyed by animation, colour or audio alone. Test both themes and actual focus paths.</td></tr><tr><td>Autonomy and trust [27,29]</td><td>Explain why access is needed at the moment it is needed; ask permission once per requested capability; keep Stop visible.</td><td>No fake social proof, urgency, badges, testimonials, forced consent, artificial scarcity, addictive streaks, emotional coercion or hidden data collection.</td></tr></tbody></table></div><h2>Visual character and Bloop design craft</h2><p>Jane is Bloop’s mascot, not the application name or a second product. Her appearance is restrained and optional in relevant UI states, but the brand identity is fixed. Draw it as a small inline SVG using original geometry, no raster downloads, external avatar service, Lottie dependency or generative runtime. Keep the violet colour tokens from the existing design system unchanged. Create an adult-friendly, professional default with one playful accent per view. In security dialogs, replace expressive character art with a neutral lock or warning icon and precise language. No fake padlocks or green trust symbols unless the corresponding state is established.</p><div class="concept"><svg viewBox="0 0 240 120" role="img" aria-labelledby="jane-title"><title id="jane-title">Proposed Jane mascot, two connected violet shapes</title><rect x="16" y="18" width="208" height="84" rx="42" fill="#EADDFF"/><path d="M94 60h52" stroke="#6750A4" stroke-width="9" stroke-linecap="round"/><rect x="40" y="33" width="72" height="55" rx="24" fill="#6750A4"/><rect x="128" y="33" width="72" height="55" rx="24" fill="#A795D9"/><g fill="#fff"><circle cx="64" cy="54" r="3.5"/><circle cx="86" cy="54" r="3.5"/></g><path d="M65 66q10 9 20 0" stroke="white" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M151 60l9 9 18-19" stroke="#21005D" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><p><strong>Concept only.</strong> Two connected shapes express the product idea, not a verified status or a working interface.</p></div><h2>Interaction contract and exact copy</h2><div class="table-wrap"><table><thead><tr><th scope="col">Moment</th><th scope="col">Suggested interface copy</th><th scope="col">Motion / behaviour</th></tr></thead><tbody><tr><td>First visit</td><td>Sharing, without boundaries. / What should we call you?</td><td>Static or single short entrance; one name field; no account or personal data request.</td></tr><tr><td>Link ready</td><td>Link ready. Keep this page open to share.</td><td>Copy confirmation lasts briefly; QR remains scannable; clear expiry and protection.</td></tr><tr><td>Peer joins</td><td>Alex joined (display name not verified).</td><td>Brief avatar entrance, no sound spam; show approval if needed.</td></tr><tr><td>Transfer running</td><td>Sending… / 58% · 12 MB/s (only actual values)</td><td>Progress updates coalesced; do not animate backwards except explicit retry/reset.</td></tr><tr><td>Network interruption</td><td>Connection interrupted. Trying to reconnect…</td><td>Preserve last verified offset; show retry/stop. No blame, fake countdown or mascot distress.</td></tr><tr><td>Wrong password</td><td>Incorrect password. Try again when the cooldown ends.</td><td>Neutral security UI; sender gets rate-limited event with unverified name. Do not reveal protected metadata.</td></tr><tr><td>Transfer completed</td><td>Delivered. File integrity verified.</td><td>Only after verified completion; distinguish downloaded/saved status if uncertain; one 200–350 ms checkmark and optional short chime.</td></tr><tr><td>End session</td><td>Sharing stopped. This link can no longer grant access.</td><td>Stop tracks and connections; explain downloaded copies remain. No guilt or retention prompt.</td></tr></tbody></table></div><h2>Implementation budget and validation</h2><ul><li>Use original inline SVG at most 4 KiB compressed across decorative mascot states as a target; CSS tokens, transforms and opacity; no new runtime animation framework. Pause animations when hidden; no continuous requestAnimationFrame loop solely for decoration. Keep initial JS target and memory budgets from the existing blueprint.</li><li>Use 100–180 ms press feedback and 200–350 ms transitions as targets; avoid animation of large layout trees during transfers. Respect prefers-reduced-motion and mute preference. No extra sounds outside meaningful outcomes without explicit design approval.</li><li>Step 04: make neutral and restrained playful static variants using the same layout; confirm the Bloop violet palette with Joel after comparing clarity, trust and appeal. Store source notes and design rationale in Docs/DESIGN.md and screenshots under Docs/Evidence/04/.</li><li>Step 16: if available, recruit 3–5 consenting independent volunteers (not teammates; feedback only; verify contest rules). Use dummy files, no real private data; alternate variant order where practical. Record task success, observed errors, completion time, and 1–5 ratings for ease, warmth and trust. Ask what remains accessible after expiry and what “verified” means. Record count, protocol and limitations; no claim of statistical significance. If no volunteers, label heuristic/self-test only, do not invent external feedback.</li><li>Core tasks: explain home purpose, create link, find protection, join with password, identify real transfer state, stop sharing, change theme and mute. Target all critical security/control tasks pass with no critical misunderstanding; log misses and fix/retest using the original owning model. Measure on 320/390/768/1440 px, both themes, reduced motion and keyboard. Maintain actual screenshots and test output.</li><li>Add Docs/UX-RESEARCH.md with source-to-requirement mapping, hypothesis, experiment protocol, observed results, design decision and limitations. Add UX requirement IDs UX-01 through UX-08 to TRACEABILITY.md (one for each row in the psychology table); link actual tests and artifacts, not unsupported claims.</li></ul><h2>Judge-facing presentation: make the real work easy to evaluate</h2><p>Lead with a genuine everyday scenario and a two-device working demonstration. The primary benefit should be understood in one sentence. In the README and evidence pack, put live demo, quick start and rubric-to-evidence links near the top. Use consistent Bloop visuals across the actual application, screenshots and demo. The product itself should be equally usable by judges and ordinary users; no judge-specific hidden mode or different feature behaviour.</p><p>Demonstrate one memorable contrast: a password attempt is correctly blocked; two recipients then receive the file with independent real progress; interruption recovery and integrity are shown if actually working. Finish with Stop and an honest access-denied state. Include a short limitations note and a reproducible fallback recording if live networking fails. Label recorded, simulated and live material accurately. Show actual commits and tests for the 75-mark process criteria, rather than flooding reviewers with unnecessary screenshots. No fabricated success, popularity, urgency, competitor claims or judge-targeted psychological pressure.</p><h2>Ownership and gates (no extra steps or model substitutions)</h2><div class="table-wrap"><table><thead><tr><th scope="col">Existing step</th><th scope="col">Required addition</th></tr></thead><tbody><tr><td>04 · Terra / Medium</td><td>Research notes, Jane and neutral prototype, interaction copy, accessibility and approval.</td></tr><tr><td>06 · Terra / Medium</td><td>Implement chosen visual treatment, local SVG, responsive feedback, sound and motion tests.</td></tr><tr><td>10 · Sol / High</td><td>Accurate recipient status and error/success copy; verify password gate and receipt conditions.</td></tr><tr><td>14 · Terra / Medium</td><td>Unify responsive styles, recoverable empty/error states, cleanup and reduced motion.</td></tr><tr><td>15 · Sol / High</td><td>Functional state, security and no-fake-progress regression tests.</td></tr><tr><td>16 · Terra / Medium</td><td>UX-01–08 evidence, optional independent feedback, visual/performance/accessibility comparison.</td></tr><tr><td>17 · Astra / Extra High</td><td>Review for misleading security claims, deceptive controls, privacy and implementation risks.</td></tr><tr><td>18 · Sol / Medium</td><td>Evidence pack, honest demo narrative and quick access to rubric evidence.</td></tr><tr><td>21 · Luna / Low</td><td>Verify links and existence of actual UX evidence; no new design work.</td></tr></tbody></table></div></section>
-<p class="kicker">PRODUCT SPECIFICATION</p>
-<section id="functional-scope-and-user-journeys" class="chapter">
-<h1>Functional scope and user journeys</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Area</th><th scope="col">Release must support</th></tr></thead><tbody><tr><td>Send</td><td>Single/multiple files and folders; drag/drop; file list; link, QR and native share; password and expiration optional; recipient limit 10 by default; approval, per-peer progress, pause/resume/cancel.</td></tr><tr><td>Connect</td><td>Join by link, paste or in-app QR scan (camera and image fallback); one room supports adding/removing content dynamically and bidirectional sharing.</td></tr><tr><td>Call</td><td>Voice/video one-to-one and small group; mic/camera selectors, mute, end, adaptive quality; screen/tab/window capture as supported; audio where browser allows.</td></tr><tr><td>Chat</td><td>Private and group messages within session, typing, delivery state, optional read receipts; plain text/URLs/code, manual clipboard; no offline promise.</td></tr><tr><td>Location</td><td>Current or live location with explicit permission, time limit, stop; coordinates and external map link; no paid maps API.</td></tr><tr><td>Media</td><td>Safe local photo/video/audio preview; stream supported video/audio or download, never unsafe HTML/SVG execution; PDF optional safe download/presentation.</td></tr><tr><td>Control</td><td>Receiver requests a file/screen/camera; host/peer approval; permissions, connected participants, direct/relay indicator, live speed, expiry, emergency stop.</td></tr></tbody></table></div>
-<h2>User journeys</h2>
-<p class="bullet">Sender: choose content -&gt; configure security -&gt; create live link/QR -&gt; recipients connect -&gt; see each recipient and real progress -&gt; receipt -&gt; stop sharing.</p>
-<p class="bullet">Receiver: open link/scan QR -&gt; local name if new -&gt; password/approval if required -&gt; see available content -&gt; download or view -&gt; verified completion. Respect save dialogs, autoplay and explicit permissions; never trigger surprise camera or microphone access.</p>
-<p class="bullet">Call: create or join room -&gt; accept call -&gt; select media -&gt; add a file or screen to same session -&gt; end call without necessarily ending other sharing.</p>
-<p class="bullet">Failure: wrong password -&gt; no metadata or bytes -&gt; sender gets bounded, sanitized attempt event showing self-declared name; retry cooldown. Network drop -&gt; reconnect/resume; expired or revoked link -&gt; reject clearly. Browser constraints: no whole-device control, no automatic background clipboard surveillance, no unlimited offline sharing, no guarantee of mobile screen broadcast or TV support. Document and detect these limits.</p>
-</section>
-<p class="kicker">ARCHITECTURE</p>
-<section id="local-first-not-serverless-magic" class="chapter">
-<h1>Local-first, not serverless magic</h1>
-<p>Vercel hosts static UI and Node/Express signalling only. Browsers exchange actual content over encrypted WebRTC data channels and media tracks. STUN helps negotiate direct connection; optional TURN forwards encrypted packets when direct connection fails. Redis stores only temporary signalling/authorization state, not files or durable user profiles. [5-8]</p>
-<div class="table-wrap"><table><thead><tr><th scope="col">Plane</th><th scope="col">Implementation</th></tr></thead><tbody><tr><td>UI</td><td>Vanilla JS ESM + CSS; Vite static output; lazy-load QR, hashing and media modules; no React or component framework.</td></tr><tr><td>Control</td><td>HTTPS create/join/renew/TURN endpoints; WSS signalling via Express + ws; Redis TTL session, mailbox and rate counters. Cross-instance delivery through Redis mailbox polling only while pending or verified pub/sub adapter.</td></tr><tr><td>Data</td><td>One RTCPeerConnection per peer pair; separate reliable control and file data channels, media tracks. Small bounded chunks; receiver ACK after durable write.</td></tr><tr><td>Trust</td><td>Random session ID plus high-entropy invite token (fragment), separately scoped owner/peer capabilities, expiry, authenticated signalling and sender authorization.</td></tr><tr><td>Persistence</td><td>localStorage profile/preferences only; IndexedDB checkpoints; OPFS or chosen destination disk; session memory for chat, passwords and ephemeral keys.</td></tr><tr><td>Hosting</td><td>Vercel Hobby for eligible noncommercial demo; external managed Redis/STUN/TURN only if permitted by Joel; optional local development adapter not production.</td></tr></tbody></table></div>
-<h2>Suggested HTTP and signalling contracts</h2>
-<pre><code>POST /api/sessions              -&gt; roomId, ownerToken, inviteToken
-POST /api/sessions/:id/join      -&gt; participantId, peerToken
-POST /api/sessions/:id/renew     -&gt; short-lived peer credentials
-POST /api/turn-credentials      -&gt; authenticated expiring ICE servers
-GET /api/health                 -&gt; minimal health (no secrets)
-WSS /api/ws                     -&gt; first-frame auth then signaling
-Envelope: {v, type, roomId, senderId, targetId, seq, payload}
-Types: offer, answer, ice, presence, revoke, expire, reconnect
-Data-channel: authorize, manifest, offer-file, chunk, ack, resume,
-complete, cancel, chat, request, location, media-control</code></pre>
-<p>Do not trust senderId/roomId from a client; derive authority from server-issued token and validated room membership. Define exact JSON schema in Docs/PROTOCOL.md. Binary frames carry version, transfer ID, sequence/offset and bounded length; reject malformed frames. Use sequence IDs, deduplication and TTL for signalling. No content passes through signalling.</p>
-</section>
-<p class="kicker">ARCHITECTURE</p>
-<section id="packages-and-repository-layout" class="chapter">
-<h1>Packages and repository layout</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Package</th><th scope="col">Use / constraint</th></tr></thead><tbody><tr><td>express, ws</td><td>Server and WebSocket protocol (native browser WebSocket client)</td></tr><tr><td>@upstash/redis</td><td>REST-based temporary shared state; verify chosen plan, commands and concurrency semantics</td></tr><tr><td>zod, helmet</td><td>Boundary schemas and security headers; configure CSP explicitly</td></tr><tr><td>qrcode, jsqr</td><td>Local QR creation and lazy-loaded fallback decode</td></tr><tr><td>@material/material-color-utilities</td><td>Tonal generation, optional at build time; precompute violet colour tokens</td></tr><tr><td>@noble/hashes</td><td>Vetted incremental SHA-256 (check actual export path and version)</td></tr><tr><td>vite</td><td>Frontend build/dev tooling, not a runtime framework</td></tr><tr><td>@playwright/test, @axe-core/playwright</td><td>Multi-context browser tests and accessibility audits</td></tr><tr><td>eslint, @eslint/js, globals, prettier</td><td>Lint and format; no unnecessary runtime dependency</td></tr><tr><td>supertest, @lhci/cli</td><td>HTTP integration and optional lab performance tests</td></tr></tbody></table></div>
-<p>Use Node 24 LTS if supported by installed/Vercel runtime; otherwise document verified supported LTS before install. Check each package with npm view for engines/license/repository, pin exact resolved versions and commit package-lock.json. No blind npm audit fix --force; triage. No package installation before Step 03.</p>
-<h2>Repository structure (target)</h2>
-<pre><code>Bloop/
-Blueprint.html (root; authoritative source)
-Docs/STEP-PLAN.md PROGRESS.json REQUIREMENTS.md ARCHITECTURE.md
-Docs/PROTOCOL.md THREAT-MODEL.md TEST-PLAN.md EVIDENCE-PACK.md
-Docs/DECISIONS/ Evidence/01/ ... Evidence/21/
-AGENTS.md README.md SECURITY.md LICENSE .env.example
-web/index.html web/src/{ui,session,transfer,media,storage,workers}/
-web/public/ server/{app,signaling,store,auth,schemas}.js
-api/ scripts/ tests/{unit,integration,e2e}/
-.agents/skills/verify-bloop/SKILL.md
-.github/workflows/ci.yml package.json package-lock.json vercel.json</code></pre>
-<p>Use Docs capital D exactly. Keep private screenshots, tokens, real names and sensitive traces out of public history. Store a redacted evidence pack; raw proof may stay private if it contains secrets.</p>
-</section>
-<p class="kicker">EXECUTION INDEX</p>
-<section id="ordered-work-packages" class="chapter">
-<h1>Ordered work packages</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Step</th><th scope="col">Stage / work</th><th scope="col">Model / effort</th></tr></thead><tbody><tr><td>01</td><td>Understand / bootstrap and gates</td><td>GPT-6 Luna / Low</td></tr><tr><td>02</td><td>Understand / problem, rubric, feasibility</td><td>GPT-6.2 Sol / Medium</td></tr><tr><td>03</td><td>Plan / architecture, threat model, packages</td><td>GPT-6.2 Astra / High</td></tr><tr><td>04</td><td>Plan / UI prototype and design tokens</td><td>GPT-6.1 Terra / Medium</td></tr><tr><td>05</td><td>Build / project skeleton and shell</td><td>GPT-6.2 Sol / Medium</td></tr><tr><td>06</td><td>Build / onboarding, profile, feedback</td><td>GPT-6.1 Terra / Medium</td></tr><tr><td>07</td><td>Build / distributed signalling and access</td><td>GPT-6.2 Astra / High</td></tr><tr><td>08</td><td>Build / WebRTC and cross-network spike</td><td>GPT-6.2 Sol / High</td></tr><tr><td>09</td><td>Build / binary streaming and integrity</td><td>GPT-6.2 Astra / High</td></tr><tr><td>10</td><td>Build / link, QR, password, multi-recipient</td><td>GPT-6.2 Sol / High</td></tr><tr><td>11</td><td>Build / resume, scheduling and diagnostics</td><td>GPT-6.2 Astra / High</td></tr><tr><td>12</td><td>Build / chat, requests and clipboard</td><td>GPT-6.2 Sol / Medium</td></tr><tr><td>13</td><td>Build / calls, screen and local media</td><td>GPT-6.2 Sol / High</td></tr><tr><td>14</td><td>Build / location, cleanup and responsive polish</td><td>GPT-6.1 Terra / Medium</td></tr><tr><td>15</td><td>Test / functional and cross-network QA</td><td>GPT-6.2 Sol / High</td></tr><tr><td>16</td><td>Test / performance, leak and UX testing</td><td>GPT-6.1 Terra / Medium</td></tr><tr><td>17</td><td>Review / independent security and code review</td><td>GPT-6.2 Astra / Extra High</td></tr><tr><td>18</td><td>Document / README, evidence, user guide</td><td>GPT-6.2 Sol / Medium</td></tr><tr><td>19</td><td>Ship / deploy and public smoke tests</td><td>GPT-6.2 Sol / Medium</td></tr><tr><td>20</td><td>Automate / CI, skill and release workflow</td><td>GPT-6 Luna / Low</td></tr><tr><td>21</td><td>Automate / final evidence and submit handoff</td><td>GPT-6 Luna / Low</td></tr></tbody></table></div>
-<p>The following sections are executable step cards. Each gate requires verified work; Joel's commit and push is the approval. The final release requires Steps 01-21; defer optional features only via approved scope amendments, not silent skips.</p>
-<p class="small">Each step also includes mandatory continuous tests, docs, timestamps and exact Git handoff commands.</p>
-</section>
-<p class="kicker">STEP 01 / UNDERSTAND</p>
-<section id="step-01" class="chapter">
-<h1>Create repository and governance files</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6 Luna</td><td>Low</td><td>Bloop workspace with no product implementation; Joel confirms the assigned model</td></tr></tbody></table></div>
-<h2>Why this model</h2>
-<p>Deterministic scaffolding, not architectural reasoning. OpenAI recommends Luna for small bounded tasks.</p>
-<h2>Execute in order</h2>
-<p class="bullet">First create Docs/, Docs/Evidence/, Docs/DECISIONS/; make numbered evidence directories 01 through 21. Keep the supplied HTML at the project root, without duplicating it as another authoritative document.</p>
-<p class="bullet">Initialize new git repo if none. Create root README.md with project title, short purpose, work-in-progress note; create AGENTS.md, .gitignore, .env.example (empty placeholders), Docs/STEP-PLAN.md and Docs/PROGRESS.json.</p>
-<p class="bullet">Transcribe all step IDs, titles, exact models, efforts and prerequisites from this HTML into STEP-PLAN.md and ledger. All entries start PENDING except active step. Create scripts/check-step.mjs (Node built-ins only): validate requested ID, declared model/effort, all previous steps PASS and pushed by Joel, required evidence and recorded commit; no agent commit or push.</p>
-<p class="bullet">AGENTS.md: concise rules from execution contract; read ledger before edits, one step only, stop on skipped dependency, no secrets, no unsupported claims, no model substitution, tests and evidence required. Keep the root HTML as source of truth; require its emotional-design and evidence acceptance checks in the relevant steps.</p>
-<h2>Commands / implementation reference</h2>
-<pre><code>if not exist Docs mkdir Docs
-git init -b main
-node scripts/check-step.mjs --step 1 --model &quot;GPT-6 Luna&quot; --effort Low
-git status --short</code></pre>
-<h2>Acceptance gate</h2>
-<p class="bullet">Directory names and all 21 entries match. Git status inspected; no secrets. Negative gate test: Step 02 rejected while Step 01 pending; wrong model rejected.</p>
-<p class="bullet">Record the human-declared model and effort. Joel reviews the changes and performs the single commit and push.</p>
-<h2>Evidence and handoff</h2>
-<p>Record the initial prompt, changed paths, and concise verification summary in the step report. Joel makes one reviewed commit and push. Generated test output is not required in Git.</p>
-<h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Unit-test the gate with temporary ledgers: wrong model/effort, missing evidence, skipped step, and invalid commit. Use node --test before npm exists. Test the work-log script and a clean Git fixture. Keep test source in the repository; generated test output is optional local evidence and is not required in Git. Create Docs/WORKLOG/, Docs/TRACEABILITY.md and CHANGELOG.md; create scripts/log-step.mjs. Read the HTML source; optionally derive Docs/BLUEPRINT.txt locally. Transcribe all step cards and UX checks into STEP-PLAN.md. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG. Report test outcomes to Joel in the handoff. Follow universal gates.</p>
-<h2>Windows CMD — handoff commands</h2>
-<pre><code>git status --short
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bloop — Blueprint v1.0</title><style>
+:root{color-scheme:light dark;--bg:#faf8ff;--surface:#fff;--ink:#211b2c;--muted:#665e71;--primary:#6750a4;--tint:#eaddff;--line:#ded6e8;--code:#f5f0fa;--on:#fff} @media(prefers-color-scheme:dark){:root{--bg:#13121a;--surface:#1d1b24;--ink:#e6e1e5;--muted:#c9bfd5;--primary:#d0bcff;--tint:#4f378b;--line:#494252;--code:#25222f;--on:#381e72}} *{box-sizing:border-box} html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}main{max-width:960px;margin:auto;padding:38px 24px 70px}header{padding:12px 0 24px;border-bottom:1px solid var(--line)}h1{font-size:clamp(3rem,8vw,5rem);letter-spacing:-.065em;line-height:1;margin:16px 0 8px;color:var(--primary)}h2{font-size:1.55rem;letter-spacing:-.025em;margin:40px 0 12px}h3{font-size:1.12rem;margin:0;line-height:1.4}p{margin:8px 0 14px}.eyebrow,.meta{font-size:.84rem;color:var(--muted)}.tagline{font-size:1.35rem;margin:0 0 12px}a{color:var(--primary)}nav{display:flex;gap:16px;flex-wrap:wrap;padding:16px 0;font-size:.9rem}section{scroll-margin-top:20px}.panel,.step{border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:20px;margin:14px 0}.stephead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.model{font-size:.88rem;font-weight:650;color:var(--primary);margin:8px 0 12px}.prompt{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font:inherit;font-size:.96rem;background:var(--code);border-radius:12px;padding:16px;line-height:1.6}button{background:var(--primary);color:var(--on);border:0;border-radius:999px;font:600 .85rem system-ui;padding:10px 16px;cursor:pointer;white-space:nowrap;min-height:40px}button:hover{filter:brightness(.92)}button:focus-visible,a:focus-visible{outline:3px solid var(--primary);outline-offset:4px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code);padding:16px;border-radius:12px;font: .88rem/1.55 ui-monospace,Consolas,monospace}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{text-align:left;vertical-align:top;padding:10px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted)}ul,ol{padding-left:1.4rem}li{margin:.3rem 0}.phase{margin-top:32px;color:var(--primary);font-size:.85rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}.swatch{border:1px solid var(--line);border-radius:12px;overflow:hidden}.swatch div{height:30px}.swatch span{display:block;padding:6px 8px;font-size:.75rem}footer{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;color:var(--muted);font-size:.85rem} @media(max-width:520px){main{padding:22px 14px 48px}.panel,.step{padding:15px}.stephead{gap:8px}button{padding:9px 12px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}@media print{button,nav{display:none}body{background:white;color:black}main{max-width:none;padding:0}.step{break-inside:avoid}}
+</style></head><body><main>
+<header><div class="eyebrow">PRODUCT &amp; CODEX BUILD GUIDE · VERSION 1.0</div><h1>Bloop<span aria-hidden="true">.</span></h1><p class="tagline">send it in a bloop</p><p>A browser-based sharing and communication app. Mascot: Jane.</p></header><nav aria-label="Contents"><a href="#product">Product</a><a href="#structure">Structure &amp; conventions</a><a href="#workflow">How to work</a><a href="#prompts">21 prompts</a><a href="#references">References</a></nav>
+<section id="product"><h2>1. The product</h2><p>Bloop lets people share files, screens, cameras, audio, messages and locations through a single live link or QR code. No account, app installation, same-network requirement or permanent cloud content storage. Users keep the sender's browser open and explicitly choose what to expose. The same session allows both sides to share more content without creating another link.</p><div class="panel"><h3>What users can do</h3><ul><li><strong>Welcome:</strong> short introduction, name-only setup, randomly generated local SVG avatar. Returning visitors skip onboarding; invite visitors keep their destination.</li><li><strong>Send:</strong> files/folders, drag/drop, optional password, expiration and approval; copy link or scan QR; ten simultaneous recipients, individual progress, pause/resume/cancel/block and verified delivery. Notify sender of failed password attempts using the receiver’s self-declared name.</li><li><strong>Connect:</strong> universal bidirectional live link; QR generation and scanning, requests for files/screens/cameras, manual clipboard, text/code/links, private/group messaging.</li><li><strong>Call:</strong> voice and video calls, camera/mic choices, screen/window/tab capture, audio where supported, small group calls, local media previews and fullscreen viewing.</li><li><strong>Location:</strong> one-time or time-limited live sharing, explicit permission and stop control; no paid maps.</li><li><strong>Control:</strong> per-peer permissions, expiry, revoke, emergency stop, connection inspector, real statistics, automatic reconnect, resume and file integrity verification.</li></ul></div><h3>Design direction</h3><p>Material 3 Expressive throughout, with a violet theme, friendly Jane mascot, simple typography and meaningful motion. Four home actions: Send, Connect, Call, Scan. Top-right avatar opens a popover or mobile sheet with inline name editing, light/dark/system theme and sound preference. No separate profile screen. Use original local SVG illustrations; Jane welcomes, reassures and celebrates without obscuring security warnings. Apply aesthetic usability, clear hierarchy, recognition, reduced cognitive load and truthful feedback; no dark patterns or unsupported trust claims.</p><p>44–48px touch targets, WCAG 2.2 AA contrast, visible focus, keyboard support, responsive 320px-to-desktop layouts. Tactile ripple/shape feedback (~100–180ms), transitions (~200–350ms), reduced-motion support. Short original success/failure chimes via Web Audio, enabled after user interaction. Never celebrate a failed or unverified transfer.</p><div class="panel"><h3>Violet theme tokens</h3><table><thead><tr><th>Token</th><th>Light</th><th>Dark</th></tr></thead><tbody>
+<tr><td>Background</td><td><span style="display:inline-block;width:14px;height:14px;border:1px solid #888;background:#FAF8FF;border-radius:4px;vertical-align:middle"></span> <code>#FAF8FF</code></td><td><span style="display:inline-block;width:14px;height:14px;border:1px solid #888;background:#13121A;border-radius:4px;vertical-align:middle"></span> <code>#13121A</code></td></tr>
+<tr><td>Surface</td><td><span style="display:inline-block;width:14px;height:14px;border:1px solid #888;background:#F5EFFA;border-radius:4px;vertical-align:middle"></span> <code>#F5EFFA</code></td><td><span style="display:inline-block;width:14px;height:14px;border:1px solid #888;background:#1D1B24;border-radius:4px;vertical-align:middle"></span> <code>#1D1B24</code></td></tr>
+<tr><td>Primary</td><td><span style="display:inline-block;width:14px;height:14px;border:1px solid #888;background:#6750A4;border-radius:4px;vertical-align:middle"></span> <code>#6750A4</code></td><td><span style="display:inline-block;width:14px;height:14px;border:1px solid #888;background:#D0BCFF;border-radius:4px;vertical-align:middle"></span> <code>#D0BCFF</code></td></tr>
+<tr><td>On primary</td><td><span style="display:inline-block;width:14px;height:14px;border:1px solid #888;background:#FFFFFF;border-radius:4px;vertical-align:middle"></span> <code>#FFFFFF</code></td><td><span style="display:inline-block;width:14px;height:14px;border:1px solid #888;background:#381E72;border-radius:4px;vertical-align:middle"></span> <code>#381E72</code></td></tr>
+<tr><td>Primary container</td><td><span style="display:inline-block;width:14px;height:14px;border:1px solid #888;background:#EADDFF;border-radius:4px;vertical-align:middle"></span> <code>#EADDFF</code></td><td><span style="display:inline-block;width:14px;height:14px;border:1px solid #888;background:#4F378B;border-radius:4px;vertical-align:middle"></span> <code>#4F378B</code></td></tr>
+<tr><td>On primary container</td><td><span style="display:inline-block;width:14px;height:14px;border:1px solid #888;background:#21005D;border-radius:4px;vertical-align:middle"></span> <code>#21005D</code></td><td><span style="display:inline-block;width:14px;height:14px;border:1px solid #888;background:#EADDFF;border-radius:4px;vertical-align:middle"></span> <code>#EADDFF</code></td></tr>
+<tr><td>Secondary</td><td><span style="display:inline-block;width:14px;height:14px;border:1px solid #888;background:#625B71;border-radius:4px;vertical-align:middle"></span> <code>#625B71</code></td><td><span style="display:inline-block;width:14px;height:14px;border:1px solid #888;background:#CCC2DC;border-radius:4px;vertical-align:middle"></span> <code>#CCC2DC</code></td></tr>
+<tr><td>Text</td><td><span style="display:inline-block;width:14px;height:14px;border:1px solid #888;background:#1D1B20;border-radius:4px;vertical-align:middle"></span> <code>#1D1B20</code></td><td><span style="display:inline-block;width:14px;height:14px;border:1px solid #888;background:#E6E1E5;border-radius:4px;vertical-align:middle"></span> <code>#E6E1E5</code></td></tr>
+<tr><td>Error</td><td><span style="display:inline-block;width:14px;height:14px;border:1px solid #888;background:#B3261E;border-radius:4px;vertical-align:middle"></span> <code>#B3261E</code></td><td><span style="display:inline-block;width:14px;height:14px;border:1px solid #888;background:#F2B8B5;border-radius:4px;vertical-align:middle"></span> <code>#F2B8B5</code></td></tr>
+<tr><td>Success</td><td><span style="display:inline-block;width:14px;height:14px;border:1px solid #888;background:#236B50;border-radius:4px;vertical-align:middle"></span> <code>#236B50</code></td><td><span style="display:inline-block;width:14px;height:14px;border:1px solid #888;background:#A1D6BB;border-radius:4px;vertical-align:middle"></span> <code>#A1D6BB</code></td></tr>
+</tbody></table></div><h3>Architecture and boundaries</h3><p>Vanilla HTML/CSS/JS + Vite, Node/Express on Vercel, WebRTC for encrypted data/media, STUN and optional TURN. Redis holds only temporary signalling and authorization records with TTL; never relay file content through the app server. Use localStorage for name, avatar seed and preferences only, IndexedDB for transfer checkpoints, OPFS or a selected file for incremental disk writes. Messages, passwords and keys stay ephemeral; no permanent accounts or content database.</p><p>Use secure scoped tokens, sender authorization, password checks before bytes/metadata, HTTPS/WSS, CSP, rate limits and safe rendering. Limit memory with binary chunks, backpressure, incremental hashes and cleanup. Direct P2P avoids hosting bandwidth; TURN, Redis and Vercel have quotas and may incur costs. Disable paid usage rather than silently incur bills; direct-only mode may fail on restrictive networks. Verify free plans and external-service permission before using them. Ten recipients share sender upload; mobile screen capture, direct-to-disk saves, system audio and TV browsers vary. No unlimited-size or universal compatibility promises.</p></section>
+<section id="structure"><h2>2. Structure &amp; engineering conventions</h2><p>Start with this structure; create files when needed rather than filling the repository with empty scaffolding. If work already exists, retain it and reconcile names safely.</p><pre>Bloop/
+├── Blueprint.html
+├── README.md
+├── AGENTS.md
+├── CHANGELOG.md
+├── SECURITY.md
+├── LICENSE
+├── .gitignore
+├── .env.example
+├── package.json
+├── package-lock.json
+├── vercel.json
+├── Docs/
+│   ├── Requirements.md
+│   ├── Architecture.md
+│   ├── Design.md
+│   ├── Protocol.md
+│   ├── ThreatModel.md
+│   ├── TestGuide.md
+│   ├── DevelopmentLog.md
+│   └── EvidencePack.md
+├── web/
+│   ├── index.html
+│   ├── public/
+│   └── src/
+│       ├── Main.js
+│       ├── ui/
+│       ├── session/
+│       ├── transfer/
+│       ├── media/
+│       ├── storage/
+│       └── workers/
+├── server/
+│   ├── App.js
+│   ├── Signaling.js
+│   ├── SessionStore.js
+│   ├── Auth.js
+│   └── Schemas.js
+├── api/
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   └── e2e/
+├── scripts/
+├── .agents/skills/verify-bloop/SKILL.md
+└── .github/workflows/ci.yml</pre><table><thead><tr><th>Convention</th><th>Rule &amp; example</th></tr></thead><tbody>
+<tr><td>Variables, functions, object fields</td><td>camelCase: <code>fileSize</code>, <code>sendChunk()</code>, <code>isConnected</code></td></tr><tr><td>Classes and project-owned filenames</td><td>PascalCase: <code>TransferManager</code>, <code>TransferManager.js</code>, <code>TransferManager.test.js</code>, <code>TransferPanel.css</code></td></tr><tr><td>Constants and environment keys</td><td>UPPER_SNAKE_CASE: <code>MAX_RECIPIENTS</code>, <code>TURN_API_KEY</code>. Use this for true configuration/constants, not every <code>const</code> binding.</td></tr><tr><td>Folders and URLs</td><td>Lowercase descriptive folders and kebab-case multiword paths; <code>Docs/</code> is the explicit capitalized documentation folder.</td></tr><tr><td>Tool-required filenames</td><td>Keep ecosystem conventions: <code>index.html</code>, <code>package.json</code>, <code>vite.config.js</code>, <code>eslint.config.js</code>, <code>playwright.config.js</code>, <code>README.md</code>, <code>AGENTS.md</code>, <code>ci.yml</code>, Vercel route filenames as required. Do not force PascalCase where tooling depends on a name.</td></tr><tr><td>Code style</td><td>ES modules, async/await, 2-space indentation, consistent semicolons, strict equality, descriptive names, small modules and explicit error handling. Avoid duplicate code and unnecessary dependencies. Validate inputs at boundaries. CSS custom properties/classes in kebab-case; semantic HTML and accessible controls. Prefer native APIs; clean up resources.</td></tr><tr><td>Git</td><td>Small meaningful commits, no secrets, no generated dependency folders; keep package-lock.json. Never overwrite existing work or commit/push on my behalf without permission.</td></tr></tbody></table>
+<h3>Packages and runtime</h3><p>Use a verified Vercel-supported Node LTS (prefer Node 24 if supported). Check versions, licenses, engines and current deployment support before installing. Pin exact versions and retain lockfile. Install only when needed.</p><table><thead><tr><th>Package</th><th>Purpose</th></tr></thead><tbody><tr><td><code>express</code>, <code>ws</code></td><td>HTTP and WebSocket signalling</td></tr><tr><td><code>@upstash/redis</code></td><td>Temporary shared state; verify atomic operations and free tier</td></tr><tr><td><code>zod</code>, <code>helmet</code></td><td>Schema validation and security headers</td></tr><tr><td><code>qrcode</code>, <code>jsqr</code></td><td>Local QR generation and fallback scanning</td></tr><tr><td><code>@material/material-color-utilities</code></td><td>Optional build-time tonal palettes</td></tr><tr><td><code>@noble/hashes</code></td><td>Incremental SHA-256; verify version/export compatibility</td></tr><tr><td><code>vite</code></td><td>Frontend dev/build</td></tr><tr><td><code>eslint</code>, <code>@eslint/js</code>, <code>globals</code>, <code>prettier</code></td><td>Development lint/format</td></tr><tr><td><code>supertest</code>, <code>@playwright/test</code>, <code>@axe-core/playwright</code></td><td>HTTP, browser and accessibility testing</td></tr><tr><td><code>@lhci/cli</code></td><td>Optional performance lab measurements</td></tr></tbody></table><p>No React, paid AI API, permanent file database or unnecessary framework. Use browser File, Streams, Worker, Web Crypto, WebRTC, Geolocation, Screen Capture and Web Audio APIs. Do not install every listed package at once.</p></section>
+<section id="workflow"><h2>3. How to work with Codex</h2><div class="panel"><h3>One simple workflow</h3><ol><li>Select the model and reasoning effort shown for the next step. Copy its prompt into Codex.</li><li>Codex reads this blueprint and AGENTS.md, checks existing work and identifies any earlier prerequisite that is genuinely missing. If missing, tell me which prompt/model to use first; no automatic model switching.</li><li>Implement only the requested step, write or update relevant tests and docs, and append a brief dated entry to <code>Docs/DevelopmentLog.md</code>. Do not create approval scripts, time logs, JSON progress ledgers or extra reports.</li><li>Give me the exact Windows CMD commands to run tests, plus a short manual checklist if needed. <strong>I run the tests and report failures/results.</strong> Fix failures before moving on. Never claim a test passed unless actual results are available.</li><li>Give me the Git commands to review, add, commit and push. I run them myself. Do not advance to the next prompt automatically.</li></ol></div><h3>Natural development diary</h3><p>One dated heading, a couple of plain-language bullets or sentences per session, including actual model/effort, work done, and important test results or pending work. Update the same date if needed. Record only real actions; no clock times, screenshots for every step or fabricated logs.</p><pre>## YYYY-MM-DD
+- Step NN — [model / effort]: Implemented [actual feature] and updated [docs/tests].
+- Verification: [user-reported result, or pending user testing].
+- Next: [remaining work, if any].</pre><p>Keep useful real PR/CI/demo links and meaningful decisions for the final evidence pack, without turning everyday development into paperwork.</p><h3>Git handoff after each prompt</h3><pre>git status --short
 git add -A
 git diff --cached --stat
 git diff --cached
-git commit -m &quot;step 01: create repository and governance files&quot;
-git push -u origin main</code></pre>
-<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
-</section>
-<p class="kicker">STEP 02 / UNDERSTAND</p>
-<section id="step-02" class="chapter">
-<h1>Validate problem and competition scope</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Sol</td><td>Medium</td><td>Step 01 PASS + Joel-confirmed push</td></tr></tbody></table></div>
-<h2>Why this model</h2>
-<p>Research synthesis and structured requirements require more judgment than file scaffolding.</p>
-<h2>Execute in order</h2>
-<p class="bullet">Open official GFG pages and submission form; save source URLs, date, rubric, eight stages, eligibility, deadline and required artifacts to Docs/CONTEST.md. Verify workshop date with Joel.</p>
-<p class="bullet">Write Docs/REQUIREMENTS.md with user stories, acceptance criteria and non-goals; capture genuine friction from transferring a file, screen or camera between different networks. Compare FilePizza, ToffeeShare and similar multi-share tools using current public docs.</p>
-<p class="bullet">Create a requirements traceability matrix mapping each requirement to a future step and test ID. Establish MVP vs stretch: core file/QR/security/multi-peer, call/chat/screen/location, then polished optional extras.</p>
-<p class="bullet">Verify Vercel/Redis/TURN assumptions and browser capabilities using official docs, list blockers, record no paid runtime AI. Define success metrics as targets rather than measured claims.</p>
-<h2>Acceptance gate</h2>
-<p class="bullet">All official requirements and source links recorded. Each user feature has test ID and responsible step. No unverified originality or user-count claims. Joel confirms scope and exact cutoff if known.</p>
-<h2>Evidence and handoff</h2>
-<p>Save research notes, genuine problem examples, competitor matrix, and Codex summary. No product coding. Save actual logs under Docs/Evidence/02/.</p>
-<h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Add requirement IDs, test IDs and traceability matrix; validate every requirement has an owner and planned positive/negative test. No production code. Update REQUIREMENTS.md, TRACEABILITY.md, competition sources and problem validation. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
-<h2>Windows CMD — handoff commands</h2>
-<pre><code>git status --short
-git add -A
-git diff --cached --stat
-git diff --cached
-git commit -m &quot;step 02: validate problem and competition scope&quot;
-git push origin main</code></pre>
-<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
-</section>
-<p class="kicker">STEP 03 / PLAN</p>
-<section id="step-03" class="chapter">
-<h1>Architecture, packages and threat model</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Astra</td><td>High</td><td>Step 02 PASS + Joel-confirmed push</td></tr></tbody></table></div>
-<h2>Why this model</h2>
-<p>Distributed signalling, file durability and authentication require careful cross-component trade-offs.</p>
-<h2>Execute in order</h2>
-<p class="bullet">Create Docs/ARCHITECTURE.md, PROTOCOL.md, THREAT-MODEL.md, TEST-PLAN.md; draw control vs data path and connection state machine. Specify contracts, concurrency, failure paths, compatibility, storage and teardown.</p>
-<p class="bullet">Choose Vercel WebSocket deployment with Redis TTL mailbox for cross-instance signalling. Verify runtime and multi-instance semantics against current provider docs. Include direct-only mode and explicit opt-in for managed relay. Record decisions in ADRs.</p>
-<p class="bullet">Review threat model: unauthorized joins, leaked tokens, spoofed identities, XSS, password guessing, stale grants, replay, malicious chunks, relay abuse, resource exhaustion. Use host-side access gate with authenticated channel and short-lived credentials; plan password PAKE via vetted library if available or authenticated encrypted challenge with explicit limitations; never design custom crypto.</p>
-<p class="bullet">Approve package list and exact versions/licenses/engines via npm view. Select Node LTS, supported npm and Vite deployment layout; record dependency allowlist. Define release budgets, initial caps and secure settings.</p>
-<h2>Acceptance gate</h2>
-<p class="bullet">Architecture and protocol reviewed by Joel; no open high-risk design questions on authorization or large files. Redis/TURN external-service decision explicit. Tests cover each threat and failure mode.</p>
-<h2>Evidence and handoff</h2>
-<p>Save actual design decisions, package verification logs and source links. No app implementation yet. Save actual logs under Docs/Evidence/03/.</p>
-<h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Add protocol schema/contract examples, threat-to-test mapping and dependency validation; include failure paths and a test-plan completeness check. No production code. Update ARCHITECTURE.md, PROTOCOL.md, THREAT-MODEL.md, TEST-PLAN.md and decision records. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
-<h2>Windows CMD — handoff commands</h2>
-<pre><code>git status --short
-git add -A
-git diff --cached --stat
-git diff --cached
-git commit -m &quot;step 03: architecture packages and threat model&quot;
-git push origin main</code></pre>
-<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
-</section>
-<p class="kicker">STEP 04 / PLAN</p>
-<section id="step-04" class="chapter">
-<h1>Design Bloop and prototype UX</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.1 Terra</td><td>Medium</td><td>Step 03 PASS + Joel-confirmed push</td></tr></tbody></table></div>
-<h2>Why this model</h2>
-<p>Visual reasoning and layout inspection are Terra’s documented strengths.</p>
-<h2>Execute in order</h2>
-<p class="bullet">Create Docs/DESIGN.md and static design prototype under Docs/design/ (non-production) with Bloop violet light/dark tokens, spacing, typography, shapes, motion, focus, responsive layout.</p>
-<p class="bullet">Sketch onboarding, profile popover, four home actions Send/Connect/Call/Scan, link/QR sheet, receiver/password screen, multi-recipient progress, call/chat room, permissions and error states.</p>
-<p class="bullet">Use local iconography and meaningful illustrations; avoid heavy image assets. Define exact copy, loading/empty/denied/reconnect/expired states and accessibility behavior.</p>
-<p class="bullet">Inspect prototype at 320, 390, 768, 1440 px; light/dark, keyboard, contrast and reduced-motion. Save annotated screenshots and design feedback.</p>
-<h2>Mandatory emotional design requirement</h2><p>Use Emotional design chapter UX-01–08; create Docs/UX-RESEARCH.md, neutral and restrained Jane variants, exact state copy and annotated contrast/motion checks. Joel approves actual design choice. Do not assume cuteness improves scores.</p>
-<h2>Acceptance gate</h2>
-<p class="bullet">Joel approves the Bloop violet visual direction; no overflow; name edit inline; direct-link join is compact. Contrast checks documented and no fake transfer/call screenshots labeled as real.</p>
-<h2>Evidence and handoff</h2>
-<p>Save design screenshots, token table and visual critique. Save actual logs under Docs/Evidence/04/.</p>
-<h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Test design prototype keyboard, contrast, reduced motion and responsive layouts; record actual screenshots and manual findings. Update DESIGN.md, design prototype and screenshot notes. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
-<h2>Windows CMD — handoff commands</h2>
-<pre><code>git status --short
-git add -A
-git diff --cached --stat
-git diff --cached
-git commit -m &quot;step 04: design bloop and prototype ux&quot;
-git push origin main</code></pre>
-<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
-</section>
-<p class="kicker">STEP 05 / BUILD</p>
-<section id="step-05" class="chapter">
-<h1>Initialize application and reproducible tooling</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Sol</td><td>Medium</td><td>Step 04 PASS + Joel-confirmed push</td></tr></tbody></table></div>
-<h2>Why this model</h2>
-<p>Standard build configuration and modular application structure fit everyday coding.</p>
-<h2>Execute in order</h2>
-<p class="bullet">Create package.json with ESM, private true until release, scripts dev, build, start, lint, format:check, test, test:e2e, verify, check:step. Create web/ server/ api/ tests/ scripts/ directories from plan.</p>
-<p class="bullet">Install only approved packages pinned exactly, write lockfile. Configure Vite frontend, dev proxy to local Express, production output and Vercel routing for SPA and API/WSS based on verified deployment docs. Do not expose server env to Vite client.</p>
-<p class="bullet">Build semantic responsive application shell, router, design tokens, status component, safe DOM text rendering, generic dialog/popover focus trap. Add small health endpoint and security headers.</p>
-<p class="bullet">Implement capability detection; load secondary modules on demand. Stub unimplemented functions with honest disabled states, not fabricated success.</p>
-<h2>Commands / implementation reference</h2>
-<p class="small">Use the exact versions approved in Step 03. Generate the actual npm install --save-exact package@version commands from the allowlist; do not execute unversioned examples. Include dev dependencies with -D, then npx playwright install and npm ci. Record the real commands.</p>
-<h2>Acceptance gate</h2>
-<p class="bullet">npm ci, npm run build, lint and smoke tests succeed. Root and deep link render; /api/health works; no secrets in build. No unnecessary libraries or native downloads.</p>
-<h2>Evidence and handoff</h2>
-<p>Save install/build logs, diff, dependency report and screenshot of actual shell. Save actual logs under Docs/Evidence/05/.</p>
-<h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Add health/API unit and integration tests, SPA route smoke, build and lint scripts. Verify exact lockfile versions with npm ci. Update README setup, package scripts, architecture and TEST-PLAN.md. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
-<h2>Windows CMD — handoff commands</h2>
-<pre><code>git status --short
-git add -A
-git diff --cached --stat
-git diff --cached
-git commit -m &quot;step 05: initialize application and reproducible tooling&quot;
-git push origin main</code></pre>
-<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
-</section>
-<p class="kicker">STEP 06 / BUILD</p>
-<section id="step-06" class="chapter">
-<h1>Onboarding, local profile and interaction polish</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.1 Terra</td><td>Medium</td><td>Step 05 PASS + Joel-confirmed push</td></tr></tbody></table></div>
-<h2>Why this model</h2>
-<p>Visual implementation and inspection are focused, reversible UI work.</p>
-<h2>Execute in order</h2>
-<p class="bullet">Implement first-use welcome and single name field; sanitize length (1-40 chars), trim, reject empty/control characters. Generate stable local SVG avatar from random seed with no external fetch.</p>
-<p class="bullet">Store schema-versioned localStorage preferences only (displayName, avatarSeed, onboarded, appearance, palette, sounds). Handle disabled storage/quota with in-memory fallback and warning.</p>
-<p class="bullet">Build avatar popover/bottom sheet with inline name edit, Light/Dark/System, the Bloop violet default and sounds toggle; preserve active session on settings changes. Use native system theme change listener; cleanup listeners.</p>
-<p class="bullet">Implement ripple, press/focus states, copy confirmation, drag/drop highlight, progress motion and Web Audio chimes triggered after gesture. Add keyboard support, reduced motion, ARIA labels and responsive screenshots.</p>
-<h2>Mandatory emotional design requirement</h2><p>Implement approved Jane as original small local SVG and only at approved moments. Add tests for first-use, success/failure state, reduced motion, mute, and no external avatar fetch; maintain UX-01–08 traceability.</p>
-<h2>Acceptance gate</h2>
-<p class="bullet">Returning user skips intro; new deep-link visitor continues after compact name prompt. No network request for profile/avatar. Local settings persist; no overflow or inaccessible focus. Success/failure sounds testable and mute works.</p>
-<h2>Evidence and handoff</h2>
-<p>Save browser screenshots across sizes, actual interaction and persistence tests. Save actual logs under Docs/Evidence/06/.</p>
-<h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Add onboarding, deep-link, name validation, theme persistence, reduced-motion and sound/mute tests; add accessibility assertions. Update README onboarding/profile, DESIGN.md and storage/privacy notes. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
-<h2>Windows CMD — handoff commands</h2>
-<pre><code>git status --short
-git add -A
-git diff --cached --stat
-git diff --cached
-git commit -m &quot;step 06: onboarding local profile and interaction polish&quot;
-git push origin main</code></pre>
-<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
-</section>
-<p class="kicker">STEP 07 / BUILD</p>
-<section id="step-07" class="chapter">
-<h1>Distributed signalling and authorization</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Astra</td><td>High</td><td>Step 06 PASS + Joel-confirmed push</td></tr></tbody></table></div>
-<h2>Why this model</h2>
-<p>Authentication, distributed state and concurrency mistakes can invalidate the entire product.</p>
-<h2>Execute in order</h2>
-<p class="bullet">Implement Express session endpoints, schema validation, secure random room/invite/owner/peer tokens (128-bit minimum; use 256-bit capabilities), server-side hashed token records and TTL. Store invite secret in URL fragment, not query; exchange via HTTPS POST. Never put owner credential in invitation.</p>
-<p class="bullet">Use Redis with atomic join/count/expiry/authorization operations and bounded mailbox per participant. Implement authenticated WSS first-frame handshake, short auth timeout, origin allowlist, payload cap, per-IP/session/peer limits, heartbeat, reconnect and idempotent signal sequence. Poll mailbox only for active peers with backoff; verify cross-instance routing.</p>
-<p class="bullet">Password-protected rooms: require password proof/host authorization before media or file manifest/bytes. If using server-verified password, use salted memory-hard Node scrypt verifier with strict concurrency and TTL; never store plaintext; document server trust. Rate limit failures, sanitize reported names. Keep password secret out of logs/URLs.</p>
-<p class="bullet">Implement expiry/revocation, short-lived TURN endpoint (optional), strict free mode, no user content in API. Add no-store, referrer policy, CSP, security headers; env credentials server-side.</p>
-<h2>Acceptance gate</h2>
-<p class="bullet">Two server instances can negotiate through shared state; invalid tokens, cross-room signals, expired/revoked joins, oversized payload and password failures denied. Sender sees bounded wrong-password event with unverified name. No content/secret logs.</p>
-<h2>Evidence and handoff</h2>
-<p>Save integration test results, redacted protocol traces and security decisions. Do not mark deployed cross-instance test passed unless run. Save actual logs under Docs/Evidence/07/.</p>
-<h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Add unauthorized join, password rejection, expiry, room isolation, rate limit, replay, payload cap and multi-instance integration tests. Update PROTOCOL.md, THREAT-MODEL.md, SECURITY.md and environment configuration. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
-<h2>Windows CMD — handoff commands</h2>
-<pre><code>git status --short
-git add -A
-git diff --cached --stat
-git diff --cached
-git commit -m &quot;step 07: distributed signalling and authorization&quot;
-git push origin main</code></pre>
-<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
-</section>
-<p class="kicker">STEP 08 / BUILD</p>
-<section id="step-08" class="chapter">
-<h1>WebRTC connectivity and early deployment spike</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Sol</td><td>High</td><td>Step 07 PASS + Joel-confirmed push</td></tr></tbody></table></div>
-<h2>Why this model</h2>
-<p>Peer negotiation and actual cross-network debugging need iterative engineering, not broad redesign.</p>
-<h2>Execute in order</h2>
-<p class="bullet">Implement RTCPeerConnection manager, perfect-negotiation polite/impolite roles, ICE candidate queue until remote description, deduplication, timeouts and reconnect/ICE restart. Establish reliable control and file channels.</p>
-<p class="bullet">Configure STUN by default; request short-lived TURN credentials only if approved and within limits. Show direct/relay status using getStats selected candidate pair; no promise of universal connectivity.</p>
-<p class="bullet">Run local two-browser test, then temporary Vercel preview with verified WebSocket export shape and Redis. Test laptop Wi-Fi vs phone cellular; capture actual results, including forced relay only if provisioned. Reconnect signalling before timeout; preserve active data channel when possible.</p>
-<p class="bullet">Implement session cleanup and state transitions: waiting, connecting, authorized, active, reconnecting, expired, ended, failed. Test host close and stale session cleanup.</p>
-<h2>Acceptance gate</h2>
-<p class="bullet">Real cross-network control message exchanged, or explicit blocker recorded with no false pass. Direct and optional relay tested separately. No stale peer connections after repeated join/leave. Joel confirms infrastructure/cost tradeoff before proceeding.</p>
-<h2>Evidence and handoff</h2>
-<p>Save actual browser console/network traces (redacted), preview URL, topology and measured connect times. Save actual logs under Docs/Evidence/08/.</p>
-<h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Add negotiation, ICE failure/restart and reconnect tests; document actual two-network results and relay/direct limitations. Update ARCHITECTURE.md, PROTOCOL.md, deployment preview and compatibility notes. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
-<h2>Windows CMD — handoff commands</h2>
-<pre><code>git status --short
-git add -A
-git diff --cached --stat
-git diff --cached
-git commit -m &quot;step 08: webrtc connectivity and early deployment spike&quot;
-git push origin main</code></pre>
-<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
-</section>
-<p class="kicker">STEP 09 / BUILD</p>
-<section id="step-09" class="chapter">
-<h1>Memory-bounded binary file streaming</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Astra</td><td>High</td><td>Step 08 PASS + Joel-confirmed push</td></tr></tbody></table></div>
-<h2>Why this model</h2>
-<p>Large-file backpressure, integrity and disk durability are central technical risks.</p>
-<h2>Execute in order</h2>
-<p class="bullet">Use Blob.slice() and transferable ArrayBuffers, binary frames with transferId/offset/length; conservative 16 KiB chunk payload adjusted to negotiated SCTP maximum. Never base64, whole-file arrayBuffer or giant chunk array. Separate control/file channels; validate all metadata and safe filenames.</p>
-<p class="bullet">Start per-peer bufferedAmount high watermark 512 KiB / low 128 KiB; aggregate queued payload target &lt;= 8 MiB across peers. Apply receiver credit/window and ACK only after write. Use dedicated Worker for incremental SHA-256 and OPFS sync access where supported; yield UI work.</p>
-<p class="bullet">Receiver asks for destination file using showSaveFilePicker under gesture where available; otherwise OPFS with quota preflight and explicit export or bounded small-file Blob fallback (e.g. 32 MiB). Do not pretend all browsers can stream directly to Downloads. Delete temporary data on cancel/expiry unless resume chosen.</p>
-<p class="bullet">Hash source incrementally, hash received bytes in order, compare size/hash after close; success only when verified and saved; use test vectors. Include progress bytes, rate, ETA, states, AbortController and resource release.</p>
-<h2>Acceptance gate</h2>
-<p class="bullet">Transfer empty, 1 B, small and 100 MiB files with matching SHA-256. Malformed offset/oversize/hash mismatch fails. Simulated slow receiver does not grow unbounded queue. Test unsupported sink with clear limit.</p>
-<h2>Evidence and handoff</h2>
-<p>Save hash evidence, memory/queue samples and throughput test logs; mark large 10 GB target pending until Step 16. Save actual logs under Docs/Evidence/09/.</p>
-<h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Add incremental hash vectors, binary frame validation, zero-byte files, queue caps, ACK-after-write and cancel cleanup tests. Update PROTOCOL.md, architecture, file-limit and storage guidance. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
-<h2>Windows CMD — handoff commands</h2>
-<pre><code>git status --short
-git add -A
-git diff --cached --stat
-git diff --cached
-git commit -m &quot;step 09: memorybounded binary file streaming&quot;
-git push origin main</code></pre>
-<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
-</section>
-<p class="kicker">STEP 10 / BUILD</p>
-<section id="step-10" class="chapter">
-<h1>Sharing links, QR and multiple recipients</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Sol</td><td>High</td><td>Step 09 PASS + Joel-confirmed push</td></tr></tbody></table></div>
-<h2>Why this model</h2>
-<p>Integration of established primitives and independent recipient state requires disciplined feature work.</p>
-<h2>Execute in order</h2>
-<p class="bullet">Build send form: file/folder selection, sanitized relative paths, link expiry (session, 5m, 15m, 1h, 24h), optional password, approval and max recipients (default 10, hard cap 10 for release). Folder selection webkitdirectory where supported; flatten safely or preserve sanitized hierarchy without traversal.</p>
-<p class="bullet">Generate QR locally with qrcode; copy/native share fallback. QR scanner use BarcodeDetector if supported and jsQR fallback, camera/image import; only accept same-origin valid invite URL or ask before navigation; stop camera on close.</p>
-<p class="bullet">Receiver: compact name, password prompt, approval, authorized manifest, save/download gesture; automatic start only where permission allows. Show expired/unavailable and sender offline states. Never release bytes or metadata before gate.</p>
-<p class="bullet">Create separate peer/transfer records, fair round-robin scheduling and independent ACK, cancel, block, pause, retry. Each recipient progress from confirmed bytes; display speed and ETA; aggregate upload is shared, no fake speed.</p>
-<h2>Mandatory emotional design requirement</h2><p>Apply the interaction contract: real per-peer progress, clearly unverified names, bounded password notices and a completion cue only after verified transfer/save status is known. Test interrupted, denied and partial states; no false success.</p>
-<h2>Acceptance gate</h2>
-<p class="bullet">Link/QR roundtrip works across devices. Wrong password and expiry reject; host notification and retry cooldown verified. Two recipients simultaneously complete with independent integrity; automated 10-peer test planned for Step 15.</p>
-<h2>Evidence and handoff</h2>
-<p>Save actual QR scan evidence, two-recipient screenshot, negative auth tests and transfer log. Save actual logs under Docs/Evidence/10/.</p>
-<h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Add QR roundtrip, link/expiry/password, sender notification, independent two-peer progress and folder traversal tests. Update README share/join, security and folder/QR limitations. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
-<h2>Windows CMD — handoff commands</h2>
-<pre><code>git status --short
-git add -A
-git diff --cached --stat
-git diff --cached
-git commit -m &quot;step 10: sharing links qr and multiple recipients&quot;
-git push origin main</code></pre>
-<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
-</section>
-<p class="kicker">STEP 11 / BUILD</p>
-<section id="step-11" class="chapter">
-<h1>Recovery, bandwidth and privacy diagnostics</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Astra</td><td>High</td><td>Step 10 PASS + Joel-confirmed push</td></tr></tbody></table></div>
-<h2>Why this model</h2>
-<p>Resume correctness and scheduling across live media/data are hard state-machine problems.</p>
-<h2>Execute in order</h2>
-<p class="bullet">Persist minimal checkpoints in IndexedDB (file fingerprint, transfer ID, contiguous durable offset, expected size, timestamp), temporary chunks on disk only. On interruption exchange verified offset, resume from last acknowledged durable position; validate source identity and session authorization. Handle refresh only if file handle/reselection and authorization are available.</p>
-<p class="bullet">On ICE failure restart with bounded exponential backoff; recreate channels if needed; dedupe resumes and maintain monotonic progress. Test switching Wi-Fi to mobile data while sender remains available. Expiry and revoke invalidate resumption.</p>
-<p class="bullet">Implement weighted scheduler and token bucket for file reads; pause or throttle background data when media RTT/loss/available bitrate or queue pressure worsens. Use getStats supported fields with fallbacks; avoid speculative exact network metrics.</p>
-<p class="bullet">Add privacy dashboard: active peers, shared content, direct/relay, bytes confirmed, RTT where available, live permissions, stop-all. Optional verified receipt (hash, size, time, peer label self-declared) without claiming legal proof.</p>
-<h2>Acceptance gate</h2>
-<p class="bullet">Interrupted file resumes without duplicate/corrupted bytes; verified final hash. Slow peer cannot starve others; bounded queues. Call-priority logic has deterministic tests; no resume after expiration.</p>
-<h2>Evidence and handoff</h2>
-<p>Save interruption traces and measured recovery, scheduler tests and diagnostics evidence. Save actual logs under Docs/Evidence/11/.</p>
-<h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Add resume at last durable offset, duplicate ACK, revoked resume, slow-peer fairness and bandwidth prioritization tests. Update PROTOCOL.md, recovery and diagnostics guide; architecture and decisions. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
-<h2>Windows CMD — handoff commands</h2>
-<pre><code>git status --short
-git add -A
-git diff --cached --stat
-git diff --cached
-git commit -m &quot;step 11: recovery bandwidth and privacy diagnostics&quot;
-git push origin main</code></pre>
-<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
-</section>
-<p class="kicker">STEP 12 / BUILD</p>
-<section id="step-12" class="chapter">
-<h1>Messaging, requests and clipboard</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Sol</td><td>Medium</td><td>Step 11 PASS + Joel-confirmed push</td></tr></tbody></table></div>
-<h2>Why this model</h2>
-<p>Routine bounded data-channel features fit the everyday engineering model.</p>
-<h2>Execute in order</h2>
-<p class="bullet">Implement versioned control messages for private/group chat, request-file/request-screen/request-camera, text, links and code snippets. Validate schemas, size and sender permission; max message length e.g. 4096 chars and bounded 200-message session history.</p>
-<p class="bullet">Render text with textContent (no unsafe innerHTML), safe link protocols and explicit external link actions. Typing indicators throttled; delivery receipt upon peer ACK, optional read receipt only with consent. Group fanout requires authenticated peer membership.</p>
-<p class="bullet">Manual clipboard copy/paste under gesture/permissions; fallback select text. No background clipboard access. Request actions require explicit recipient accept; never auto-start capture.</p>
-<p class="bullet">Integrate toast, sound controls, offline/reconnect handling and request rejection. No server message history; no offline delivery claim.</p>
-<h2>Acceptance gate</h2>
-<p class="bullet">Two peers exchange chat and requests; malicious HTML remains plain text; untrusted URLs do not execute; history cap works; clipboard denial handled; no permissions before explicit action.</p>
-<h2>Evidence and handoff</h2>
-<p>Save two-device chat screenshots, XSS test, request denial and delivery verification logs. Save actual logs under Docs/Evidence/12/.</p>
-<h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Add chat delivery, history limits, malicious text, clipboard denial, group authorization and request consent tests. Update README chat/request/clipboard; protocol and privacy notes. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
-<h2>Windows CMD — handoff commands</h2>
-<pre><code>git status --short
-git add -A
-git diff --cached --stat
-git diff --cached
-git commit -m &quot;step 12: messaging requests and clipboard&quot;
-git push origin main</code></pre>
-<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
-</section>
-<p class="kicker">STEP 13 / BUILD</p>
-<section id="step-13" class="chapter">
-<h1>Voice, video and screen sharing</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Sol</td><td>High</td><td>Step 12 PASS + Joel-confirmed push</td></tr></tbody></table></div>
-<h2>Why this model</h2>
-<p>Media negotiation, device selection and compatibility need hands-on iteration.</p>
-<h2>Execute in order</h2>
-<p class="bullet">Implement getUserMedia only on accept/start action, separate mic/camera tracks, mute, camera switch via replaceTrack when appropriate, device selection and clear call states. Start with one-to-one; mesh group cap four, subject to CPU/upload.</p>
-<p class="bullet">Use getDisplayMedia on direct user activation; permit native screen/window/tab picker and optional system audio where supported; handle permission denial and onended from browser Stop Sharing. Share screen alongside camera using explicit transceiver mapping.</p>
-<p class="bullet">Remote rendering with playsinline, user-gesture playback fallback, fullscreen and picture-in-picture when supported. Adaptive quality targets 720p/30 initially; degrade resolution/bitrate on constrained connection. Do not promise mobile screen capture.</p>
-<p class="bullet">Share supported local video/audio via captureStream only when feature-detected; otherwise safe local preview/download. Prioritize interactive audio/video while files transfer. All permissions, media tracks and audio resources cleaned on stop.</p>
-<h2>Acceptance gate</h2>
-<p class="bullet">Real two-device voice/video and screen session; denied camera/mic/screen safe. Screen stop propagates; simultaneous file transfer remains valid. Four-peer mesh only claim if tested; mobile/TV limits documented.</p>
-<h2>Evidence and handoff</h2>
-<p>Save real media screenshots with consent, device test matrix and cleanup logs. Save actual logs under Docs/Evidence/13/.</p>
-<h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Add permission denial, track cleanup, mute, screen-ended and simultaneous call/file tests; distinguish mock media from real devices. Update README calls/screen; browser matrix, protocol and media cleanup. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
-<h2>Windows CMD — handoff commands</h2>
-<pre><code>git status --short
-git add -A
-git diff --cached --stat
-git diff --cached
-git commit -m &quot;step 13: voice video and screen sharing&quot;
-git push origin main</code></pre>
-<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
-</section>
-<p class="kicker">STEP 14 / BUILD</p>
-<section id="step-14" class="chapter">
-<h1>Location, responsive polish and resource cleanup</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.1 Terra</td><td>Medium</td><td>Step 13 PASS + Joel-confirmed push</td></tr></tbody></table></div>
-<h2>Why this model</h2>
-<p>Focused visual refinement and browser interaction checks leverage Terra without overusing high effort.</p>
-<h2>Execute in order</h2>
-<p class="bullet">Add once/live location with explicit geolocation permission, accuracy and timestamp; limited 5m/15m/1h or session, clearWatch and stop. Use external map link only on click; no paid map service or tracking.</p>
-<p class="bullet">Refine Bloop layouts for desktop, tablet, phone and TV viewing (where browser compatible), keyboard controls, mobile bottom sheets, accessible progress and visible sharing indicators. Add supported wake lock and reacquire only while active/visible.</p>
-<p class="bullet">Audit lifecycle cleanup: stop tracks, close peer/data/socket, clear intervals, revoke object URLs, cancel workers/streams/AbortControllers, clear location watches, close file handles, remove listeners, stop sounds. End all sharing emergency action.</p>
-<p class="bullet">Lazy load optional QR, hashing and media modules; reduce unnecessary DOM updates; preserve focus and respect reduced-motion. Add unsupported-feature messages and safe error paths.</p>
-<h2>Mandatory emotional design requirement</h2><p>Review all error and empty states, mobile targets, visible Stop and keyboard focus; remove ongoing decorative work when hidden. Ensure the visual character never obscures permissions or errors.</p>
-<h2>Acceptance gate</h2>
-<p class="bullet">Location never starts before permission and stops on expiry/session end. Keyboard and mobile layouts pass visual checks. Repeated session teardown leaves no owned active timers/tracks/workers. All core UI states consistent with the Bloop design system.</p>
-<h2>Evidence and handoff</h2>
-<p>Save actual screenshots, accessibility check and lifecycle cleanup test output. Save actual logs under Docs/Evidence/14/.</p>
-<h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Add geolocation consent/expiry, cleanup, mobile layouts and accessibility tests; test unsupported browser fallback. Update README location, DESIGN.md, privacy and compatibility notes. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
-<h2>Windows CMD — handoff commands</h2>
-<pre><code>git status --short
-git add -A
-git diff --cached --stat
-git diff --cached
-git commit -m &quot;step 14: location responsive polish and resource cleanup&quot;
-git push origin main</code></pre>
-<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
-</section>
-<p class="kicker">STEP 15 / TEST</p>
-<section id="step-15" class="chapter">
-<h1>Functional, failure and cross-network QA</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Sol</td><td>High</td><td>Step 14 PASS + Joel-confirmed push</td></tr></tbody></table></div>
-<h2>Why this model</h2>
-<p>Broad integration tests and reproducible debugging need sustained normal engineering effort.</p>
-<h2>Execute in order</h2>
-<p class="bullet">Implement test suites: unit for schema, expiry, scheduler, framing, hash, preferences; integration for auth, Redis, API and WSS; Playwright multi-context for onboarding, link, password, QR, files, chat and media controls. Use fake media only in automated tests; label simulated vs real.</p>
-<p class="bullet">Use actual fixtures: generated bytes, zero-byte, multi-file, Unicode names, malformed frames, hash mismatch, revoked link, wrong password, room-full, timeout, sender close, reconnect, permission denied. Test XSS and cross-room unauthorized messages.</p>
-<p class="bullet">Run 10-recipient test with generated files and independent progress/sha256, plus real cross-network laptop/phone tests. Record actual throughput and host uplink; test Chrome/Edge, Firefox and WebKit; actual Safari/iOS/Android where available.</p>
-<p class="bullet">Test live media plus background transfer and network change. Report unsupported/untested cases honestly. Fix defects only within owning-step procedure; rerun affected tests.</p>
-<h2>Commands / implementation reference</h2>
-<pre><code>npm ci
-npm run lint
-npm test
-npm run build
-npm run test:e2e</code></pre>
-<h2>Mandatory emotional design requirement</h2><p>Test that fake/early success cannot be displayed; password rejection exposes no protected metadata; cancellation and permission denial have clear recovery; check both themes and reduced motion.</p>
-<h2>Acceptance gate</h2>
-<p class="bullet">npm test, lint, build and test:e2e pass. Mandatory cross-network and multi-recipient release tests documented; no critical blocker. If physical devices unavailable, mark untested and do not claim support.</p>
-<h2>Evidence and handoff</h2>
-<p>Save test reports, browser matrix, real vs simulated evidence, failing cases and retest logs. Save actual logs under Docs/Evidence/15/.</p>
-<h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Run complete regression and real cross-network matrix; add reproductions for failures and reopen owner steps for fixes. Update TEST-PLAN.md, browser/network matrix and defect register. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
-<h2>Windows CMD — handoff commands</h2>
-<pre><code>git status --short
-git add -A
-git diff --cached --stat
-git diff --cached
-git commit -m &quot;step 15: functional failure and crossnetwork qa&quot;
-git push origin main</code></pre>
-<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
-</section>
-<p class="kicker">STEP 16 / TEST</p>
-<section id="step-16" class="chapter">
-<h1>Benchmark memory, speed and visual quality</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.1 Terra</td><td>Medium</td><td>Step 15 PASS + Joel-confirmed push</td></tr></tbody></table></div>
-<h2>Why this model</h2>
-<p>Browser inspection, traces and visual validation are suited to Terra; numerical results come from tools, not estimates.</p>
-<h2>Execute in order</h2>
-<p class="bullet">Measure baseline bundle gzip, Lighthouse lab LCP/CLS and interaction traces; target initial JS &lt;100 KiB compressed, LCP &lt;=2.5s, CLS &lt;=0.1 and INP &lt;=200 ms where meaningful field data exists. Lab proxies are not field INP. Record hardware/network/browser.</p>
-<p class="bullet">Run 1 GiB then 10 GB desktop file transfer where direct-to-disk or OPFS capacity allows. Measure JS heap/working set if available, queue high-water, source/receiver hash, duration, actual bytes and throughput. Compare no-file baseline and post-cleanup. Never claim no leaks from one run.</p>
-<p class="bullet">Repeat join/leave and transfer/call cycles at least 20 times; check retained objects, tracks, workers, timers and buffers. Test 10-peer stress with small file; compute expected bandwidth ceiling.</p>
-<p class="bullet">Run axe and manual keyboard/focus/reduced motion/contrast checks. Inspect at 320/390/768/1440 px; test dark and light. Record before/after improvements and all missed targets.</p>
-<h2>Mandatory emotional design requirement</h2><p>Execute UX validation protocol in Emotional design chapter. Add actual findings to Docs/UX-RESEARCH.md, including volunteer count or explicit heuristic-only limitation, task outcomes, trust/ease ratings where collected, measurements, screenshots and remediation. Route fixes to owning model via approved reopen. No invented participants.</p>
-<h2>Acceptance gate</h2>
-<p class="bullet">No unbounded application queue, monotonic growth or leaked owned resources in tested cycles. Real measurements recorded with limitations. Large file test either passes on supported browser or an explicit supported limit is documented and approved.</p>
-<h2>Evidence and handoff</h2>
-<p>Save traces, benchmark CSV, actual screenshots and performance report. If a defect requires architecture change, reopen owner step; Terra does not rewrite it. Save actual logs under Docs/Evidence/16/.</p>
-<h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Add repeatable benchmarks with raw measurements and 20-cycle resource checks; record hardware, browser and misses. Update Performance report, supported limits and raw benchmark CSV. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
-<h2>Windows CMD — handoff commands</h2>
-<pre><code>git status --short
-git add -A
-git diff --cached --stat
-git diff --cached
-git commit -m &quot;step 16: benchmark memory speed and visual quality&quot;
-git push origin main</code></pre>
-<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
-</section>
-<p class="kicker">STEP 17 / REVIEW</p>
-<section id="step-17" class="chapter">
-<h1>Independent security and engineering review</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Astra</td><td>Extra High</td><td>Step 16 PASS + Joel-confirmed push</td></tr></tbody></table></div>
-<h2>Why this model</h2>
-<p>Highest-risk independent review justifies deepest effort; review is separate from feature implementation.</p>
-<h2>Execute in order</h2>
-<p class="bullet">Review full diff against Step 03 threat model, protocol and tests. Inspect auth boundaries, password gating, rate limits, secret handling, token fragment use, expiry/revocation, peer identity, malformed frames, resource caps, XSS and CSP.</p>
-<p class="bullet">Inspect file writes, path traversal, data-channel state/race conditions, ACK semantics, hash verification, media/location permissions, cleanup, Redis atomicity and reconnection. Run npm audit and inspect licenses; triage findings rather than force upgrades.</p>
-<p class="bullet">Use Codex review mode if exact model is selectable; otherwise do focused review in assigned run. Document findings by severity with file:line, reproduction, impact, proposed remediation and owner step. Optional GitHub @codex review only under explicit separate model exception.</p>
-<p class="bullet">Do not edit feature code as reviewer. Reopen failing owner steps; Joel selects owner model; retest and return here for re-review. Record no high/critical unresolved issue before shipping.</p>
-<h2>Mandatory emotional design requirement</h2><p>Review UX-01–08 for misleading claims, manipulative choices, hidden revocation or unauthorized data access; log findings with evidence and severity. Do not change ownership of implementation.</p>
-<h2>Acceptance gate</h2>
-<p class="bullet">Review report contains real evidence and disposition per finding. All high/critical issues resolved or release blocked; medium risks disclosed. Regression tests pass and no secrets in git history.</p>
-<h2>Evidence and handoff</h2>
-<p>Save reviewer transcript, finding IDs, actual remediation commits, audit output and second-pass approval. Save actual logs under Docs/Evidence/17/.</p>
-<h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Add or specify regression tests for each finding; do not rewrite feature code. Reopen owner step for fixes. Update Security review report, threat model, findings and remediation links. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
-<h2>Windows CMD — handoff commands</h2>
-<pre><code>git status --short
-git add -A
-git diff --cached --stat
-git diff --cached
-git commit -m &quot;step 17: independent security and engineering review&quot;
-git push origin main</code></pre>
-<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
-</section>
-<p class="kicker">STEP 18 / DOCUMENT</p>
-<section id="step-18" class="chapter">
-<h1>Write public documentation and evidence pack</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Sol</td><td>Medium</td><td>Step 17 PASS + Joel-confirmed push</td></tr></tbody></table></div>
-<h2>Why this model</h2>
-<p>Structured technical documentation and traceability synthesis are well suited to Sol.</p>
-<h2>Execute in order</h2>
-<p class="bullet">Write README.md: purpose, demo link placeholder clearly labeled, screenshots, quickstart, supported browsers, exact commands, architecture, limitations, privacy and security. Include explicit no account and no permanent cloud content claims with qualifications.</p>
-<p class="bullet">Write SECURITY.md disclosure/contact guidance; user help and data retention policy; deployment guide, .env.example and troubleshooting. Choose MIT license only with Joel approval and respect all dependency licenses.</p>
-<p class="bullet">Build Docs/EVIDENCE-PACK.md with eight lifecycle sections, criterion mapping, per-step model/effort table, prompts, capability fit, actual commands/test outputs, redacted screenshots and commit links. Link artifacts, do not invent evidence.</p>
-<p class="bullet">Prepare demo script: link/QR cross-network, wrong password alert, two peers + file, screen/call, interruption/resume, matching hash, end session. Distinguish untested and planned work.</p>
-<h2>Mandatory emotional design requirement</h2><p>Add UX research and actual screenshots to evidence pack, labelled measured vs proposed. README front-load live URL, short value proposition, quick start and rubric links. Use honest demo narrative from Emotional design chapter.</p>
-<h2>Acceptance gate</h2>
-<p class="bullet">Clean clone setup instructions reproducible; all files cross-linked. Every rubric item maps to actual evidence; Automate and Ship marked pending until completed. No PII/credentials included.</p>
-<h2>Evidence and handoff</h2>
-<p>Save documentation diff, evidence index and clean-clone validation report. Save actual logs under Docs/Evidence/18/.</p>
-<h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Validate README commands from clean clone; check docs links and feature/test traceability; verify evidence redaction. Update README, SECURITY.md, user/deployment guides and EVIDENCE-PACK.md. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
-<h2>Windows CMD — handoff commands</h2>
-<pre><code>git status --short
-git add -A
-git diff --cached --stat
-git diff --cached
-git commit -m &quot;step 18: write public documentation and evidence pack&quot;
-git push origin main</code></pre>
-<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
-</section>
-<p class="kicker">STEP 19 / SHIP</p>
-<section id="step-19" class="chapter">
-<h1>Deploy public Vercel release</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6.2 Sol</td><td>Medium</td><td>Step 18 PASS + Joel-confirmed push</td></tr></tbody></table></div>
-<h2>Why this model</h2>
-<p>Deployment and smoke testing are bounded operational tasks; human authorizes external actions.</p>
-<h2>Execute in order</h2>
-<p class="bullet">Joel creates/authorizes public GitHub repo and Vercel project; confirm noncommercial Hobby eligibility, Fluid Compute and Node runtime. Configure Redis and optional TURN with server-only env. Never put keys in repo or VITE_ vars.</p>
-<p class="bullet">Deploy preview and production via Git integration or official CLI; inspect generated routes and WSS upgrade. Set limits, expiry, health and budget alerts. Verify direct-only mode and relay disabled state.</p>
-<p class="bullet">Run production smoke tests from clean browser and separate network: join link, QR, password, file hash, chat, call/screen, expiry and revoke. Monitor costs and logs without content. If live demo fails, provide runnable release too and document limitation; do not substitute fake URL.</p>
-<p class="bullet">Record release commit, deployment URL, rollback steps and tag after Joel approves and pushes. Update README and evidence with actual URL.</p>
-<h2>Commands / implementation reference</h2>
-<pre><code>npm ci &amp;&amp; npm run verify
-npx vercel --prod</code></pre>
-<p class="small">Use the verified project scripts; obtain Joel’s approval before external deployment actions.</p>
-<h2>Acceptance gate</h2>
-<p class="bullet">Public URL works without account for tester; secrets absent; public repo and evidence accessible; production cross-network test confirmed or release blocked. Joel approves actual deployment and any external service spend.</p>
-<h2>Evidence and handoff</h2>
-<p>Save public URL, deployment logs, redacted screenshots and release smoke report. Save actual logs under Docs/Evidence/19/.</p>
-<h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Run production smoke tests and log actual deployed commit and URL. Document rollback and cost constraints. Update README actual URL, deployment/rollback guide and smoke report. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
-<h2>Windows CMD — handoff commands</h2>
-<pre><code>git status --short
-git add -A
-git diff --cached --stat
-git diff --cached
-git commit -m &quot;step 19: deploy public vercel release&quot;
-git push origin main</code></pre>
-<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
-</section>
-<p class="kicker">STEP 20 / AUTOMATE</p>
-<section id="step-20" class="chapter">
-<h1>Codex skill, CI and repeatable verification</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6 Luna</td><td>Low</td><td>Step 19 PASS + Joel-confirmed push</td></tr></tbody></table></div>
-<h2>Why this model</h2>
-<p>Small deterministic automation from established scripts is ideal for a bounded efficient model.</p>
-<h2>Execute in order</h2>
-<p class="bullet">Create .github/workflows/ci.yml for push/PR: least permissions (contents: read), pinned reviewed action versions or commit SHAs, Node LTS, npm ci, lint, unit/integration, build, Playwright browser tests and sanitized test artifacts. Do not expose deployment/production secrets to PRs.</p>
-<p class="bullet">Create .agents/skills/verify-bloop/SKILL.md with short name/description and exact repeatable verify commands; use existing scripts, not new architecture. Confirm installed Codex skill location via docs and test invoking it once.</p>
-<p class="bullet">Add deterministic release/evidence script that gathers actual test files, hashes/commit ID and timestamps, checks ledger dependencies and flags missing evidence. Optional scheduled CI health check only if within free limits and approved; no ongoing paid model API.</p>
-<p class="bullet">Run GitHub Actions on actual PR/push, inspect result, rerun verification using skill. If workflow requires novel complex logic, stop and request plan amendment rather than silently use stronger model.</p>
-<h2>Acceptance gate</h2>
-<p class="bullet">Real CI green or honest blocker; skill invoked and verified; negative gate test blocks skipped steps; no fabricated test output; Joel owns the push.</p>
-<h2>Evidence and handoff</h2>
-<p>Save workflow run URL, actual skill invocation and automation output; include failed run if relevant. Save actual logs under Docs/Evidence/20/.</p>
-<h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Test workflow/skill/gate scripts; push a candidate to run real CI, then capture run URL and status in evidence. Update README verification/CI, skill instructions and evidence pack. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
-<h2>Windows CMD — handoff commands</h2>
-<pre><code>git status --short
-git add -A
-git diff --cached --stat
-git diff --cached
-git commit -m &quot;step 20: codex skill ci and repeatable verification&quot;
-git push origin main</code></pre>
-<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
-</section>
-<p class="kicker">STEP 21 / AUTOMATE</p>
-<section id="step-21" class="chapter">
-<h1>Finalize evidence and submission handoff</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Exclusive executor</th><th scope="col">Reasoning effort</th><th scope="col">Prerequisite</th></tr></thead><tbody><tr><td>GPT-6 Luna</td><td>Low</td><td>Step 20 PASS + Joel-confirmed push</td></tr></tbody></table></div>
-<h2>Why this model</h2>
-<p>Mechanical evidence indexing and checklist verification need the smallest fit model.</p>
-<h2>Execute in order</h2>
-<p class="bullet">Verify all Steps 01-20 PASS with Joel-confirmed pushed commits and required evidence. Check source code, tests, AGENTS.md, commit history, license, README, public URL and public evidence pack in logged-out browser.</p>
-<p class="bullet">Update evidence pack with actual Ship/Automate proof, final model/effort ledger, honest gaps and known limits, final commit links. Freeze feature work; build final reproducible archive/tag if desired.</p>
-<p class="bullet">Prepare submission fields: email, name, Codex account email, workshop date, project title, GitHub link, evidence pack link, live URL. Joel supplies private fields directly on official form; do not persist them in repo.</p>
-<p class="bullet">Give Joel final checklist and exact official form URL. Joel personally verifies and submits before cutoff; capture confirmation privately. Never claim submission occurred without confirmation.</p>
-<h2>Mandatory emotional design requirement</h2><p>Check UX-01–08 traceability, evidence paths and demo truthfulness. Verify that pending or untested features are explicitly labelled. Do not manufacture usability results.</p>
-<h2>Acceptance gate</h2>
-<p class="bullet">All required artifacts present, final checks run, known limitations disclosed; no unmet mandatory requirement. Joel approves final state; actual submission is a human action.</p>
-<h2>Evidence and handoff</h2>
-<p>Save final artifact manifest and submission-ready report. Do not auto-submit or invent scorecard. Save actual logs under Docs/Evidence/21/.</p>
-<h2>Required closeout — tests, docs and logs</h2>
-<p class="small">Run final repository/evidence completeness checks and release smoke verification. No fake submission confirmation. Update Final EVIDENCE-PACK.md, release manifest, submission checklist and known limits. Append TRACEABILITY, CHANGELOG, step report and dated WORKLOG; record actual start/end timestamps, commands, exit codes and evidence paths. Follow universal gates.</p>
-<h2>Windows CMD — handoff commands</h2>
-<pre><code>git status --short
-git add -A
-git diff --cached --stat
-git diff --cached
-git commit -m &quot;step 21: finalize evidence and submission handoff&quot;
-git push origin main</code></pre>
-<p class="small">Joel reviews and executes the listed commit and push commands. If a prerequisite, test or Git command fails, stop and report it.</p>
-</section>
-<p class="kicker">IMPLEMENTATION APPENDIX</p>
-<section id="ledger-and-evidence-schema" class="chapter">
-<h1>Ledger and evidence schema</h1>
-<h2>Docs/PROGRESS.json structure (internal schema 2; independent of blueprint version)</h2>
-<pre><code>{&quot;schemaVersion&quot;:2,&quot;steps&quot;:[
- {&quot;id&quot;:1,&quot;stage&quot;:&quot;Understand&quot;,&quot;model&quot;:&quot;GPT-6 Luna&quot;,
-  &quot;effort&quot;:&quot;Low&quot;,&quot;dependsOn&quot;:[],&quot;status&quot;:&quot;PENDING&quot;,
-  &quot;actualModel&quot;:null,&quot;actualEffort&quot;:null,&quot;runId&quot;:null,
-  &quot;startedAt&quot;:null,&quot;endedAt&quot;:null,&quot;worklogs&quot;:[],
-  &quot;tests&quot;:[],&quot;docsUpdated&quot;:[],&quot;evidence&quot;:[],
-  &quot;artifactCommit&quot;:null,&quot;blockers&quot;:[]}
-]}</code></pre>
-<p>Repeat entries for steps 02–21. Allowed statuses: PENDING, IN_PROGRESS, BLOCKED, READY_FOR_REVIEW, PASS, REOPENED. Mark PASS after Joel confirms the reviewed step commit has been pushed. Store actual paths and exit codes; do not store secrets.</p>
-<p>The artifactCommit field records the reviewed commit. A push by Joel confirms the handoff; on the next run, verify that commit exists on the configured remote before marking the step PASS. Do not store secrets in the ledger.</p>
-<h2>Evidence file template (every step)</h2>
-<p>Docs/Evidence/NN/REPORT.md Step / lifecycle / date / assigned model / actual model / effort Why this model and capability / prompt summary / actual tool use Changed files / test commands and concise outcomes / fixes / risks / remaining gaps Commit hash / Joel push confirmation / next exact step</p>
-<p>Optional local-only artifacts: model-selection.png, generated test output, screenshots, benchmark.csv, review.md. Commit only what the step needs and Joel has reviewed.</p>
-<h2>Minimum AGENTS.md rules</h2>
-<p>Read Docs/STEP-PLAN.md and PROGRESS.json; run gate before any edit. Work one authorized step only. No silent model substitution, delegating to other models, unapproved dependencies, secret exposure, invented tests or automatic approval. Record actual evidence and stop. For missing prerequisites, report the first pending step and its model/effort. Joel's prior step commit must be pushed before the next step. Reopen defects and invalidate dependent gates. Use no runtime AI API.</p>
-<p>AGENTS.md must additionally require timestamped work logs, continuous tests and documentation updates and human-owned Git handoff. Add tests to the gate script for missing logs/docs/test evidence and remote push validation.</p>
-</section>
-<p class="kicker">IMPLEMENTATION APPENDIX</p>
-<section id="operational-limits-and-acceptance-matrix" class="chapter">
-<h1>Operational limits and acceptance matrix</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Concern</th><th scope="col">Initial policy / measured target</th></tr></thead><tbody><tr><td>Concurrent downloads</td><td>10; independent transfer state, fair bounded scheduler, host upload shared</td></tr><tr><td>Group calls</td><td>4 mesh peers max initially; larger groups not promised</td></tr><tr><td>File size</td><td>No fixed cap on supported direct disk path, quota-aware; small fallback 32 MiB cap; 10 GB test target</td></tr><tr><td>Binary buffering</td><td>16 KiB payload start; high 512 KiB / low 128 KiB per peer, &lt;=8 MiB global app queued bytes target</td></tr><tr><td>Session duration</td><td>Default while host present; hard TTL up to 24h; heartbeat and expiry enforced on both endpoints; grace period documented</td></tr><tr><td>Password failures</td><td>Example 5 failures per invite/IP/peer window then cooldown; avoid permanent denial-of-service lockout; bounded notifications</td></tr><tr><td>Control payload</td><td>Example &lt;=16 KiB schema; file frames bounded; chat &lt;=4096 chars, 200 retained messages</td></tr><tr><td>Performance</td><td>Initial JS gzip &lt;100 KiB; lab LCP &lt;=2.5s, CLS &lt;=0.1; responsive interactions; no fabricated field INP</td></tr><tr><td>Storage</td><td>localStorage only tiny preferences; no persistent server user content; OPFS/IndexedDB temporary and cleanup; local file remains user-owned</td></tr><tr><td>Security</td><td>HTTPS/WSS/WebRTC transport; authenticated signalling; scoped grants, expiry, safe rendering; no claim of independent E2E identity unless verified</td></tr></tbody></table></div>
-<h2>Free infrastructure policy</h2>
-<p>Cloudflare TURN pricing currently lists 1,000 GB free then $0.05/GB, shared with SFU where applicable [7]. Vercel functions and Redis have plan quotas; open sockets can consume provisioned memory. Direct file transfers use sender upload, not Vercel file egress. A 1 GB file sent to 10 peers requires roughly 10 GB sender upload. Strict zero-charge mode defaults to direct-only, with managed relay disabled unless provider spending controls and Joel approval are verified. Application counters/credential issuance limits are not a guaranteed hard billing cap. Existing TURN allocations may persist until expiry. No universal connectivity promise.</p>
-<h2>Privacy limitations</h2>
-<p>Names are self-declared, not authenticated identities. Peer-to-peer can expose IP information to peers. Password/expiry protect future access, not downloaded copies or screen recordings. No claim of anonymous, untraceable, malware-proof or zero-leak software. Browser background throttling and disk quota can interrupt transfers. Document what was tested.</p>
-</section>
-<p class="kicker">RELEASE STRATEGY</p>
-<section id="finish-on-time-demonstrate-real-value" class="chapter">
-<h1>Finish on time, demonstrate real value</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col">Internal target</th><th scope="col">Work packages</th></tr></thead><tbody><tr><td>09-10 Dec</td><td>01-04: governance, problem validation, architecture, design</td></tr><tr><td>11-13 Dec</td><td>05-08: shell, onboarding, signalling, cross-network spike</td></tr><tr><td>14-16 Dec</td><td>09-11: streaming, multi-peer, resume and diagnostics</td></tr><tr><td>17-18 Dec</td><td>12-14: chat, calls, screen, location, polish</td></tr><tr><td>19-20 Dec</td><td>15-18: test, benchmark, review and documentation</td></tr><tr><td>20-21 Dec</td><td>19-21: production deploy, automation, evidence and submission</td></tr><tr><td>22 Dec</td><td>Buffer only; verify actual organiser cutoff</td></tr></tbody></table></div>
-<p>Planning estimate, not guaranteed delivery. If Step 08 cross-network spike fails, fix connectivity before expanding features. If time is short, Joel explicitly approves deferring stretch items (extra themes, group calling beyond one-to-one, local media streaming, TV-specific polish). Never hide failed mandatory scope. Prioritize tested core over broad broken features.</p>
-<h2>90-second demonstration</h2>
-<p class="bullet">0-10s: explain annoying real problem: files, screens and calls require separate apps or uploads.</p>
-<p class="bullet">10-25s: show Bloop onboarding and live link QR. Join phone using cellular network.</p>
-<p class="bullet">25-40s: wrong password attempt, then successful authorization; show two simultaneous recipients and actual progress.</p>
-<p class="bullet">40-60s: share live screen/camera while transferring; interrupt network and show real resume if reproducible.</p>
-<p class="bullet">60-75s: compare actual SHA-256, show direct/relay and privacy dashboard.</p>
-<p class="bullet">75-90s: end session, show access denied; point judges to repo, tests and evidence pack.</p>
-<h2>Winning pitch (not a guaranteed result)</h2>
-<p>Bloop is a lightweight browser bridge: a single temporary link lets people share files, screens, voice, video and messages across devices without mandatory accounts or permanent cloud content storage. Its distinctive engineering story is memory-bounded, verifiable, interruption-aware sharing with transparent controls. Show evidence instead of claiming superiority. Do not submit an unfinished feature as working. A polished, verified release and honest evidence are more valuable than a broad, unreliable feature list.</p>
-</section>
-<p class="kicker">REFERENCES</p>
-<section id="official-sources-and-engineering-references" class="chapter">
-<h1>Official sources and engineering references</h1>
-<p>Competition pages and model guidance checked 09 Dec 2026. Technical links below are verification starting points; recheck current docs and plan limits before implementation. No detailed scoring subrubric beyond the public five categories was located.</p>
-<p>[1] GFG Build with Codex</p>
-<p class="small"><a href="https://www.geeksforgeeks.org/build-with-codex">https://www.geeksforgeeks.org/build-with-codex</a></p>
-<p>[2] GFG challenge rules and rubric</p>
-<p class="small"><a href="https://www.geeksforgeeks.org/build-with-codex-access-code">https://www.geeksforgeeks.org/build-with-codex-access-code</a></p>
-<p>[3] Official submission form</p>
-<p class="small"><a href="https://docs.google.com/forms/d/e/1FAIpQLScmhNGybHj5MBDIqfYy_u_bZWBR7xec9_VbiInaSVbRYESVjg/viewform">https://docs.google.com/forms/d/e/1FAIpQLScmhNGybHj5MBDIqfYy_u_bZWBR7xec9_VbiInaSVbRYESVjg/viewform</a></p>
-<p>[4] OpenAI model selection</p>
-<p class="small"><a href="https://developers.openai.com/api/docs/guides/model-selection">https://developers.openai.com/api/docs/guides/model-selection</a></p>
-<p>[5] Vercel WebSocket GA (20 Oct 2026)</p>
-<p class="small"><a href="https://vercel.com/changelog/websocket-support-is-now-generally-available">https://vercel.com/changelog/websocket-support-is-now-generally-available</a></p>
-<p>[6] Vercel WebSocket constraints</p>
-<p class="small"><a href="https://vercel.com/kb/guide/do-vercel-serverless-functions-support-websocket-connections">https://vercel.com/kb/guide/do-vercel-serverless-functions-support-websocket-connections</a></p>
-<p>[7] Cloudflare TURN pricing and FAQ</p>
-<p class="small"><a href="https://developers.cloudflare.com/realtime/turn/faq/">https://developers.cloudflare.com/realtime/turn/faq/</a></p>
-<p>[8] Cloudflare TURN credential generation</p>
-<p class="small"><a href="https://developers.cloudflare.com/realtime/turn/generate-credentials/">https://developers.cloudflare.com/realtime/turn/generate-credentials/</a></p>
-<p>[9] MDN data channels and buffering</p>
-<p class="small"><a href="https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API/Using_data_channels">https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API/Using_data_channels</a></p>
-<p>[10] MDN screen capture</p>
-<p class="small"><a href="https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getDisplayMedia">https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getDisplayMedia</a></p>
-<p>[11] OpenAI Codex lifecycle workflow</p>
-<p class="small"><a href="https://developers.openai.com/cookbook/examples/codex/iterating-development-workflows-with-codex">https://developers.openai.com/cookbook/examples/codex/iterating-development-workflows-with-codex</a></p>
-<p>[12] OpenAI skills and reviews</p>
-<p class="small"><a href="https://developers.openai.com/blog/skills-agents-sdk">https://developers.openai.com/blog/skills-agents-sdk</a></p>
-<p>[13] Material 3 design system</p>
-<p class="small"><a href="https://m3.material.io/">https://m3.material.io/</a></p>
-<p>[14] MDN OPFS reference</p>
-<p class="small"><a href="https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system">https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system</a></p>
-<p>[15] OWASP WebSocket security</p>
-<p class="small"><a href="https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html">https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html</a></p>
-<p>[16] Core Web Vitals</p>
-<p class="small"><a href="https://web.dev/articles/vitals">https://web.dev/articles/vitals</a></p>
-<p>Model selection and step assignments are this blueprint’s recommendations. No exact performance, availability or ranking of every model in the screenshot was independently benchmarked. Product and architecture decisions remain subject to the Step 03 review and human-approved changes.</p>
-<p class="small">Version 1.0 is the authoritative Bloop HTML blueprint. It contains the complete 21-step sequence, references, emotional design chapter and linked requirements. Original competition verification date retained; recheck in Step 02. New design research reviewed 09 Dec 2026. No prototype results, user reactions, model benchmarks or judging scores are invented.</p>
-<h2>New emotional-design research references</h2>
-<p>[17] Google Design — Expressive Design: Google’s UX Research<br><a href="https://design.google/library/expressive-material-design-google-research">https://design.google/library/expressive-material-design-google-research</a></p>
-<p>[18] Google Research — Usability Hasn’t Peaked (2026)<br><a href="https://research.google/pubs/usability-hasnt-peaked-exploring-how-expressive-design-overcomes-the-usability-plateau/">https://research.google/pubs/usability-hasnt-peaked-exploring-how-expressive-design-overcomes-the-usability-plateau/</a></p>
-<p>[19] Nittono et al. (2012) — The Power of Kawaii<br><a href="https://doi.org/10.1371/journal.pone.0046362">https://doi.org/10.1371/journal.pone.0046362</a></p>
-<p>[20] Cuteness in avatar design: a cross-cultural study (2024)<br><a href="https://doi.org/10.1007/s00146-024-01878-3">https://doi.org/10.1007/s00146-024-01878-3</a></p>
-<p>[21] Too cute to be good? Cuteness and perceived product quality (2026)<br><a href="https://link.springer.com/article/10.1007/s11002-026-09845-2">https://link.springer.com/article/10.1007/s11002-026-09845-2</a></p>
-<p>[22] Fast Company — Big Tech is cutewashing its AI agents (2026; design commentary)<br><a href="https://www.fastcompany.com/91620091/big-tech-is-cutewashing-its-ai-agents">https://www.fastcompany.com/91620091/big-tech-is-cutewashing-its-ai-agents</a></p>
-<p>[23] Reber, Schwarz and Winkielman (2004) — Processing Fluency and Aesthetic Pleasure<br><a href="https://doi.org/10.1207/s15327957pspr0804_3">https://doi.org/10.1207/s15327957pspr0804_3</a></p>
-<p>[24] Tuch et al. — Visual complexity and prototypicality in website first impressions<br><a href="https://research.google/pubs/the-role-of-visual-complexity-and-prototypicality-regarding-first-impression-of-websites-working-towards-understanding-aesthetic-judgments/">https://research.google/pubs/the-role-of-visual-complexity-and-prototypicality-regarding-first-impression-of-websites-working-towards-understanding-aesthetic-judgments/</a></p>
-<p>[25] Nielsen Norman Group — Aesthetic-Usability Effect<br><a href="https://www.nngroup.com/articles/aesthetic-usability-effect/">https://www.nngroup.com/articles/aesthetic-usability-effect/</a></p>
-<p>[26] Nielsen Norman Group — Peak–End Rule<br><a href="https://www.nngroup.com/articles/peak-end-rule/">https://www.nngroup.com/articles/peak-end-rule/</a></p>
-<p>[27] Nielsen Norman Group — Ten Usability Heuristics<br><a href="https://www.nngroup.com/articles/ten-usability-heuristics/">https://www.nngroup.com/articles/ten-usability-heuristics/</a></p>
-<p>[28] W3C — WCAG 2.2<br><a href="https://www.w3.org/TR/WCAG22/">https://www.w3.org/TR/WCAG22/</a></p>
-<p>[29] FTC — Dark patterns report overview (2022)<br><a href="https://www.ftc.gov/news-events/news/press-releases/2022/09/ftc-report-shows-rise-sophisticated-dark-patterns-designed-trick-trap-consumers">https://www.ftc.gov/news-events/news/press-releases/2022/09/ftc-report-shows-rise-sophisticated-dark-patterns-designed-trick-trap-consumers</a></p>
-</section></main></div></body></html>
+git commit -m "step NN: describe the completed work"
+git push origin main</pre><p>Inspect staged changes for secrets before committing. Codex should replace NN and the message with the real step and check the actual branch/remote; use <code>git push -u origin main</code> for the initial push only if appropriate. If a test or Git command fails, report the problem and fix it before proceeding. No second approval commit.</p><h3>Competition focus</h3><p>Retained rubric from the original blueprint: Lifecycle coverage 30, Codex capability use 25, model/effort discipline 20, working result 15, problem/originality 10. Follow Understand → Plan → Build → Test → Review → Document → Ship → Automate. Preserve public repository, AGENTS.md, tests, genuine commit history, evidence pack, live URL or runnable release. Recheck official rules in Step 02. These marks are not a guarantee of placement.</p></section>
+<section id="prompts"><h2>4. Codex prompts</h2><p>Choose the model listed, then copy the prompt. Every prompt contains the common handoff instructions so it can be used in a new Codex session. Work in order; existing completed work does not need to be recreated.</p>
+<div class="phase">Understand</div>
+<article class="step" id="step-01"><div class="stephead"><h3>01. Set up the repository</h3><button type="button" data-copy="prompt-01" aria-label="Copy prompt 01">Copy prompt</button></div><p class="model">GPT-6 Luna · Low reasoning</p><div class="prompt" id="prompt-01">Read Blueprint.html and AGENTS.md (if present). Follow the product specification, structure, naming and working rules. Selected model: GPT-6 Luna — Low. Execute only Step 01: Set up the repository. Inspect existing work; do not recreate completed work.
+
+Inspect the existing project first. Preserve any valid work already done. Create Docs/ first, then README.md, AGENTS.md, CHANGELOG.md, SECURITY.md, Docs/DevelopmentLog.md, Docs/Requirements.md, Docs/Architecture.md, Docs/Design.md, Docs/Protocol.md and Docs/TestGuide.md. Initialize Git only if necessary; keep Blueprint.html at the root. Create .gitignore and .env.example with placeholder values only. Put the shared conventions and working rules from this blueprint in AGENTS.md so every later Codex session follows them. Add a short README introducing Bloop and its current status. Do not install packages or implement features yet. Tell me how to verify the folder structure and connect my GitHub remote if needed.
+
+Update relevant docs and tests as you work. Append a brief dated entry to Docs/DevelopmentLog.md with the actual model/effort and changes; mark tests pending until I report results. Give me the exact Windows CMD test commands and any manual checks. I will run them and report errors. Give me the Git review/add/commit/push commands using commit message &quot;step 01: set up the repository&quot; and the actual branch. Do not automatically commit, push or continue to another step.</div></article>
+<article class="step" id="step-02"><div class="stephead"><h3>02. Define the problem and contest requirements</h3><button type="button" data-copy="prompt-02" aria-label="Copy prompt 02">Copy prompt</button></div><p class="model">GPT-6.2 Sol · Medium reasoning</p><div class="prompt" id="prompt-02">Read Blueprint.html and AGENTS.md (if present). Follow the product specification, structure, naming and working rules. Selected model: GPT-6.2 Sol — Medium. Execute only Step 02: Define the problem and contest requirements. Check that Steps 01–01 are complete as applicable using actual repository files and my reported test results. If an earlier dependency is missing, stop and tell me the earliest missing step and its assigned model.
+
+Read the official GFG Build with Codex challenge, access-code page and submission form linked below. Record the current rubric, eligibility, actual deadline and required deliverables in Docs/Requirements.md. Compare FilePizza, ToffeeShare, Weblink and Miseshare; identify what Bloop genuinely improves without claiming it is the first of its kind. Describe the sender, receiver and communication journeys, supported features and limitations. Prioritize one live link, password safety, large-file streaming, multiple recipients and a polished UI. Record any unknown rules as unknown; do not invent proof.
+
+Update relevant docs and tests as you work. Append a brief dated entry to Docs/DevelopmentLog.md with the actual model/effort and changes; mark tests pending until I report results. Give me the exact Windows CMD test commands and any manual checks. I will run them and report errors. Give me the Git review/add/commit/push commands using commit message &quot;step 02: define the problem and contest requirements&quot; and the actual branch. Do not automatically commit, push or continue to another step.</div></article>
+<div class="phase">Plan</div>
+<article class="step" id="step-03"><div class="stephead"><h3>03. Design architecture and security</h3><button type="button" data-copy="prompt-03" aria-label="Copy prompt 03">Copy prompt</button></div><p class="model">GPT-6.2 Astra · High reasoning</p><div class="prompt" id="prompt-03">Read Blueprint.html and AGENTS.md (if present). Follow the product specification, structure, naming and working rules. Selected model: GPT-6.2 Astra — High. Execute only Step 03: Design architecture and security. Check that Steps 01–02 are complete as applicable using actual repository files and my reported test results. If an earlier dependency is missing, stop and tell me the earliest missing step and its assigned model.
+
+Design the control plane and browser-to-browser data plane, using the architecture and packages in this blueprint. Verify the current Vercel WebSocket/runtime limits, Redis compatibility, STUN/TURN free allowances and whether external managed services are allowed. Plan reconnectable signalling using shared TTL state, with a bounded mailbox or verified equivalent; a server instance must not own all room state. Document session/peer/owner capabilities, invite token exchange, passwords, expiry, authorization, revocation, rate limits, binary frame validation, per-peer quotas, disk sinks, reconnects and cleanup in Architecture.md and Protocol.md. Add a concise threat model and test strategy in Docs. Explain the free-tier failure mode. Do not implement application features yet.
+
+Update relevant docs and tests as you work. Append a brief dated entry to Docs/DevelopmentLog.md with the actual model/effort and changes; mark tests pending until I report results. Give me the exact Windows CMD test commands and any manual checks. I will run them and report errors. Give me the Git review/add/commit/push commands using commit message &quot;step 03: design architecture and security&quot; and the actual branch. Do not automatically commit, push or continue to another step.</div></article>
+<article class="step" id="step-04"><div class="stephead"><h3>04. Design the Bloop experience</h3><button type="button" data-copy="prompt-04" aria-label="Copy prompt 04">Copy prompt</button></div><p class="model">GPT-6.1 Terra · Medium reasoning</p><div class="prompt" id="prompt-04">Read Blueprint.html and AGENTS.md (if present). Follow the product specification, structure, naming and working rules. Selected model: GPT-6.1 Terra — Medium. Execute only Step 04: Design the Bloop experience. Check that Steps 01–03 are complete as applicable using actual repository files and my reported test results. If an earlier dependency is missing, stop and tell me the earliest missing step and its assigned model.
+
+Create Docs/Design.md and a small static UI prototype in Docs/DesignPreview/ using the violet tokens and Material 3 Expressive rules below. Design the welcome, name setup, avatar menu, home, Send/Connect/Call/Scan actions, link/QR/password flows, progress per recipient, messaging/call room, permission/error states and mobile/TV layouts. Jane is the mascot, not the product name. Use purposeful shapes, typography, local SVG, short tactile motion and warm copy; no misleading trust badges or excessive decorations. Show light and dark versions, reduced motion, focus states and a compact inline name edit. Tell me how to open the preview and what to inspect.
+
+Update relevant docs and tests as you work. Append a brief dated entry to Docs/DevelopmentLog.md with the actual model/effort and changes; mark tests pending until I report results. Give me the exact Windows CMD test commands and any manual checks. I will run them and report errors. Give me the Git review/add/commit/push commands using commit message &quot;step 04: design the bloop experience&quot; and the actual branch. Do not automatically commit, push or continue to another step.</div></article>
+<div class="phase">Build</div>
+<article class="step" id="step-05"><div class="stephead"><h3>05. Initialize the application</h3><button type="button" data-copy="prompt-05" aria-label="Copy prompt 05">Copy prompt</button></div><p class="model">GPT-6.2 Sol · Medium reasoning</p><div class="prompt" id="prompt-05">Read Blueprint.html and AGENTS.md (if present). Follow the product specification, structure, naming and working rules. Selected model: GPT-6.2 Sol — Medium. Execute only Step 05: Initialize the application. Check that Steps 01–04 are complete as applicable using actual repository files and my reported test results. If an earlier dependency is missing, stop and tell me the earliest missing step and its assigned model.
+
+Create the application folders and package.json with ES modules. Verify Node LTS compatibility with Vercel and exact package versions, engines and licenses. Install only required packages from the approved package list as features need them; pin versions and commit package-lock.json. Configure Vite static frontend, Express backend, local development proxy, Vercel production routing and environment placeholders. Provide npm scripts for dev, build, start, lint, format:check, test, test:e2e and verify. Set up Node test runner, Supertest and Playwright as appropriate. Create a minimal health endpoint and application shell. Add smoke tests and explain the Windows CMD installation/start/test commands. Do not deploy or commit automatically.
+
+Update relevant docs and tests as you work. Append a brief dated entry to Docs/DevelopmentLog.md with the actual model/effort and changes; mark tests pending until I report results. Give me the exact Windows CMD test commands and any manual checks. I will run them and report errors. Give me the Git review/add/commit/push commands using commit message &quot;step 05: initialize the application&quot; and the actual branch. Do not automatically commit, push or continue to another step.</div></article>
+<article class="step" id="step-06"><div class="stephead"><h3>06. Implement onboarding, profile and themes</h3><button type="button" data-copy="prompt-06" aria-label="Copy prompt 06">Copy prompt</button></div><p class="model">GPT-6.1 Terra · Medium reasoning</p><div class="prompt" id="prompt-06">Read Blueprint.html and AGENTS.md (if present). Follow the product specification, structure, naming and working rules. Selected model: GPT-6.1 Terra — Medium. Execute only Step 06: Implement onboarding, profile and themes. Check that Steps 01–05 are complete as applicable using actual repository files and my reported test results. If an earlier dependency is missing, stop and tell me the earliest missing step and its assigned model.
+
+Implement first-visit welcome and name-only onboarding, preserving invite destinations with a compact name prompt for first-time receivers. Generate a stable random SVG avatar locally, using a seed rather than storing an image. Store name, avatar seed, onboarding flag, theme and sound preference in localStorage. Validate names (1–40 characters, trim, no control characters); gracefully handle blocked storage. Create the responsive home and top-right avatar popover (mobile bottom sheet), inline name edit with save/cancel, system/light/dark selection and sound toggle. Implement Material 3 Expressive ripple/shape feedback, local Jane illustrations, accessible keyboard navigation and reduced motion. Add tests for first visit, return visit, direct link, editing, themes and storage failure. Give me the manual UI checks.
+
+Update relevant docs and tests as you work. Append a brief dated entry to Docs/DevelopmentLog.md with the actual model/effort and changes; mark tests pending until I report results. Give me the exact Windows CMD test commands and any manual checks. I will run them and report errors. Give me the Git review/add/commit/push commands using commit message &quot;step 06: implement onboarding, profile and themes&quot; and the actual branch. Do not automatically commit, push or continue to another step.</div></article>
+<article class="step" id="step-07"><div class="stephead"><h3>07. Implement sessions and authorization</h3><button type="button" data-copy="prompt-07" aria-label="Copy prompt 07">Copy prompt</button></div><p class="model">GPT-6.2 Astra · High reasoning</p><div class="prompt" id="prompt-07">Read Blueprint.html and AGENTS.md (if present). Follow the product specification, structure, naming and working rules. Selected model: GPT-6.2 Astra — High. Execute only Step 07: Implement sessions and authorization. Check that Steps 01–06 are complete as applicable using actual repository files and my reported test results. If an earlier dependency is missing, stop and tell me the earliest missing step and its assigned model.
+
+Implement Express create/join/renew/health endpoints and authenticated WebSocket signalling using shared Redis TTL records; provide an explicit local-only dev adapter. Use secure random 256-bit scoped invite, owner and peer tokens, server-side hashed token records, fragment-based invitation secrets and HTTPS exchange. Validate schemas and derive room/sender identity from credentials, not client claims. Enforce optional password using a vetted KDF and constant-time comparison; never persist/log plaintext. Require authorization before sensitive manifest or bytes. Implement atomic recipient limits, expiry, revocation, approval, rate-limited wrong-password notices with self-declared names, message/payload caps, cross-instance delivery, safe CORS/origin and CSP/no-store/referrer policies. Implement optional short-lived TURN credentials within approved budget. Add negative authorization, expiry, isolation, malformed payload, replay, rate-limit and distributed-state tests. Explain how I can test local and hosted configurations.
+
+Update relevant docs and tests as you work. Append a brief dated entry to Docs/DevelopmentLog.md with the actual model/effort and changes; mark tests pending until I report results. Give me the exact Windows CMD test commands and any manual checks. I will run them and report errors. Give me the Git review/add/commit/push commands using commit message &quot;step 07: implement sessions and authorization&quot; and the actual branch. Do not automatically commit, push or continue to another step.</div></article>
+<article class="step" id="step-08"><div class="stephead"><h3>08. Connect browsers with WebRTC</h3><button type="button" data-copy="prompt-08" aria-label="Copy prompt 08">Copy prompt</button></div><p class="model">GPT-6.2 Sol · High reasoning</p><div class="prompt" id="prompt-08">Read Blueprint.html and AGENTS.md (if present). Follow the product specification, structure, naming and working rules. Selected model: GPT-6.2 Sol — High. Execute only Step 08: Connect browsers with WebRTC. Check that Steps 01–07 are complete as applicable using actual repository files and my reported test results. If an earlier dependency is missing, stop and tell me the earliest missing step and its assigned model.
+
+Implement a reusable RTCPeerConnection manager with perfect negotiation, polite/impolite roles, queued ICE candidates until remote descriptions, deduplication, timeouts, signalling reconnect and ICE restart. Use reliable control and file data channels; keep actual content out of Express/Redis. Use STUN by default and optional authorized TURN fallback, never hard-code TURN secrets. Show real connection state and direct/relay status. Prepare an early Vercel preview configuration; ask me to perform deployment and test a laptop and a phone on different networks. Add negotiation/state-machine and multi-browser connection tests. Document supported connection paths and clear failure messages.
+
+Update relevant docs and tests as you work. Append a brief dated entry to Docs/DevelopmentLog.md with the actual model/effort and changes; mark tests pending until I report results. Give me the exact Windows CMD test commands and any manual checks. I will run them and report errors. Give me the Git review/add/commit/push commands using commit message &quot;step 08: connect browsers with webrtc&quot; and the actual branch. Do not automatically commit, push or continue to another step.</div></article>
+<article class="step" id="step-09"><div class="stephead"><h3>09. Implement memory-efficient file streaming</h3><button type="button" data-copy="prompt-09" aria-label="Copy prompt 09">Copy prompt</button></div><p class="model">GPT-6.2 Astra · High reasoning</p><div class="prompt" id="prompt-09">Read Blueprint.html and AGENTS.md (if present). Follow the product specification, structure, naming and working rules. Selected model: GPT-6.2 Astra — High. Execute only Step 09: Implement memory-efficient file streaming. Check that Steps 01–08 are complete as applicable using actual repository files and my reported test results. If an earlier dependency is missing, stop and tell me the earliest missing step and its assigned model.
+
+Implement binary file streaming using Blob.slice(), transferable ArrayBuffers, Workers and WebRTC backpressure. Start with 16 KiB chunks within negotiated message limits; use per-peer high/low watermarks of 512/128 KiB and an aggregate queued payload target of 8 MiB. Validate version, transfer ID, offset, length and filename; acknowledge only after the receiver writes the bytes. Use an explicit save gesture with File System Access where supported; otherwise OPFS with quota preflight/export, or bounded Blob fallback (32 MiB). Never buffer a whole large file or base64 encode it. Incrementally hash source/receiver with vetted SHA-256; success requires correct size/hash and saved status. Implement real progress, speed, ETA, pause/cancel, cleanup and zero-byte handling. Add tests for hashing, framing, corrupt/duplicate/offset data, slow receivers, cancellation, quota failure and queue bounds. Give me commands and real-device test instructions.
+
+Update relevant docs and tests as you work. Append a brief dated entry to Docs/DevelopmentLog.md with the actual model/effort and changes; mark tests pending until I report results. Give me the exact Windows CMD test commands and any manual checks. I will run them and report errors. Give me the Git review/add/commit/push commands using commit message &quot;step 09: implement memory-efficient file streaming&quot; and the actual branch. Do not automatically commit, push or continue to another step.</div></article>
+<article class="step" id="step-10"><div class="stephead"><h3>10. Implement sharing links, QR and ten recipients</h3><button type="button" data-copy="prompt-10" aria-label="Copy prompt 10">Copy prompt</button></div><p class="model">GPT-6.2 Sol · High reasoning</p><div class="prompt" id="prompt-10">Read Blueprint.html and AGENTS.md (if present). Follow the product specification, structure, naming and working rules. Selected model: GPT-6.2 Sol — High. Execute only Step 10: Implement sharing links, QR and ten recipients. Check that Steps 01–09 are complete as applicable using actual repository files and my reported test results. If an earlier dependency is missing, stop and tell me the earliest missing step and its assigned model.
+
+Build single/multiple file and folder selection, drag/drop, safe relative paths, optional password, expiry (session, 5m, 15m, 1h, 24h), recipient approval and up to ten simultaneous recipients. Create one reusable live link and QR locally; offer copy and native share fallback. Scan QR with BarcodeDetector when available and lazy jsQR fallback, including image input; validate Bloop URLs and stop scanner tracks on close. Receiver joins, enters name/password if needed, sees authorized content and downloads after required save permissions. Show each recipient’s real progress, verified status, speed, ETA and pause/resume/cancel/block actions; notify sender of wrong-password attempts without treating names as verified identity. Use independent transfer state and fair scheduling. Add tests for QR roundtrip, password/expiry, folder traversal, recipient isolation and ten-peer limits. Tell me how to test concurrent devices.
+
+Update relevant docs and tests as you work. Append a brief dated entry to Docs/DevelopmentLog.md with the actual model/effort and changes; mark tests pending until I report results. Give me the exact Windows CMD test commands and any manual checks. I will run them and report errors. Give me the Git review/add/commit/push commands using commit message &quot;step 10: implement sharing links, qr and ten recipients&quot; and the actual branch. Do not automatically commit, push or continue to another step.</div></article>
+<article class="step" id="step-11"><div class="stephead"><h3>11. Implement recovery and intelligent bandwidth</h3><button type="button" data-copy="prompt-11" aria-label="Copy prompt 11">Copy prompt</button></div><p class="model">GPT-6.2 Astra · High reasoning</p><div class="prompt" id="prompt-11">Read Blueprint.html and AGENTS.md (if present). Follow the product specification, structure, naming and working rules. Selected model: GPT-6.2 Astra — High. Execute only Step 11: Implement recovery and intelligent bandwidth. Check that Steps 01–10 are complete as applicable using actual repository files and my reported test results. If an earlier dependency is missing, stop and tell me the earliest missing step and its assigned model.
+
+Implement reconnect and resumable transfers using IndexedDB for minimal local checkpoints and disk-based partial data. Exchange the last verified durable offset; verify file identity and current authorization; require reselecting the source if a refresh loses access. Clean up partial data on cancel/expiry unless explicitly retained for recovery. Schedule peers fairly with bounded queues and reserve bandwidth for active audio/video; use actual WebRTC stats to adapt, not invented figures. Add connection inspector, direct/relay status, transfer receipts, privacy controls and emergency stop. Make one universal live link support dynamically adding/removing content. Test interrupted transfers, repeated reconnects, corrupted checkpoints, revoked sessions, slow peers and media/data contention. Give me the Wi-Fi-to-mobile-data recovery test.
+
+Update relevant docs and tests as you work. Append a brief dated entry to Docs/DevelopmentLog.md with the actual model/effort and changes; mark tests pending until I report results. Give me the exact Windows CMD test commands and any manual checks. I will run them and report errors. Give me the Git review/add/commit/push commands using commit message &quot;step 11: implement recovery and intelligent bandwidth&quot; and the actual branch. Do not automatically commit, push or continue to another step.</div></article>
+<article class="step" id="step-12"><div class="stephead"><h3>12. Implement messaging, requests and clipboard</h3><button type="button" data-copy="prompt-12" aria-label="Copy prompt 12">Copy prompt</button></div><p class="model">GPT-6.2 Sol · Medium reasoning</p><div class="prompt" id="prompt-12">Read Blueprint.html and AGENTS.md (if present). Follow the product specification, structure, naming and working rules. Selected model: GPT-6.2 Sol — Medium. Execute only Step 12: Implement messaging, requests and clipboard. Check that Steps 01–11 are complete as applicable using actual repository files and my reported test results. If an earlier dependency is missing, stop and tell me the earliest missing step and its assigned model.
+
+Implement private/group text messaging, links, plain code snippets, typing, delivery status and optional read receipts through authorized control messages. Limit payloads (e.g. 4096 characters) and active in-memory history (e.g. 200 messages); render text safely, validate link protocols and never inject received HTML. Implement manual clipboard sharing with explicit gestures and fallbacks. Add Request Anything: receiver asks for a file, screen or camera; sender explicitly approves or rejects. Keep chat ephemeral unless user explicitly exports it; no offline messaging or background clipboard access. Add tests for schema, permission, text escaping, delivery, history caps and request rejection. Give me two-device manual checks.
+
+Update relevant docs and tests as you work. Append a brief dated entry to Docs/DevelopmentLog.md with the actual model/effort and changes; mark tests pending until I report results. Give me the exact Windows CMD test commands and any manual checks. I will run them and report errors. Give me the Git review/add/commit/push commands using commit message &quot;step 12: implement messaging, requests and clipboard&quot; and the actual branch. Do not automatically commit, push or continue to another step.</div></article>
+<article class="step" id="step-13"><div class="stephead"><h3>13. Implement calls and screen sharing</h3><button type="button" data-copy="prompt-13" aria-label="Copy prompt 13">Copy prompt</button></div><p class="model">GPT-6.2 Sol · High reasoning</p><div class="prompt" id="prompt-13">Read Blueprint.html and AGENTS.md (if present). Follow the product specification, structure, naming and working rules. Selected model: GPT-6.2 Sol — High. Execute only Step 13: Implement calls and screen sharing. Check that Steps 01–12 are complete as applicable using actual repository files and my reported test results. If an earlier dependency is missing, stop and tell me the earliest missing step and its assigned model.
+
+Implement consent-based voice/video calls, one-to-one first and up to four participants in supported small mesh calls. Add incoming accept/reject, mute, camera switch/device selection, adaptive quality and end-call controls. Use getDisplayMedia from a user gesture; offer native entire screen/window/tab selection and system audio only where available. Share screen, chat and files in the same session; support fullscreen and safe local photo/video/audio preview or streaming where compatible. No remote desktop control or automatic recording. Stop tracks, close unused connections and release media elements when finished. Add media-state and permission-denial tests with clearly labeled fake test media. Provide a real two-device audio/video/screen-sharing checklist.
+
+Update relevant docs and tests as you work. Append a brief dated entry to Docs/DevelopmentLog.md with the actual model/effort and changes; mark tests pending until I report results. Give me the exact Windows CMD test commands and any manual checks. I will run them and report errors. Give me the Git review/add/commit/push commands using commit message &quot;step 13: implement calls and screen sharing&quot; and the actual branch. Do not automatically commit, push or continue to another step.</div></article>
+<article class="step" id="step-14"><div class="stephead"><h3>14. Implement location and responsive polish</h3><button type="button" data-copy="prompt-14" aria-label="Copy prompt 14">Copy prompt</button></div><p class="model">GPT-6.1 Terra · Medium reasoning</p><div class="prompt" id="prompt-14">Read Blueprint.html and AGENTS.md (if present). Follow the product specification, structure, naming and working rules. Selected model: GPT-6.1 Terra — Medium. Execute only Step 14: Implement location and responsive polish. Check that Steps 01–13 are complete as applicable using actual repository files and my reported test results. If an earlier dependency is missing, stop and tell me the earliest missing step and its assigned model.
+
+Implement one-time or live location sharing with explicit permission, accuracy/timestamp, 5m/15m/1h/session expiration, stop and clearWatch. Use coordinates and an external map link only on user click; no paid maps API. Refine layouts for 320px phones, tablets, desktop and compatible TV presentation viewing. Add capability detection, useful unsupported-feature messages, accessible dialogs/focus/keyboard, throttled progress announcements, original Web Audio success/failure tones with a mute option and explicit user gesture, and restrained Jane celebrations. Ensure cleanup of object URLs, workers, listeners, timers, media tracks and scans. Add responsive, accessibility, location-permission, expiry and cleanup tests. Tell me exactly what to inspect on each device.
+
+Update relevant docs and tests as you work. Append a brief dated entry to Docs/DevelopmentLog.md with the actual model/effort and changes; mark tests pending until I report results. Give me the exact Windows CMD test commands and any manual checks. I will run them and report errors. Give me the Git review/add/commit/push commands using commit message &quot;step 14: implement location and responsive polish&quot; and the actual branch. Do not automatically commit, push or continue to another step.</div></article>
+<div class="phase">Test</div>
+<article class="step" id="step-15"><div class="stephead"><h3>15. Prepare functional and failure tests</h3><button type="button" data-copy="prompt-15" aria-label="Copy prompt 15">Copy prompt</button></div><p class="model">GPT-6.2 Sol · High reasoning</p><div class="prompt" id="prompt-15">Read Blueprint.html and AGENTS.md (if present). Follow the product specification, structure, naming and working rules. Selected model: GPT-6.2 Sol — High. Execute only Step 15: Prepare functional and failure tests. Check that Steps 01–14 are complete as applicable using actual repository files and my reported test results. If an earlier dependency is missing, stop and tell me the earliest missing step and its assigned model.
+
+Review the requirements and fill gaps in unit, integration and Playwright suites. Cover onboarding, themes, auth/password/expiry, QR, files/folders, hash mismatch, slow/paused transfers, ten recipients, messaging, requests, calls/screens, location, revocation and repeated teardown. Use generated non-sensitive fixtures, including zero-byte, 1-byte, 100 MiB and larger streaming files. Mark fake media, mocked networks and local adapters as simulated. Prepare a concise checklist for real Chrome, Edge, Firefox and Safari, Android/iPhone and separate-network tests. Document exact npm commands, expected outcomes and setup requirements in Docs/TestGuide.md. Do not report unexecuted tests as passing. I will run them and send you failures to fix.
+
+Update relevant docs and tests as you work. Append a brief dated entry to Docs/DevelopmentLog.md with the actual model/effort and changes; mark tests pending until I report results. Give me the exact Windows CMD test commands and any manual checks. I will run them and report errors. Give me the Git review/add/commit/push commands using commit message &quot;step 15: prepare functional and failure tests&quot; and the actual branch. Do not automatically commit, push or continue to another step.</div></article>
+<article class="step" id="step-16"><div class="stephead"><h3>16. Prepare performance and visual verification</h3><button type="button" data-copy="prompt-16" aria-label="Copy prompt 16">Copy prompt</button></div><p class="model">GPT-6.1 Terra · Medium reasoning</p><div class="prompt" id="prompt-16">Read Blueprint.html and AGENTS.md (if present). Follow the product specification, structure, naming and working rules. Selected model: GPT-6.1 Terra — Medium. Execute only Step 16: Prepare performance and visual verification. Check that Steps 01–15 are complete as applicable using actual repository files and my reported test results. If an earlier dependency is missing, stop and tell me the earliest missing step and its assigned model.
+
+Prepare reproducible measurement instructions for bundle gzip, LCP, CLS, responsiveness, memory, queue sizes, throughput and cleanup after repeated sessions. Aim for initial JS under 100 KiB compressed (excluding lazy features), LCP ≤2.5s, CLS ≤0.1 and field INP ≤200ms where measurable; do not conflate lab metrics with field INP. Prepare 1 GiB and 10 GB desktop streaming tests, ten-recipient checks, interruption/reconnect and constrained-device tests. Review the design against Material 3 Expressive, contrast, keyboard access and reduced motion. Ask me to run the benchmarks and provide results/screenshots; record hardware, browser and network only from real results. Fix proven bottlenecks, not speculative ones.
+
+Update relevant docs and tests as you work. Append a brief dated entry to Docs/DevelopmentLog.md with the actual model/effort and changes; mark tests pending until I report results. Give me the exact Windows CMD test commands and any manual checks. I will run them and report errors. Give me the Git review/add/commit/push commands using commit message &quot;step 16: prepare performance and visual verification&quot; and the actual branch. Do not automatically commit, push or continue to another step.</div></article>
+<div class="phase">Review</div>
+<article class="step" id="step-17"><div class="stephead"><h3>17. Review security and engineering</h3><button type="button" data-copy="prompt-17" aria-label="Copy prompt 17">Copy prompt</button></div><p class="model">GPT-6.2 Astra · Extra High reasoning</p><div class="prompt" id="prompt-17">Read Blueprint.html and AGENTS.md (if present). Follow the product specification, structure, naming and working rules. Selected model: GPT-6.2 Astra — Extra High. Execute only Step 17: Review security and engineering. Check that Steps 01–16 are complete as applicable using actual repository files and my reported test results. If an earlier dependency is missing, stop and tell me the earliest missing step and its assigned model.
+
+Perform a focused independent review of the repository against Architecture.md, Protocol.md and the threat model. Inspect token/password handling, room boundaries, expiry/revocation, rate limits, signalling validation, secrets, XSS/CSP, QR navigation, file writes/traversal, memory/backpressure, races, media permission and resource teardown. Review dependencies and public Git history for accidental sensitive data; never dump secrets. Report findings by severity and file/line, fix blockers within scope, add regression tests and document residual limitations. Give me the exact security/regression commands to run. If available, prepare a genuine Codex PR review and retain its link; do not manufacture review evidence.
+
+Update relevant docs and tests as you work. Append a brief dated entry to Docs/DevelopmentLog.md with the actual model/effort and changes; mark tests pending until I report results. Give me the exact Windows CMD test commands and any manual checks. I will run them and report errors. Give me the Git review/add/commit/push commands using commit message &quot;step 17: review security and engineering&quot; and the actual branch. Do not automatically commit, push or continue to another step.</div></article>
+<div class="phase">Document</div>
+<article class="step" id="step-18"><div class="stephead"><h3>18. Prepare README and evidence pack</h3><button type="button" data-copy="prompt-18" aria-label="Copy prompt 18">Copy prompt</button></div><p class="model">GPT-6.2 Sol · Medium reasoning</p><div class="prompt" id="prompt-18">Read Blueprint.html and AGENTS.md (if present). Follow the product specification, structure, naming and working rules. Selected model: GPT-6.2 Sol — Medium. Execute only Step 18: Prepare README and evidence pack. Check that Steps 01–17 are complete as applicable using actual repository files and my reported test results. If an earlier dependency is missing, stop and tell me the earliest missing step and its assigned model.
+
+Update README with what Bloop solves, screenshots supplied by me, installation, run/test commands, supported browsers, architecture, limitations, privacy and security. Update SECURITY.md, relevant Docs files and CHANGELOG.md. Create Docs/EvidencePack.md summarizing the eight contest stages, actual model/effort choices, Codex capabilities used, meaningful decisions, fixes, tests I actually reported, and genuine commit/PR/workflow/demo links. Include the dated DevelopmentLog.md as evidence; use short natural entries, not formal receipts. Flag missing results or evidence honestly. Ensure public artifacts contain no credentials, real private names or sensitive content.
+
+Update relevant docs and tests as you work. Append a brief dated entry to Docs/DevelopmentLog.md with the actual model/effort and changes; mark tests pending until I report results. Give me the exact Windows CMD test commands and any manual checks. I will run them and report errors. Give me the Git review/add/commit/push commands using commit message &quot;step 18: prepare readme and evidence pack&quot; and the actual branch. Do not automatically commit, push or continue to another step.</div></article>
+<div class="phase">Ship</div>
+<article class="step" id="step-19"><div class="stephead"><h3>19. Deploy Bloop to Vercel</h3><button type="button" data-copy="prompt-19" aria-label="Copy prompt 19">Copy prompt</button></div><p class="model">GPT-6.2 Sol · Medium reasoning</p><div class="prompt" id="prompt-19">Read Blueprint.html and AGENTS.md (if present). Follow the product specification, structure, naming and working rules. Selected model: GPT-6.2 Sol — Medium. Execute only Step 19: Deploy Bloop to Vercel. Check that Steps 01–18 are complete as applicable using actual repository files and my reported test results. If an earlier dependency is missing, stop and tell me the earliest missing step and its assigned model.
+
+Prepare the production Vercel configuration and exact setup commands. Verify Node runtime, WebSocket support/duration, shared Redis, environment variables, optional TURN and strict free-budget behaviour. Keep credentials server-only and out of Git/VITE_ variables. Ask me to authorize the public GitHub repository and deployment; provide the steps for preview and production plus smoke tests for HTTPS, reconnect, separate-network transfer, password, expiry and calls. Use only genuine URLs/results supplied or verified. Document supported browser and infrastructure limitations; do not claim universal compatibility or guaranteed zero cost.
+
+Update relevant docs and tests as you work. Append a brief dated entry to Docs/DevelopmentLog.md with the actual model/effort and changes; mark tests pending until I report results. Give me the exact Windows CMD test commands and any manual checks. I will run them and report errors. Give me the Git review/add/commit/push commands using commit message &quot;step 19: deploy bloop to vercel&quot; and the actual branch. Do not automatically commit, push or continue to another step.</div></article>
+<div class="phase">Automate</div>
+<article class="step" id="step-20"><div class="stephead"><h3>20. Add CI and a reusable Codex skill</h3><button type="button" data-copy="prompt-20" aria-label="Copy prompt 20">Copy prompt</button></div><p class="model">GPT-6 Luna · Low reasoning</p><div class="prompt" id="prompt-20">Read Blueprint.html and AGENTS.md (if present). Follow the product specification, structure, naming and working rules. Selected model: GPT-6 Luna — Low. Execute only Step 20: Add CI and a reusable Codex skill. Check that Steps 01–19 are complete as applicable using actual repository files and my reported test results. If an earlier dependency is missing, stop and tell me the earliest missing step and its assigned model.
+
+Use existing scripts to create a minimal GitHub Actions CI workflow for npm ci, lint, unit/integration tests, build and Playwright where configured. Use least permissions, reviewed action versions and no production secrets in PRs. Create a small .agents/skills/verify-bloop/SKILL.md with repeatable verification instructions; confirm the actual Codex skill location and tell me how to invoke it. CI runs only when I push or open a PR; give me the commands and explain where to find the real workflow result. Update README and evidence pack with actual links after I provide them. Do not add approval scripts, complex ledgers or paid automation.
+
+Update relevant docs and tests as you work. Append a brief dated entry to Docs/DevelopmentLog.md with the actual model/effort and changes; mark tests pending until I report results. Give me the exact Windows CMD test commands and any manual checks. I will run them and report errors. Give me the Git review/add/commit/push commands using commit message &quot;step 20: add ci and a reusable codex skill&quot; and the actual branch. Do not automatically commit, push or continue to another step.</div></article>
+<article class="step" id="step-21"><div class="stephead"><h3>21. Finalize the submission</h3><button type="button" data-copy="prompt-21" aria-label="Copy prompt 21">Copy prompt</button></div><p class="model">GPT-6 Luna · Low reasoning</p><div class="prompt" id="prompt-21">Read Blueprint.html and AGENTS.md (if present). Follow the product specification, structure, naming and working rules. Selected model: GPT-6 Luna — Low. Execute only Step 21: Finalize the submission. Check that Steps 01–20 are complete as applicable using actual repository files and my reported test results. If an earlier dependency is missing, stop and tell me the earliest missing step and its assigned model.
+
+Review Docs/DevelopmentLog.md, README, AGENTS.md, tests, genuine commits, public repository, public evidence pack, runnable release/live URL and official contest submission requirements. Flag unfinished or unverified features; ask for missing test results or links, never invent them. Prepare a concise final submission checklist and 90-second demo story: problem, name setup, QR/link on a second network, password failure/authorization, file and screen sharing, verified progress, recovery and stop sharing. Keep only demonstrable claims. Give me the final Git handoff and submission instructions. Stop feature work; I will submit manually.
+
+Update relevant docs and tests as you work. Append a brief dated entry to Docs/DevelopmentLog.md with the actual model/effort and changes; mark tests pending until I report results. Give me the exact Windows CMD test commands and any manual checks. I will run them and report errors. Give me the Git review/add/commit/push commands using commit message &quot;step 21: finalize the submission&quot; and the actual branch. Do not automatically commit, push or continue to another step.</div></article>
+</section><section id="references"><h2>5. References</h2><p>Selected source links retained from the previous blueprint. Recheck current contest and infrastructure terms before relying on them.</p><ul>
+<li><a href="https://www.geeksforgeeks.org/build-with-codex">GFG Build with Codex</a></li>
+<li><a href="https://www.geeksforgeeks.org/build-with-codex-access-code">GFG access code and rules</a></li>
+<li><a href="https://docs.google.com/forms/d/e/1FAIpQLScmhNGybHj5MBDIqfYy_u_bZWBR7xec9_VbiInaSVbRYESVjg/viewform">Official submission form (verify current link)</a></li>
+<li><a href="https://developers.openai.com/api/docs/guides/model-selection">OpenAI model selection</a></li>
+<li><a href="https://vercel.com/changelog/websocket-support-is-now-generally-available">Vercel WebSocket announcement</a></li>
+<li><a href="https://vercel.com/kb/guide/do-vercel-serverless-functions-support-websocket-connections">Vercel WebSocket limits</a></li>
+<li><a href="https://developers.cloudflare.com/realtime/turn/faq/">Cloudflare TURN FAQ</a></li>
+<li><a href="https://developers.cloudflare.com/realtime/turn/generate-credentials/">Cloudflare TURN credentials</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API/Using_data_channels">MDN WebRTC data channels</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getDisplayMedia">MDN screen capture</a></li>
+<li><a href="https://developers.openai.com/cookbook/examples/codex/iterating-development-workflows-with-codex">Codex development workflows</a></li>
+<li><a href="https://developers.openai.com/blog/skills-agents-sdk">Codex skills</a></li>
+<li><a href="https://m3.material.io/">Material 3</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system">MDN OPFS</a></li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html">OWASP WebSocket security</a></li>
+<li><a href="https://web.dev/articles/vitals">Core Web Vitals</a></li>
+<li><a href="https://design.google/library/expressive-material-design-google-research">Google Material 3 Expressive research</a></li>
+<li><a href="https://research.google/pubs/usability-hasnt-peaked-exploring-how-expressive-design-overcomes-the-usability-plateau/">Google expressive design usability research</a></li>
+<li><a href="https://doi.org/10.1371/journal.pone.0046362">Kawaii research</a></li>
+<li><a href="https://link.springer.com/article/10.1007/s11002-026-09845-2">Cuteness and utilitarian product research</a></li>
+<li><a href="https://www.nngroup.com/articles/aesthetic-usability-effect/">Aesthetic-usability effect</a></li>
+<li><a href="https://www.nngroup.com/articles/peak-end-rule/">Peak–end rule</a></li>
+<li><a href="https://www.nngroup.com/articles/ten-usability-heuristics/">Usability heuristics</a></li>
+<li><a href="https://www.w3.org/TR/WCAG22/">WCAG 2.2</a></li>
+</ul></section><footer>Bloop · send it in a bloop · Jane · Blueprint v1.0. This is an implementation plan, not evidence of implemented features.</footer></main><script>
+async function copyPrompt(button){const target=document.getElementById(button.dataset.copy);const value=target.textContent;let copied=false;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value);copied=true;}}catch(error){}if(!copied){const field=document.createElement('textarea');field.value=value;field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();try{copied=document.execCommand('copy');}catch(error){}field.remove();}if(!copied){const range=document.createRange();range.selectNodeContents(target);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);button.textContent='Selected — Ctrl+C';}else{button.textContent='Copied!';}window.setTimeout(()=>{button.textContent='Copy prompt';},1800);}
+document.querySelectorAll('[data-copy]').forEach(button=>button.addEventListener('click',()=>copyPrompt(button)));
+</script></body></html>
