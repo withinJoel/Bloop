@@ -5,20 +5,70 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Bloop</title>
     <link rel="stylesheet" href="/src/Shell.css" />
+    <script type="module" src="/src/Main.js"></script>
   </head>
   <body>
-    <main class="welcome">
-      <div>
-        <h1>Bloop</h1>
-        <p class="tagline">Send it in a bloop.</p>
-        <p class="availability">
-          Bloop is in development. Sharing is currently unavailable.
-        </p>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Bloop home">bloop<span>.</span></a
+      ><button
+        class="avatar-button"
+        id="profile-button"
+        aria-label="Open profile"
+        aria-haspopup="dialog"
+        hidden
+      ></button>
+    </header>
+    <main id="app"></main>
+    <dialog id="profile-dialog" aria-labelledby="profile-title">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="profile-heading">
+        <h2 id="profile-title">Your profile</h2>
+        <button
+          class="icon-button"
+          id="close-profile"
+          aria-label="Close profile"
+        >
+          ×
+        </button>
       </div>
-      <figure class="mascot">
-        <img src="/src/Jane.svg" width="240" height="220" alt="" />
-        <figcaption>Jane, the Bloop mascot</figcaption>
-      </figure>
-    </main>
+      <div class="profile-person">
+        <span id="profile-avatar" class="profile-avatar"></span>
+        <div>
+          <strong id="profile-name"></strong>
+          <p>Your display name</p>
+        </div>
+      </div>
+      <button class="text-button" id="edit-name">Edit name</button>
+      <form id="edit-form" hidden>
+        <label for="edit-input">Display name</label
+        ><input
+          id="edit-input"
+          maxlength="40"
+          autocomplete="nickname"
+          required
+        />
+        <p class="error" id="edit-error" role="alert"></p>
+        <div class="form-actions">
+          <button type="button" class="secondary" id="cancel-edit">
+            Cancel</button
+          ><button type="submit" class="primary">Save</button>
+        </div>
+      </form>
+      <fieldset>
+        <legend>Appearance</legend>
+        <div class="theme-options">
+          <label
+            ><input type="radio" name="theme" value="system" /> System</label
+          ><label><input type="radio" name="theme" value="light" /> Light</label
+          ><label><input type="radio" name="theme" value="dark" /> Dark</label>
+        </div>
+      </fieldset>
+      <label class="sound-row" for="sound"
+        ><span
+          ><strong>Sound</strong><small>Optional feedback sounds</small></span
+        ><input type="checkbox" id="sound" role="switch"
+      /></label>
+      <p class="storage-note" id="profile-storage" role="status"></p>
+    </dialog>
   </body>
 </html>

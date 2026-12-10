@@ -26,6 +26,9 @@ try {
   localApp.disable("x-powered-by");
   localApp.use(app);
   localApp.use(express.static(fileURLToPath(buildDirectory)));
+  localApp.get("/join", (_request, response) => {
+    response.sendFile(fileURLToPath(new URL("index.html", buildDirectory)));
+  });
 
   const server = localApp.listen(port, HOST);
   await once(server, "listening");

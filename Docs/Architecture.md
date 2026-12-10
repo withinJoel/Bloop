@@ -10,10 +10,10 @@ The manifest targets Node 24.x, which Node lists as LTS and Vercel supports for 
 
 ## Two paths through one live session
 
-| Path | Participants | What crosses the boundary |
-| --- | --- | --- |
-| Control plane | Browser ↔ same-origin HTTPS/WSS ↔ Vercel Node function ↔ Upstash Redis over HTTPS | Admission, scoped permissions, presence, short-lived routing and WebRTC negotiation. The server sees passwords transiently during checks and SDP/ICE network metadata. |
-| Data plane | Authorized browser ↔ WebRTC ↔ authorized browser | Manifests, files, receipts, requests, chat, clipboard and location over DTLS-protected data channels. Media uses DTLS-SRTP. STUN helps find a route. Optional TURN forwards encrypted packets separately. |
+| Path          | Participants                                                                      | What crosses the boundary                                                                                                                                                                                 |
+| ------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Control plane | Browser ↔ same-origin HTTPS/WSS ↔ Vercel Node function ↔ Upstash Redis over HTTPS | Admission, scoped permissions, presence, short-lived routing and WebRTC negotiation. The server sees passwords transiently during checks and SDP/ICE network metadata.                                    |
+| Data plane    | Authorized browser ↔ WebRTC ↔ authorized browser                                  | Manifests, files, receipts, requests, chat, clipboard and location over DTLS-protected data channels. Media uses DTLS-SRTP. STUN helps find a route. Optional TURN forwards encrypted packets separately. |
 
 The sender keeps the source open. No uploads, message history, previews or file proxy in Express, Redis or Vercel storage. Losing signalling cannot turn a transfer into a server download. Transport encryption depends on trusted signalling for peer binding. A display name does not establish identity.
 
@@ -25,12 +25,12 @@ The sender keeps the source open. No uploads, message history, previews or file 
 
 Every instance can service any room. An instance owns only its sockets, bounded buffers and timers. Use one primary region and `@upstash/redis` REST. Group keys by random room ID. Use server time and enforce deadlines on every operation even if physical TTL deletion lags.
 
-| Shared record | Contents and lifetime |
-| --- | --- |
-| Room | Owner and invite digests, password salt/verifier if enabled, policy, epoch, owner presence and hard deadline. Expire at the earlier of owner lease end and room deadline. |
-| Membership | Peer token digest, status, allowed pairs/actions, generation, socket fence and lease. Pending and active slots include their deadlines. Keep at most one unused ticket digest per peer with a 15-second TTL. Prune expired slots before counting. |
-| Mailbox per destination | Bounded ordered signalling entries, sequence, acknowledged cursor and reset marker. Entries live at most 60 seconds. Keep sequence and reset state with membership. |
-| Abuse counters | Short-lived keyed digests of trusted ingress IP, room or peer and operation. Expire at window end. Never store raw IP in application counters. |
+| Shared record           | Contents and lifetime                                                                                                                                                                                                                             |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Room                    | Owner and invite digests, password salt/verifier if enabled, policy, epoch, owner presence and hard deadline. Expire at the earlier of owner lease end and room deadline.                                                                         |
+| Membership              | Peer token digest, status, allowed pairs/actions, generation, socket fence and lease. Pending and active slots include their deadlines. Keep at most one unused ticket digest per peer with a 15-second TTL. Prune expired slots before counting. |
+| Mailbox per destination | Bounded ordered signalling entries, sequence, acknowledged cursor and reset marker. Entries live at most 60 seconds. Keep sequence and reset state with membership.                                                                               |
+| Abuse counters          | Short-lived keyed digests of trusted ingress IP, room or peer and operation. Expire at window end. Never store raw IP in application counters.                                                                                                    |
 
 Cap child TTLs at the hard room deadline, renew live children explicitly and require a live parent for every read. On stop invalidate the parent first, then remove the bounded children. TTL covers crashes. No keyspace scans or reliance on disconnect callbacks.
 
@@ -52,3 +52,9 @@ Published terms reviewed 10 December 2026. Recheck plan, region, project setting
 Hobby includes 1 million invocations, 4 active CPU hours and 360 GB-hours provisioned memory per month under the linked guidelines. Open sockets consume memory time and signalling counts toward transfer. [Upstash Free](https://upstash.com/pricing/redis) lists 500,000 commands/month and 10 GB bandwidth. Budget 250 MB storage conservatively given the page's 250/256 MB figures. Excess commands return errors. Eleven idle sockets polling every ten seconds already mean 3,960 drain requests/hour before retries, writes and script accounting. Measure actual billed usage.
 
 Use only verified no-overage plans. Reserve headroom for teardown, limit admission before exhaustion and disable optional relay first. Alerts and estimates alone cannot prevent bills. When direct ICE fails without TURN, explain that this network cannot connect and offer retry on another network. On store failure, exhaustion or host outage, deny new grants, report temporary unavailability where reachable, back off and stop active sharing by lease expiry. Never fall back to private instance state in production, silently upgrade, or report unconfirmed delivery. See [threat model](ThreatModel.md) and [verification plan](TestGuide.md).
+
+## Step 06 onboarding and preferences
+
+The browser stores a validated display name, random avatar seed, onboarding flag, theme and sound preference in `bloop.profile` in localStorage. If storage is blocked, the profile works only for the current visit. The SVG avatar is generated locally from the seed. Names are self-declared, not identity proof. The system theme follows the browser preference; sound is a preference only, with no sounds implemented at this stage. Sharing actions and invitation joining are not yet available.
+
+An invite at `/join` is retained in memory for the current page visit while its fragment is removed from the address bar. Reloading loses it and requires reopening the link. No invite credentials are persisted. The local server and deployment configuration route `/join` to the application shell; hosted behavior remains unverified.

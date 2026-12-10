@@ -1,4 +1,5 @@
 ## 2026-12-10
+
 - Step 01 — GPT-6 Luna / Low: inspected the repository and preserved `Blueprint.html`; created the initial repository guidance, product documentation and placeholder configuration files.
 - Step 01 verification: the user confirmed setup was complete. The required files and setup commit were present. Individual check outputs were not provided.
 - Step 02 — GPT-6.2 Sol / Medium: verified GFG's published rubric and submission requirements, recorded the deadline from the reported workshop date, and documented the competitor comparison and priorities for the live sharing experience.
@@ -9,3 +10,8 @@
 - Step 04 — model/effort unavailable to verify from runtime: created the experience design and static responsive preview with Jane, both themes and illustrative sharing states; updated prerequisite guidance. User checks pending.
 - Step 05 — GPT-6.2 Sol / Medium (user-selected). Added the Vite welcome shell, Express health route, local proxy, Vercel configuration, pinned tooling and HTTP and Chromium smoke tests. Confirmed the committed Step 01–04 deliverables are present.
 - Step 05 verification: checked Vercel Node 24.x support and dependency metadata. Generated the lockfile with the workspace's Node 26 installation. The target Node 24 build, tests and manual checks await user results.
+
+## 2026-12-10 — Step 06
+
+- Actual model/effort: unavailable to verify from runtime; user selected GPT-6.1 Terra / Medium. Added onboarding, a locally seeded avatar, local preferences, responsive profile and home, and in-memory invite handling. Added browser coverage and local/deployment routing for `/join`.
+- Verification: tests and manual checks pending user results; no hosted routing result claimed.

@@ -87,13 +87,13 @@ Expect no whitespace diagnostics, just the intended documentation files in statu
 
 These cases guide later implementation. None has run.
 
-| Layer | Cases and expected evidence |
-| --- | --- |
-| Node unit tests with fake time | Test TTL boundaries, token scope, malformed QR, schema limits, traversal, duplicate and overflowing frames, zero bytes and hash mismatch. Assert no unauthorized write or success. |
-| Supertest and ws integration | Exercise two processes sharing a test store. Race joins for slot ten, replay tickets and decisions, spoof origins and actors, revoke during drain and interrupt a script response. Assert one admission, bounded retries, no stale delivery and no secrets in captured logs. |
-| Redis contract and failure injection | Check actual EVAL/expiry semantics, lost ACK replay, 65 events, byte overflow, missing parent, store outage and delayed replicas. Confirm reset or denial, no local fallback and bounded shutdown. Simulate quota failures locally. |
-| Playwright and axe | Separate browser contexts for two-way consent, protected metadata, hostile names, keyboard flow and accessible errors. Interrupt disk writes, corrupt checkpoints, lose receipts and repeat stop cycles. Check retained storage, queue maxima and released resources. |
-| Authorized device checks | Cross the five-minute socket boundary, switch networks, test direct failure with relay off, a slow peer among ten and a small call. Compare source and saved digests, inspect selected route, measure memory and confirm tracks and watches stop. Test relay only with permission and a hard budget. |
+| Layer                                | Cases and expected evidence                                                                                                                                                                                                                                                                          |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Node unit tests with fake time       | Test TTL boundaries, token scope, malformed QR, schema limits, traversal, duplicate and overflowing frames, zero bytes and hash mismatch. Assert no unauthorized write or success.                                                                                                                   |
+| Supertest and ws integration         | Exercise two processes sharing a test store. Race joins for slot ten, replay tickets and decisions, spoof origins and actors, revoke during drain and interrupt a script response. Assert one admission, bounded retries, no stale delivery and no secrets in captured logs.                         |
+| Redis contract and failure injection | Check actual EVAL/expiry semantics, lost ACK replay, 65 events, byte overflow, missing parent, store outage and delayed replicas. Confirm reset or denial, no local fallback and bounded shutdown. Simulate quota failures locally.                                                                  |
+| Playwright and axe                   | Separate browser contexts for two-way consent, protected metadata, hostile names, keyboard flow and accessible errors. Interrupt disk writes, corrupt checkpoints, lose receipts and repeat stop cycles. Check retained storage, queue maxima and released resources.                                |
+| Authorized device checks             | Cross the five-minute socket boundary, switch networks, test direct failure with relay off, a slow peer among ten and a small call. Compare source and saved digests, inspect selected route, measure memory and confirm tracks and watches stop. Test relay only with permission and a hard budget. |
 
 Record actual browser, network, observed result and sanitized failure details when available. Keep adversarial load tests local.
 
@@ -113,6 +113,7 @@ Expect no output from `git diff --check` and four matching lines from `findstr`.
 - Read the sender, receiver and communication flows against the blueprint. Check for one link or QR, password checks before metadata and bytes, streamed saves with verification, independent recipient controls and clear accessible UI states.
 
 ## Step 01 checks (Windows CMD)
+
 From the repository root:
 
 ```cmd
@@ -137,3 +138,14 @@ start "" "Docs\DesignPreview\index.html"
 ```
 
 Inspect the welcome, setup, avatar name edit and theme options, four actions, invite and password, per-recipient progress, room and permission/error examples. Toggle both themes, navigate by keyboard, check focus, resize to 320 px, tablet, desktop and a large TV-like viewport, and enable reduced motion in Windows. The controls marked disabled are illustrative. No application functionality or accessibility conformance has been tested. Report actual results and any failures.
+
+## Step 06 checks (Windows CMD)
+
+With Node 24.x installed, run the Step 05 setup above, then:
+
+```cmd
+cd /d D:\Projects\Bloop
+npm run verify
+```
+
+The browser suite covers onboarding, return visits, direct invitations, name editing, theme and sound preferences, blocked storage, and the health endpoint. All results remain pending until reported. For manual checks run `npm run dev`, open `http://127.0.0.1:5173/`, and use a fresh browser profile. Check welcome and name validation, return visits and stable avatar, keyboard focus and Escape, editing save/cancel, all themes and sound, 320 px/mobile sheet, dark system preference, reduced motion, and browser storage blocked. Open `http://127.0.0.1:5173/join#example-invite` in a fresh profile: confirm the compact prompt, fragment removal, and unavailable invitation notice after naming. Reloading loses the in-memory invite. Do not use a real invite for this check.

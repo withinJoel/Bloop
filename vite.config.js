@@ -3,7 +3,7 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   root: fileURLToPath(new URL("./web/", import.meta.url)),
-  appType: "mpa",
+  appType: "spa",
   build: {
     outDir: fileURLToPath(new URL("./dist/", import.meta.url)),
     emptyOutDir: true,

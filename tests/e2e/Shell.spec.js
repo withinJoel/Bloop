@@ -1,22 +1,128 @@
 import { expect, test } from "@playwright/test";
 
-test("the built shell and health endpoint share an origin", async ({
+async function onboard(page, name = "Jane") {
+  await page.goto("/");
+  await page.getByLabel("Display name").fill(name);
+  await page.getByRole("button", { name: "Continue" }).click();
+}
+
+test("first visit validates a name and saves a local profile", async ({
   page,
 }) => {
-  const response = await page.goto("/");
-  expect(response.status()).toBe(200);
-  await expect(page).toHaveTitle("Bloop");
+  await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "Bloop", level: 1 }),
+    page.getByRole("heading", { name: "A little closer, in a bloop." }),
   ).toBeVisible();
-  await expect(
-    page.getByText("Sharing is currently unavailable.", { exact: false }),
-  ).toBeVisible();
-  await expect(page.locator("figure img")).toHaveJSProperty("complete", true);
-  expect(
-    await page.locator("figure img").evaluate((image) => image.naturalWidth),
-  ).toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("alert")).toContainText("Enter a name");
+  await page.getByLabel("Display name").fill("  Alex  ");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { name: "Hi, Alex." })).toBeVisible();
+  const profile = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("bloop.profile")),
+  );
+  expect(profile).toMatchObject({
+    name: "Alex",
+    onboarded: true,
+    theme: "system",
+    sound: false,
+  });
+  expect(Number.isInteger(profile.avatarSeed)).toBe(true);
+  await expect(page.getByRole("button", { name: "Send" })).toBeDisabled();
+});
 
+test("returning visitors keep their name and avatar", async ({ page }) => {
+  await onboard(page);
+  const avatar = await page.locator("#profile-button").innerHTML();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Hi, Jane." })).toBeVisible();
+  expect(await page.locator("#profile-button").innerHTML()).toBe(avatar);
+});
+
+test("first-time invite keeps its destination in memory and removes the fragment", async ({
+  page,
+}) => {
+  await page.goto("/join#example-invite");
+  await expect(
+    page.getByRole("heading", { name: "First, what’s your name?" }),
+  ).toBeVisible();
+  expect(new URL(page.url()).hash).toBe("");
+  await page.getByLabel("Display name").fill("Visitor");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Your invitation" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Your destination is kept for this visit.", {
+      exact: false,
+    }),
+  ).toBeVisible();
+  expect(new URL(page.url()).pathname).toBe("/join");
+  expect(
+    await page.evaluate(() => localStorage.getItem("bloop.profile")),
+  ).not.toContain("example-invite");
+});
+
+test("profile editing can be cancelled or saved as literal text", async ({
+  page,
+}) => {
+  await onboard(page);
+  await page.getByRole("button", { name: "Open profile" }).click();
+  await page.getByRole("button", { name: "Edit name" }).click();
+  await page.locator("#edit-input").fill("Ignored");
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.locator("#profile-name")).toHaveText("Jane");
+  await page.getByRole("button", { name: "Edit name" }).click();
+  await page.locator("#edit-input").fill(" <b>Alex</b> ");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.locator("#profile-name")).toHaveText("<b>Alex</b>");
+  await page.keyboard.press("Escape");
+  await expect(
+    page.getByRole("button", { name: "Open profile" }),
+  ).toBeFocused();
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Hi, <b>Alex</b>." }),
+  ).toBeVisible();
+});
+
+test("appearance and sound preferences persist", async ({ page }) => {
+  await onboard(page);
+  await page.getByRole("button", { name: "Open profile" }).click();
+  await page.getByLabel("Dark", { exact: true }).check();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.getByRole("switch", { name: /Sound/ }).check();
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.getByRole("button", { name: "Open profile" }).click();
+  await expect(page.getByRole("switch", { name: /Sound/ })).toBeChecked();
+  await page.getByLabel("Light", { exact: true }).check();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.getByLabel("System", { exact: true }).check();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "system");
+});
+
+test("blocked storage permits a temporary profile", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw new DOMException("Blocked", "SecurityError");
+      },
+    });
+  });
+  await onboard(page, "Temporary");
+  await expect(
+    page.getByRole("heading", { name: "Hi, Temporary." }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Open profile" }).click();
+  await expect(
+    page.getByText("Your settings are available only for this visit", {
+      exact: false,
+    }),
+  ).toBeVisible();
+});
+
+test("health endpoint remains available", async ({ page }) => {
   const health = await page.request.get("/api/health");
   expect(health.status()).toBe(200);
   expect(await health.json()).toEqual({ status: "ok" });
