@@ -4,7 +4,7 @@ Bloop is planned as a browser-based way to share files, screens, cameras, audio,
 
 ## Status
 
-Repository setup (Step 01) is complete. Step 02 defines Bloop's product and contest requirements in [Docs/Requirements.md](Docs/Requirements.md). The repository currently contains planning documentation and placeholder configuration. Step 02 documentation checks are pending user verification.
+Repository setup (Step 01) is complete. Step 02 defines the [requirements](Docs/Requirements.md). Step 03 describes the [architecture](Docs/Architecture.md) and security design. Both documentation reviews await user results. No application has been implemented.
 
 ## Repository guide
 
@@ -15,7 +15,8 @@ Repository setup (Step 01) is complete. Step 02 defines Bloop's product and cont
 - `Docs/Requirements.md` — Product requirements and constraints.
 - `Docs/Architecture.md` — Planned system architecture.
 - `Docs/Design.md` — Visual and accessibility direction.
-- `Docs/Protocol.md` — Protocol requirements and open design work.
+- `Docs/Protocol.md` — Admission, signalling, transfer and recovery rules.
+- `Docs/ThreatModel.md` — Trust boundaries, planned controls and residual risks.
 - `Docs/TestGuide.md` — Current verification steps and future test guidance.
 - `Docs/DevelopmentLog.md` — Concise dated development notes.
 
