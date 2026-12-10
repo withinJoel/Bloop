@@ -4,7 +4,7 @@ Bloop is planned as a browser-based way to share files, screens, cameras, audio,
 
 ## Status
 
-Repository setup (Step 01) is in progress. The repository currently contains the blueprint and setup documentation; no application features or automated tests have been implemented. No packages have been installed. Test results are pending user verification.
+Repository setup (Step 01) is complete. Step 02 defines Bloop's product and contest requirements in [Docs/Requirements.md](Docs/Requirements.md). The repository currently contains planning documentation and placeholder configuration. Step 02 documentation checks are pending user verification.
 
 ## Repository guide
 
@@ -19,9 +19,9 @@ Repository setup (Step 01) is in progress. The repository currently contains the
 - `Docs/TestGuide.md` — Current verification steps and future test guidance.
 - `Docs/DevelopmentLog.md` — Concise dated development notes.
 
-## Verify this setup
+## Verify the current step
 
-From Windows CMD in the repository root, run `dir /a`, `dir /a Docs`, and `git status --short --branch`. The [test guide](Docs/TestGuide.md) lists the expected files and checks. There is no application to run yet.
+Use the Windows CMD commands and manual checklist in the [test guide](Docs/TestGuide.md).
 
 ## GitHub remote
 

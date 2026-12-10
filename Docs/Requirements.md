@@ -1,19 +1,55 @@
 # Requirements
 
-## Product intent
-Bloop is a browser-based sharing and communication app. People can share files, screens, cameras, audio, messages and locations through a live link or QR code. No account, app installation, same-network requirement or permanent cloud content storage is intended. The sender keeps the browser open and explicitly chooses what to expose. One session supports additional sharing without creating another link.
+## Problem
 
-## Planned capabilities
-- Welcome with name-only setup, a locally generated SVG avatar and returning-visitor handling.
-- Send files/folders to up to ten simultaneous recipients, with optional password, expiry and approval; per-recipient progress; pause, resume, cancel and block; verified delivery; failed-password notification using the receiver's self-declared name.
-- Connect through a bidirectional live link with QR generation/scanning, requests for files/screens/cameras, manual clipboard, text/code/links and private/group messaging.
-- Voice/video calls, camera/microphone selection, screen/window/tab capture, local previews, fullscreen viewing and small group calls.
-- Explicit one-time or time-limited location sharing with a stop control.
-- Per-peer permissions, expiry/revocation, emergency stop, connection inspector, accurate statistics, reconnect/resume, and file integrity verification.
+When someone needs to send a large file and then show the recipient what to do with it, switching between a file host, a chat and a call adds setup and creates more links to manage. Bloop is for people who are online together and want to share selected content, talk and respond through one browser session. The sender stays present. The recipient can ask for another file or screen and can share back under the same invite. The planned experience requires no account, installation, shared local network or permanent cloud content storage.
 
-## Product constraints
-- No permanent accounts or content database; avoid routing file content through the application server.
-- Do not claim unlimited file size or universal compatibility. Browser/device capabilities vary.
-- Avoid paid maps. Verify external service terms and free-tier limits before use; disable paid usage rather than silently incur costs.
-- Use accessible, responsive interfaces: 320px-to-desktop, keyboard support, visible focus, 44–48px touch targets, WCAG 2.2 AA contrast and reduced-motion support.
-- Do not install dependencies or implement application features during Step 01.
+## GFG Build with Codex challenge
+
+Sources checked December 10, 2026. The submission form matched the link on GFG's access-code page.
+
+- **Eligibility.** The workshop is invite-only for working software professionals with at least one year of full-time experience. Prior AI experience is optional. The challenge is for workshop attendees who use Codex to build a new public project individually, starting and submitting within their workshop-based month. Public materials must exclude confidential employer code, customer data and credentials. [GFG program](https://www.geeksforgeeks.org/build-with-codex) · [Access-code page](https://www.geeksforgeeks.org/build-with-codex-access-code) · [Submission form](https://docs.google.com/forms/d/e/1FAIpQLScmhNGybHj5MBDIqfYy_u_bZWBR7xec9_VbiInaSVbRYESVjg/viewform)
+- **Deadline.** GFG says to submit within one month of workshop attendance. The participant reported attending on **November 22, 2026**, giving a calendar-month deadline of **December 22, 2026**. The exact cutoff hour, time zone and whether submissions are accepted throughout that day are unknown. The public program FAQ also mentions a short post-workshop submission window in its certificate guidance. It gives no cutoff for that window. [GFG program FAQ](https://www.geeksforgeeks.org/build-with-codex#faq) · [Challenge deadline](https://www.geeksforgeeks.org/build-with-codex-access-code) · [Submission form](https://docs.google.com/forms/d/e/1FAIpQLScmhNGybHj5MBDIqfYy_u_bZWBR7xec9_VbiInaSVbRYESVjg/viewform)
+- **Required deliverables.** A public GitHub repository with source code, commit history, `AGENTS.md` and tests. A publicly accessible Codex evidence pack covering lifecycle stages, capabilities and models used. A live project URL or a runnable release with clear setup instructions. Cover all eight stages in order: Understand, Plan, Build, Test, Review, Document, Ship and Automate. PRs with `@codex` review, scheduled tasks, skills and GitHub Actions are welcome additions. [Access-code page](https://www.geeksforgeeks.org/build-with-codex-access-code) · [Submission form](https://docs.google.com/forms/d/e/1FAIpQLScmhNGybHj5MBDIqfYy_u_bZWBR7xec9_VbiInaSVbRYESVjg/viewform)
+- **Required form fields.** Response email, name, Codex registration email, workshop attendance date, project title, GitHub repository link, evidence-pack link and live project or runnable release link. [Submission form](https://docs.google.com/forms/d/e/1FAIpQLScmhNGybHj5MBDIqfYy_u_bZWBR7xec9_VbiInaSVbRYESVjg/viewform)
+- **Other unknowns.** The sources reviewed leave prize-specific geography and eligibility, tie-breakers, the allowed extent of reuse from earlier work, and any prescribed evidence-pack format unspecified. The earliest commit in the local branch history is dated December 9, 2026 (`a4edb4f`), within the reported window. The commit date alone cannot establish when work began, so compliance with the new-project rule remains unverified. Before submission, confirm the actual project start against the workshop window and cite only genuine commits, reviews, runs, test results and release links. [GFG program](https://www.geeksforgeeks.org/build-with-codex) · [Access-code page](https://www.geeksforgeeks.org/build-with-codex-access-code) · [Submission form](https://docs.google.com/forms/d/e/1FAIpQLScmhNGybHj5MBDIqfYy_u_bZWBR7xec9_VbiInaSVbRYESVjg/viewform)
+
+### Judging rubric
+
+- **30 points** for coverage and depth across the lifecycle.
+- **25 points** for choosing and using appropriate Codex capabilities.
+- **20 points** for disciplined choices of model and reasoning effort.
+- **15 points** for a working result and engineering quality.
+- **10 points** for the value of the problem and originality.
+
+The five criteria total 100 points. [Official rubric](https://www.geeksforgeeks.org/build-with-codex-access-code)
+
+## Existing products
+
+Based on published product documentation and hosted pages. Bloop's improvements below are design goals that require implementation and testing.
+
+- **FilePizza** focuses on browser-based peer-to-peer downloads. It supports optional passwords, simultaneous downloads from one link and multiple files packaged as a ZIP. Bloop extends the file handoff into a bidirectional session where the recipient can request or share content, with expiry, approval and individual delivery verification as product requirements. [FilePizza](https://file.pizza/) · [FilePizza repository and FAQ](https://github.com/kern/filepizza)
+- **ToffeeShare** offers direct browser file transfers and streamed downloads on supported browsers. Its FAQ describes browser-dependent memory limits, connection failures and manual ZIP creation for folders. Bloop aims to make save capability and transfer state explicit, keep recovery and per-recipient status visible, and let participants continue into another share on the same session. [ToffeeShare FAQ](https://toffeeshare.com/faq/)
+- **Weblink** already combines password-capable rooms, share links, peer file transfers, chat, clipboard, screen sharing and calls. It documents resumable transfers, per-recipient progress, device permissions and local file storage. Bloop's intended improvement is a shorter sender-led flow, with admission, expiry, revocation and verified completion visible from the same session. This usability claim needs a comparative walkthrough. [Weblink quick start](https://docs.webl.ink/) · [File transfers](https://docs.webl.ink/guide/files) · [Device permissions](https://docs.webl.ink/guide/device-trust) · [Storage](https://docs.webl.ink/guide/storage)
+- **Miseshare** already offers password-capable browser rooms with invite links, chat, simultaneous screen sharing, audio and recipient acceptance for file offers. Its hosted app lists a 256 MB per-file cap. Bloop's concrete opportunity is to demonstrate larger verified transfers on compatible receivers, with bounded memory, resumable saves and separate controls and status for each recipient. [Hosted Miseshare](https://miseshare.vercel.app/) · [Author's project notes](https://www.lohr.dev/projects/miseshare)
+
+## Priority requirements
+
+1. **One live link.** A link and its QR code lead to the same live session. Preserve invite context during name setup, and allow authorized participants to share or request more content in either direction without regenerating the invite.
+2. **Password safety and sender control.** Support optional passwords, approval and expiry. Check protected access before exposing any file metadata or bytes. Keep passwords and keys ephemeral and out of invite URLs, persistent browser storage and logs. Use scoped authorization, bounded retries and rate limits. Notify the sender about failed password attempts using the receiver's self-declared display name, clearly treating it as unverified. Give the sender per-peer block and revocation plus a session-wide stop.
+3. **Large-file streaming.** Send bounded binary chunks with backpressure and write incrementally to supported browser storage or a user-selected file. Use checkpoints for resumable transfers and incremental hashes for integrity. Show verified delivery only after the receiver has saved and verified the content and the sender has received confirmation. Surface missing storage capability or quota before promising a large save.
+4. **Multiple recipients.** Target up to ten simultaneous file recipients with independent authorization, progress, pause, resume, cancel and block. A slow or disconnected receiver should have its own recovery state. The sender's upload is shared, and ten file recipients do not imply a ten-person call limit or guarantee.
+5. **Polished UI.** Follow [Design.md](Design.md) for Material 3 Expressive, violet theme and Jane. Make Send, Connect, Call and Scan easy to find. Keep protected, connecting, saving, paused, failed and verified states actionable and visually distinct. Support keyboard navigation, visible focus, WCAG 2.2 AA contrast, 44–48 px touch targets, reduced motion and layouts from 320 px to desktop.
+
+## User journeys
+
+- **Sender.** Set a display name and get a locally generated SVG avatar on first use. Returning visitors skip setup. Select or drop files and folders, configure optional password, expiry or approval, then share the live link or QR. Keep the browser active and monitor each recipient's transfer. Pause, resume, cancel or block independently, or stop sharing for everyone.
+- **Receiver.** Open the link or scan its QR code. Complete name setup in place, enter the password if required and wait for approval when enabled. Once authorized, see the selected files and choose a supported save path. Get clear feedback for verification, interruption, expiry, revocation or insufficient storage. Resume when the session, source and receiver checkpoint still allow it.
+- **Communication.** In the same session, exchange text, code, links and manually shared clipboard content through private or group messages. Request a file, screen or camera and let the other participant approve. Make voice or video calls, choose a microphone or camera, preview local media, and share a screen, window or tab with audio where supported. Support small group calls and fullscreen viewing. Share location once or for a limited time with explicit device permission and a visible stop control.
+
+## Limits and evidence
+
+- Bloop requires the sender to stay connected and explicitly select what to expose. Reconnect and resume depend on valid authorization, available sources and retained checkpoints. Revocation or expiry ends future access and cannot remove copies recipients already saved.
+- Connection setup can fail on restrictive networks. The application server handles ephemeral signalling and authorization without carrying file payloads. Optional TURN can relay encrypted traffic separately when configured, subject to provider permissions, quotas and budget. Avoid silent paid usage and paid maps. Keep messages, passwords and keys ephemeral. Store only local identity/preferences and the transfer state needed for recovery.
+- Supported size and speed depend on browser save APIs, device memory, disk space, quotas and the network. Screen capture, system audio, background operation and TV viewing vary by platform. Show unsupported features in context. Establish size, concurrency and compatibility claims from real tests on named devices, browsers and networks.
+- Acceptance evidence should include joining by link or QR across networks, protected access withholding metadata and bytes, a verified streamed save on a supported browser, independent receiver progress and recovery, and usable keyboard and mobile flows. See [TestGuide.md](TestGuide.md) for the Step 02 documentation checks.
