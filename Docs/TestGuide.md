@@ -1,7 +1,66 @@
 # Test Guide
 
 ## Current status
-The user confirmed Step 01 setup. Step 02 and Step 03 documentation checks await user results. There is no package manifest, application or automated test suite yet.
+
+The user confirmed Step 01 setup. Reviews for Steps 02–04 and the Step 05 smoke tests await user results.
+
+## Step 05 setup and automated checks (Windows CMD)
+
+Use the latest Node.js 24.x LTS patch. Expect `node --version` to report `v24.x.x`.
+
+```cmd
+cd /d D:\Projects\Bloop
+node --version
+npm ci
+npx --no-install playwright install chromium
+npm run verify
+```
+
+`verify` runs ESLint, Prettier, the Node test runner with Supertest, and the Vite build followed by a Playwright Chromium smoke test against the built app. Leave port 4173 free for Playwright. Use `npm test` for the HTTP tests or `npm run test:e2e` for the build and browser check separately.
+
+### Step 05 manual checks (Windows CMD)
+
+Run this in one CMD window and leave it open:
+
+```cmd
+cd /d D:\Projects\Bloop
+npm run dev
+```
+
+Open a second CMD window:
+
+```cmd
+start "" "http://127.0.0.1:5173/"
+curl.exe -i "http://127.0.0.1:5173/api/health"
+```
+
+Expect the Bloop welcome screen, Jane, and a notice that sharing is unavailable. Check light and dark system themes and that the page fits at 320 px without horizontal scrolling. The health request should return HTTP 200, `Cache-Control: no-store` and `{"status":"ok"}`. In the first window press Ctrl+C, then check the built app:
+
+```cmd
+npm run build
+npm start
+```
+
+In the second window:
+
+```cmd
+start "" "http://127.0.0.1:3000/"
+curl.exe -i "http://127.0.0.1:3000/api/health"
+```
+
+Expect the same page and health response. These commands assume the default `PORT` of 3000 with no local overrides. Stop the server with Ctrl+C and report any failures. Hosted routing verification remains pending a deployment.
+
+### Step 05 dependency metadata
+
+The npm registry reported the following exact versions, Node engines and licenses before installation. Each direct dependency supports Node 24.x.
+
+- `express@5.3.0` requires Node `>=18` (MIT).
+- `vite@8.4.2` requires Node `^20.19.0 || >=22.12.0` (MIT).
+- `eslint@10.16.0` and `@eslint/js@10.0.1` require Node `^20.19.0 || ^22.13.0 || >=24` (MIT).
+- `globals@17.15.0` requires Node `>=18` (MIT).
+- `prettier@3.10.2` requires Node `>=14` (MIT).
+- `supertest@7.3.2` requires Node `>=14.18.0` (MIT).
+- `@playwright/test@1.65.2` requires Node `>=20` (Apache-2.0).
 
 ## Step 03 checks (Windows CMD)
 

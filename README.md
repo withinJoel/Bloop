@@ -4,7 +4,19 @@ Bloop is planned as a browser-based way to share files, screens, cameras, audio,
 
 ## Status
 
-Repository setup (Step 01) is complete. Step 02 defines the [requirements](Docs/Requirements.md). Step 03 describes the [architecture](Docs/Architecture.md) and security design. Both documentation reviews await user results. No application has been implemented.
+Step 05 adds a static welcome screen and the `GET /api/health` endpoint. The earlier requirements, architecture and experience design are in `Docs/`. Sharing is currently unavailable. Step 05 smoke tests and the reviews for Steps 02–04 await user results.
+
+## Run locally
+
+Install the latest [Node.js 24.x LTS](https://nodejs.org/en/download/archive/v24) patch. In Windows CMD, from the repository root, run:
+
+```cmd
+node --version
+npm ci
+npm run dev
+```
+
+Open [the development shell](http://127.0.0.1:5173/). Vite proxies same-origin API requests to a local Express listener. To serve the built shell locally, run `npm run build` followed by `npm start` and open [the local build](http://127.0.0.1:3000/). Both modes run without service credentials.
 
 ## Repository guide
 
@@ -12,6 +24,9 @@ Repository setup (Step 01) is complete. Step 02 defines the [requirements](Docs/
 - `AGENTS.md` — Shared conventions and working rules for future Codex sessions.
 - `CHANGELOG.md` — User-facing change history.
 - `SECURITY.md` — Security reporting guidance and current status.
+- `web/` — Vite welcome screen and local art.
+- `server/`, `api/` — Express app, local launcher and Vercel health function entry.
+- `tests/` — HTTP integration and browser smoke tests.
 - `Docs/Requirements.md` — Product requirements and constraints.
 - `Docs/Architecture.md` — Planned system architecture.
 - `Docs/Design.md` — Visual and accessibility direction.

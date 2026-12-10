@@ -2,6 +2,12 @@
 
 Step 03 design, 10 December 2026. No deployment, provider account or runtime test is implied. [Requirements](Requirements.md) define the user journeys. [Protocol](Protocol.md) defines the wire rules and proposed limits.
 
+## Step 05 application baseline
+
+`npm run dev` runs Vite at `127.0.0.1:5173` and proxies `/api` requests to Express on a loopback port assigned by the OS. `npm start` serves the built `dist/` and the Express app on loopback port 3000 by default. Vercel is configured to build from the repository root, serve `dist/` as static output, and map `/api/health` to `api/health.js`. The function exports the Express handler without opening a listener. Both use the same health implementation.
+
+The manifest targets Node 24.x, which Node lists as LTS and Vercel supports for builds and functions. [Node releases](https://nodejs.org/en/about/previous-releases) · [Vercel Node versions](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions) · [Vercel Vite routing](https://vercel.com/docs/frameworks/frontend/vite) · [Vercel Node function entries](https://vercel.com/docs/functions/runtimes/node-js)
+
 ## Two paths through one live session
 
 | Path | Participants | What crosses the boundary |
@@ -12,7 +18,7 @@ Step 03 design, 10 December 2026. No deployment, provider account or runtime tes
 The sender keeps the source open. No uploads, message history, previews or file proxy in Express, Redis or Vercel storage. Losing signalling cannot turn a transfer into a server download. Transport encryption depends on trusted signalling for peer binding. A display name does not establish identity.
 
 - **Browser.** Vite builds vanilla HTML, CSS and ES modules. Under `web/src/`, `session/` owns grants and peer connections, `transfer/` schedules independent readers, `workers/` hashes incrementally with `@noble/hashes`, `storage/` manages sinks and checkpoints, and `media/` owns tracks. The UI generates QR locally with `qrcode` and scans with BarcodeDetector or lazy `jsqr`. Apply [Design](Design.md) to keyboard, reduced-motion and status feedback.
-- **Function.** Route HTTPS and HTTP upgrade to the same Node HTTP server with Express and `ws`. Under `server/`, App applies Helmet and origin/body policy, Schemas uses strict Zod types, Auth handles credentials and KDF, Signaling handles sockets, and SessionStore alone runs Redis operations. The API entry point must preserve upgrade headers. Keep REST URL/token and TURN key in server configuration only. The existing generic REDIS_URL placeholder alone cannot configure the HTTPS SDK.
+- **Function.** Route HTTPS and HTTP upgrade to the same Node HTTP server with Express and `ws`. Under `server/`, App applies Helmet and origin/body policy, Schemas uses strict Zod types, Auth handles credentials and KDF, Signaling handles sockets, and SessionStore alone runs Redis operations. The API entry point must preserve upgrade headers. Keep the Redis REST URL/token and TURN key in server configuration only.
 - **Browser storage.** localStorage holds only name, avatar seed and preferences. IndexedDB holds minimal expiring checkpoints. OPFS holds temporary partial bytes. User-selected files remain under user control. Keep chat, bearer secrets, passwords, ICE credentials and live keys in memory. Never persist them in checkpoints, URLs after invite consumption, analytics or logs.
 
 ## Shared state and reconnects

@@ -7,3 +7,5 @@
 - Step 03 verification awaits user documentation checks. No application tests or hosted trials ran.
 - Prerequisite review: Step 02 requirements and Step 03 architecture, protocol and threat model are present in the repository and committed. Their user-run documentation checks remain pending; no test results were supplied.
 - Step 04 — model/effort unavailable to verify from runtime: created the experience design and static responsive preview with Jane, both themes and illustrative sharing states; updated prerequisite guidance. User checks pending.
+- Step 05 — GPT-6.2 Sol / Medium (user-selected). Added the Vite welcome shell, Express health route, local proxy, Vercel configuration, pinned tooling and HTTP and Chromium smoke tests. Confirmed the committed Step 01–04 deliverables are present.
+- Step 05 verification: checked Vercel Node 24.x support and dependency metadata. Generated the lockfile with the workspace's Node 26 installation. The target Node 24 build, tests and manual checks await user results.

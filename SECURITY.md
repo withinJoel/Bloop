@@ -6,6 +6,6 @@ Please do not publish sensitive exploit details or credentials in a public issue
 
 ## Current security status
 
-Bloop is not yet implemented or ready for production use. `Blueprint.html` and `Docs/` describe intended requirements, not audited controls. Do not send real sensitive files or rely on the planned privacy/security properties until implementation and review are complete.
+Bloop currently serves a static welcome screen and an HTTP health check. The sharing controls in `Blueprint.html` and `Docs/` are design requirements pending implementation and review.
 
 Never commit credentials. Keep future service secrets server-side, use placeholders in `.env.example`, and review staged changes before committing.

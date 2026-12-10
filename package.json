@@ -1,0 +1,31 @@
+{
+  "name": "bloop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "node scripts/Dev.js",
+    "build": "vite build",
+    "start": "node --env-file-if-exists=.env server/Start.js",
+    "lint": "eslint api scripts server tests *.config.js",
+    "format:check": "prettier --check api scripts server tests web *.config.js package.json vercel.json",
+    "test": "node --test \"tests/integration/**/*.test.js\"",
+    "test:e2e": "npm run build && playwright test",
+    "verify": "npm run lint && npm run format:check && npm test && npm run test:e2e"
+  },
+  "dependencies": {
+    "express": "5.3.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.2",
+    "eslint": "10.16.0",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
+    "supertest": "7.3.2",
+    "vite": "8.4.2"
+  }
+}

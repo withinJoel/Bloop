@@ -1,0 +1,85 @@
+:root {
+  color-scheme: light dark;
+  --background: #faf8ff;
+  --text: #1d1b20;
+  --primary: #6750a4;
+  --primary-container: #eaddff;
+  --on-primary-container: #21005d;
+  color: var(--text);
+  background: var(--background);
+  font-family: system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #13121a;
+    --text: #e6e1e5;
+    --primary: #d0bcff;
+    --primary-container: #4f378b;
+    --on-primary-container: #eaddff;
+  }
+}
+
+body {
+  margin: 0;
+}
+
+.welcome {
+  box-sizing: border-box;
+  display: grid;
+  align-items: center;
+  align-content: center;
+  gap: clamp(2rem, 8vw, 6rem);
+  min-block-size: 100svh;
+  max-inline-size: 64rem;
+  margin-inline: auto;
+  padding: clamp(1.25rem, 6vw, 4rem);
+}
+
+h1 {
+  margin: 0;
+  color: var(--primary);
+  font-size: clamp(4rem, 13vw, 8rem);
+  letter-spacing: -0.08em;
+  line-height: 0.95;
+}
+
+.tagline {
+  margin-block: 1.25rem 0;
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  font-weight: 650;
+  line-height: 1.15;
+}
+
+.availability {
+  max-inline-size: 32ch;
+  margin-block: 1rem 0;
+  line-height: 1.55;
+}
+
+.mascot {
+  justify-self: start;
+  margin: 0;
+  padding: clamp(1rem, 4vw, 2rem);
+  border-radius: 42% 42% 2.5rem 2.5rem;
+  color: var(--on-primary-container);
+  background: var(--primary-container);
+  text-align: center;
+}
+
+.mascot img {
+  display: block;
+  inline-size: min(100%, 15rem);
+  block-size: auto;
+}
+
+.mascot figcaption {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+@media (min-width: 42rem) {
+  .welcome {
+    grid-template-columns: 1fr auto;
+  }
+}
