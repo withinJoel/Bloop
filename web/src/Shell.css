@@ -178,6 +178,7 @@ input[role="switch"]:active::before { width: 1.9rem; }
 input[type="checkbox"][role="switch"]:checked { background: var(--primary); }
 input[role="switch"]:checked::before { translate: 1.4rem; background: var(--on-primary); }
 .sheet-handle { display: none; }
+.build-version { margin: 1.25rem 0 0; text-align: center; color: var(--muted); font: .8rem ui-monospace, monospace; }
 
 /* Profile: camera badge on the avatar, pencil by the name, slide-down panels. */
 .avatar-wrap { position: relative; flex: none; }
