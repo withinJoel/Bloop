@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 220">
-  <path fill="#D0BCFF" d="M39 113C29 68 67 26 118 30c54-7 93 29 85 77 20 39-2 78-45 80-39 13-99 3-113-23-17-11-20-32-6-51Z"/>
-  <path class="jane-eyes" fill="#6750A4" d="M76 98c0-8 5-14 11-14s11 6 11 14-5 14-11 14-11-6-11-14Zm66 0c0-8 5-14 11-14s11 6 11 14-5 14-11 14-11-6-11-14Z"/>
-  <ellipse class="jane-cheek" cx="68" cy="125" rx="10" ry="6" fill="#F2A7C8"/>
-  <ellipse class="jane-cheek" cx="172" cy="125" rx="10" ry="6" fill="#F2A7C8"/>
-  <path d="M105 129q15 14 30 0" fill="none" stroke="#6750A4" stroke-width="6" stroke-linecap="round"/>
-  <path d="M44 143 19 155" stroke="#6750A4" stroke-width="7" stroke-linecap="round"/>
-  <path class="jane-arm" d="m197 138 25 8" stroke="#6750A4" stroke-width="7" stroke-linecap="round"/>
-</svg>

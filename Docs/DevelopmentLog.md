@@ -40,3 +40,4 @@
 - Same day redesign: rewrote `web/src/Shell.css` with the expressive layout and unlinked `Expressive.css`, which can be deleted. Added the link graphic and removed the all-caps eyebrows. Not built, tested or visually checked.
 - Desktop (900px and wider): side-by-side home and Connect layouts sized by viewport height to reduce scrolling. Not visually checked.
 - Moved `Bloop.png` into `web/src/` and used it as the header logo and favicon. Not built or visually checked.
+- Replaced the Jane SVG with `Mascot.png` on welcome and home and updated the mascot browser check; `Jane.svg` is unused. Not built or visually checked.

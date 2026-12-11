@@ -4,7 +4,7 @@ Bloop is the product; Jane is its friendly mascot. This is a design proposal, no
 
 ## Visual language
 
-Material 3 Expressive uses a calm violet canvas, generous space, rounded containers and distinct action shapes. Jane is an original local SVG used for welcome and reassurance, never as a seal of trust or over a warning. Use system typography with a clear large heading, compact labels and text-first status. Use no unsupported claims. Use 44–48 px targets, clear keyboard focus, semantic controls, WCAG 2.2 AA contrast and labels independent of color.
+Material 3 Expressive uses a calm violet canvas, generous space, rounded containers and distinct action shapes. Jane (`web/src/Mascot.png`) is used for welcome and reassurance, never as a seal of trust or over a warning. Use system typography with a clear large heading, compact labels and text-first status. Use no unsupported claims. Use 44–48 px targets, clear keyboard focus, semantic controls, WCAG 2.2 AA contrast and labels independent of color.
 
 | Token | Light | Dark |
 | --- | --- | --- |
@@ -23,7 +23,7 @@ Tactile state changes last 100–180 ms and transitions 200–350 ms. Respect re
 
 ## Expressive components and motion
 
-Implemented in `web/src/Shell.css` (rewritten around morphing blob shapes, a hero Connect tile and a two-device link graphic). Buttons are pills that morph to squircles on press with a spring curve. Added tokens: high surface `#ECE4F8` / `#2A2735`, tertiary `#7D5260` / `#EFB8C8`, tertiary container `#FFD8E4` / `#633B48`. Styled states: segmented theme picker, Material switch, unavailable actions ("Soon"), connection status dots and transfer progress. Progress stripes move only while streaming; success styling appears only after verification. Jane floats, blinks and waves on hover. Reduced motion removes all animation.
+Implemented in `web/src/Shell.css` (rewritten around morphing blob shapes, a hero Connect tile and a two-device link graphic). Buttons are pills that morph to squircles on press with a spring curve. Added tokens: high surface `#ECE4F8` / `#2A2735`, tertiary `#7D5260` / `#EFB8C8`, tertiary container `#FFD8E4` / `#633B48`. Styled states: segmented theme picker, Material switch, unavailable actions ("Soon"), connection status dots and transfer progress. Progress stripes move only while streaming; success styling appears only after verification. Jane floats and does a jelly squish on hover. Reduced motion removes all animation.
 
 ## Journeys and states
 
