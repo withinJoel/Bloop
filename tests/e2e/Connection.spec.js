@@ -63,6 +63,10 @@ for (const [engine, guestBrowser] of [
         guest.getByText("Waiting for the sender to approve this device…"),
       ).toBeVisible();
       expect(await guest.evaluate(() => window.bloopTest.peers.length)).toBe(0);
+      if (engine === "Firefox")
+        await page
+          .getByLabel("Send files to this device")
+          .check({ timeout: 20000 });
       await page
         .getByRole("button", { name: "Approve" })
         .click({ timeout: 20000 });
@@ -106,6 +110,38 @@ for (const [engine, guestBrowser] of [
       await expect
         .poll(() => page.evaluate(() => window.bloopTest.probes.control))
         .toBe("still connected");
+
+      if (engine === "Firefox") {
+        await expect(
+          page.getByRole("button", { name: "Choose file to send" }),
+        ).toBeVisible();
+        await expect(
+          guest.getByRole("button", { name: "Choose file to send" }),
+        ).toBeHidden();
+        await page.locator("[data-source]").setInputFiles({
+          name: "stream.bin",
+          mimeType: "application/octet-stream",
+          buffer: Buffer.alloc(300000, 27),
+        });
+        await guest
+          .getByRole("button", { name: "Accept for download" })
+          .click();
+        await expect(
+          guest.getByText("Ready to download", { exact: true }),
+        ).toBeVisible();
+        const downloaded = guest.waitForEvent("download");
+        await guest.getByRole("button", { name: "Download file" }).click();
+        const saved = await downloaded;
+        await expect(
+          page.getByText("Waiting for the receiver to verify the saved file…"),
+        ).toBeVisible();
+        await guest
+          .locator(".file-transfers section:visible input[type=file]")
+          .setInputFiles(await saved.path());
+        await expect(
+          page.getByText("Saved and verified", { exact: true }),
+        ).toBeVisible();
+      }
 
       await page.getByRole("button", { name: "Stop session" }).click();
       await expect(guest.getByRole("alert")).toContainText(

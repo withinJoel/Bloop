@@ -2,7 +2,48 @@
 
 ## Current status
 
-The user confirmed Step 01 setup. Steps 02–08 are present and their checks await user reports.
+The user confirmed Step 01 setup. Steps 02–09 are present and their checks await user reports.
+
+## Step 09 automated checks (Windows CMD)
+
+Use Node 24.x and leave port 4173 free. Run these in a fresh CMD:
+
+```cmd
+cd /d D:\Projects\Bloop
+node --version
+set "BLOOP_TEST_ORIGIN="
+set "BLOOP_TEST_GUEST_ORIGIN="
+set "BLOOP_TEST_REDIS="
+set "BLOOP_STORE=local"
+set "TURN_ZERO_OVERAGE_APPROVED=false"
+npm ci
+npx --no-install playwright install chromium firefox webkit
+node --test tests/unit/FileFrame.test.js tests/unit/FileSink.test.js tests/unit/TransferPair.test.js
+npm run verify
+```
+
+The focused tests use an independent Node SHA-256 reference, simulated channels, controlled writes, and simulated storage pressure. The full suite adds a local Chromium-to-Firefox file offer through the UI with a download and reselected copy. Suppressing the saved receipt must leave the sender waiting. A wrong saved hash, invalid frame, write failure or cancellation must never show verified delivery. The optional hosted Redis/live checks skip with the environment above.
+
+### Step 09 real-device checks
+
+1. For two profiles on one PC, run `npm run dev` and open [the loopback app](http://127.0.0.1:5173/). For a phone or second computer, use the same authorized HTTPS preview on both devices, following the [Step 08 preview setup](#step-08-vercel-preview-and-separate-networks). Keep both pages open. Test on Wi-Fi and then with one device on mobile data. Record OS, browser/version and the actual route label.
+2. Generate non-sensitive fixtures in a fresh temporary folder. This CMD command prints the folder path:
+
+   ```cmd
+   node -e "const fs=require('node:fs'),p=require('node:path');const d=fs.mkdtempSync(p.join(require('node:os').tmpdir(),'bloop-'));for(const [n,s] of [['empty.bin',0],['one.bin',1],['large.bin',104857600]]){const fd=fs.openSync(p.join(d,n),'wx');fs.ftruncateSync(fd,s);fs.closeSync(fd)}console.log(d)"
+   ```
+
+3. Create a link in **Connect**, open it and join on the second device. First approve with neither file permission selected. Neither device should offer a file chooser. In a fresh session check **Send files to this device** and approve. Choose a source file from the owner's peer row. The guest should see the name and size before any bytes are written. Accept with **Choose where to save** on a picker-capable browser or **Accept for download** on a fallback browser. Repeat with only **Receive files from this device** to test the reverse direction.
+4. Receive on desktop Chrome or Edge where the picker is available. Choose a new filename in a separate Downloads folder. Try each fixture. The empty file must save and verify with zero bytes. During the large file, inspect written bytes, speed and ETA. Pause on the receiver, let already-sent bytes settle, resume, and repeat from the sender. Cancel a second large transfer while writing. Retry with a fresh offer. Cancellation, a dismissed picker, or closing either tab before receipt must never give the sender a verified result.
+5. Receive in Firefox, Safari or a mobile browser without the picker. Check that a staged file shows **Download file**. Request the download and wait for it to finish. The sender should still be waiting. Click **Verify saved copy** and select the download. Repeat with a different file of equal size and different contents and check that verification fails. Where OPFS writing is unavailable, try a small file and then the 100 MiB fixture. Only the small file should be accepted. On a constrained test device record any quota refusal before data or write failure during transfer.
+6. On Windows, compare the complete digests independently. Replace the example paths with the generated and saved paths:
+
+   ```cmd
+   certutil -hashfile "C:\path\to\source\large.bin" SHA256
+   certutil -hashfile "C:\path\to\downloads\large.bin" SHA256
+   ```
+
+7. Offer a large file separately to two approved devices. Pause one while the other finishes. Use browser tooling to observe memory over repeated transfers, worker lifetime, OPFS staging entries and network traffic. After completion/cancellation, file workers should stop and staging entries should disappear. Application HTTP/WSS requests should contain no filename or file bytes. Record observed memory and disk behavior separately from the 8 MiB application queue budget. Report browser, save path used, fixture size, hashes and any failing step or console error. Omit invitation URLs and credentials.
 
 ## Step 08 automated checks (Windows CMD)
 

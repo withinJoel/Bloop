@@ -2,6 +2,26 @@
 
 Proposed v1 contract for [Bloop](Architecture.md). The numeric limits below are starting budgets to test. All deadlines use server UTC milliseconds. Derive conservative local countdowns with a monotonic clock, subtract request time, and revalidate after suspension.
 
+## Step 09 single-file wire contract
+
+The owner selects file directions when approving a device. Each direction supports one live transfer per grant generation. A chooser action sends one normalized filename, size and payload ceiling over the control channel. Both endpoints check the current direction and lease throughout the transfer. The wire IDs for this protocol are 16 random bytes encoded as 32 lowercase hex digits in JSON. Data frames use the raw ID and the 29-byte header specified below.
+
+Every control envelope has exactly `v` (1), `generation`, `operationId`, `type`, and `payload`. Every payload includes `transferId`. The remaining fields and transitions are:
+
+| Type | Additional fields | Effect |
+| --- | --- | --- |
+| offer | name, size, chunk | Offer a single file. Both sides validate its name and safe integer size. |
+| accept | chunk, credit | The user chose a sink. Use the smaller negotiated chunk. Credit is an **exclusive absolute byte offset**. |
+| ack | writtenOffset, credit | The complete previous window was written and hashed. The next window ends at credit. |
+| pause | paused | Either endpoint can pause. Resume requires both endpoints to release their own pause. Outstanding writes can settle. |
+| finish | size, sha256 | Sent after the last write ACK, or immediately after acceptance for an empty file. Digests use 64 lowercase hex characters. |
+| savedVerified | size, sha256 | Sink close or export and an independent read of the saved copy succeeded. The sender compares both fields with its own results. |
+| cancel / failure | none | End this transfer and dispose of its resources. A new offer starts at zero with a fresh ID. |
+
+Each frame fills the negotiated chunk except at the file end. A credit window fits at most 32 complete frames and 256 KiB including headers. Each ACK grants one more window, clipped to the offered size. ACKs are coalesced at window boundaries and spaced by at least 110 ms. This bounds outstanding writes even when SCTP drains faster than disk. The sender checks the 512 KiB high watermark before each read and listens for the 128 KiB low-water event. Peer pumps have independent workers and yield between reads. The shared 8 MiB application queue budget reserves space for transport, worker scratch and pending writes before admitting work. Blob retention has a separate shared 32 MiB budget within the page. Browser, OS and device memory usage may exceed these application budgets.
+
+Step 09 keeps source identity for this uninterrupted transfer through the selected File snapshot and its final incremental digest. Pause/resume uses the same live transfer. A lost generation requires a new offer. The checkpoint and source-reselection rules below describe a later step.
+
 ## Step 08 negotiation and recovery
 
 - The higher canonical peer ID is polite, using case-sensitive code-unit order. Both peers may offer. The polite peer accepts a colliding offer with the browser's implicit rollback. The server tracks outstanding offers in both directions and accepts only the polite peer's answer during glare. The owner opens the two channels on every new pair generation.

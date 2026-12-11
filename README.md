@@ -4,7 +4,7 @@ Bloop is planned as a browser-based way to share files, screens, cameras, audio,
 
 ## Status
 
-Step 08 connects approved browsers over WebRTC. Open **Connect → Create live link**, open the invitation on another browser, and approve it from the sender’s browser. Both browsers show connection and route status. File sharing, calls and scanning are still in development. Automated checks and hosted device results await user reports.
+Step 09 streams individual files over an approved WebRTC connection. Open **Connect → Create live link** and share the invitation. Choose file permissions for the joining device before approving it. Use **Choose file to send** for that peer. The receiver chooses a destination and verifies the saved copy. Keep both pages open until the sender sees **Saved and verified**. Automated and device checks await user reports.
 
 ## Run locally
 

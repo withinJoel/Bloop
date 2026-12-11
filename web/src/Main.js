@@ -29,9 +29,7 @@ const invite = takeInvite();
 
 function validName(value) {
   const name = value.trim();
-  return name.length >= 1 &&
-    name.length <= 40 &&
-    !/[\u0000-\u001f\u007f-\u009f]/u.test(name)
+  return name.length >= 1 && name.length <= 40 && !/\p{Cc}/u.test(name)
     ? name
     : "";
 }
@@ -158,7 +156,7 @@ function render() {
     openSession(invite);
     return;
   }
-  app.innerHTML = `<section class="home"><div class="home-intro"><div><p class="eyebrow">${joining ? "YOUR INVITATION" : "GOOD TO SEE YOU"}</p><h1 tabindex="-1"></h1><p>${joining ? "This invitation is missing or invalid. Reopen the full link from the sender." : "What would you like to do today?"}</p></div><img class="home-jane" src="${janeUrl}" alt="" /></div><p class="availability">Live links are available. File sharing, calls and scanning are in development.</p><div class="actions"><button disabled><span class="action-icon">↗</span><strong>Send</strong><small>Share files and folders</small></button><button id="connect"><span class="action-icon">∞</span><strong>Connect</strong><small>Start a live link</small></button><button disabled><span class="action-icon">◉</span><strong>Call</strong><small>Talk face to face</small></button><button disabled><span class="action-icon">▦</span><strong>Scan</strong><small>Open an invitation</small></button></div><p class="home-footer">Made for the moments you want to share <span aria-hidden="true">✳</span></p></section>`;
+  app.innerHTML = `<section class="home"><div class="home-intro"><div><p class="eyebrow">${joining ? "YOUR INVITATION" : "GOOD TO SEE YOU"}</p><h1 tabindex="-1"></h1><p>${joining ? "This invitation is missing or invalid. Reopen the full link from the sender." : "What would you like to do today?"}</p></div><img class="home-jane" src="${janeUrl}" alt="" /></div><p class="availability">Use Connect to share a file with an approved device. Calls and scanning are in development.</p><div class="actions"><button disabled><span class="action-icon">↗</span><strong>Send</strong><small>Share files and folders</small></button><button id="connect"><span class="action-icon">∞</span><strong>Connect</strong><small>Start a live link</small></button><button disabled><span class="action-icon">◉</span><strong>Call</strong><small>Talk face to face</small></button><button disabled><span class="action-icon">▦</span><strong>Scan</strong><small>Open an invitation</small></button></div><p class="home-footer">Made for the moments you want to share <span aria-hidden="true">✳</span></p></section>`;
   document.querySelector("h1").textContent = joining
     ? "Your invitation"
     : `Hi, ${profile.name}.`;

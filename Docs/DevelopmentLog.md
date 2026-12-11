@@ -25,3 +25,9 @@
 
 - GPT-6.2 Sol / High was selected for this step. The runtime did not independently expose the model or effort. Confirmed the committed Step 01–07 deliverables and retained the recorded verification status.
 - Added WebRTC browser pairs, polite glare handling, ICE recovery and route reporting, with approval, signalling resume, reliable data channels and early Vercel preview configuration. Added unit, signalling and cross-browser tests. Automated, hosted and separate-network checks await user results.
+
+## 2026-12-11 — Step 09
+
+- User-selected GPT-6.2 Astra / High. Exact runtime variant and effort were not independently exposed. Checked commits and files for Steps 01–08. Step 01 setup was user-confirmed. Later checks remain pending.
+- Added grant-scoped single-file streaming, bounded queues, SHA-256 workers, direct and staged saves, saved-copy verification and transfer controls. Pinned the hash dependency and added protocol, storage and browser tests. The installation host reported Node 26.13.0. Node 24 checks and real-device results await the user.
+- Lint, formatting and the Vite production build completed on the installation host. Corrected the existing display-name lint expression and formatted one existing API response to keep the verification command usable. Unit, integration and browser tests were not run.

@@ -1,5 +1,7 @@
 import { ConnectionSession } from "./ConnectionSession.js";
 import { operationId, sessionRequest } from "./SessionApi.js";
+import { mountTransfers } from "../transfer/TransferPanel.js";
+import { sweepPartials } from "../storage/FileSink.js";
 
 const PEER_STATES = {
   connecting: "Connecting…",
@@ -29,6 +31,7 @@ function requestError(error, joining) {
 }
 
 export function mountSessionPanel(root, { invite, name, onExit }) {
+  void sweepPartials();
   const joining = Boolean(invite);
   root.innerHTML = `<section class="session-panel" aria-labelledby="session-title">
     <h1 id="session-title" tabindex="-1">${joining ? "Your invitation" : "Connect"}</h1>
@@ -80,8 +83,12 @@ export function mountSessionPanel(root, { invite, name, onExit }) {
     if (!row) {
       const element = document.createElement("li");
       element.innerHTML = `<div class="connection-peer"><strong></strong><p role="status"></p></div>
+        <fieldset hidden><legend>File permissions</legend>
+          <label><input type="checkbox" value="sendFiles"> Send files to this device</label>
+          <label><input type="checkbox" value="receiveFiles"> Receive files from this device</label></fieldset>
         <div class="connection-actions"><button class="secondary" type="button" data-approve hidden>Approve</button>
-        <button class="text-button" type="button" data-deny hidden>Deny</button><button class="secondary" type="button" data-retry hidden>Retry connection</button></div>`;
+        <button class="text-button" type="button" data-deny hidden>Deny</button><button class="secondary" type="button" data-retry hidden>Retry connection</button></div>
+        <div class="file-transfers"></div>`;
       row = {
         element,
         name: joining ? "Sender" : "Approved device",
@@ -90,6 +97,11 @@ export function mountSessionPanel(root, { invite, name, onExit }) {
       row.approve = element.querySelector("[data-approve]");
       row.deny = element.querySelector("[data-deny]");
       row.retry = element.querySelector("[data-retry]");
+      row.permissions = element.querySelector("fieldset");
+      row.transfers = mountTransfers(
+        element.querySelector(".file-transfers"),
+        () => connections?.transfers(peerId),
+      );
       row.approve.onclick = () => void decide(peerId, row, "approve");
       row.deny.onclick = () => void decide(peerId, row, "deny");
       row.retry.onclick = () => connections?.retry(peerId);
@@ -109,6 +121,8 @@ export function mountSessionPanel(root, { invite, name, onExit }) {
     const message = row.element.querySelector("p");
     if (message.textContent !== status) message.textContent = status;
     row.approve.hidden = row.deny.hidden = !row.pending;
+    row.permissions.hidden = !row.pending;
+    row.transfers.access(row.canSend && !row.pending, row.fileError);
     row.retry.hidden = row.state !== "failed";
     row.retry.disabled = !online;
   }
@@ -127,6 +141,8 @@ export function mountSessionPanel(root, { invite, name, onExit }) {
       peerId: room.peerId,
       peerToken: room.peerToken,
       isOwner: !joining,
+      onTransfer: (peerId, direction, state) =>
+        rows.get(peerId)?.transfers.update(direction, state),
       onStatus: (status) => {
         online = status === "online";
         for (const row of rows.values()) row.retry.disabled = !online;
@@ -167,7 +183,15 @@ export function mountSessionPanel(root, { invite, name, onExit }) {
           operationId: operationId(),
           peerId,
           decision,
-          ...(decision === "approve" && { scopes: ["connect"] }),
+          ...(decision === "approve" && {
+            scopes: [
+              "connect",
+              ...Array.from(
+                row.permissions.querySelectorAll(":checked"),
+                (input) => input.value,
+              ),
+            ],
+          }),
         },
         room.ownerToken,
         controller,

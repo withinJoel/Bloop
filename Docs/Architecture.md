@@ -2,6 +2,14 @@
 
 Step 03 design, 10 December 2026. No deployment, provider account or runtime test is implied. [Requirements](Requirements.md) define the user journeys. [Protocol](Protocol.md) defines the wire rules and proposed limits.
 
+## Step 09 file streaming
+
+`TransferPair` binds file offers and bytes to Step 08's ordered channels, peer generation and current directional grant. Each sender worker reads one Blob slice, hashes it, frames it and transfers the ArrayBuffer to the main thread. On receipt, validated frames wait in a credit-limited serial write queue. After each write the buffer transfers to the receiver hash worker. The peers exchange final digests only after all bytes have been written. The sender completes on a matching saved receipt. [Wire contract](Protocol.md#step-09-single-file-wire-contract)
+
+The receiver starts storage selection from a click. Direct saves commit through a selected file handle and are reopened for incremental verification. Without a picker, OPFS preflights estimated space for staging plus export and uses a writable stream or a dedicated synchronous-access worker. OPFS names are app-generated and independent of the offered filename. A bounded Blob sink covers browsers without writable OPFS. For both download paths the user exports and reselects the saved copy for verification. Cancellation releases workers and URL handles, aborts unfinished writes and removes app-owned staging files. Reopening Connect sweeps abandoned staging entries older than 25 hours, beyond the maximum room lifetime. The application never deletes the user's selected destination.
+
+The browser build pins the MIT-licensed `@noble/hashes@2.2.0` SHA-256 implementation in a bundled worker. Its Node requirement is at least 20.19.0, which includes the Node 24 deployment target. No hash service or external worker script is involved. [Library and audit history](https://github.com/paulmillr/noble-hashes)
+
 ## Step 08 browser connections
 
 `ConnectionSession` opens a `PeerConnection` for each live owner–guest grant. The owner creates reliable, ordered `control` and `file` data channels. The guest accepts those labels only. The application reports connected after the peer connection and both channels open. The browser uses the selected ICE candidate pair to report `Direct`, `TURN relay`, or `Route unknown` if the browser lacks usable stats. Step 08 opens the channels. File selection, manifests, writes and transfer verification belong to later steps.

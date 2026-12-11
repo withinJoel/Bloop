@@ -60,13 +60,11 @@ export function createApp({ origin, sessions, allowed, source }) {
         const input = parsed.data;
         if (action === "create") {
           const result = await sessions.create(input);
-          response
-            .status(201)
-            .json({
-              ...result,
-              inviteUrl:
-                origin + "/join#" + result.roomId + "." + result.inviteToken,
-            });
+          response.status(201).json({
+            ...result,
+            inviteUrl:
+              origin + "/join#" + result.roomId + "." + result.inviteToken,
+          });
         } else if (action === "join") {
           response.json(await sessions.join(input, response.locals.ip));
         } else {

@@ -142,6 +142,10 @@ export class PeerConnection {
     };
   }
 
+  get maxMessageSize() {
+    return this.#pc.sctp?.maxMessageSize;
+  }
+
   authorize(deadline) {
     this.#deadline = deadline;
     clearTimeout(this.#leaseTimer);
