@@ -1,12 +1,20 @@
 import janeUrl from "./Mascot.png";
+import avatarOne from "./Avatars/1.png";
+import avatarTwo from "./Avatars/2.png";
+import avatarThree from "./Avatars/3.png";
+import avatarFour from "./Avatars/4.png";
+import avatarFive from "./Avatars/5.png";
 import { mountSessionPanel } from "./session/SessionPanel.js";
 
 const STORAGE_KEY = "bloop.profile";
+const AVATAR_URLS = [avatarOne, avatarTwo, avatarThree, avatarFour, avatarFive];
 const app = document.querySelector("#app");
 const profileButton = document.querySelector("#profile-button");
 const dialog = document.querySelector("#profile-dialog");
 const editForm = document.querySelector("#edit-form");
 const editInput = document.querySelector("#edit-input");
+const avatarPicker = document.querySelector("#avatar-picker");
+const changeAvatarButton = document.querySelector("#change-avatar");
 let storageAvailable = true;
 let sessionPanelOpen = false;
 function takeInvite() {
@@ -92,10 +100,8 @@ function applyTheme() {
   ).checked = true;
 }
 function avatar(seed) {
-  const colors = ["#b9a0f0", "#a6d4c5", "#f2b9a7", "#e5c37a", "#b5c7ef"];
-  const color = colors[seed % colors.length];
-  const eyes = 22 + (seed % 4);
-  return `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="${color}"/><path d="M10 61c2-17 12-24 22-24s20 7 22 24" fill="#4f378b"/><circle cx="32" cy="27" r="16" fill="#fff8ef"/><circle cx="${eyes}" cy="27" r="2" fill="#211b2c"/><circle cx="${64 - eyes}" cy="27" r="2" fill="#211b2c"/><path d="M27 34q5 4 10 0" fill="none" stroke="#211b2c" stroke-width="2" stroke-linecap="round"/></svg>`;
+  const url = AVATAR_URLS[seed % AVATAR_URLS.length];
+  return `<img src="${url}" width="56" height="56" alt="" />`;
 }
 function updateProfile() {
   profileButton.innerHTML = avatar(profile.avatarSeed);
@@ -104,6 +110,10 @@ function updateProfile() {
   );
   document.querySelector("#profile-name").textContent = profile.name;
   document.querySelector("#sound").checked = profile.sound;
+  for (const input of avatarPicker.querySelectorAll("input")) {
+    input.checked =
+      Number(input.value) === profile.avatarSeed % AVATAR_URLS.length;
+  }
   applyTheme();
 }
 
@@ -174,8 +184,27 @@ dialog.addEventListener("click", (event) => {
 });
 dialog.addEventListener("close", () => {
   editForm.hidden = true;
+  avatarPicker.hidden = true;
+  changeAvatarButton.setAttribute("aria-expanded", "false");
   document.querySelector("#edit-name").hidden = false;
   profileButton.focus();
+});
+avatarPicker.querySelector(".avatar-options").innerHTML = AVATAR_URLS.map(
+  (url, index) =>
+    `<label><input type="radio" name="avatar" value="${index}" aria-label="Avatar ${index + 1}" /><img src="${url}" width="64" height="64" alt="" /></label>`,
+).join("");
+changeAvatarButton.addEventListener("click", () => {
+  avatarPicker.hidden = !avatarPicker.hidden;
+  changeAvatarButton.setAttribute("aria-expanded", String(!avatarPicker.hidden));
+  if (!avatarPicker.hidden) avatarPicker.querySelector("input:checked").focus();
+});
+avatarPicker.addEventListener("change", (event) => {
+  const index = Number(event.target.value);
+  if (!Number.isInteger(index) || index < 0 || index >= AVATAR_URLS.length)
+    return;
+  profile.avatarSeed = index;
+  saveProfile();
+  updateProfile();
 });
 document.querySelector("#edit-name").addEventListener("click", () => {
   editForm.hidden = false;
@@ -205,13 +234,52 @@ editForm.addEventListener("submit", (event) => {
   document.querySelector("#edit-name").hidden = false;
   document.querySelector("#edit-name").focus();
 });
-document.querySelectorAll('input[name="theme"]').forEach((input) =>
+let themeOrigin = null;
+function switchTheme(apply, origin) {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!document.startViewTransition || reduce || !origin) return apply();
+  const { x, y } = origin;
+  const radius = Math.hypot(
+    Math.max(x, innerWidth - x),
+    Math.max(y, innerHeight - y),
+  );
+  const transition = document.startViewTransition(apply);
+  const root = document.documentElement;
+  root.classList.add("theme-switching");
+  transition.finished.finally(() => root.classList.remove("theme-switching"));
+  transition.ready
+    .then(() =>
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${radius}px at ${x}px ${y}px)`,
+          ],
+        },
+        {
+          duration: 750,
+          easing: "cubic-bezier(.2, 0, 0, 1)",
+          pseudoElement: "::view-transition-new(root)",
+        },
+      ),
+    )
+    .catch(() => {});
+}
+document.querySelectorAll('input[name="theme"]').forEach((input) => {
+  input.addEventListener("click", (event) => {
+    if (event.detail > 0) {
+      themeOrigin = { x: event.clientX, y: event.clientY };
+    } else {
+      const box = input.closest("label").getBoundingClientRect();
+      themeOrigin = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+    }
+  });
   input.addEventListener("change", () => {
     profile.theme = input.value;
-    applyTheme();
+    switchTheme(applyTheme, themeOrigin);
     saveProfile();
-  }),
-);
+  });
+});
 document.querySelector("#sound").addEventListener("change", (event) => {
   profile.sound = event.target.checked;
   saveProfile();

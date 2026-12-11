@@ -33,6 +33,13 @@ test("first visit validates a name and saves a local profile", async ({
     sound: false,
   });
   expect(Number.isInteger(profile.avatarSeed)).toBe(true);
+  await expect
+    .poll(() =>
+      page
+        .locator("#profile-button img")
+        .evaluate((image) => image.naturalWidth),
+    )
+    .toBeGreaterThan(0);
   await expect(page.getByRole("button", { name: "Send" })).toBeDisabled();
 });
 
@@ -42,6 +49,26 @@ test("returning visitors keep their name and avatar", async ({ page }) => {
   await page.reload();
   await expect(page.getByRole("heading", { name: "Hi, Jane." })).toBeVisible();
   expect(await page.locator("#profile-button").innerHTML()).toBe(avatar);
+});
+
+test("a visitor can change their avatar and it persists", async ({ page }) => {
+  await onboard(page);
+  await page.getByRole("button", { name: "Open profile" }).click();
+  await page.getByRole("button", { name: "Change avatar" }).click();
+  await page.getByLabel("Avatar 3", { exact: true }).check({ force: true });
+  const header = await page.locator("#profile-button img").getAttribute("src");
+  const choice = await page
+    .locator(".avatar-options label:nth-child(3) img")
+    .getAttribute("src");
+  expect(header).toBe(choice);
+  const profile = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("bloop.profile")),
+  );
+  expect(profile.avatarSeed).toBe(2);
+  await page.reload();
+  expect(await page.locator("#profile-button img").getAttribute("src")).toBe(
+    choice,
+  );
 });
 
 test("first-time invite keeps its destination in memory and removes the fragment", async ({
@@ -136,6 +163,16 @@ test("blocked storage permits a temporary profile", async ({ page }) => {
       exact: false,
     }),
   ).toBeVisible();
+});
+
+test("the footer credits the author and links to the portfolio", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const link = page.getByRole("link", { name: "Joel Jolly" });
+  await expect(link).toHaveAttribute("href", "https://joeljolly.vercel.app");
+  await expect(link).toHaveAttribute("rel", /noopener/);
+  await expect(page.locator(".site-footer")).toContainText("Made with love");
 });
 
 test("health endpoint remains available", async ({ page }) => {

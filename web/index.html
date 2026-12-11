@@ -20,6 +20,17 @@
       ></button>
     </header>
     <main id="app"></main>
+    <footer class="site-footer">
+      <p>
+        Made with love <span aria-hidden="true">❤️</span> by
+        <a
+          href="https://joeljolly.vercel.app"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Joel Jolly</a
+        >
+      </p>
+    </footer>
     <dialog id="profile-dialog" aria-labelledby="profile-title">
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="profile-heading">
@@ -39,7 +50,21 @@
           <p>Your display name</p>
         </div>
       </div>
-      <button class="text-button" id="edit-name">Edit name</button>
+      <div class="profile-actions">
+        <button class="text-button" id="edit-name">Edit name</button>
+        <button
+          class="text-button"
+          id="change-avatar"
+          aria-expanded="false"
+          aria-controls="avatar-picker"
+        >
+          Change avatar
+        </button>
+      </div>
+      <fieldset id="avatar-picker" hidden>
+        <legend>Choose your avatar</legend>
+        <div class="avatar-options"></div>
+      </fieldset>
       <form id="edit-form" hidden>
         <label for="edit-input">Display name</label
         ><input

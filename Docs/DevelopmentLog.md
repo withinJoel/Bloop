@@ -41,3 +41,11 @@
 - Desktop (900px and wider): side-by-side home and Connect layouts sized by viewport height to reduce scrolling. Not visually checked.
 - Moved `Bloop.png` into `web/src/` and used it as the header logo and favicon. Not built or visually checked.
 - Replaced the Jane SVG with `Mascot.png` on welcome and home and updated the mascot browser check; `Jane.svg` is unused. Not built or visually checked.
+
+## 2026-12-11 — Random avatars
+
+- Runtime model and effort not independently exposed. Replaced the generated SVG avatar with the PNGs in `web/src/Avatars/`. The existing random `avatarSeed` (created once, kept in the local profile) picks one of the five images, so a returning visitor keeps the same avatar. No storage format change.
+- Updated avatar image sizing in `Shell.css` and added an image-loaded check to the first-visit browser test. Not built, tested or visually checked. Results await the user.
+- Follow-up: removed the dialog backdrop blur (kept the dim). Added a "Change avatar" button and radio picker to the profile dialog; choosing one stores its index as `avatarSeed`, so the saved profile format is unchanged. Added a browser test for changing and persisting the avatar. Not built, tested or visually checked. Results await the user.
+- Header: the top bar now spans the full viewport width, so the logo sits at the far left and the profile avatar at the far right; page content keeps its centred width. Not visually checked.
+- Footer: added a "Made with love ❤️ by Joel Jolly" line at the bottom of every page; the name links to the portfolio (opens in a new tab with `noopener noreferrer`). Added a browser test for the link. Not built, tested or visually checked.

@@ -24,7 +24,11 @@ h1 { margin: 0 0 1rem; font-size: clamp(3rem, 8vw, 6.5rem); font-weight: 850; le
 h2 { margin: 0; }
 main, .topbar { max-width: 72rem; margin: auto; padding-inline: clamp(1.25rem, 5vw, 3rem); }
 main { padding-block: 1rem 4rem; }
-.topbar { display: flex; justify-content: space-between; align-items: center; padding-block: 1.25rem; }
+.site-footer { padding: 0 1rem 1.5rem; text-align: center; color: var(--muted); font-size: .9rem; }
+.site-footer p { margin: 0; }
+.site-footer a { color: var(--primary); font-weight: 750; text-decoration-thickness: 2px; text-underline-offset: .25em; transition: color .2s; }
+.site-footer a:hover { text-decoration-style: wavy; }
+.topbar { display: flex; justify-content: space-between; align-items: center; max-width: none; padding-block: 1.25rem; padding-inline: clamp(1rem, 2.5vw, 2rem); }
 .brand { display: block; line-height: 0; }
 .brand img { display: block; width: 8.25rem; height: auto; aspect-ratio: 2.2; object-fit: cover; object-position: 50% 56%; transition: transform .4s var(--spring); }
 .brand:hover img { transform: rotate(-4deg) scale(1.1); }
@@ -42,7 +46,7 @@ button:disabled { cursor: not-allowed; }
 .primary:hover span { transform: translateX(.35rem); }
 .avatar-button, .profile-avatar { width: 3.5rem; height: 3.5rem; flex: none; padding: 0; border-radius: 40%; overflow: hidden; background: var(--container); }
 .avatar-button:hover { transform: rotate(-10deg) scale(1.1); border-radius: 50%; }
-.avatar-button svg, .profile-avatar svg { display: block; width: 100%; height: 100%; }
+.avatar-button svg, .profile-avatar svg, .avatar-button img, .profile-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 input:not([type="radio"]):not([type="checkbox"]) { width: 100%; min-width: 0; min-height: 3.5rem; padding: .8rem 1.25rem; border: 2px solid transparent; border-radius: 1.25rem; background: var(--high); color: var(--text); transition: border-radius .4s var(--spring), border-color .2s; }
 input:not([type="radio"]):not([type="checkbox"]):focus { border-color: var(--primary); border-radius: 2rem; outline: none; }
@@ -100,9 +104,10 @@ form label, .session-invite label { display: block; font-weight: 750; margin: 0 
 .link-art { display: flex; align-items: center; gap: .75rem; max-width: 22rem; margin: 0 auto 2rem; }
 .link-art b { width: 4.5rem; height: 4.5rem; background: var(--primary); border-radius: 42% 58% 63% 37% / 45% 40% 60% 55%; animation: morph 6s ease-in-out infinite alternate; }
 .link-art b:last-child { background: var(--pink); animation-delay: -3s; }
-.link-art i { flex: 1; height: .6rem; background: radial-gradient(circle, var(--line) .3rem, transparent .32rem) 0 0 / 1.2rem 100%; }
-.session-panel:has(.session-feedback:not(:empty)) .link-art i { animation: flow .8s linear infinite; }
-.session-panel:has(li[data-state="connected"]) .link-art i { background: var(--success); border-radius: 1rem; animation: pop .6s var(--spring); }
+.link-art i { flex: 1; height: .6rem; background: radial-gradient(circle, var(--line) .3rem, transparent .32rem) 0 0 / 1.2rem 100%; animation: flow 1.2s linear infinite; }
+.session-panel:has(.session-feedback:not(:empty)) .link-art i { animation-duration: .8s; }
+.session-panel:has(li[data-state="connected"]) .link-art i { background: linear-gradient(90deg, transparent, #fff9, transparent) 0 0 / 35% 100% no-repeat, var(--success); border-radius: 1rem; animation: pop .6s var(--spring), shimmer 1.4s ease-in-out .6s infinite alternate; }
+.session-panel:has(li[data-state="connected"]) .link-art b { animation: morph 6s ease-in-out infinite alternate, bounce 1.2s var(--ease) infinite; }
 .session-form, .session-invite { display: grid; gap: .75rem; margin-block: 1.75rem 1.25rem; text-align: left; }
 .session-form > button { justify-self: center; min-height: 4.5rem; padding-inline: 3rem; font-size: 1.2rem; }
 .session-invite { padding: 1.5rem; border-radius: 2.5rem; background: var(--container); color: var(--on-container); animation: pop .5s var(--spring); }
@@ -133,7 +138,15 @@ progress::-moz-progress-bar { background: var(--primary); border-radius: 1rem; }
 
 dialog { position: fixed; margin: 0 1rem 0 auto; top: 5.5rem; right: 0; left: auto; width: min(24rem, calc(100vw - 2rem)); max-height: calc(100vh - 6.5rem); overflow: auto; padding: 1.5rem; border: 0; border-radius: 2.5rem; background: var(--surface); color: var(--text); box-shadow: 0 1.5rem 4rem #0004; }
 dialog[open] { animation: pop .45s var(--spring); }
-dialog::backdrop { background: #1d1b2066; backdrop-filter: blur(6px); }
+dialog::backdrop { background: #1d1b2066; }
+.profile-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.avatar-options { display: flex; flex-wrap: wrap; gap: .5rem; padding: .5rem; border-radius: 2rem; background: var(--high); }
+.avatar-options label { position: relative; display: block; width: 3.75rem; height: 3.75rem; margin: 0; border-radius: 40%; overflow: hidden; background: var(--container); transition: border-radius .4s var(--spring), transform .4s var(--spring); }
+.avatar-options label:hover { transform: scale(1.08); border-radius: 50%; }
+.avatar-options label:has(:checked) { box-shadow: 0 0 0 3px var(--primary); border-radius: 50%; }
+.avatar-options label:has(:focus-visible) { outline: 3px solid var(--primary); outline-offset: 2px; }
+.avatar-options img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.avatar-options input[type="radio"] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .profile-heading, .profile-person, .sound-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .profile-person { justify-content: start; margin-block: 1.25rem .5rem; padding: 1rem; border-radius: 2rem; background: var(--container); color: var(--on-container); overflow-wrap: anywhere; }
 .profile-person p { margin: .2rem 0 0; font-size: .85rem; }
@@ -174,6 +187,7 @@ input[role="switch"]:checked::before { translate: 1.4rem; background: var(--on-p
   body { display: flex; flex-direction: column; min-height: 100dvh; }
   .topbar { width: 100%; padding-block: clamp(.5rem, 2vh, 1.25rem); }
   main { flex: 1; width: 100%; display: grid; align-content: center; padding-block: 0 clamp(.75rem, 3vh, 2rem); }
+  .site-footer { padding-bottom: clamp(.5rem, 2vh, 1.25rem); }
   h1 { font-size: clamp(2.5rem, min(6vw, 11vh), 5.5rem); }
 
   .welcome { min-height: 0; }
@@ -198,6 +212,19 @@ input[role="switch"]:checked::before { translate: 1.4rem; background: var(--on-p
   .session-form { margin-top: 0; }
 }
 
+.text-button { background: var(--high); }
+.connection-list .text-button { background: var(--surface); color: var(--text); }
+.session-invite .secondary, .connection-list .secondary { background: var(--primary); color: var(--on-primary); }
+@media (min-width: 900px) {
+  .brand img { width: 7rem; }
+  .session-invite { margin: 0 0 .5rem; padding: 1rem 1.25rem; gap: .4rem; }
+  .session-feedback, .session-error { margin-block: .4rem; }
+  .connection-list { margin: .5rem 0; max-height: calc(100dvh - 24rem); min-height: 12rem; overflow: auto; }
+  .connection-list li { padding: 1rem 1.5rem; gap: .5rem; }
+  .connection-list fieldset { display: flex; flex-wrap: wrap; column-gap: 1.5rem; margin: 0; }
+  .connection-list button, .session-main > button { min-height: 2.75rem; padding-block: .4rem; }
+}
+
 @keyframes morph { to { border-radius: 40% 60% 38% 62% / 62% 45% 55% 38%; } }
 @keyframes rise { from { opacity: 0; translate: 0 1.5rem; } }
 @keyframes pop { from { opacity: 0; scale: .85; } }
@@ -207,6 +234,14 @@ input[role="switch"]:checked::before { translate: 1.4rem; background: var(--on-p
 @keyframes nudge { 25% { translate: -.4rem; } 75% { translate: .4rem; } }
 @keyframes spin { to { rotate: 1turn; } }
 @keyframes flow { to { background-position: 1.2rem 0; } }
+@keyframes shimmer { to { background-position: 100% 0; } }
+/* Theme ripple: the new theme is revealed by a circle expanding from the tapped option. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 2; }
+/* Buttons, inputs and links must change colour instantly so they flip exactly as the ripple passes. */
+.theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }
+@keyframes bounce { 50% { translate: 0 -.6rem; } }
 @keyframes stripes { to { background-position: 2.65rem 0; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

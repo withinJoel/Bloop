@@ -87,10 +87,6 @@ async function diskSink(handle, kind, remove = async () => {}) {
 export async function openSink(name, size, platform = globalThis) {
   name = fileName(name);
   requireValue(Number.isSafeInteger(size) && size >= 0);
-  if (typeof platform.showSaveFilePicker === "function") {
-    const handle = await platform.showSaveFilePicker({ suggestedName: name });
-    return diskSink(handle, "selected");
-  }
   const storage = platform.navigator.storage;
   if (!storage?.getDirectory || !storage.estimate) return blobSink(size);
   let root;
