@@ -1,12 +1,18 @@
 # Architecture
 
+## Step 10 sharing
+
+Send holds one in-memory selection for the room. Each approved, send-scoped browser gets its own bounded catalog and can request a file independently. A page-at-a-time catalog stays on the ordered WebRTC control channel. Each transfer retains its own worker, byte credit, verification and controls. Sender reads enter a first-in, first-out queue with at most four reads in progress, one outstanding read per transfer. A receiver waiting on its disk or user keeps only its own transfer window occupied. All recipients still share the sender’s upload and application queue budget.
+
+The browser draws the invite QR locally and decodes camera or image inputs locally. The scanner loads jsQR on demand and checks the decoded value against the current Bloop origin before enabling **Open invitation**. The invite is reusable until the room ends, expires or the owner blocks a device. Blocking rotates the link and QR and leaves unrelated grants active.
+
 Step 03 design, 10 December 2026. No deployment, provider account or runtime test is implied. [Requirements](Requirements.md) define the user journeys. [Protocol](Protocol.md) defines the wire rules and proposed limits.
 
 ## Step 09 file streaming
 
 `TransferPair` binds file offers and bytes to Step 08's ordered channels, peer generation and current directional grant. Each sender worker reads one Blob slice, hashes it, frames it and transfers the ArrayBuffer to the main thread. On receipt, validated frames wait in a credit-limited serial write queue. After each write the buffer transfers to the receiver hash worker. The peers exchange final digests only after all bytes have been written. The sender completes on a matching saved receipt. [Wire contract](Protocol.md#step-09-single-file-wire-contract)
 
-The receiver starts storage selection from a click. Direct saves commit through a selected file handle and are reopened for incremental verification. Without a picker, OPFS preflights estimated space for staging plus export and uses a writable stream or a dedicated synchronous-access worker. OPFS names are app-generated and independent of the offered filename. A bounded Blob sink covers browsers without writable OPFS. For both download paths the user exports and reselects the saved copy for verification. Cancellation releases workers and URL handles, aborts unfinished writes and removes app-owned staging files. Reopening Connect sweeps abandoned staging entries older than 25 hours, beyond the maximum room lifetime. The application never deletes the user's selected destination.
+The receiver clicks **Accept for download** before bytes start. OPFS preflights estimated space for staging and export and uses a writable stream or a dedicated synchronous-access worker. OPFS names are app-generated and independent of the offered filename. A bounded Blob sink covers browsers without writable OPFS. **Download file** exports the staged copy using the browser’s configured download settings and filename conflict behavior. The recipient selects the downloaded copy for verification. Cancellation releases workers and URL handles, aborts unfinished writes and removes app-owned staging files. Opening a session sweeps abandoned staging entries older than 25 hours.
 
 The browser build pins the MIT-licensed `@noble/hashes@2.2.0` SHA-256 implementation in a bundled worker. Its Node requirement is at least 20.19.0, which includes the Node 24 deployment target. No hash service or external worker script is involved. [Library and audit history](https://github.com/paulmillr/noble-hashes)
 

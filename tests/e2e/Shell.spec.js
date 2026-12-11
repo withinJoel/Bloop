@@ -40,7 +40,8 @@ test("first visit validates a name and saves a local profile", async ({
         .evaluate((image) => image.naturalWidth),
     )
     .toBeGreaterThan(0);
-  await expect(page.getByRole("button", { name: "Send" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Send" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Scan" })).toBeEnabled();
 });
 
 test("returning visitors keep their name and avatar", async ({ page }) => {

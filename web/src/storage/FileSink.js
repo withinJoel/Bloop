@@ -30,13 +30,12 @@ export async function sweepPartials(storage = navigator.storage) {
 function blobSink(size) {
   requireValue(
     size <= BLOB_LIMIT,
-    "This browser can hold at most 32 MiB for a download. Choose a browser with disk saving.",
+    "This browser can stage at most 32 MiB in memory. Larger downloads need temporary browser file storage.",
   );
   const release = blobBudget.reserve(size);
   const parts = [];
   let remaining = size;
   return {
-    kind: "download",
     async write(bytes) {
       requireValue(
         bytes.byteLength <= remaining,
@@ -60,13 +59,12 @@ function blobSink(size) {
   };
 }
 
-async function diskSink(handle, kind, remove = async () => {}) {
+async function opfsSink(handle, remove) {
   const writer = handle.createWritable
     ? await handle.createWritable()
     : await syncWriter(handle);
   let closed = false;
   return {
-    kind,
     write: (bytes) => writer.write(bytes),
     async finish() {
       await writer.close();
@@ -85,7 +83,7 @@ async function diskSink(handle, kind, remove = async () => {}) {
 }
 
 export async function openSink(name, size, platform = globalThis) {
-  name = fileName(name);
+  fileName(name);
   requireValue(Number.isSafeInteger(size) && size >= 0);
   const storage = platform.navigator.storage;
   if (!storage?.getDirectory || !storage.estimate) return blobSink(size);
@@ -120,7 +118,7 @@ export async function openSink(name, size, platform = globalThis) {
     directory = await root.getDirectoryHandle(DIRECTORY, { create: true });
     const handle = await directory.getFileHandle(entry, { create: true });
     created = true;
-    return await diskSink(handle, "staged", remove);
+    return await opfsSink(handle, remove);
   } catch (error) {
     await remove();
     if (error.name === "NotSupportedError") return blobSink(size);

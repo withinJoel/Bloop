@@ -1,5 +1,5 @@
 const STATES = {
-  choosing: "Choosing a destination…",
+  preparing: "Preparing temporary storage…",
   checking: "Checking received bytes…",
   verifying: "Checking saved file…",
   export: "Ready to download",
@@ -21,12 +21,44 @@ function bytes(value) {
   return value.toFixed(1) + " " + units[index];
 }
 
-export function mountTransfers(container, getPair) {
+export function mountTransfers(container, getPair, sharedCount = 0) {
   container.innerHTML = `<button type="button" class="secondary" data-share hidden>Choose file to send</button>
-    <input type="file" data-source hidden><p role="status" data-error></p>`;
+    <input type="file" data-source hidden><p role="status" data-error></p>
+    <div class="shared-files" hidden>
+      <label>Shared files <select></select></label>
+      <button type="button" class="secondary" data-request>Request file</button>
+    </div><p data-completed role="status" hidden></p>`;
   const share = container.querySelector("[data-share]");
   const source = container.querySelector("[data-source]");
   const error = container.querySelector("[data-error]");
+  const catalog = container.querySelector(".shared-files");
+  const select = catalog.querySelector("select");
+  const request = catalog.querySelector("button");
+  const completed = container.querySelector("[data-completed]");
+  const sent = new Set();
+  let pending;
+  let receiveBusy = false;
+  const enableRequest = () => {
+    clearTimeout(pending);
+    pending = undefined;
+    request.disabled = receiveBusy;
+  };
+  request.onclick = () => {
+    try {
+      const pair = getPair();
+      if (!pair) throw new Error("Wait for the sender to reconnect.");
+      pair.requestFile(select.selectedIndex);
+      error.textContent = "";
+      request.disabled = true;
+      pending = setTimeout(() => {
+        pair.clearFileRequest();
+        enableRequest();
+        error.textContent = "The sender hasn’t responded. Try again.";
+      }, 12000);
+    } catch (failure) {
+      error.textContent = failure.message;
+    }
+  };
   share.onclick = () => source.click();
   source.onchange = () => {
     const file = source.files[0];
@@ -44,7 +76,7 @@ export function mountTransfers(container, getPair) {
     const section = document.createElement("section");
     section.hidden = true;
     section.innerHTML = `<strong></strong><p role="status"></p><progress max="1"></progress><p data-stats></p>
-      <div class="connection-actions"><button type="button" class="primary" data-save>Choose where to save</button>
+      <div class="connection-actions"><button type="button" class="primary" data-accept>Accept for download</button>
       <button type="button" class="secondary" data-pause>Pause</button>
       <button type="button" class="secondary" data-download>Download file</button>
       <button type="button" class="secondary" data-check>Verify saved copy</button>
@@ -58,7 +90,7 @@ export function mountTransfers(container, getPair) {
       status: el("p"),
       stats: el("[data-stats]"),
       progress: el("progress"),
-      save: el("[data-save]"),
+      accept: el("[data-accept]"),
       pause: el("[data-pause]"),
       download: el("[data-download]"),
       check: el("[data-check]"),
@@ -70,9 +102,7 @@ export function mountTransfers(container, getPair) {
         ? "Sent file written by receiver"
         : "Received file written",
     );
-    if (typeof globalThis.showSaveFilePicker !== "function")
-      row.save.textContent = "Accept for download";
-    row.save.onclick = () => void getPair()?.accept();
+    row.accept.onclick = () => void getPair()?.accept();
     row.pause.onclick = () => getPair()?.pause(direction);
     row.cancel.onclick = () => getPair()?.cancel(direction);
     row.download.onclick = () => getPair()?.download();
@@ -86,13 +116,51 @@ export function mountTransfers(container, getPair) {
   }
   return {
     access(canSend, fileError) {
-      share.hidden = !canSend;
+      share.hidden = !canSend || Boolean(sharedCount);
+      completed.hidden = !canSend || !sharedCount;
+      if (!completed.hidden && !completed.textContent)
+        completed.textContent = `0 of ${sharedCount} files verified`;
       if (fileError) error.textContent = fileError;
+    },
+    files(entries) {
+      catalog.hidden = !entries.length;
+      select.replaceChildren(
+        ...entries.map(
+          ({ path, size }) => new Option(`${path} (${bytes(size)})`),
+        ),
+      );
+      enableRequest();
+    },
+    dispose() {
+      clearTimeout(pending);
+    },
+    catalogError(message) {
+      error.textContent = message;
+      enableRequest();
     },
     update(direction, t) {
       const r = rows[direction];
       const done = ["verified", "cancelled", "failed"].includes(t.state);
       if (direction === "send") share.disabled = !done;
+      if (direction === "receive") {
+        receiveBusy = !done;
+        enableRequest();
+        if (t.state === "verified" && t.catalogIndex !== undefined) {
+          const option = select.options[t.catalogIndex];
+          if (option && !option.disabled) {
+            option.textContent += " · verified";
+            option.disabled = true;
+          }
+          const next = Array.from(select.options).findIndex(
+            (option) => !option.disabled,
+          );
+          select.selectedIndex = next;
+          request.disabled = next === -1;
+        }
+      } else if (t.state === "verified" && t.catalogIndex !== undefined) {
+        sent.add(t.catalogIndex);
+        completed.textContent = `${sent.size} of ${sharedCount} files verified`;
+      }
       r.section.hidden = false;
       r.section.dataset.state = t.state;
       r.section.toggleAttribute(
@@ -100,7 +168,7 @@ export function mountTransfers(container, getPair) {
         Boolean(t.paused || t.remotePaused),
       );
       r.title.textContent =
-        (direction === "send" ? "Sending " : "Receiving ") + t.name;
+        (direction === "send" ? "Sending " : "Receiving ") + (t.path ?? t.name);
       const status =
         t.message ??
         (t.paused && t.state === "streaming"
@@ -131,7 +199,7 @@ export function mountTransfers(container, getPair) {
             Math.ceil((t.size - t.written) / t.speed) +
             " s remaining"
           : "");
-      r.save.hidden = direction !== "receive" || t.state !== "offered";
+      r.accept.hidden = direction !== "receive" || t.state !== "offered";
       r.pause.hidden =
         t.state !== "streaming" || (!t.paused && t.written === t.size);
       r.pause.textContent = t.paused ? "Resume" : "Pause";

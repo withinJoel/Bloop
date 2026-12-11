@@ -5,6 +5,7 @@ import avatarThree from "./Avatars/3.png";
 import avatarFour from "./Avatars/4.png";
 import avatarFive from "./Avatars/5.png";
 import { mountSessionPanel } from "./session/SessionPanel.js";
+import { parseInvite } from "./session/Invite.js";
 import { version } from "./Version.json";
 
 const STORAGE_KEY = "bloop.profile";
@@ -20,21 +21,11 @@ let storageAvailable = true;
 let sessionPanelOpen = false;
 function takeInvite() {
   if (location.pathname !== "/join") return null;
-  const { hash, search, protocol, hostname, username, password } = location;
+  const invitation = parseInvite(location.href, location.origin);
   history.replaceState(null, "", "/join");
-  if (
-    search ||
-    username ||
-    password ||
-    (protocol !== "https:" && hostname !== "127.0.0.1")
-  )
-    return null;
-  const match = /^#([\w-]{21}[AQgw])\.([\w-]{42}[AEIMQUYcgkosw048])$/.exec(
-    hash,
-  );
-  return match ? { roomId: match[1], inviteToken: match[2] } : null;
+  return invitation;
 }
-const invite = takeInvite();
+let invite = takeInvite();
 
 function validName(value) {
   const name = value.trim();
@@ -118,16 +109,19 @@ function updateProfile() {
   applyTheme();
 }
 
-function openSession(invitation) {
+function openSession(invitation, sending = false) {
   sessionPanelOpen = true;
   mountSessionPanel(app, {
     invite: invitation,
     name: profile.name,
+    sending,
     onExit: () => {
       sessionPanelOpen = false;
-      if (invitation) history.replaceState(null, "", "/");
+      if (invitation || location.pathname === "/join")
+        history.replaceState(null, "", "/");
+      invite = null;
       render();
-      app.querySelector("#connect").focus();
+      app.querySelector(sending ? "#send" : "#connect").focus();
     },
   });
 }
@@ -164,14 +158,39 @@ function render() {
   if (sessionPanelOpen) return;
   const joining = location.pathname === "/join";
   if (joining && invite) {
-    openSession(invite);
+    const pending = invite;
+    invite = null;
+    openSession(pending);
     return;
   }
-  app.innerHTML = `<section class="home"><div class="home-intro"><div><h1 tabindex="-1"></h1><p>${joining ? "This invitation is missing or invalid. Reopen the full link from the sender." : "What would you like to do today?"}</p></div><div class="jane home-jane" aria-hidden="true"><img src="${janeUrl}" width="240" height="240" alt="" /></div></div><p class="availability">Use Connect to share a file with an approved device. Calls and scanning are in development.</p><div class="actions"><button disabled><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></svg></span><strong>Send</strong><small>Share files and folders</small></button><button id="connect"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1m2 4a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg></span><strong>Connect</strong><small>Start a live link</small></button><button disabled><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h12v10H3zM15 11l6-4v10l-6-4"/></svg></span><strong>Call</strong><small>Talk face to face</small></button><button disabled><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M7 12h10"/></svg></span><strong>Scan</strong><small>Open an invitation</small></button></div><p class="home-footer">Made for the moments you want to share <span aria-hidden="true">✳</span></p></section>`;
+  app.innerHTML = `<section class="home"><div class="home-intro"><div><h1 tabindex="-1"></h1><p>${joining ? "This invitation is missing or invalid. Reopen the full link from the sender." : "What would you like to do today?"}</p></div><div class="jane home-jane" aria-hidden="true"><img src="${janeUrl}" width="240" height="240" alt="" /></div></div><div class="actions"><button id="send"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></svg></span><strong>Send</strong><small>Share files and folders</small></button><button id="connect"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1m2 4a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg></span><strong>Connect</strong><small>Start a live link</small></button><button disabled><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h12v10H3zM15 11l6-4v10l-6-4"/></svg></span><strong>Call</strong><small>Talk face to face</small></button><button id="scan"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M7 12h10"/></svg></span><strong>Scan</strong><small>Open an invitation</small></button></div><p class="home-footer">Made for the moments you want to share <span aria-hidden="true">✳</span></p></section>`;
   document.querySelector("h1").textContent = joining
     ? "Your invitation"
     : `Hi, ${profile.name}.`;
   app.querySelector("#connect").onclick = () => openSession();
+  app.querySelector("#send").onclick = () => openSession(null, true);
+  const scan = app.querySelector("#scan");
+  scan.onclick = async () => {
+    scan.disabled = true;
+    try {
+      const { openScanner } = await import("./session/InviteScanner.js");
+      if (scan.isConnected)
+        openScanner(app, (invitation) => {
+          history.replaceState(null, "", "/join");
+          openSession(invitation);
+        });
+    } catch {
+      if (scan.isConnected) {
+        const status = document.createElement("p");
+        status.setAttribute("role", "alert");
+        status.textContent =
+          "Couldn’t start the scanner. Open the invitation link instead.";
+        scan.closest(".actions").after(status);
+      }
+    } finally {
+      scan.disabled = false;
+    }
+  };
 }
 profileButton.addEventListener("click", () => {
   updateProfile();
@@ -288,7 +307,10 @@ document.querySelectorAll('input[name="theme"]').forEach((input) => {
       themeOrigin = { x: event.clientX, y: event.clientY };
     } else {
       const box = input.closest("label").getBoundingClientRect();
-      themeOrigin = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+      themeOrigin = {
+        x: box.left + box.width / 2,
+        y: box.top + box.height / 2,
+      };
     }
   });
   input.addEventListener("change", () => {
@@ -306,7 +328,8 @@ applyTheme();
 render();
 
 // Block saving images and copying page text. Typing in form fields still works.
-const isField = (target) => target instanceof Element && target.closest("input, textarea");
+const isField = (target) =>
+  target instanceof Element && target.closest("input, textarea");
 document.addEventListener("contextmenu", (event) => {
   if (event.target instanceof Element && event.target.closest("img, svg"))
     event.preventDefault();

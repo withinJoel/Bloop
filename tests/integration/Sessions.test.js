@@ -137,6 +137,62 @@ test("ten simultaneous pending slots across two apps, pruning and hard expiry", 
   advance(30000);
   await post("renew", {}, room.ownerToken).expect(403);
 });
+
+test("ten active recipients share one link with isolated grants through a block", async () => {
+  const { create, post } = setup();
+  const room = await create({ scopes: ["sendFiles"] });
+  const joins = await Promise.all(
+    Array.from({ length: 11 }, (_, index) =>
+      post("join", admission(room, { name: `Recipient ${index + 1}` })),
+    ),
+  );
+  assert.equal(joins.filter((result) => result.status === 409).length, 1);
+  const guests = joins
+    .filter((result) => result.status === 200)
+    .map(({ body }) => body);
+  assert.equal(guests.length, 10);
+  const before = await post("renew", {}, room.peerToken).expect(200);
+  assert.equal(before.body.grants.length, guests.length);
+  const [blocked, ...others] = guests;
+  const { body: rotated } = await post(
+    "revoke",
+    {
+      operationId: id(),
+      target: "peer",
+      peerId: blocked.peerId,
+    },
+    room.ownerToken,
+  ).expect(200);
+  await post("renew", {}, blocked.peerToken).expect(403);
+  await post("join", admission(room)).expect(403);
+  for (const guest of others) {
+    const { body } = await post("renew", {}, guest.peerToken).expect(200);
+    assert.deepEqual(
+      body.grants.map(({ peerId, scopes }) => ({ peerId, scopes })),
+      [{ peerId: room.peerId, scopes: ["sendFiles"] }],
+    );
+  }
+  await post(
+    "join",
+    admission({ ...room, inviteToken: rotated.inviteToken }),
+  ).expect(200);
+});
+
+test("every expiry option has its specified hard cap while the owner remains online", async () => {
+  const { post, create } = setup();
+  const durations = {
+    session: 86400000,
+    "5m": 300000,
+    "15m": 900000,
+    "1h": 3600000,
+    "24h": 86400000,
+  };
+  for (const [expiry, duration] of Object.entries(durations)) {
+    const room = await create({ expiry });
+    const { body } = await post("renew", {}, room.ownerToken).expect(200);
+    assert.equal(room.expiresAt - body.now, duration);
+  }
+});
 test("owner presence is independent of peer heartbeats and relay issuance is gated", async () => {
   const { create, join, post, advance } = setup({
     TURN_ZERO_OVERAGE_APPROVED: "true",

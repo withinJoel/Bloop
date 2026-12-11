@@ -44,18 +44,13 @@ test("Blob fallback enforces the shared 32 MiB limit before acceptance, includin
   await assert.rejects(openSink("y", 1, platform), /capacity/);
   await sink.dispose();
   const small = await openSink("y", 1, platform);
-  await small.write(new Uint8Array([7]));
-  assert.equal((await small.finish()).size, 1);
-  await small.dispose();
-});
-
-test("cancelling a save picker never selects a fallback", async () => {
-  await assert.rejects(
-    openSink("x", 10, {
-      showSaveFilePicker: async () => {
-        throw new DOMException("Dismissed", "AbortError");
-      },
-    }),
-    /Dismissed/,
-  );
+  try {
+    await small.write(new Uint8Array([7]));
+    assert.deepEqual(
+      new Uint8Array(await (await small.finish()).arrayBuffer()),
+      new Uint8Array([7]),
+    );
+  } finally {
+    await small.dispose();
+  }
 });

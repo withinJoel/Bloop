@@ -5,14 +5,28 @@ import { TransferPair } from "../transfer/TransferPair.js";
 
 export class ConnectionSession {
   #pairs = new Map();
+  #blockedUntil = new Map();
   #online = false;
   #signal;
 
-  constructor({ peerId, peerToken, isOwner, onStatus, onPeer, onTransfer }) {
+  constructor({
+    peerId,
+    peerToken,
+    isOwner,
+    files,
+    onStatus,
+    onPeer,
+    onTransfer,
+    onFiles,
+    onCatalogError,
+  }) {
     this.peerId = peerId;
     this.isOwner = isOwner;
     this.onPeer = onPeer;
     this.onTransfer = onTransfer;
+    this.files = files;
+    this.onFiles = onFiles;
+    this.onCatalogError = onCatalogError;
     this.#signal = new SignalingClient({
       peerId,
       peerToken,
@@ -65,6 +79,8 @@ export class ConnectionSession {
           allowed: (direction) => this.#fileAccess(pair, direction),
           onChange: (direction, state) =>
             this.onTransfer(peerId, direction, state),
+          onFiles: (files) => this.onFiles(peerId, files),
+          onCatalogError: (message) => this.onCatalogError(peerId, message),
         });
       } catch {
         return {
@@ -75,6 +91,15 @@ export class ConnectionSession {
     if (pair.transfers) {
       if (!send) pair.transfers.cancel("send");
       if (!receive) pair.transfers.cancel("receive");
+      if (send && this.files?.length) {
+        try {
+          pair.transfers.publishFiles(this.files);
+        } catch {
+          return {
+            fileError: "Couldn’t share the file list on this connection.",
+          };
+        }
+      }
     }
     return { canSend: Boolean(connection?.channels && send && pair.transfers) };
   }
@@ -82,6 +107,14 @@ export class ConnectionSession {
   close() {
     this.#signal.close();
     this.#clearPairs();
+    this.files = undefined;
+    this.#blockedUntil.clear();
+  }
+
+  disconnect(peerId) {
+    this.#blockedUntil.set(peerId, sessionClock() + 30000);
+    const pair = this.#pairs.get(peerId);
+    if (pair) this.#remove(peerId, pair);
   }
 
   retry(peerId) {
@@ -104,9 +137,12 @@ export class ConnectionSession {
     pair.connection?.close("expired");
     this.#pairs.delete(peerId);
     this.onPeer(peerId, null);
+    this.onFiles?.(peerId, []);
   }
 
   #update(grants, newEpoch) {
+    for (const [peerId, deadline] of this.#blockedUntil)
+      if (sessionClock() >= deadline) this.#blockedUntil.delete(peerId);
     if (newEpoch) this.#clearPairs();
     const allowed = new Set(grants.map((grant) => grant.peerId));
     for (const [peerId, pair] of this.#pairs) {
@@ -114,6 +150,7 @@ export class ConnectionSession {
     }
     for (const grant of grants) {
       const { peerId, generation, deadline } = grant;
+      if (this.#blockedUntil.has(peerId)) continue;
       const previous = this.#pairs.get(peerId);
       if (previous?.generation === generation) {
         previous.deadline = deadline;
@@ -134,7 +171,9 @@ export class ConnectionSession {
       };
       if (previous) {
         clearTimeout(previous.timer);
+        previous.transfers?.close();
         previous.connection?.close();
+        this.onFiles?.(peerId, []);
       }
       this.#pairs.set(peerId, pair);
       this.onPeer(peerId, { state: "connecting", route: "unknown" });

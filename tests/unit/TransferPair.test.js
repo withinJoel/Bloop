@@ -55,9 +55,9 @@ function setup(t, options = {}) {
   const control = channels(),
     file = channels();
   const states = [{}, {}];
+  const catalogs = [[], []];
   const parts = [];
   const storage = {
-    kind: "selected",
     writes: 0,
     disposed: false,
     async write(bytes) {
@@ -66,7 +66,7 @@ function setup(t, options = {}) {
       parts.push(bytes.slice());
     },
     async finish() {
-      return options.saved ?? new Blob(parts);
+      return new Blob(parts);
     },
     async dispose() {
       this.disposed = true;
@@ -82,9 +82,13 @@ function setup(t, options = {}) {
         maxMessageSize: options.limit ?? 65536,
         allowed: (direction) => options.allowed?.(i, direction) ?? true,
         createHash: () => ({ run: createHashTask(), close() {} }),
-        chooseSink: async () => storage,
+        openStagingSink: async () => storage,
+        saveDownload: () => {},
         onChange: (dir, value) => {
           states[i][dir] = value;
+        },
+        onFiles: (files) => {
+          catalogs[i] = files;
         },
         queue,
       }),
@@ -97,16 +101,32 @@ function setup(t, options = {}) {
     peers[0].offer(new File([new Uint8Array(size)], "sample.bin"));
     await until(() => states[1].receive?.state === "offered");
   }
-  return { control, file, states, storage, peers, queue, offer };
+  async function verifyExport() {
+    await until(() => states[1].receive?.state === "export");
+    peers[1].download();
+    await peers[1].verifySaved(options.saved ?? (await storage.finish()));
+  }
+  return {
+    control,
+    file,
+    states,
+    catalogs,
+    storage,
+    peers,
+    queue,
+    offer,
+    verifyExport,
+  };
 }
 
 for (const size of [0, 1, 2 * CHUNK_BYTES + 73]) {
   test(
     "verified delivery requires the saved receipt for " + size + " bytes",
     async (t) => {
-      const { peers, states, file, control, offer, queue } = setup(t, {
-        limit: 1200,
-      });
+      const { peers, states, file, control, offer, queue, verifyExport } =
+        setup(t, {
+          limit: 1200,
+        });
       let receipt;
       control[1].map = (data) => {
         if (JSON.parse(data).type !== "savedVerified") return [data];
@@ -116,6 +136,7 @@ for (const size of [0, 1, 2 * CHUNK_BYTES + 73]) {
       await offer(size);
       assert.equal(file[0].count, 0);
       await peers[1].accept();
+      await verifyExport();
       await until(() => receipt);
       assert.equal(states[0].send.state, "receipt");
       assert.equal(states[1].receive.state, "verified");
@@ -131,7 +152,7 @@ for (const size of [0, 1, 2 * CHUNK_BYTES + 73]) {
 
 for (const kind of ["corrupt", "duplicate", "offset", "saved copy"]) {
   test(kind + " cannot produce verified delivery", async (t) => {
-    const { peers, states, storage, offer, file } = setup(
+    const { peers, states, storage, offer, file, verifyExport } = setup(
       t,
       kind === "saved copy" ? { saved: new Blob([new Uint8Array([1])]) } : {},
     );
@@ -142,6 +163,7 @@ for (const kind of ["corrupt", "duplicate", "offset", "saved copy"]) {
     };
     await offer(1);
     await peers[1].accept();
+    if (kind === "saved copy") await verifyExport();
     await until(() => states[1].receive.state === "failed");
     assert.ok(storage.writes <= 1);
     if (kind === "offset") assert.equal(storage.writes, 0);
@@ -182,7 +204,7 @@ test("a blocked write withholds ACKs, bounds queued payload, and cancellation pr
 test("pause while the final write is pending can resume and grant the last ACK", async (t) => {
   const gate = Promise.withResolvers();
   let entered = false;
-  const { offer, states, peers, storage } = setup(t, {
+  const { offer, states, peers, storage, verifyExport } = setup(t, {
     beforeWrite: () => {
       entered = true;
       return gate.promise;
@@ -198,11 +220,12 @@ test("pause while the final write is pending can resume and grant the last ACK",
   );
   assert.equal(states[0].send.written, 0);
   peers[1].pause("receive");
+  await verifyExport();
   await until(() => states[0].send.state === "verified");
 });
 
 test("high water stalls reads and bufferedamountlow restarts sending", async (t) => {
-  const { peers, offer, states, file } = setup(t);
+  const { peers, offer, states, file, verifyExport } = setup(t);
   await offer(CHUNK_BYTES);
   file[0].bufferedAmount = HIGH_WATER;
   await peers[1].accept();
@@ -215,6 +238,7 @@ test("high water stalls reads and bufferedamountlow restarts sending", async (t)
   assert.equal(file[0].count, 0);
   file[0].bufferedAmount = LOW_WATER;
   file[0].dispatchEvent(new Event("bufferedamountlow"));
+  await verifyExport();
   await until(() => states[0].send.state === "verified");
   assert.ok(file[0].peak <= HIGH_WATER);
   file[0].bufferedAmount = 0;
@@ -271,6 +295,7 @@ test("a second peer can finish while the first holds its write window", async (t
     await slow.peers[1].accept();
     await fast.offer(2 * WINDOW_BYTES);
     await fast.peers[1].accept();
+    await fast.verifyExport();
     await until(() => fast.states[0].send.state === "verified");
     assert.equal(slow.states[0].send.written, 0);
     assert.ok(slow.file[0].bytes <= WINDOW_BYTES);
@@ -281,7 +306,7 @@ test("a second peer can finish while the first holds its write window", async (t
   }
 });
 
-test("a destination that fails to close cannot issue a saved receipt", async (t) => {
+test("a failed staging write close prevents a saved receipt", async (t) => {
   const { peers, states, storage, offer } = setup(t);
   storage.finish = async () => {
     throw new Error("Disk full while committing file.");
@@ -291,4 +316,41 @@ test("a destination that fails to close cannot issue a saved receipt", async (t)
   await until(() => states[0].send.state === "failed");
   assert.match(states[1].receive.message, /Disk full/);
   assert.equal(storage.disposed, true);
+});
+
+test("authorized recipients request independently from a paged file catalog", async (t) => {
+  const queue = new ByteBudget(QUEUE_BYTES);
+  const first = setup(t, { queue, limit: 1200 });
+  const second = setup(t, { queue, limit: 1200 });
+  const denied = setup(t, { queue, allowed: () => false });
+  const sources = Array.from({ length: 20 }, (_, i) => {
+    const source = new File([String(i)], `file-${i}.txt`);
+    return { source, path: `Root/${"N".repeat(60)}/${source.name}` };
+  });
+  for (const connection of [first, second, denied])
+    connection.peers[0].publishFiles(sources);
+  await until(
+    () => first.catalogs[1].length === 20 && second.catalogs[1].length === 20,
+  );
+  assert.deepEqual(first.catalogs[1], second.catalogs[1]);
+  assert.equal(denied.control[0].count, 0);
+  assert.deepEqual(denied.catalogs[1], []);
+  assert.equal(first.file[0].bytes, 0);
+  assert.equal(second.file[0].bytes, 0);
+  first.peers[1].requestFile(2);
+  second.peers[1].requestFile(18);
+  await until(
+    () =>
+      first.states[1].receive?.state === "offered" &&
+      second.states[1].receive?.state === "offered",
+  );
+  assert.equal(first.states[1].receive.path, sources[2].path);
+  assert.equal(second.states[1].receive.path, sources[18].path);
+  first.peers[0].cancel("send");
+  await second.peers[1].accept();
+  await second.verifyExport();
+  await until(() => second.states[0].send.state === "verified");
+  assert.equal(first.states[1].receive.state, "cancelled");
+  assert.equal(first.file[0].bytes, 0);
+  assert.equal(second.file[0].bytes, 2);
 });

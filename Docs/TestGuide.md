@@ -2,7 +2,38 @@
 
 ## Current status
 
-The user confirmed Step 01 setup. Steps 02–09 are present and their checks await user reports.
+The user confirmed Step 01 setup. Steps 02–10 are present and their checks await user reports.
+
+## Step 10 checks (Windows CMD)
+
+Use Node 24.x and leave port 4173 free.
+
+```cmd
+cd /d D:\Projects\Bloop
+npm ci
+npx --no-install playwright install chromium firefox webkit
+npm run lint
+npm test
+npm run test:e2e
+```
+
+For the focused tests, run:
+
+```cmd
+node --test tests/unit/Invite.test.js tests/unit/FileSelection.test.js tests/unit/FileSink.test.js tests/unit/TransferPair.test.js tests/integration/Sessions.test.js
+npm run test:e2e -- tests/e2e/Sharing.spec.js
+```
+
+The QR tests decode a generated image and confirm that scanning waits for an explicit **Open invitation** action. The suites also cover password rejection and notices, all expiry options, traversal and path collisions, ten active and pending slots, and independent approvals, downloads, cancellation and blocking. The integration tests simulate shared authority using the local adapter.
+
+### Concurrent devices
+
+1. On one PC, run `npm run dev` and use separate browser profiles at `http://127.0.0.1:5173/`. For physical devices, use the same authorized HTTPS preview at every device, following the [preview setup](#step-08-vercel-preview-and-separate-networks). Keep the sender open. Repeat with one phone on mobile data and record the actual connection state and route.
+2. Start **Send**, choose several files and a folder with nested files, then try a separate folder drop. Confirm the selected paths and create a link. In a protected session use a wrong password, check the sender notice, then join with the correct password. Verify that the guest sees no file list until the sender approves with **Send files to this device** enabled. Also try a short expiry and a session with approval off.
+3. Open the same link in ten independent browser contexts or devices. For the capacity run, leave the password blank and approve each recipient, or disable approval when creating the link. Join with an eleventh context and expect a full-session message. Keep all ten open and request the same large test file in each. Pause and resume one transfer, cancel another and confirm the others continue. Verify that written bytes, speed and ETA follow the actual transfer and that verified delivery appears only after the recipient checks the saved copy.
+4. Block one device. Confirm it is disconnected, the old link is denied, the replacement link fills the freed slot and other active transfers continue. Compare the QR to the current link after rotation.
+5. Scan a QR with a camera and with a saved PNG or JPEG. Deny camera permission and check that the image input still works. Close or press Escape during camera preview and confirm the browser’s camera indicator turns off. Try a QR for another origin and check that **Open invitation** stays hidden.
+6. Click **Accept for download** and confirm the status changes to **Preparing temporary storage…** or advances directly to transfer progress. After staging, click **Download file** and check for the file in the browser’s downloads. Confirm the basename and use **Verify saved copy** to check the downloaded file. Nested paths are visible in the share list.
 
 ## Step 09 automated checks (Windows CMD)
 
@@ -33,9 +64,9 @@ The focused tests use an independent Node SHA-256 reference, simulated channels,
    node -e "const fs=require('node:fs'),p=require('node:path');const d=fs.mkdtempSync(p.join(require('node:os').tmpdir(),'bloop-'));for(const [n,s] of [['empty.bin',0],['one.bin',1],['large.bin',104857600]]){const fd=fs.openSync(p.join(d,n),'wx');fs.ftruncateSync(fd,s);fs.closeSync(fd)}console.log(d)"
    ```
 
-3. Create a link in **Connect**, open it and join on the second device. First approve with neither file permission selected. Neither device should offer a file chooser. In a fresh session check **Send files to this device** and approve. Choose a source file from the owner's peer row. The guest should see the name and size before any bytes are written. Accept with **Choose where to save** on a picker-capable browser or **Accept for download** on a fallback browser. Repeat with only **Receive files from this device** to test the reverse direction.
-4. Receive on desktop Chrome or Edge where the picker is available. Choose a new filename in a separate Downloads folder. Try each fixture. The empty file must save and verify with zero bytes. During the large file, inspect written bytes, speed and ETA. Pause on the receiver, let already-sent bytes settle, resume, and repeat from the sender. Cancel a second large transfer while writing. Retry with a fresh offer. Cancellation, a dismissed picker, or closing either tab before receipt must never give the sender a verified result.
-5. Receive in Firefox, Safari or a mobile browser without the picker. Check that a staged file shows **Download file**. Request the download and wait for it to finish. The sender should still be waiting. Click **Verify saved copy** and select the download. Repeat with a different file of equal size and different contents and check that verification fails. Where OPFS writing is unavailable, try a small file and then the 100 MiB fixture. Only the small file should be accepted. On a constrained test device record any quota refusal before data or write failure during transfer.
+3. Create a link in **Connect**, open it and join on the second device. First approve with neither file permission selected. Neither device should offer a file chooser. In a fresh session check **Send files to this device** and approve. Choose a source file from the owner's peer row. The guest should see the name and size before any bytes are written. Click **Accept for download**. Repeat with only **Receive files from this device** to test the reverse direction.
+4. Try each fixture on desktop Chrome or Edge. The empty file should download and verify with zero bytes. During the large file, inspect written bytes, speed and ETA. Pause on the receiver, let already-sent bytes settle, resume, and repeat from the sender. Cancel a second large transfer while writing. Retry with a fresh offer. Cancellation or closing either tab before receipt must never give the sender a verified result.
+5. Repeat in Firefox, Safari or a mobile browser. Check that a staged file shows **Download file**. Request the download and wait for it to finish. The sender should still be waiting. Click **Verify saved copy** and select the download. Repeat with a different file of equal size and different contents and check that verification fails. Where OPFS writing is unavailable, try a small file and then the 100 MiB fixture. Only the small file should be accepted. On a constrained test device record any quota refusal before data or write failure during transfer.
 6. On Windows, compare the complete digests independently. Replace the example paths with the generated and saved paths:
 
    ```cmd
@@ -43,7 +74,7 @@ The focused tests use an independent Node SHA-256 reference, simulated channels,
    certutil -hashfile "C:\path\to\downloads\large.bin" SHA256
    ```
 
-7. Offer a large file separately to two approved devices. Pause one while the other finishes. Use browser tooling to observe memory over repeated transfers, worker lifetime, OPFS staging entries and network traffic. After completion/cancellation, file workers should stop and staging entries should disappear. Application HTTP/WSS requests should contain no filename or file bytes. Record observed memory and disk behavior separately from the 8 MiB application queue budget. Report browser, save path used, fixture size, hashes and any failing step or console error. Omit invitation URLs and credentials.
+7. Offer a large file separately to two approved devices. Pause one while the other finishes. Use browser tooling to observe memory over repeated transfers, worker lifetime, OPFS staging entries and network traffic. After completion/cancellation, file workers should stop and staging entries should disappear. Application HTTP/WSS requests should contain no filename or file bytes. Record observed memory and disk behavior separately from the 8 MiB application queue budget. Report the browser, fixture size, hashes and any failing step or console error. Omit invitation URLs and credentials.
 
 ### If the hosted Create live link action returns 503
 

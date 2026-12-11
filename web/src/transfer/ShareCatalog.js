@@ -1,0 +1,179 @@
+import {
+  MAX_CATALOG_BYTES,
+  MAX_FILES,
+  PathSet,
+  catalogEntryBytes,
+} from "./FileSelection.js";
+import { newId, requireValue } from "./FileFrame.js";
+
+const PAGE_BYTES = 3700;
+const PAGE_INTERVAL = 150;
+export const CATALOG_FIELDS = {
+  catalogPage: ["start", "total", "entries"],
+  catalogNext: ["start"],
+  requestFile: ["index"],
+  requestUnavailable: ["index"],
+};
+
+export class ShareCatalog {
+  #outgoing;
+  #incoming;
+  #timer;
+
+  constructor({ send, allowed, onFiles, onError, offer }) {
+    Object.assign(this, { send, allowed, onFiles, onError, offer });
+  }
+
+  publish(files, maxMessageSize) {
+    if (!files.length || this.#outgoing || !this.allowed("send")) return;
+    const pages = new Map();
+    const limit = Math.min(PAGE_BYTES, maxMessageSize - 256);
+    let page = [];
+    let start = 0;
+    let used = 2;
+    for (const { source, path } of files) {
+      const entry = { path, size: source.size };
+      const size = catalogEntryBytes(path, source.size);
+      requireValue(
+        size + 2 <= limit,
+        "This connection cannot carry the file list.",
+      );
+      if (used + size > limit) {
+        pages.set(start, page);
+        start += page.length;
+        page = [];
+        used = 2;
+      }
+      used += size;
+      page.push(entry);
+    }
+    pages.set(start, page);
+    this.#outgoing = { id: newId(), files, pages, next: 0 };
+    this.#page(0);
+  }
+
+  #page(start) {
+    const outgoing = this.#outgoing;
+    const entries = outgoing.pages.get(start);
+    outgoing.next = start + entries.length;
+    this.send(outgoing.id, "catalogPage", {
+      start,
+      total: outgoing.files.length,
+      entries,
+    });
+  }
+
+  request(index) {
+    const incoming = this.#incoming;
+    requireValue(
+      this.allowed("receive") &&
+        incoming?.entries[index] &&
+        incoming.requested === undefined,
+    );
+    incoming.requested = index;
+    try {
+      this.send(incoming.id, "requestFile", { index });
+    } catch (error) {
+      this.clearRequest();
+      throw error;
+    }
+  }
+
+  clearRequest() {
+    if (this.#incoming) delete this.#incoming.requested;
+  }
+
+  takeRequest(path, size) {
+    const incoming = this.#incoming;
+    const index = incoming?.requested;
+    if (index === undefined) return;
+    const entry = incoming.entries[index];
+    requireValue(entry.path === path && entry.size === size);
+    delete incoming.requested;
+    return index;
+  }
+
+  handle(type, { transferId, start, total, entries, index }) {
+    if (type === "catalogPage") {
+      requireValue(
+        this.allowed("receive") &&
+          Number.isInteger(total) &&
+          total > 0 &&
+          total <= MAX_FILES &&
+          Array.isArray(entries) &&
+          entries.length > 0,
+      );
+      this.#incoming ??= {
+        id: transferId,
+        total,
+        paths: new PathSet(),
+        entries: [],
+        bytes: 2,
+      };
+      const incoming = this.#incoming;
+      requireValue(
+        incoming.id === transferId &&
+          incoming.total === total &&
+          start === incoming.entries.length &&
+          start + entries.length <= total,
+      );
+      for (const entry of entries) {
+        requireValue(
+          entry &&
+            Object.keys(entry).length === 2 &&
+            Object.hasOwn(entry, "path") &&
+            Number.isSafeInteger(entry.size) &&
+            entry.size >= 0,
+        );
+        const path = incoming.paths.add(entry.path);
+        incoming.bytes += catalogEntryBytes(path, entry.size);
+        requireValue(incoming.bytes <= MAX_CATALOG_BYTES);
+        incoming.entries.push({ path, size: entry.size });
+      }
+      if (incoming.entries.length < total)
+        this.send(transferId, "catalogNext", {
+          start: incoming.entries.length,
+        });
+      else this.onFiles(incoming.entries);
+      return;
+    }
+    if (type === "requestUnavailable") {
+      const incoming = this.#incoming;
+      requireValue(this.allowed("receive") && incoming?.id === transferId);
+      if (incoming.requested === index) {
+        this.clearRequest();
+        this.onError("This file is temporarily unavailable. Request it again.");
+      }
+      return;
+    }
+    const outgoing = this.#outgoing;
+    requireValue(this.allowed("send") && outgoing?.id === transferId);
+    if (type === "requestFile") {
+      requireValue(Number.isInteger(index) && outgoing.files[index]);
+      try {
+        if (this.offer(outgoing.files[index], index)) return;
+      } catch {
+        // A previous file can still be draining when the next request arrives.
+      }
+      this.send(outgoing.id, "requestUnavailable", { index });
+      return;
+    }
+    requireValue(
+      outgoing.next === start && outgoing.pages.has(start) && !this.#timer,
+    );
+    this.#timer = setTimeout(() => {
+      this.#timer = undefined;
+      if (!this.allowed("send")) return;
+      try {
+        this.#page(start);
+      } catch {
+        this.onError("Couldn’t send the file list to this device.");
+      }
+    }, PAGE_INTERVAL);
+  }
+
+  close() {
+    clearTimeout(this.#timer);
+    this.#outgoing = this.#incoming = undefined;
+  }
+}

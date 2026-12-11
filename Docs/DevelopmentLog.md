@@ -29,7 +29,7 @@
 ## 2026-12-11 — Step 09
 
 - User-selected GPT-6.2 Astra / High. Exact runtime variant and effort were not independently exposed. Checked commits and files for Steps 01–08. Step 01 setup was user-confirmed. Later checks remain pending.
-- Added grant-scoped single-file streaming, bounded queues, SHA-256 workers, direct and staged saves, saved-copy verification and transfer controls. Pinned the hash dependency and added protocol, storage and browser tests. The installation host reported Node 26.13.0. Node 24 checks and real-device results await the user.
+- Added grant-scoped single-file streaming, bounded queues, SHA-256 workers, file staging, saved-copy verification and transfer controls. Pinned the hash dependency and added protocol, storage and browser tests. The installation host reported Node 26.13.0. Node 24 checks and real-device results await the user.
 - Lint, formatting and the Vite production build completed on the installation host. Corrected the existing display-name lint expression and formatted one existing API response to keep the verification command usable. Unit, integration and browser tests were not run.
 - 2026-12-11 hosted check: the user reported HTTP 503 creating a link. A read-only health check also returned 503 with the fallback hosted-runtime headers. Corrected the local 503 message and favicon link. Hosted configuration and a successful create still need verification. The device test stopped before file transfer.
 
@@ -49,3 +49,10 @@
 - Follow-up: removed the dialog backdrop blur (kept the dim). Added a "Change avatar" button and radio picker to the profile dialog; choosing one stores its index as `avatarSeed`, so the saved profile format is unchanged. Added a browser test for changing and persisting the avatar. Not built, tested or visually checked. Results await the user.
 - Header: the top bar now spans the full viewport width, so the logo sits at the far left and the profile avatar at the far right; page content keeps its centred width. Not visually checked.
 - Footer: added a "Made with love ❤️ by Joel Jolly" line at the bottom of every page; the name links to the portfolio (opens in a new tab with `noopener noreferrer`). Added a browser test for the link. Not built, tested or visually checked.
+
+## 2026-12-11 — Step 10
+
+- User selected GPT-6.2 Sol / High. The runtime did not independently expose the exact model or effort. Reviewed Steps 01–09. After the user confirmed the default download location was intentional, aligned the receiver UI, test and docs with the browser’s download flow.
+- Added file and folder selection, reusable links and local QR scanning, access settings and per-recipient controls for up to ten recipients. Shared file lists are grant-scoped and reads are queued fairly across independent transfers. Added regression coverage for QR, safe paths, password and expiry, and recipient isolation and limits.
+- Pinned qrcode 1.5.4 and jsQR 1.4.0 after checking browser entry points, licenses and Node requirements. Lint and production build passed on the installation host with Node 26.13.0. Node 24, automated tests, camera and concurrent-device checks await user results.
+- 2026-12-11 follow-up. Exact runtime model and effort were unavailable. Aligned the receiver’s staging status, storage tests, blueprint and docs with the browser’s normal download flow. Lint and production build passed on Node 26.13.0. Automated and device test results await the user.

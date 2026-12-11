@@ -16,8 +16,12 @@ import {
 } from "./FileFrame.js";
 import { HashClient } from "./HashClient.js";
 import { openSink } from "../storage/FileSink.js";
+import { relativePath } from "./FileSelection.js";
+import { CATALOG_FIELDS, ShareCatalog } from "./ShareCatalog.js";
+import { ReadScheduler } from "./ReadScheduler.js";
 
 const budget = new ByteBudget(QUEUE_BYTES);
+const readScheduler = new ReadScheduler();
 const directionKeys = ["send", "receive"];
 const HASH = /^[0-9a-f]{64}$/;
 const CONTROL_KEYS = {
@@ -58,6 +62,13 @@ function releaseWhenDrained(channel, release) {
   }, 100);
 }
 
+function downloadFile(url, name) {
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.click();
+}
+
 export class TransferPair {
   constructor({
     control,
@@ -66,8 +77,11 @@ export class TransferPair {
     maxMessageSize,
     allowed,
     onChange,
+    onFiles = () => {},
+    onCatalogError = () => {},
     createHash = () => new HashClient(),
-    chooseSink = openSink,
+    openStagingSink = openSink,
+    saveDownload = downloadFile,
     queue = budget,
   }) {
     Object.assign(this, {
@@ -78,13 +92,22 @@ export class TransferPair {
       allowed,
       onChange,
       createHash,
-      chooseSink,
+      openStagingSink,
+      saveDownload,
       queue,
     });
     this.chunk = chunkLimit(maxMessageSize);
     this.tasks = {};
     this.retired = new Set();
     this.events = new AbortController();
+    this.catalog = new ShareCatalog({
+      send: (id, type, fields) => this.sendEnvelope(id, type, fields),
+      allowed: (direction) =>
+        !this.events.signal.aborted && this.allowed(direction),
+      onFiles,
+      onError: onCatalogError,
+      offer: ({ source, path }, index) => this.offer(source, path, index),
+    });
     const options = { signal: this.events.signal };
     file.bufferedAmountLowThreshold = LOW_WATER;
     file.addEventListener(
@@ -145,6 +168,8 @@ export class TransferPair {
   publish(t, message) {
     this.onChange(t.direction, {
       name: t.name,
+      path: t.path,
+      catalogIndex: t.catalogIndex,
       size: t.size,
       written: t.written,
       state: t.state,
@@ -177,12 +202,17 @@ export class TransferPair {
       this.active(t) && this.control.readyState === "open",
       "File permission or connection ended.",
     );
+    this.sendEnvelope(t.id, type, fields);
+  }
+
+  sendEnvelope(id, type, fields) {
+    requireValue(this.control.readyState === "open", "The connection ended.");
     const data = JSON.stringify({
       v: 1,
       type,
       operationId: newId(),
       generation: this.generation,
-      payload: { transferId: t.id, ...fields },
+      payload: { transferId: id, ...fields },
     });
     requireValue(
       new TextEncoder().encode(data).length <= this.maxMessageSize &&
@@ -192,21 +222,40 @@ export class TransferPair {
     this.control.send(data);
   }
 
-  offer(source) {
+  publishFiles(files) {
+    this.catalog.publish(files, this.maxMessageSize);
+  }
+
+  requestFile(index) {
+    requireValue(!this.tasks.receive, "Finish the active download first.");
+    this.catalog.request(index);
+  }
+
+  clearFileRequest() {
+    this.catalog.clearRequest();
+  }
+
+  offer(source, path, catalogIndex) {
     requireValue(
       source instanceof Blob && !this.file.bufferedAmount,
       "Wait for the previous file to drain.",
     );
     const t = this.make("send", newId(), source.name, source.size, this.chunk);
     t.source = source;
+    t.path = path;
+    t.catalogIndex = catalogIndex;
+    if (path) this.publish(t);
     try {
       this.sendControl(t, "offer", {
         name: t.name,
         size: t.size,
         chunk: t.chunk,
+        ...(path && { path }),
       });
+      return true;
     } catch (error) {
       this.end(t, "failed", error.message);
+      return false;
     }
   }
 
@@ -214,10 +263,10 @@ export class TransferPair {
     const t = this.tasks.receive;
     if (!this.active(t) || t.state !== "offered") return;
     try {
-      t.state = "choosing";
+      t.state = "preparing";
       this.publish(t);
       t.release = this.queue.reserve(WINDOW_BYTES + CHUNK_BYTES + HEADER_BYTES);
-      const sink = await this.chooseSink(t.name, t.size);
+      const sink = await this.openStagingSink(t.name, t.size);
       if (!this.active(t)) {
         await sink.dispose();
         return;
@@ -251,17 +300,33 @@ export class TransferPair {
           msg.v === 1 &&
           msg.generation === this.generation &&
           validId(msg.operationId) &&
-          Object.hasOwn(CONTROL_KEYS, msg.type) &&
+          (Object.hasOwn(CONTROL_KEYS, msg.type) ||
+            Object.hasOwn(CATALOG_FIELDS, msg.type)) &&
           validId(p?.transferId),
       );
+      if (Object.hasOwn(CATALOG_FIELDS, msg.type)) {
+        requireValue(keysMatch(p, ["transferId", ...CATALOG_FIELDS[msg.type]]));
+        this.catalog.handle(msg.type, p);
+        return;
+      }
       const fields = CONTROL_KEYS[msg.type].split(" ").filter(Boolean);
+      if (msg.type === "offer" && Object.hasOwn(p, "path")) fields.push("path");
       requireValue(keysMatch(p, ["transferId", ...fields]));
       if (msg.type === "offer") {
         requireValue(
           !this.retired.has(p.transferId) &&
             this.tasks.send?.id !== p.transferId,
         );
-        this.make(
+        const path = p.path === undefined ? undefined : relativePath(p.path);
+        const index =
+          path === undefined
+            ? undefined
+            : this.catalog.takeRequest(path, p.size);
+        requireValue(
+          path === undefined ||
+            (index !== undefined && path.split("/").at(-1) === p.name),
+        );
+        t = this.make(
           "receive",
           p.transferId,
           p.name,
@@ -273,6 +338,9 @@ export class TransferPair {
               : 0,
           ),
         );
+        t.path = path;
+        t.catalogIndex = index;
+        if (path) this.publish(t);
         return;
       }
       t = Object.values(this.tasks).find((item) => item.id === p.transferId);
@@ -377,14 +445,19 @@ export class TransferPair {
           return;
         }
         // Keep a prepared frame if pause arrives during the worker read.
-        t.frame ??= await t.worker.run({
-          type: "read",
-          file: t.source,
-          id: t.id,
-          offset: t.cursor,
-          length,
-        });
+        t.frame ??= await readScheduler.read(() =>
+          this.active(t) && !t.paused && !t.remotePaused
+            ? t.worker.run({
+                type: "read",
+                file: t.source,
+                id: t.id,
+                offset: t.cursor,
+                length,
+              })
+            : null,
+        );
         if (!this.active(t) || t.paused || t.remotePaused) return;
+        if (!t.frame) continue;
         this.file.send(t.frame);
         t.frame = null;
         t.cursor += length;
@@ -497,7 +570,6 @@ export class TransferPair {
       const saved = await t.sink.finish();
       if (!this.active(t)) return;
       requireValue(saved.size === t.size, "Saved file size differs.");
-      if (t.sink.kind === "selected") return await this.verifySaved(saved);
       t.url = URL.createObjectURL(saved);
       t.state = "export";
       this.publish(t);
@@ -509,17 +581,14 @@ export class TransferPair {
   download() {
     const t = this.tasks.receive;
     if (!this.active(t) || !["export", "exported"].includes(t.state)) return;
-    const link = document.createElement("a");
-    link.href = t.url;
-    link.download = t.name;
-    link.click();
+    this.saveDownload(t.url, t.name);
     t.state = "exported";
     this.publish(t);
   }
 
   async verifySaved(saved) {
     const t = this.tasks.receive;
-    if (!this.active(t) || !["checking", "exported"].includes(t.state)) return;
+    if (!this.active(t) || t.state !== "exported") return;
     try {
       requireValue(saved.size === t.size, "Saved file size differs.");
       t.state = "verifying";
@@ -602,6 +671,7 @@ export class TransferPair {
 
   close() {
     this.events.abort();
+    this.catalog.close();
     for (const dir of directionKeys) {
       const t = this.tasks[dir];
       if (t)
