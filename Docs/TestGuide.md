@@ -45,6 +45,12 @@ The focused tests use an independent Node SHA-256 reference, simulated channels,
 
 7. Offer a large file separately to two approved devices. Pause one while the other finishes. Use browser tooling to observe memory over repeated transfers, worker lifetime, OPFS staging entries and network traffic. After completion/cancellation, file workers should stop and staging entries should disappear. Application HTTP/WSS requests should contain no filename or file bytes. Record observed memory and disk behavior separately from the 8 MiB application queue budget. Report browser, save path used, fixture size, hashes and any failing step or console error. Omit invitation URLs and credentials.
 
+### If the hosted Create live link action returns 503
+
+From CMD, run `curl.exe -i https://bloop-flame.vercel.app/api/health` for the reported deployment. HTTP 200 with `{"status":"ok"}` means the runtime initialized and Redis answered PING. A 503 with the application's JSON error and a CSP ending in `connect-src 'self'` matches the runtime's configuration fallback. The public response omits the failing setting.
+
+In the Vercel project, check the environment serving the tested domain. For the production alias, set `BLOOP_STORE=redis`, `BLOOP_ORIGIN=https://bloop-flame.vercel.app` (no trailing slash), and the matching Upstash REST URL and read/write token under `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. Enable Vercel system environment variables and keep `TURN_ZERO_OVERAGE_APPROVED=false` for direct-only testing. Preview settings apply only to Preview deployments. Apply changes with a new deployment, repeat the health check, then click **Create live link** and look for HTTP 201. If health succeeds but create still fails, inspect the create function logs and Redis write availability for that request. Keep credentials and invite links private.
+
 ## Step 08 automated checks (Windows CMD)
 
 Use Node 24.x and leave port 4173 free. The browser suite starts its own loopback server.

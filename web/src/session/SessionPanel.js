@@ -19,6 +19,8 @@ const ROUTES = {
 };
 
 function requestError(error, joining) {
+  if (error.status === 503)
+    return "The session service is unavailable. Try again after the service is restored.";
   if (error.status === 403 && joining)
     return "Couldn’t join. Check the invitation and password, and ask the sender to keep Bloop open.";
   if (error.status === 409 && joining)
