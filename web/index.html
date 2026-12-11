@@ -40,46 +40,65 @@
           id="close-profile"
           aria-label="Close profile"
         >
-          ×
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
         </button>
       </div>
       <div class="profile-person">
-        <span id="profile-avatar" class="profile-avatar"></span>
-        <div>
+        <span class="avatar-wrap">
+          <span id="profile-avatar" class="profile-avatar"></span>
+          <button
+            type="button"
+            class="badge-button"
+            id="change-avatar"
+            aria-label="Change avatar"
+            aria-expanded="false"
+            aria-controls="avatar-panel"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg>
+          </button>
+        </span>
+        <div class="profile-name-block">
           <strong id="profile-name"></strong>
           <p>Your display name</p>
         </div>
-      </div>
-      <div class="profile-actions">
-        <button class="text-button" id="edit-name">Edit name</button>
         <button
-          class="text-button"
-          id="change-avatar"
+          type="button"
+          class="badge-button"
+          id="edit-name"
+          aria-label="Edit name"
           aria-expanded="false"
-          aria-controls="avatar-picker"
+          aria-controls="name-panel"
         >
-          Change avatar
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>
         </button>
       </div>
-      <fieldset id="avatar-picker" hidden>
-        <legend>Choose your avatar</legend>
-        <div class="avatar-options"></div>
-      </fieldset>
-      <form id="edit-form" hidden>
-        <label for="edit-input">Display name</label
-        ><input
-          id="edit-input"
-          maxlength="40"
-          autocomplete="nickname"
-          required
-        />
-        <p class="error" id="edit-error" role="alert"></p>
-        <div class="form-actions">
-          <button type="button" class="secondary" id="cancel-edit">
-            Cancel</button
-          ><button type="submit" class="primary">Save</button>
+      <div class="slide" id="avatar-panel" inert>
+        <div>
+          <fieldset id="avatar-picker">
+            <legend>Choose your avatar</legend>
+            <div class="avatar-options"></div>
+          </fieldset>
         </div>
-      </form>
+      </div>
+      <div class="slide" id="name-panel" inert>
+        <div>
+          <form id="edit-form">
+            <label for="edit-input">Display name</label
+            ><input
+              id="edit-input"
+              maxlength="40"
+              autocomplete="nickname"
+              required
+            />
+            <p class="error" id="edit-error" role="alert"></p>
+            <div class="form-actions">
+              <button type="button" class="secondary" id="cancel-edit">
+                Cancel</button
+              ><button type="submit" class="primary">Save</button>
+            </div>
+          </form>
+        </div>
+      </div>
       <fieldset>
         <legend>Appearance</legend>
         <div class="theme-options">

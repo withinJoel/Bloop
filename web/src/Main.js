@@ -182,11 +182,23 @@ document
 dialog.addEventListener("click", (event) => {
   if (event.target === dialog) dialog.close();
 });
+const avatarSlide = document.querySelector("#avatar-panel");
+const nameSlide = document.querySelector("#name-panel");
+const editNameButton = document.querySelector("#edit-name");
+// Only one profile panel is open at a time: "avatar", "name" or null.
+function setPanel(which) {
+  for (const [slide, key, button] of [
+    [avatarSlide, "avatar", changeAvatarButton],
+    [nameSlide, "name", editNameButton],
+  ]) {
+    const open = which === key;
+    slide.toggleAttribute("data-open", open);
+    slide.inert = !open;
+    button.setAttribute("aria-expanded", String(open));
+  }
+}
 dialog.addEventListener("close", () => {
-  editForm.hidden = true;
-  avatarPicker.hidden = true;
-  changeAvatarButton.setAttribute("aria-expanded", "false");
-  document.querySelector("#edit-name").hidden = false;
+  setPanel(null);
   profileButton.focus();
 });
 avatarPicker.querySelector(".avatar-options").innerHTML = AVATAR_URLS.map(
@@ -194,9 +206,11 @@ avatarPicker.querySelector(".avatar-options").innerHTML = AVATAR_URLS.map(
     `<label><input type="radio" name="avatar" value="${index}" aria-label="Avatar ${index + 1}" /><img src="${url}" width="64" height="64" alt="" /></label>`,
 ).join("");
 changeAvatarButton.addEventListener("click", () => {
-  avatarPicker.hidden = !avatarPicker.hidden;
-  changeAvatarButton.setAttribute("aria-expanded", String(!avatarPicker.hidden));
-  if (!avatarPicker.hidden) avatarPicker.querySelector("input:checked").focus();
+  if (avatarSlide.hasAttribute("data-open")) return setPanel(null);
+  // Switching from the name editor saves the name first.
+  if (nameSlide.hasAttribute("data-open") && !commitName(false)) return;
+  setPanel("avatar");
+  avatarPicker.querySelector("input:checked").focus({ preventScroll: true });
 });
 avatarPicker.addEventListener("change", (event) => {
   const index = Number(event.target.value);
@@ -206,33 +220,35 @@ avatarPicker.addEventListener("change", (event) => {
   saveProfile();
   updateProfile();
 });
-document.querySelector("#edit-name").addEventListener("click", () => {
-  editForm.hidden = false;
-  document.querySelector("#edit-name").hidden = true;
+editNameButton.addEventListener("click", () => {
+  if (nameSlide.hasAttribute("data-open")) return setPanel(null);
+  setPanel("name");
   editInput.value = profile.name;
   document.querySelector("#edit-error").textContent = "";
-  editInput.focus();
+  editInput.focus({ preventScroll: true });
 });
 document.querySelector("#cancel-edit").addEventListener("click", () => {
-  editForm.hidden = true;
-  document.querySelector("#edit-name").hidden = false;
-  document.querySelector("#edit-name").focus();
+  setPanel(null);
+  editNameButton.focus();
 });
-editForm.addEventListener("submit", (event) => {
-  event.preventDefault();
+function commitName(refocus) {
   const name = validName(editInput.value);
   if (!name) {
     document.querySelector("#edit-error").textContent =
       "Enter a name of 1–40 characters without control characters.";
     editInput.focus();
-    return;
+    return false;
   }
   profile.name = name;
   saveProfile();
   render();
-  editForm.hidden = true;
-  document.querySelector("#edit-name").hidden = false;
-  document.querySelector("#edit-name").focus();
+  setPanel(null);
+  if (refocus) editNameButton.focus();
+  return true;
+}
+editForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  commitName(true);
 });
 let themeOrigin = null;
 function switchTheme(apply, origin) {
