@@ -1,11 +1,8 @@
 const STATES = {
-  preparing: "Preparing temporary storage…",
+  preparing: "Preparing download…",
   checking: "Checking received bytes…",
-  verifying: "Checking saved file…",
-  export: "Ready to download",
-  exported: "Download requested. Select the saved copy to verify delivery.",
-  receipt: "Waiting for the receiver to verify the saved file…",
-  verified: "Saved and verified",
+  receipt: "Waiting for the browser download request…",
+  downloadRequested: "Download requested",
   cancelled: "Transfer cancelled",
   failed: "Transfer failed",
 };
@@ -78,9 +75,6 @@ export function mountTransfers(container, getPair, sharedCount = 0) {
     section.innerHTML = `<strong></strong><p role="status"></p><progress max="1"></progress><p data-stats></p>
       <div class="connection-actions"><button type="button" class="primary" data-accept>Accept for download</button>
       <button type="button" class="secondary" data-pause>Pause</button>
-      <button type="button" class="secondary" data-download>Download file</button>
-      <button type="button" class="secondary" data-check>Verify saved copy</button>
-      <input type="file" hidden>
       <button type="button" class="text-button" data-cancel>Cancel</button></div>`;
     container.append(section);
     const el = (selector) => section.querySelector(selector);
@@ -92,26 +86,17 @@ export function mountTransfers(container, getPair, sharedCount = 0) {
       progress: el("progress"),
       accept: el("[data-accept]"),
       pause: el("[data-pause]"),
-      download: el("[data-download]"),
-      check: el("[data-check]"),
       cancel: el("[data-cancel]"),
     };
     row.progress.setAttribute(
       "aria-label",
       direction === "send"
-        ? "Sent file written by receiver"
-        : "Received file written",
+        ? "File bytes accepted by receiver"
+        : "File bytes received",
     );
     row.accept.onclick = () => void getPair()?.accept();
     row.pause.onclick = () => getPair()?.pause(direction);
     row.cancel.onclick = () => getPair()?.cancel(direction);
-    row.download.onclick = () => getPair()?.download();
-    const input = el("input");
-    row.check.onclick = () => input.click();
-    input.onchange = () => {
-      if (input.files[0]) void getPair()?.verifySaved(input.files[0]);
-      input.value = "";
-    };
     rows[direction] = row;
   }
   return {
@@ -119,7 +104,7 @@ export function mountTransfers(container, getPair, sharedCount = 0) {
       share.hidden = !canSend || Boolean(sharedCount);
       completed.hidden = !canSend || !sharedCount;
       if (!completed.hidden && !completed.textContent)
-        completed.textContent = `0 of ${sharedCount} files verified`;
+        completed.textContent = `0 of ${sharedCount} downloads requested`;
       if (fileError) error.textContent = fileError;
     },
     files(entries) {
@@ -140,26 +125,26 @@ export function mountTransfers(container, getPair, sharedCount = 0) {
     },
     update(direction, t) {
       const r = rows[direction];
-      const done = ["verified", "cancelled", "failed"].includes(t.state);
+      const done = ["downloadRequested", "cancelled", "failed"].includes(
+        t.state,
+      );
       if (direction === "send") share.disabled = !done;
       if (direction === "receive") {
         receiveBusy = !done;
         enableRequest();
-        if (t.state === "verified" && t.catalogIndex !== undefined) {
+        if (t.state === "downloadRequested" && t.catalogIndex !== undefined) {
           const option = select.options[t.catalogIndex];
-          if (option && !option.disabled) {
-            option.textContent += " · verified";
-            option.disabled = true;
+          if (option && !option.hasAttribute("data-download-requested")) {
+            option.textContent += " · download requested";
+            option.setAttribute("data-download-requested", "");
           }
-          const next = Array.from(select.options).findIndex(
-            (option) => !option.disabled,
-          );
-          select.selectedIndex = next;
-          request.disabled = next === -1;
         }
-      } else if (t.state === "verified" && t.catalogIndex !== undefined) {
+      } else if (
+        t.state === "downloadRequested" &&
+        t.catalogIndex !== undefined
+      ) {
         sent.add(t.catalogIndex);
-        completed.textContent = `${sent.size} of ${sharedCount} files verified`;
+        completed.textContent = `${sent.size} of ${sharedCount} downloads requested`;
       }
       r.section.hidden = false;
       r.section.dataset.state = t.state;
@@ -177,21 +162,23 @@ export function mountTransfers(container, getPair, sharedCount = 0) {
             ? "Paused on the other device"
             : (STATES[t.state] ??
               (t.state === "streaming"
-                ? "Transferring"
+                ? t.directDownload
+                  ? "Streaming to browser downloads"
+                  : "Transferring"
                 : direction === "send"
                   ? "Waiting for acceptance…"
                   : "Incoming file offer")));
       if (r.status.textContent !== status) r.status.textContent = status;
       r.progress.value = t.size
         ? t.written / t.size
-        : Number(t.state === "verified");
+        : Number(t.state === "downloadRequested");
       const measuring =
         t.state === "streaming" && !t.paused && !t.remotePaused && t.speed > 0;
       r.stats.textContent =
         bytes(t.written) +
         " of " +
         bytes(t.size) +
-        " written" +
+        " received" +
         (measuring
           ? " · " +
             bytes(t.speed) +
@@ -203,8 +190,6 @@ export function mountTransfers(container, getPair, sharedCount = 0) {
       r.pause.hidden =
         t.state !== "streaming" || (!t.paused && t.written === t.size);
       r.pause.textContent = t.paused ? "Resume" : "Pause";
-      r.download.hidden = !["export", "exported"].includes(t.state);
-      r.check.hidden = t.state !== "exported";
       r.cancel.hidden = done;
     },
   };

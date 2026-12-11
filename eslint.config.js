@@ -12,4 +12,8 @@ export default defineConfig([
     files: ["{web/src,tests/e2e}/**/*.js"],
     languageOptions: { globals: globals.browser },
   },
+  {
+    files: ["web/public/_bloop-download/*.js"],
+    languageOptions: { globals: globals.serviceworker },
+  },
 ]);

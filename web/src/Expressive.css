@@ -336,14 +336,6 @@ li[data-state="failed"] .connection-peer p::before {
   transition: background-color 300ms;
   animation: rise 350ms var(--ease);
 }
-.file-transfers section[data-state="verified"] {
-  box-shadow: inset 0 0 0 2px var(--success);
-  animation: pop 600ms var(--spring);
-}
-.file-transfers section[data-state="verified"] strong::after {
-  content: " ✓";
-  color: var(--success);
-}
 .file-transfers section[data-state="failed"] {
   box-shadow: inset 0 0 0 2px var(--error);
 }
@@ -378,9 +370,6 @@ progress::-moz-progress-bar {
     var(--primary);
   background-size: 2.65rem 100%;
   animation: flow 800ms linear infinite;
-}
-[data-state="verified"] progress::-webkit-progress-value {
-  background: var(--success);
 }
 
 @keyframes rise {

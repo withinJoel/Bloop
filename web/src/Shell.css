@@ -158,14 +158,12 @@ li[data-state="failed"] .connection-peer p { color: var(--error); }
 .file-transfers { flex-basis: 100%; min-width: 0; overflow-wrap: anywhere; }
 .file-transfers p:empty { display: none; }
 .file-transfers section { margin-top: 1rem; padding: 1.25rem; border-radius: 1.75rem; background: var(--high); animation: rise .4s var(--ease); }
-.file-transfers section[data-state="verified"] { background: var(--mint); animation: pop .7s var(--spring); }
 .file-transfers section[data-state="failed"] { box-shadow: inset 0 0 0 2px var(--error); }
 .file-transfers progress { appearance: none; display: block; width: 100%; height: 1.25rem; border: 0; border-radius: 1rem; overflow: hidden; background: var(--container); }
 progress::-webkit-progress-bar { background: var(--container); }
 progress::-webkit-progress-value { background: var(--primary); border-radius: 1rem; transition: width .3s; }
 progress::-moz-progress-bar { background: var(--primary); border-radius: 1rem; }
 [data-state="streaming"]:not([data-paused]) progress::-webkit-progress-value { background: repeating-linear-gradient(115deg, transparent 0 .6rem, #fff4 .6rem 1.2rem) var(--primary); background-size: 2.65rem 100%; animation: stripes .8s linear infinite; }
-[data-state="verified"] progress::-webkit-progress-value { background: var(--success); }
 
 dialog { position: fixed; margin: 0 1rem 0 auto; top: 5.5rem; right: 0; left: auto; width: min(24rem, calc(100vw - 2rem)); max-height: calc(100vh - 6.5rem); overflow: auto; padding: 1.5rem; border: 0; border-radius: 2.5rem; background: var(--surface); color: var(--text); box-shadow: 0 1.5rem 4rem #0004; }
 dialog[open] { animation: pop .45s var(--spring); }

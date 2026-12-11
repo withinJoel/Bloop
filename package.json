@@ -10,7 +10,7 @@
     "dev": "node --env-file-if-exists=.env scripts/Dev.js",
     "build": "vite build",
     "start": "node --env-file-if-exists=.env server/Start.js",
-    "lint": "eslint api scripts server tests web/src *.config.js",
+    "lint": "eslint api scripts server tests web *.config.js",
     "format:check": "prettier --check api scripts server tests web *.config.js package.json vercel.json",
     "test": "node --test \"tests/integration/**/*.test.js\" \"tests/unit/**/*.test.js\"",
     "test:e2e": "npm run build && playwright test",

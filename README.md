@@ -4,7 +4,7 @@ Bloop is planned as a browser-based way to share files, screens, cameras, audio,
 
 ## Status
 
-Open **Send** to select files or folders and share one live link or QR with up to ten recipients. Choose a password, expiry and whether to approve each recipient. Keep the sender’s page open while recipients request files. **Download file** uses the browser’s download settings, including its default Downloads folder. Receivers can verify the saved copy so the sender sees **Saved and verified**. The shared list shows folder paths. Files download individually with their original filenames.
+Open **Send** to select files or folders and share one live link or QR with up to ten recipients. Choose a password, expiry and whether to approve each recipient. Keep the sender’s page open while recipients request files. On the receiver, click **Accept for download** once. When the browser supports streaming, files of 64 MiB or larger start downloading while the bytes arrive and finish after the integrity check. Staged transfers download automatically after that check. The browser uses its configured download location and preferences. The shared list shows folder paths. Files download individually with their original filenames.
 
 Use **Scan** to read an invitation from the camera or an image. To manually choose a file for just one device, use **Connect**, approve the relevant file permissions and choose a file from that device’s row. Automated and device checks await user reports.
 

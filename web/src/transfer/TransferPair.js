@@ -16,6 +16,10 @@ import {
 } from "./FileFrame.js";
 import { HashClient } from "./HashClient.js";
 import { openSink } from "../storage/FileSink.js";
+import {
+  openStreamingDownload,
+  warmDownloadWorker,
+} from "../storage/StreamingDownload.js";
 import { relativePath } from "./FileSelection.js";
 import { CATALOG_FIELDS, ShareCatalog } from "./ShareCatalog.js";
 import { ReadScheduler } from "./ReadScheduler.js";
@@ -24,12 +28,13 @@ const budget = new ByteBudget(QUEUE_BYTES);
 const readScheduler = new ReadScheduler();
 const directionKeys = ["send", "receive"];
 const HASH = /^[0-9a-f]{64}$/;
+const DOWNLOAD_HANDOFF_GRACE_MS = 60000;
 const CONTROL_KEYS = {
   offer: "name size chunk",
   accept: "chunk credit",
   ack: "writtenOffset credit",
   finish: "size sha256",
-  savedVerified: "size sha256",
+  downloadRequested: "size sha256",
   cancel: "",
   failure: "",
   pause: "paused",
@@ -62,11 +67,26 @@ function releaseWhenDrained(channel, release) {
   }, 100);
 }
 
-function downloadFile(url, name) {
+function requestBrowserDownload(blob, name, release) {
   const link = document.createElement("a");
+  const url = URL.createObjectURL(blob);
   link.href = url;
   link.download = name;
-  link.click();
+  link.hidden = true;
+  try {
+    document.body.append(link);
+    link.click();
+  } catch (error) {
+    URL.revokeObjectURL(url);
+    throw error;
+  } finally {
+    link.remove();
+  }
+  // The download manager acquires the staged file asynchronously.
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+    release();
+  }, DOWNLOAD_HANDOFF_GRACE_MS);
 }
 
 export class TransferPair {
@@ -81,7 +101,8 @@ export class TransferPair {
     onCatalogError = () => {},
     createHash = () => new HashClient(),
     openStagingSink = openSink,
-    saveDownload = downloadFile,
+    openStreamingSink = openStreamingDownload,
+    requestDownload = requestBrowserDownload,
     queue = budget,
   }) {
     Object.assign(this, {
@@ -93,7 +114,8 @@ export class TransferPair {
       onChange,
       createHash,
       openStagingSink,
-      saveDownload,
+      openStreamingSink,
+      requestDownload,
       queue,
     });
     this.chunk = chunkLimit(maxMessageSize);
@@ -161,6 +183,7 @@ export class TransferPair {
       speed: 0,
     };
     this.tasks[direction] = t;
+    if (direction === "receive") warmDownloadWorker(size);
     this.publish(t);
     return t;
   }
@@ -170,6 +193,7 @@ export class TransferPair {
       name: t.name,
       path: t.path,
       catalogIndex: t.catalogIndex,
+      directDownload: t.directDownload,
       size: t.size,
       written: t.written,
       state: t.state,
@@ -266,12 +290,32 @@ export class TransferPair {
       t.state = "preparing";
       this.publish(t);
       t.release = this.queue.reserve(WINDOW_BYTES + CHUNK_BYTES + HEADER_BYTES);
-      const sink = await this.openStagingSink(t.name, t.size);
+      t.preparing = new AbortController();
+      const streaming = await this.openStreamingSink(
+        t.name,
+        t.size,
+        t.preparing.signal,
+      );
+      if (!this.active(t)) {
+        await streaming?.dispose();
+        return;
+      }
+      const sink = streaming ?? (await this.openStagingSink(t.name, t.size));
       if (!this.active(t)) {
         await sink.dispose();
         return;
       }
       t.sink = sink;
+      t.directDownload = Boolean(streaming);
+      if (streaming)
+        void streaming.closed.catch((error) =>
+          this.fail(
+            t,
+            new Error("The browser download was interrupted.", {
+              cause: error,
+            }),
+          ),
+        );
       t.worker = this.createHash();
       t.state = "streaming";
       this.startMeter(t);
@@ -382,11 +426,11 @@ export class TransferPair {
         return;
       }
       requireValue(t.direction === "send");
-      if (msg.type === "savedVerified") {
+      if (msg.type === "downloadRequested") {
         requireValue(
           t.state === "receipt" && p.size === t.size && p.sha256 === t.digest,
         );
-        return this.end(t, "verified");
+        return this.end(t, "downloadRequested");
       }
       if (msg.type === "accept") {
         requireValue(
@@ -567,50 +611,28 @@ export class TransferPair {
       );
       if (!this.active(t)) return;
       t.worker.close();
-      const saved = await t.sink.finish();
+      const sink = t.sink;
+      const staged = await sink.finish();
       if (!this.active(t)) return;
-      requireValue(saved.size === t.size, "Saved file size differs.");
-      t.url = URL.createObjectURL(saved);
-      t.state = "export";
-      this.publish(t);
-    } catch (error) {
-      this.fail(t, error);
-    }
-  }
-
-  download() {
-    const t = this.tasks.receive;
-    if (!this.active(t) || !["export", "exported"].includes(t.state)) return;
-    this.saveDownload(t.url, t.name);
-    t.state = "exported";
-    this.publish(t);
-  }
-
-  async verifySaved(saved) {
-    const t = this.tasks.receive;
-    if (!this.active(t) || t.state !== "exported") return;
-    try {
-      requireValue(saved.size === t.size, "Saved file size differs.");
-      t.state = "verifying";
-      this.publish(t);
-      t.worker = this.createHash();
-      for (let offset = 0; offset < saved.size; offset += CHUNK_BYTES) {
-        if (!this.active(t)) return;
-        await t.worker.run({
-          type: "read",
-          file: saved,
-          offset,
-          length: Math.min(CHUNK_BYTES, saved.size - offset),
+      if (!t.directDownload) {
+        requireValue(staged.size === t.size, "Staged file size differs.");
+        this.requestDownload(staged, t.name, () => {
+          void sink.dispose().catch(() => {
+            /* The startup sweep can retry abandoned OPFS entries. */
+          });
         });
+        t.sink = null;
       }
-      const digest = await t.worker.run({ type: "finish" });
-      requireValue(
-        digest === t.digest,
-        "The saved file failed its SHA-256 check.",
-      );
-      if (!this.active(t)) return;
-      this.sendControl(t, "savedVerified", { size: t.size, sha256: digest });
-      this.end(t, "verified");
+      let message;
+      try {
+        this.sendControl(t, "downloadRequested", {
+          size: t.size,
+          sha256: digest,
+        });
+      } catch {
+        message = "Download requested. The sender couldn’t be notified.";
+      }
+      this.end(t, "downloadRequested", message);
     } catch (error) {
       this.fail(t, error);
     }
@@ -649,8 +671,8 @@ export class TransferPair {
     }
     clearTimeout(t.timer);
     clearInterval(t.meter);
+    t.preparing?.abort();
     t.worker?.close();
-    if (t.url) URL.revokeObjectURL(t.url);
     t.frame = t.source = null;
     t.state = state;
     this.publish(t, message);
@@ -678,7 +700,7 @@ export class TransferPair {
         this.end(
           t,
           "failed",
-          "Connection ended before delivery was confirmed.",
+          "Connection ended before the download request was confirmed.",
         );
     }
   }

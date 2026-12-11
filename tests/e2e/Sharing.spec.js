@@ -1,3 +1,7 @@
+import { createHash } from "node:crypto";
+import { createReadStream } from "node:fs";
+import { mkdir, open, readFile } from "node:fs/promises";
+import { dirname } from "node:path";
 import { expect, test } from "@playwright/test";
 
 async function onboard(page, name, url = "/") {
@@ -6,7 +10,13 @@ async function onboard(page, name, url = "/") {
   await page.getByRole("button", { name: "Continue" }).click();
 }
 
-test("scan the sender QR, gate file requests, and download and verify a saved copy", async ({
+async function digest(path) {
+  const hash = createHash("sha256");
+  for await (const bytes of createReadStream(path)) hash.update(bytes);
+  return hash.digest("hex");
+}
+
+test("scan the sender QR, gate file requests, and download automatically after acceptance", async ({
   page,
   browser,
 }) => {
@@ -64,21 +74,18 @@ test("scan the sender QR, gate file requests, and download and verify a saved co
       .click({ timeout: 15000 });
     const shared = guest.getByLabel("Shared files");
     await expect(shared).toBeVisible({ timeout: 35000 });
-    await shared.selectOption({ label: "two.txt (3 B)" });
-    await guest.getByRole("button", { name: "Request file" }).click();
-    await guest.getByRole("button", { name: "Accept for download" }).click();
-    await expect(guest.getByText("Ready to download")).toBeVisible();
-    const download = guest.waitForEvent("download");
-    await guest.getByRole("button", { name: "Download file" }).click();
-    const saved = await download;
-    expect(saved.suggestedFilename()).toBe("two.txt");
-    await expect(
-      page.getByText("Waiting for the receiver to verify the saved file…"),
-    ).toBeVisible();
-    await guest
-      .locator(".file-transfers section:visible input[type=file]")
-      .setInputFiles(await saved.path());
-    await expect(page.getByText("1 of 2 files verified")).toBeVisible();
+    for (const [index, name] of ["two", "one"].entries()) {
+      await shared.selectOption({ label: `${name}.txt (3 B)` });
+      await guest.getByRole("button", { name: "Request file" }).click();
+      const download = guest.waitForEvent("download");
+      await guest.getByRole("button", { name: "Accept for download" }).click();
+      const saved = await download;
+      expect(saved.suggestedFilename()).toBe(`${name}.txt`);
+      expect(await readFile(await saved.path(), "utf8")).toBe(name);
+      await expect(
+        page.getByText(`${index + 1} of 2 downloads requested`),
+      ).toBeVisible();
+    }
     const link = page.getByLabel("Invitation link");
     const original = await link.inputValue();
     await page.getByRole("button", { name: "Block device" }).click();
@@ -87,6 +94,60 @@ test("scan the sender QR, gate file requests, and download and verify a saved co
       /ended|removed|expired/,
       { timeout: 25000 },
     );
+    await page.getByRole("button", { name: "Stop session" }).click();
+  } finally {
+    await guest.close();
+  }
+});
+
+test("a 64 MiB download starts while bytes are still arriving", async ({
+  page,
+  browser,
+}, testInfo) => {
+  test.setTimeout(150000);
+  const guest = await browser.newPage({ acceptDownloads: true });
+  try {
+    const source = testInfo.outputPath("stream-fixture.bin");
+    await mkdir(dirname(source), { recursive: true });
+    const file = await open(source, "wx");
+    try {
+      await file.truncate(64 * 1024 * 1024);
+    } finally {
+      await file.close();
+    }
+    await onboard(page, "Streaming sender");
+    await page.getByRole("button", { name: "Connect" }).click();
+    await page.getByRole("button", { name: "Create live link" }).click();
+    const link = page.getByLabel("Invitation link");
+    await expect(link).toHaveValue(/\/join#/);
+    await onboard(guest, "Streaming recipient", await link.inputValue());
+    await guest.getByRole("button", { name: "Join session" }).click();
+    await page
+      .getByLabel("Send files to this device")
+      .check({ timeout: 20000 });
+    await page.getByRole("button", { name: "Approve" }).click();
+    const chooser = page.getByRole("button", { name: "Choose file to send" });
+    await expect(chooser).toBeVisible({ timeout: 40000 });
+    await page.locator("[data-source]").setInputFiles(source);
+    const download = guest.waitForEvent("download");
+    await guest.getByRole("button", { name: "Accept for download" }).click();
+    const saved = await download;
+    expect(new URL(saved.url()).pathname).toMatch(
+      /^\/_bloop-download\/[0-9a-f]{32}$/,
+    );
+    await expect(
+      guest.getByText("Streaming to browser downloads"),
+    ).toBeVisible();
+    expect(
+      await guest
+        .getByRole("progressbar", { name: "File bytes received" })
+        .evaluate((progress) => progress.value),
+    ).toBeLessThan(1);
+    expect(saved.suggestedFilename()).toBe("stream-fixture.bin");
+    expect(await digest(await saved.path())).toBe(await digest(source));
+    await expect(
+      page.getByText("Download requested", { exact: true }),
+    ).toBeVisible();
     await page.getByRole("button", { name: "Stop session" }).click();
   } finally {
     await guest.close();

@@ -26,14 +26,32 @@ npm run test:e2e -- tests/e2e/Sharing.spec.js
 
 The QR tests decode a generated image and confirm that scanning waits for an explicit **Open invitation** action. The suites also cover password rejection and notices, all expiry options, traversal and path collisions, ten active and pending slots, and independent approvals, downloads, cancellation and blocking. The integration tests simulate shared authority using the local adapter.
 
+### Large downloads
+
+Run the streaming and receiver tests in Windows CMD on Node 24.x:
+
+```cmd
+cd /d D:\Projects\Bloop
+node --test tests\unit\StreamingDownload.test.js tests\unit\TransferPair.test.js tests\unit\FileSink.test.js
+npm run test:e2e -- tests/e2e/Sharing.spec.js -g "64 MiB download"
+```
+
+The Chromium test expects a configured browser download to start before all 64 MiB arrive and compares the resulting file digest. For a real-device check, start `npm run dev` in a separate CMD window and test with two browser profiles. Generate a 1 GiB fixture with:
+
+```cmd
+node -e "const fs=require('node:fs'),os=require('node:os'),p=require('node:path');const file=p.join(fs.mkdtempSync(p.join(os.tmpdir(),'bloop-1gib-')),'bloop-1gib.bin');const fd=fs.openSync(file,'wx');fs.ftruncateSync(fd,1073741824);fs.closeSync(fd);console.log(file)"
+```
+
+Offer the printed file and click **Accept for download**. When supported, the browser’s downloads list should show the active download while Bloop shows **Streaming to browser downloads**. Keep both tabs open, check the final file size and compare SHA-256 with `certutil` as below. In a separate run, cancel mid-transfer and check the browser does not list a successfully completed file. To exercise fallback, block service workers in a test profile and offer the file again. Expect temporary storage requirements and an automatic download after staging. Record the browser, transfer time and which path was used.
+
 ### Concurrent devices
 
 1. On one PC, run `npm run dev` and use separate browser profiles at `http://127.0.0.1:5173/`. For physical devices, use the same authorized HTTPS preview at every device, following the [preview setup](#step-08-vercel-preview-and-separate-networks). Keep the sender open. Repeat with one phone on mobile data and record the actual connection state and route.
 2. Start **Send**, choose several files and a folder with nested files, then try a separate folder drop. Confirm the selected paths and create a link. In a protected session use a wrong password, check the sender notice, then join with the correct password. Verify that the guest sees no file list until the sender approves with **Send files to this device** enabled. Also try a short expiry and a session with approval off.
-3. Open the same link in ten independent browser contexts or devices. For the capacity run, leave the password blank and approve each recipient, or disable approval when creating the link. Join with an eleventh context and expect a full-session message. Keep all ten open and request the same large test file in each. Pause and resume one transfer, cancel another and confirm the others continue. Verify that written bytes, speed and ETA follow the actual transfer and that verified delivery appears only after the recipient checks the saved copy.
+3. Open the same link in ten independent browser contexts or devices. For the capacity run, leave the password blank and approve each recipient, or disable approval when creating the link. Join with an eleventh context and expect a full-session message. Keep all ten open and request the same large test file in each. Pause and resume one transfer, cancel another and confirm the others continue. Verify that written bytes, speed and ETA follow the actual transfer and that each accepted file starts downloading automatically when it arrives.
 4. Block one device. Confirm it is disconnected, the old link is denied, the replacement link fills the freed slot and other active transfers continue. Compare the QR to the current link after rotation.
 5. Scan a QR with a camera and with a saved PNG or JPEG. Deny camera permission and check that the image input still works. Close or press Escape during camera preview and confirm the browser’s camera indicator turns off. Try a QR for another origin and check that **Open invitation** stays hidden.
-6. Click **Accept for download** and confirm the status changes to **Preparing temporary storage…** or advances directly to transfer progress. After staging, click **Download file** and check for the file in the browser’s downloads. Confirm the basename and use **Verify saved copy** to check the downloaded file. Nested paths are visible in the share list.
+6. Click **Accept for download** once. Confirm the browser download starts automatically. Direct streaming can appear in the browser’s downloads before transfer completion. Check the basename and configured download folder. Once the integrity check and handoff finish, the session should show **Download requested**.
 
 ## Step 09 automated checks (Windows CMD)
 
@@ -53,7 +71,7 @@ node --test tests/unit/FileFrame.test.js tests/unit/FileSink.test.js tests/unit/
 npm run verify
 ```
 
-The focused tests use an independent Node SHA-256 reference, simulated channels, controlled writes, and simulated storage pressure. The full suite adds a local Chromium-to-Firefox file offer through the UI with a download and reselected copy. Suppressing the saved receipt must leave the sender waiting. A wrong saved hash, invalid frame, write failure or cancellation must never show verified delivery. The optional hosted Redis/live checks skip with the environment above.
+The focused tests use an independent Node SHA-256 reference, simulated channels, controlled writes, and simulated storage pressure. The full suite adds a local Chromium-to-Firefox file offer through the UI with an automatic download and a check of the downloaded bytes. Suppressing the download request receipt leaves the sender waiting. A hash mismatch, invalid frame, write failure or cancellation prevents the browser handoff. The optional hosted Redis/live checks skip with the environment above.
 
 ### Step 09 real-device checks
 
@@ -65,8 +83,8 @@ The focused tests use an independent Node SHA-256 reference, simulated channels,
    ```
 
 3. Create a link in **Connect**, open it and join on the second device. First approve with neither file permission selected. Neither device should offer a file chooser. In a fresh session check **Send files to this device** and approve. Choose a source file from the owner's peer row. The guest should see the name and size before any bytes are written. Click **Accept for download**. Repeat with only **Receive files from this device** to test the reverse direction.
-4. Try each fixture on desktop Chrome or Edge. The empty file should download and verify with zero bytes. During the large file, inspect written bytes, speed and ETA. Pause on the receiver, let already-sent bytes settle, resume, and repeat from the sender. Cancel a second large transfer while writing. Retry with a fresh offer. Cancellation or closing either tab before receipt must never give the sender a verified result.
-5. Repeat in Firefox, Safari or a mobile browser. Check that a staged file shows **Download file**. Request the download and wait for it to finish. The sender should still be waiting. Click **Verify saved copy** and select the download. Repeat with a different file of equal size and different contents and check that verification fails. Where OPFS writing is unavailable, try a small file and then the 100 MiB fixture. Only the small file should be accepted. On a constrained test device record any quota refusal before data or write failure during transfer.
+4. Try each fixture on desktop Chrome or Edge. The empty file should download automatically with zero bytes. During the large file, inspect written bytes, speed and ETA. Pause on the receiver, let already-sent bytes settle, resume, and repeat from the sender. Cancel a second large transfer while writing. Retry with a fresh offer. Cancel before the handoff and confirm the browser receives no download.
+5. Repeat in Firefox, Safari or a mobile browser. After acceptance, check that the browser starts the download automatically and uses its normal filename and download preferences. On a browser without direct streaming or OPFS writing, try a small file and then the 100 MiB fixture. Only the small file should be accepted. On a constrained test device record any quota refusal before data or write failure during transfer.
 6. On Windows, compare the complete digests independently. Replace the example paths with the generated and saved paths:
 
    ```cmd
@@ -256,7 +274,7 @@ Expect no whitespace diagnostics, just the intended documentation files in statu
 1. Open the [provider references](Architecture.md#provider-checks). Check Hobby socket lifetime, Redis consistency, TURN overage and the unresolved contest permission. Confirm the plan works without purchasing anything.
 2. Trace a protected invite through a wrong password, pending approval and a blocked peer. Locate the first point when a file name can leave the source. Confirm the invite cannot authorize an owner action.
 3. Follow a socket from instance A to B with an unacknowledged offer. Check stale ACK rejection, mailbox overflow recovery and the 30-second grant limit if Redis disappears. Verify an eleventh recipient cannot win a race for the last slot.
-4. Trace a zero-byte file, disk-full error, interrupted unclosed write and lost receipt against [save rules](Protocol.md#save-resume-and-cleanup). Identify what survives and when verified status is possible. Review [residual risks](ThreatModel.md) against these outcomes.
+4. Trace a zero-byte file, disk-full error, interrupted unclosed write and lost receipt against [save rules](Protocol.md#save-resume-and-cleanup). Identify what survives and when a browser download may be requested. Review [residual risks](ThreatModel.md) against these outcomes.
 
 ### Future test strategy
 
@@ -285,7 +303,7 @@ Expect no output from `git diff --check` and four matching lines from `findstr`.
 
 - Follow the official GFG links and confirm the five scores, attendance-based deadline, listed deliverables and form fields. Compare November 22, 2026 with your attendance confirmation. If the organizer gives an exact cutoff, send it with your results.
 - Open the four competitor references. Check that existing overlap is credited and any benefits of Bloop are described as requirements to validate.
-- Read the sender, receiver and communication flows against the blueprint. Check for one link or QR, password checks before metadata and bytes, streamed saves with verification, independent recipient controls and clear accessible UI states.
+- Read the sender, receiver and communication flows against the blueprint. Check for one link or QR, password checks before metadata and bytes, automatic downloads after an integrity check, independent recipient controls and clear accessible UI states.
 
 ## Step 01 checks (Windows CMD)
 

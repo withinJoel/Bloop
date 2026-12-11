@@ -19,11 +19,11 @@ Material 3 Expressive uses a calm violet canvas, generous space, rounded contain
 | Error | #B3261E | #F2B8B5 |
 | Success | #236B50 | #A1D6BB |
 
-Tactile state changes last 100–180 ms and transitions 200–350 ms. Respect reduced motion and avoid essential information in animation. Sound is optional, muted until an explicit user gesture and never signals success before verification.
+Tactile state changes last 100–180 ms and transitions 200–350 ms. Respect reduced motion and avoid essential information in animation. Sound is optional and muted until an explicit user gesture. Use neutral feedback for browser download requests.
 
 ## Expressive components and motion
 
-Implemented in `web/src/Shell.css` (rewritten around morphing blob shapes, a hero Connect tile and a two-device link graphic). Buttons are pills that morph to squircles on press with a spring curve. Added tokens: high surface `#ECE4F8` / `#2A2735`, tertiary `#7D5260` / `#EFB8C8`, tertiary container `#FFD8E4` / `#633B48`. Styled states: segmented theme picker, Material switch, unavailable actions ("Soon"), connection status dots and transfer progress. Progress stripes move only while streaming; success styling appears only after verification. Jane floats and does a jelly squish on hover. Reduced motion removes all animation.
+Implemented in `web/src/Shell.css` (rewritten around morphing blob shapes, a hero Connect tile and a two-device link graphic). Buttons are pills that morph to squircles on press with a spring curve. Added tokens: high surface `#ECE4F8` / `#2A2735`, tertiary `#7D5260` / `#EFB8C8`, tertiary container `#FFD8E4` / `#633B48`. Styled states: segmented theme picker, Material switch, unavailable actions ("Soon"), connection status dots and transfer progress. Progress stripes move only while streaming. Jane floats and does a jelly squish on hover. Reduced motion removes all animation.
 
 ## Journeys and states
 
@@ -31,9 +31,9 @@ Implemented in `web/src/Shell.css` (rewritten around morphing blob shapes, a her
 - **Avatar menu:** Top-right popover, mobile sheet. Edit the name inline, choose light/dark/system and sound preference; no profile page. Names are self-declared and are not proof of identity.
 - **Home:** Four equally recognizable actions: Send, Connect, Call and Scan. Send selects files or folders; Connect creates a two-way session; Call offers a local preview and device choices; Scan requests camera access only after a gesture and never automatically follows a scanned URL.
 - **Invite:** Show expiration, optional password and approval before creating a link. The link and QR represent the same session. Keep the password separate from the link. A protected recipient enters a password before seeing file metadata; wrong password and pending approval have clear recovery. Limit attempts and label the name in notices as self-declared.
-- **Transfer:** List individual recipients, progress and status with independent pause, resume, cancel and block. **Accept for download** starts staging and **Download file** hands the staged file to the browser’s download manager. **Verify saved copy** checks the file already downloaded. Distinguish sending, staging, waiting for confirmation, verified, paused and failed. Show verified only after the matching saved-and-verified receipt. Explain that the sender's upload is shared and the browser must remain open.
+- **Transfer.** List individual recipients, progress and status with independent pause, resume, cancel and block. **Accept for download** starts a direct download when supported or prepares temporary storage. Show when Bloop is streaming to the browser downloads manager. Staged files download automatically after the integrity check. Explain that the sender's upload is shared and the browser must remain open.
 - **Room:** Provide group and private messages, requests, camera/mic choices, local preview, screen sharing and a prominent stop control. Each new share requires an explicit choice; browser permission is not consent to share everything. End live capture and location on stop or expired permission.
-- **Errors:** Explain permission denial with a settings/retry path; show unsupported save/capture, connection failure, expiration, revoked access, storage exhaustion and interrupted or unverified saves without false success. Offer only feasible recovery; already saved copies cannot be recalled.
+- **Errors.** Explain permission denial with a settings or retry path. Show unsupported downloads or capture, connection failures, expiration, revoked access, storage exhaustion and interrupted transfers. Offer recovery actions the browser supports.
 
 ## Responsive and accessibility behavior
 

@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, firefox, test, webkit } from "@playwright/test";
 
 function observeConnections() {
@@ -123,23 +124,17 @@ for (const [engine, guestBrowser] of [
           mimeType: "application/octet-stream",
           buffer: Buffer.alloc(300000, 27),
         });
+        const downloaded = guest.waitForEvent("download");
         await guest
           .getByRole("button", { name: "Accept for download" })
           .click();
-        await expect(
-          guest.getByText("Ready to download", { exact: true }),
-        ).toBeVisible();
-        const downloaded = guest.waitForEvent("download");
-        await guest.getByRole("button", { name: "Download file" }).click();
         const saved = await downloaded;
+        expect(saved.suggestedFilename()).toBe("stream.bin");
+        expect(await readFile(await saved.path())).toEqual(
+          Buffer.alloc(300000, 27),
+        );
         await expect(
-          page.getByText("Waiting for the receiver to verify the saved file…"),
-        ).toBeVisible();
-        await guest
-          .locator(".file-transfers section:visible input[type=file]")
-          .setInputFiles(await saved.path());
-        await expect(
-          page.getByText("Saved and verified", { exact: true }),
+          page.getByText("Download requested", { exact: true }),
         ).toBeVisible();
       }
 
