@@ -286,3 +286,15 @@ document.querySelector("#sound").addEventListener("change", (event) => {
 });
 applyTheme();
 render();
+
+// Block saving images and copying page text. Typing in form fields still works.
+const isField = (target) => target instanceof Element && target.closest("input, textarea");
+document.addEventListener("contextmenu", (event) => {
+  if (event.target instanceof Element && event.target.closest("img, svg"))
+    event.preventDefault();
+});
+document.addEventListener("dragstart", (event) => event.preventDefault());
+for (const type of ["copy", "cut"])
+  document.addEventListener(type, (event) => {
+    if (!isField(event.target)) event.preventDefault();
+  });
