@@ -13,11 +13,7 @@ test("first visit validates a name and saves a local profile", async ({
   await expect(
     page.getByRole("heading", { name: "A little closer, in a bloop." }),
   ).toBeVisible();
-  await expect
-    .poll(() =>
-      page.locator(".mascot img").evaluate((image) => image.naturalWidth),
-    )
-    .toBeGreaterThan(0);
+  await expect(page.locator(".mascot svg")).toBeVisible();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("alert")).toContainText("Enter a name");
   await page.getByLabel("Display name").fill("  Alex  ");

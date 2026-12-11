@@ -94,6 +94,11 @@ export function mountTransfers(container, getPair) {
       const done = ["verified", "cancelled", "failed"].includes(t.state);
       if (direction === "send") share.disabled = !done;
       r.section.hidden = false;
+      r.section.dataset.state = t.state;
+      r.section.toggleAttribute(
+        "data-paused",
+        Boolean(t.paused || t.remotePaused),
+      );
       r.title.textContent =
         (direction === "send" ? "Sending " : "Receiving ") + t.name;
       const status =

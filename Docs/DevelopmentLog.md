@@ -32,3 +32,11 @@
 - Added grant-scoped single-file streaming, bounded queues, SHA-256 workers, direct and staged saves, saved-copy verification and transfer controls. Pinned the hash dependency and added protocol, storage and browser tests. The installation host reported Node 26.13.0. Node 24 checks and real-device results await the user.
 - Lint, formatting and the Vite production build completed on the installation host. Corrected the existing display-name lint expression and formatted one existing API response to keep the verification command usable. Unit, integration and browser tests were not run.
 - 2026-12-11 hosted check: the user reported HTTP 503 creating a link. A read-only health check also returned 503 with the fallback hosted-runtime headers. Corrected the local 503 message and favicon link. Hosted configuration and a successful create still need verification. The device test stopped before file transfer.
+
+## 2026-12-11 — Expressive UI pass
+
+- Added `web/src/Expressive.css`, inline animated Jane, SVG action icons and state attributes for peer and transfer styling; updated the design notes and the mascot browser check.
+- Verification: not built, tested or visually checked. Results await the user.
+- Same day redesign: rewrote `web/src/Shell.css` with the expressive layout and unlinked `Expressive.css`, which can be deleted. Added the link graphic and removed the all-caps eyebrows. Not built, tested or visually checked.
+- Desktop (900px and wider): side-by-side home and Connect layouts sized by viewport height to reduce scrolling. Not visually checked.
+- Moved `Bloop.png` into `web/src/` and used it as the header logo and favicon. Not built or visually checked.

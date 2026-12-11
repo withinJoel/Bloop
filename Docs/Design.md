@@ -21,6 +21,10 @@ Material 3 Expressive uses a calm violet canvas, generous space, rounded contain
 
 Tactile state changes last 100–180 ms and transitions 200–350 ms. Respect reduced motion and avoid essential information in animation. Sound is optional, muted until an explicit user gesture and never signals success before verification.
 
+## Expressive components and motion
+
+Implemented in `web/src/Shell.css` (rewritten around morphing blob shapes, a hero Connect tile and a two-device link graphic). Buttons are pills that morph to squircles on press with a spring curve. Added tokens: high surface `#ECE4F8` / `#2A2735`, tertiary `#7D5260` / `#EFB8C8`, tertiary container `#FFD8E4` / `#633B48`. Styled states: segmented theme picker, Material switch, unavailable actions ("Soon"), connection status dots and transfer progress. Progress stripes move only while streaming; success styling appears only after verification. Jane floats, blinks and waves on hover. Reduced motion removes all animation.
+
 ## Journeys and states
 
 - **Welcome and setup:** Explain that sharing starts with an explicit selection and that the sender stays present. Ask for a display name and generate a local SVG avatar. Returning visitors skip setup; preserve an invite in memory through onboarding.

@@ -1,0 +1,459 @@
+/* Material 3 Expressive layer: tokens, shape, spring motion. Loads after Shell.css. */
+:root {
+  --surface-high: light-dark(#ece6f4, #2b2933);
+  --tertiary: light-dark(#7d5260, #efb8c8);
+  --tertiary-container: light-dark(#ffd8e4, #633b48);
+  --success: light-dark(#236b50, #a1d6bb);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+body {
+  -webkit-tap-highlight-color: transparent;
+}
+h1 {
+  text-wrap: balance;
+}
+h1:focus {
+  outline: none;
+}
+
+/* Buttons: pill that squishes into a squircle */
+button:not(:disabled) {
+  transition:
+    border-radius 350ms var(--spring),
+    transform 350ms var(--spring),
+    background-color 200ms var(--ease),
+    box-shadow 200ms var(--ease);
+}
+button:not(:disabled):hover::after {
+  opacity: 0.08;
+  transform: scale(1);
+}
+button:not(:disabled):active {
+  transform: scale(0.95);
+  border-radius: 0.75rem;
+  transition-duration: 100ms;
+}
+button:disabled {
+  opacity: 0.55;
+}
+.primary,
+.secondary {
+  min-height: 3.5rem;
+  border-radius: 2rem;
+}
+.brand span {
+  display: inline-block;
+}
+.brand:hover span {
+  animation: bloop 600ms var(--spring);
+}
+.avatar-button:hover {
+  transform: rotate(-8deg) scale(1.08);
+}
+input:not([type="radio"]):not([type="checkbox"]) {
+  transition:
+    border-radius 300ms var(--spring),
+    box-shadow 200ms var(--ease);
+}
+input:not([type="radio"]):not([type="checkbox"]):focus {
+  border-radius: 1.75rem;
+  box-shadow: 0 0 0 4px var(--container);
+}
+.error:not(:empty) {
+  animation: nudge 350ms var(--ease);
+}
+
+/* Jane */
+.jane {
+  display: block;
+}
+.jane svg {
+  display: block;
+  width: 15rem;
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+  animation: float 4s ease-in-out infinite;
+}
+.home-jane svg {
+  width: 100%;
+}
+@media (max-width: 700px) {
+  .mascot .jane svg {
+    width: 8rem;
+  }
+}
+.jane-eyes,
+.jane-arm {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.jane-eyes {
+  animation: blink 4.5s infinite;
+}
+.jane-arm {
+  transform-origin: left center;
+}
+.jane:hover .jane-arm {
+  animation: wave 500ms ease-in-out 3;
+}
+.jane:hover .jane-cheek {
+  opacity: 1;
+}
+.jane-cheek {
+  opacity: 0.55;
+  transition: opacity 250ms;
+}
+.mascot,
+.home-jane {
+  transition: border-radius 600ms var(--spring);
+}
+.mascot:hover,
+.home-jane:hover {
+  border-radius: 2rem 45% 2rem 45%;
+}
+
+/* Home action cards, one tone and shape each */
+.actions button {
+  border: 0;
+  background: var(--surface-high);
+}
+.actions button:nth-child(2) {
+  background: var(--container);
+  color: var(--on-container);
+}
+.actions button:nth-child(2) small {
+  color: inherit;
+}
+.actions button:nth-child(2) .action-icon {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.actions button:nth-child(3) .action-icon {
+  background: var(--tertiary-container);
+  color: var(--tertiary);
+  border-radius: 50%;
+}
+.actions button:not(:disabled):hover {
+  transform: translateY(-0.4rem);
+  border-radius: 2rem 3.5rem;
+}
+.actions button:not(:disabled):active {
+  transform: scale(0.97);
+}
+.actions button:disabled::after {
+  content: "Soon";
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 1rem;
+  background: var(--background);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.actions button {
+  position: relative;
+}
+.action-icon svg {
+  width: 1.75rem;
+  height: 1.75rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.action-icon {
+  transition:
+    transform 450ms var(--spring),
+    border-radius 450ms var(--spring);
+}
+.actions button:not(:disabled):hover .action-icon {
+  transform: rotate(-12deg) scale(1.12);
+  border-radius: 50%;
+}
+.home-intro,
+.actions button,
+.welcome-copy,
+.mascot {
+  animation: rise 500ms var(--ease) backwards;
+}
+.actions button:nth-child(2),
+.mascot {
+  animation-delay: 60ms;
+}
+.actions button:nth-child(3) {
+  animation-delay: 120ms;
+}
+.actions button:nth-child(4) {
+  animation-delay: 180ms;
+}
+.home-footer span {
+  display: inline-block;
+  animation: spin 12s linear infinite;
+}
+
+/* Profile sheet */
+dialog {
+  border: 0;
+  border-radius: 2rem;
+}
+dialog[open] {
+  animation: pop 400ms var(--spring);
+}
+dialog[open]::backdrop {
+  animation: fade 250ms;
+}
+
+/* Segmented theme picker */
+.theme-options {
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 2rem;
+  background: var(--surface-high);
+}
+.theme-options label {
+  position: relative;
+  flex: 1;
+  justify-content: center;
+  border-radius: 2rem;
+  font-weight: 650;
+  transition:
+    background-color 200ms,
+    border-radius 350ms var(--spring);
+}
+.theme-options label:has(:checked) {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-radius: 0.9rem;
+}
+.theme-options label:has(:focus-visible) {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+.theme-options input[type="radio"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Material switch */
+input[type="checkbox"][role="switch"] {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 3.25rem;
+  height: 2rem;
+  margin: 0;
+  border: 2px solid var(--muted);
+  border-radius: 2rem;
+  cursor: pointer;
+  transition: background-color 200ms;
+}
+input[role="switch"]::before {
+  content: "";
+  position: absolute;
+  top: 0.375rem;
+  left: 0.375rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: all 350ms var(--spring);
+}
+input[type="checkbox"][role="switch"]:checked {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+input[role="switch"]:checked::before {
+  top: 0.125rem;
+  left: 1.375rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  background: var(--on-primary);
+}
+
+/* Session and transfers */
+.session-panel {
+  margin-inline: auto;
+  animation: rise 450ms var(--ease);
+}
+.session-invite:not([hidden]) {
+  padding: 1.5rem;
+  border-radius: 2rem;
+  background: var(--container);
+  color: var(--on-container);
+  animation: pop 450ms var(--spring);
+}
+.session-feedback:not(:empty) {
+  width: fit-content;
+  padding: 0.6rem 1rem;
+  border-radius: 1rem;
+  background: var(--surface-high);
+  animation: rise 300ms var(--ease);
+}
+.connection-list li {
+  border: 0;
+  background: var(--surface-high);
+  animation: pop 400ms var(--spring);
+}
+.connection-peer p::before {
+  content: "";
+  display: inline-block;
+  width: 0.65rem;
+  height: 0.65rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: var(--muted);
+}
+li[data-state="pending"] .connection-peer p::before {
+  background: var(--tertiary);
+  animation: pulse 1.2s infinite;
+}
+li[data-state="connecting"] .connection-peer p::before,
+li[data-state="reconnecting"] .connection-peer p::before,
+li[data-state="rebuilding"] .connection-peer p::before {
+  background: var(--primary);
+  border-radius: 25%;
+  animation: spin 1s var(--ease) infinite;
+}
+li[data-state="connected"] .connection-peer p::before {
+  background: var(--success);
+}
+li[data-state="failed"] .connection-peer p::before {
+  background: var(--error);
+}
+.file-transfers section {
+  padding: 1rem;
+  border-radius: 1.5rem;
+  background: var(--background);
+  transition: background-color 300ms;
+  animation: rise 350ms var(--ease);
+}
+.file-transfers section[data-state="verified"] {
+  box-shadow: inset 0 0 0 2px var(--success);
+  animation: pop 600ms var(--spring);
+}
+.file-transfers section[data-state="verified"] strong::after {
+  content: " ✓";
+  color: var(--success);
+}
+.file-transfers section[data-state="failed"] {
+  box-shadow: inset 0 0 0 2px var(--error);
+}
+.file-transfers progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 1rem;
+  border: 0;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: var(--container);
+}
+progress::-webkit-progress-bar {
+  background: var(--container);
+}
+progress::-webkit-progress-value {
+  border-radius: 1rem;
+  background: var(--primary);
+  transition: width 300ms var(--ease);
+}
+progress::-moz-progress-bar {
+  border-radius: 1rem;
+  background: var(--primary);
+}
+[data-state="streaming"]:not([data-paused]) progress::-webkit-progress-value {
+  background: repeating-linear-gradient(
+      115deg,
+      transparent 0 0.6rem,
+      #fff4 0.6rem 1.2rem
+    )
+    var(--primary);
+  background-size: 2.65rem 100%;
+  animation: flow 800ms linear infinite;
+}
+[data-state="verified"] progress::-webkit-progress-value {
+  background: var(--success);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes float {
+  50% {
+    translate: 0 -0.6rem;
+    rotate: 2deg;
+  }
+}
+@keyframes blink {
+  0%,
+  92%,
+  100% {
+    scale: 1;
+  }
+  95% {
+    scale: 1 0.1;
+  }
+}
+@keyframes wave {
+  50% {
+    rotate: -22deg;
+  }
+}
+@keyframes bloop {
+  40% {
+    transform: translateY(-0.4rem) scale(1.5);
+  }
+}
+@keyframes nudge {
+  25% {
+    translate: -0.4rem;
+  }
+  75% {
+    translate: 0.4rem;
+  }
+}
+@keyframes pulse {
+  50% {
+    scale: 1.7;
+    opacity: 0.5;
+  }
+}
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes flow {
+  to {
+    background-position: 2.65rem 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+  }
+}

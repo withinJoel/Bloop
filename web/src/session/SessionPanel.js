@@ -36,9 +36,10 @@ export function mountSessionPanel(root, { invite, name, onExit }) {
   void sweepPartials();
   const joining = Boolean(invite);
   root.innerHTML = `<section class="session-panel" aria-labelledby="session-title">
-    <h1 id="session-title" tabindex="-1">${joining ? "Your invitation" : "Connect"}</h1>
+    <div class="session-side"><h1 id="session-title" tabindex="-1">${joining ? "Your invitation" : "Connect"}</h1>
+    <div class="link-art" aria-hidden="true"><b></b><i></i><b></b></div>
     <p class="session-intro">${joining ? "Ask the sender to approve this device." : "Create a live link and keep this page open while the other device connects."}</p>
-    <form class="session-form">
+    </div><div class="session-main"><form class="session-form">
       ${joining ? '<div><label for="join-password">Password (if the sender gave you one)</label><input id="join-password" type="password" autocomplete="off" /></div>' : ""}
       <button class="primary" type="submit">${joining ? "Join session" : "Create live link"}</button>
     </form>
@@ -49,7 +50,7 @@ export function mountSessionPanel(root, { invite, name, onExit }) {
     <p class="session-feedback" role="status"></p>
     <p class="error session-error" role="alert"></p>
     <ul class="connection-list" role="list" aria-label="Browser connections" hidden></ul>
-    <button class="text-button" type="button" data-exit>${joining ? "Back to Bloop" : "Back"}</button>
+    <button class="text-button" type="button" data-exit>${joining ? "Back to Bloop" : "Back"}</button></div>
   </section>`;
 
   const form = root.querySelector("form");
@@ -126,6 +127,9 @@ export function mountSessionPanel(root, { invite, name, onExit }) {
     row.permissions.hidden = !row.pending;
     row.transfers.access(row.canSend && !row.pending, row.fileError);
     row.retry.hidden = row.state !== "failed";
+    row.element.dataset.state = row.pending
+      ? "pending"
+      : (row.state ?? "waiting");
     row.retry.disabled = !online;
   }
 
