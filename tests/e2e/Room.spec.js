@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./LocalApp.js";
 
 async function onboard(page, url, name) {
   await page.goto(url);
@@ -9,13 +9,25 @@ async function onboard(page, url, name) {
 
 const history = (page) => page.getByRole("log", { name: "Recent messages" });
 
+function observeCaptureRequests() {
+  window.captureRequests = 0;
+  const simulateDenial = () => {
+    window.captureRequests++;
+    return Promise.reject(
+      new DOMException("Simulated denial", "NotAllowedError"),
+    );
+  };
+  navigator.mediaDevices.getUserMedia = simulateDenial;
+  navigator.mediaDevices.getDisplayMedia = simulateDenial;
+}
+
 async function send(page, text, format = "text") {
   await page.getByLabel("Format").selectOption(format);
   await page.getByLabel("Message", { exact: true }).fill(text);
   await page.getByRole("button", { name: "Send message" }).click();
 }
 
-test("authorized browsers exchange private and group messages, manually share clipboard text and decide requests", async ({
+test("authorized browsers exchange private and group messages, handle simulated clipboard denial and decide requests", async ({
   page,
   browser,
 }) => {
@@ -23,6 +35,11 @@ test("authorized browsers exchange private and group messages, manually share cl
   const guest = await browser.newPage();
   const other = await browser.newPage();
   try {
+    await Promise.all(
+      [page, guest].map((device) =>
+        device.addInitScript(observeCaptureRequests),
+      ),
+    );
     await guest.addInitScript(() => {
       Object.defineProperty(navigator, "clipboard", {
         value: {
@@ -87,8 +104,7 @@ test("authorized browsers exchange private and group messages, manually share cl
     await guest
       .getByLabel("To", { exact: true })
       .selectOption({ label: "Sender" });
-    await guest.getByLabel("Message", { exact: true }).fill("Manual paste");
-    await guest.getByRole("button", { name: "Send message" }).click();
+    await send(guest, "Manual paste");
     await expect(history(page).getByText("Manual paste")).toBeVisible();
     await history(guest)
       .getByRole("button", { name: "Copy text" })
@@ -106,6 +122,20 @@ test("authorized browsers exchange private and group messages, manually share cl
       guest.getByRole("button", { name: "Accept for download" }),
     ).toBeHidden();
 
+    await guest.getByLabel("Ask the sender for").selectOption("camera");
+    await guest.getByRole("button", { name: "Send request" }).click();
+    await page.getByRole("button", { name: "Approve request" }).click();
+    await expect(guest.getByText(/camera request · approved/)).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Open call controls" }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "End call" })).toBeHidden();
+    await expect(
+      guest.getByRole("button", { name: "Accept call" }),
+    ).toBeHidden();
+    for (const device of [page, guest])
+      expect(await device.evaluate(() => window.captureRequests)).toBe(0);
+
     await guest.getByLabel("Ask the sender for").selectOption("file");
     await guest.getByRole("button", { name: "Send request" }).click();
     await page.getByRole("button", { name: "Approve request" }).click();
@@ -113,11 +143,15 @@ test("authorized browsers exchange private and group messages, manually share cl
     await expect(
       guest.getByRole("button", { name: "Accept for download" }),
     ).toBeHidden();
-    await page.locator(".room-requests input[type=file]").setInputFiles({
-      name: "request.txt",
-      mimeType: "text/plain",
-      buffer: Buffer.from("requested file"),
-    });
+    await page
+      .getByRole("listitem")
+      .filter({ hasText: /file request · approved/ })
+      .locator("input[type=file]")
+      .setInputFiles({
+        name: "request.txt",
+        mimeType: "text/plain",
+        buffer: Buffer.from("requested file"),
+      });
     await expect(
       guest.getByRole("button", { name: "Accept for download" }),
     ).toBeVisible();

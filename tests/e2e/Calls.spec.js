@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./LocalApp.js";
 
 // Chromium's built-in fake microphone and camera. The screen picker and denial
 // below are simulated. Media and data between the browsers use real WebRTC.
@@ -28,12 +28,20 @@ async function installFakeMedia(page, mode = "normal") {
       displayCalls: 0,
       tracks: [],
       connections: [],
+      sockets: [],
     };
     window.fakeCallMedia = observations;
     window.RTCPeerConnection = class extends RTCPeerConnection {
       constructor(options) {
         super(options);
         observations.connections.push(this);
+      }
+    };
+    window.WebSocket = class extends WebSocket {
+      constructor(url) {
+        super(url);
+        if (new URL(url).pathname === "/api/signal")
+          observations.sockets.push(this);
       }
     };
     media.getUserMedia = async (options) => {
@@ -73,6 +81,25 @@ async function installFakeMedia(page, mode = "normal") {
       return stream;
     };
   }, mode);
+}
+
+function installSimulatedLocation() {
+  let nextId = 0;
+  const watches = new Map();
+  const cancelled = [];
+  window.fakeLocation = { watches, cancelled };
+  Object.defineProperty(navigator, "geolocation", {
+    value: {
+      watchPosition(success, failure) {
+        watches.set(++nextId, { success, failure });
+        return nextId;
+      },
+      clearWatch(id) {
+        watches.delete(id);
+        cancelled.push(id);
+      },
+    },
+  });
 }
 
 async function onboard(page, url, name) {
@@ -278,5 +305,146 @@ test("fake permission denial keeps the other approved devices in a four-particip
       await expect(callPanel(guest)).toBeHidden({ timeout: 35000 });
   } finally {
     await Promise.all(guests.map((guest) => guest.close()));
+  }
+});
+
+test("repeated teardown closes WebRTC and clears fake capture and simulated location", async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(150000);
+  const guest = await browser.newPage();
+  try {
+    await Promise.all([
+      installFakeMedia(page),
+      installFakeMedia(guest),
+      page.addInitScript(installSimulatedLocation),
+    ]);
+    await onboard(page, "/", "Desktop");
+    for (const cycle of [1, 2]) {
+      await page
+        .getByRole("button", { name: "Call Talk face to face" })
+        .click();
+      await page.getByRole("button", { name: "Create live link" }).click();
+      const invitation = page.getByLabel("Invitation link");
+      await expect(invitation).toHaveValue(/\/join#/);
+      if (cycle === 1)
+        await onboard(guest, await invitation.inputValue(), "Phone");
+      else await guest.goto(await invitation.inputValue());
+      await guest.getByRole("button", { name: "Join session" }).click();
+      await page
+        .getByRole("button", { name: "Approve", exact: true })
+        .click({ timeout: 20000 });
+      for (const device of [page, guest]) {
+        await device
+          .getByText("Messages and requests", { exact: true })
+          .click({ timeout: 35000 });
+        await expect(
+          device.locator(
+            ".room-history li, .room-requests li, [data-locations] li",
+          ),
+        ).toHaveCount(0);
+      }
+
+      const location = page.getByRole("group", { name: "Share location" });
+      await location.getByLabel("Device").selectOption({ label: "Phone" });
+      await location.getByLabel("Share", { exact: true }).selectOption("live");
+      expect(await page.evaluate(() => window.fakeLocation.watches.size)).toBe(
+        0,
+      );
+      await location
+        .getByRole("button", { name: "Share location", exact: true })
+        .click();
+      await page.evaluate((cycle) => {
+        const watch = window.fakeLocation.watches.get(cycle);
+        window.fakeLocation.lastSuccess = watch.success;
+        watch.success({
+          coords: { latitude: cycle, longitude: 2, accuracy: 3 },
+          timestamp: Date.now(),
+        });
+      }, cycle);
+      const locations = guest.getByRole("list", { name: "Shared locations" });
+      await expect(locations).toContainText(
+        `${cycle}.000000, 2.000000 · accuracy 3 m`,
+      );
+      await page
+        .getByLabel("To", { exact: true })
+        .selectOption({ label: "Phone" });
+      await page
+        .getByLabel("Message", { exact: true })
+        .fill(`Test session ${cycle}`);
+      await page.getByRole("button", { name: "Send message" }).click();
+      await expect(
+        guest.getByRole("log").getByText(`Test session ${cycle}`),
+      ).toBeVisible();
+
+      await page.getByRole("button", { name: "Start video call" }).click();
+      await guest.getByRole("button", { name: "Accept call" }).click();
+      await verifyVideo(remote(guest, "Sender", "camera"));
+      await page
+        .getByRole("button", { name: "Share screen", exact: true })
+        .click();
+      await verifyVideo(remote(guest, "Sender", "screen"));
+
+      if (cycle === 2) {
+        await page.getByRole("button", { name: "Block device" }).click();
+        await expect(guest.getByRole("alert")).toContainText(
+          /ended|removed|expired/,
+          { timeout: 25000 },
+        );
+        await expect
+          .poll(() => page.evaluate(() => window.fakeLocation.watches.size))
+          .toBe(0);
+      }
+      await page
+        .getByRole("button", { name: "Emergency stop session" })
+        .click();
+      await expect(
+        page.getByRole("heading", { name: "Hi, Desktop." }),
+      ).toBeVisible();
+      await expect(guest.getByRole("alert")).toContainText(
+        /ended|removed|expired/,
+        { timeout: 25000 },
+      );
+      for (const device of [page, guest]) {
+        await expect(callPanel(device)).toBeHidden();
+        await expect(
+          device.locator(
+            ".room-history li, .room-requests li, [data-locations] li",
+          ),
+        ).toHaveCount(0);
+        await expect
+          .poll(() =>
+            device.evaluate(() => {
+              const { tracks, connections, sockets } = window.fakeCallMedia;
+              return (
+                tracks.length > 0 &&
+                connections.length > 0 &&
+                sockets.length > 0 &&
+                tracks.every((track) => track.readyState === "ended") &&
+                connections.every(
+                  (connection) => connection.connectionState === "closed",
+                ) &&
+                sockets.every(
+                  (socket) => socket.readyState === WebSocket.CLOSED,
+                )
+              );
+            }),
+          )
+          .toBe(true);
+      }
+      expect(await page.evaluate(() => window.fakeLocation.cancelled)).toEqual(
+        Array.from({ length: cycle }, (_, index) => index + 1),
+      );
+      await page.evaluate(() =>
+        window.fakeLocation.lastSuccess({
+          coords: { latitude: 4, longitude: 5, accuracy: 3 },
+          timestamp: Date.now(),
+        }),
+      );
+      await expect(guest.locator("[data-locations] li")).toHaveCount(0);
+    }
+  } finally {
+    await guest.close();
   }
 });

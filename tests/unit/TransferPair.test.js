@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 import { TransferPair } from "../../web/src/transfer/TransferPair.js";
+import { makeDownloadStream } from "../../web/src/storage/StreamingDownload.js";
 import { createHashTask } from "../../web/src/workers/FileHash.js";
 import {
   ByteBudget,
@@ -24,6 +25,7 @@ async function until(check) {
   }
 }
 
+// Simulated RTC data channels and staging keep corruption and backpressure deterministic.
 class Channel extends EventTarget {
   readyState = "open";
   bufferedAmount = 0;
@@ -83,6 +85,7 @@ function setup(t, options = {}) {
         maxMessageSize: options.limit ?? 65536,
         allowed: (direction) => options.allowed?.(i, direction) ?? true,
         createHash: () => ({ run: createHashTask(), close() {} }),
+        openStreamingSink: options.openStreamingSink,
         openStagingSink: async () => storage,
         requestDownload: (blob, name, release) => {
           options.beforeDownload?.();
@@ -156,22 +159,56 @@ for (const size of [0, 1, 2 * CHUNK_BYTES + 73]) {
 }
 
 for (const kind of ["corrupt", "duplicate", "offset"]) {
-  test(kind + " prevents an automatic download", async (t) => {
-    const { peers, states, storage, offer, file, downloads } = setup(t);
-    file[0].map = (data) => {
-      if (kind === "corrupt") new Uint8Array(data)[HEADER_BYTES] ^= 1;
-      if (kind === "offset") new DataView(data).setBigUint64(17, 1n);
-      return kind === "duplicate" ? [data, data.slice(0)] : [data];
-    };
-    await offer(1);
-    await peers[1].accept();
-    await until(() => states[1].receive.state === "failed");
-    assert.ok(storage.writes <= 1);
-    if (kind === "offset") assert.equal(storage.writes, 0);
-    assert.equal(downloads.length, 0);
-    assert.notEqual(states[0].send.state, "downloadRequested");
-  });
+  test(
+    "simulated " + kind + " frame prevents an automatic download",
+    async (t) => {
+      const { peers, states, storage, offer, file, downloads, queue } =
+        setup(t);
+      file[0].map = (data) => {
+        if (kind === "corrupt") new Uint8Array(data)[HEADER_BYTES] ^= 1;
+        if (kind === "offset") new DataView(data).setBigUint64(17, 1n);
+        return kind === "duplicate" ? [data, data.slice(0)] : [data];
+      };
+      await offer(1);
+      await peers[1].accept();
+      await until(() => states[1].receive.state === "failed");
+      if (kind === "corrupt")
+        assert.match(states[1].receive.message, /failed its SHA-256 check/);
+      assert.ok(storage.writes <= 1);
+      if (kind === "offset") assert.equal(storage.writes, 0);
+      assert.equal(downloads.length, 0);
+      await until(() => storage.disposed && queue.used === 0);
+      assert.notEqual(states[0].send.state, "downloadRequested");
+    },
+  );
 }
+
+test("SHA-256 failure interrupts a direct download before its final byte", async (t) => {
+  const size = CHUNK_BYTES + 1;
+  const sink = makeDownloadStream(size);
+  const { peers, states, file, offer, downloads, queue } = setup(t, {
+    openStreamingSink: async () => sink,
+  });
+  file[0].map = (data) => {
+    if (data.byteLength === HEADER_BYTES + 1)
+      new Uint8Array(data)[HEADER_BYTES] ^= 1;
+    return [data];
+  };
+  let browserBytes = 0;
+  const rejected = assert.rejects(async () => {
+    for await (const chunk of sink.readable) browserBytes += chunk.length;
+  }, /Download interrupted/);
+  await offer(size);
+  await peers[1].accept();
+  await until(() => states[1].receive.state === "failed");
+  await rejected;
+  assert.equal(file[0].bytes, size);
+  assert.equal(browserBytes, CHUNK_BYTES);
+  assert.match(states[1].receive.message, /failed its SHA-256 check/);
+  assert.equal(downloads.length, 0);
+  assert.notEqual(states[0].send.state, "downloadRequested");
+  await until(() => queue.used === 0);
+});
 
 test("a blocked write withholds ACKs, bounds queued payload, and cancellation prevents late writes or receipts", async (t) => {
   const gate = Promise.withResolvers();
@@ -287,22 +324,45 @@ test("losing permission during a pending write stops new ACKs", async (t) => {
   assert.notEqual(states[0].send.state, "downloadRequested");
 });
 
-test("a second peer can finish while the first holds its write window", async (t) => {
+test("nine simulated recipients finish while a tenth is slow and paused", async (t) => {
   const queue = new ByteBudget(QUEUE_BYTES);
   const gate = Promise.withResolvers();
-  const slow = setup(t, { queue, beforeWrite: () => gate.promise });
-  const fast = setup(t, { queue });
+  let entered = false;
+  const slow = setup(t, {
+    queue,
+    beforeWrite() {
+      entered = true;
+      return gate.promise;
+    },
+  });
+  const others = Array.from({ length: 9 }, () => setup(t, { queue }));
+  const size = 2 * WINDOW_BYTES;
   try {
-    await slow.offer(2 * WINDOW_BYTES);
+    await Promise.all([slow, ...others].map((pair) => pair.offer(size)));
     await slow.peers[1].accept();
-    await fast.offer(2 * WINDOW_BYTES);
-    await fast.peers[1].accept();
-    await until(() => fast.states[0].send.state === "downloadRequested");
-    assert.equal(slow.states[0].send.written, 0);
+    await until(() => entered);
+    slow.peers[1].pause("receive");
+    await until(() => slow.states[0].send.remotePaused);
+    await Promise.all(others.map((pair) => pair.peers[1].accept()));
+    await until(() =>
+      others.every((pair) => pair.states[0].send.state === "downloadRequested"),
+    );
+    for (const pair of others) {
+      assert.equal(pair.downloads.length, 1);
+      assert.equal(pair.downloads[0].blob.size, size);
+      assert.equal(pair.file[0].bytes, size);
+    }
     assert.ok(slow.file[0].bytes <= WINDOW_BYTES);
-    assert.ok(queue.used <= QUEUE_BYTES);
+    assert.ok(queue.used > 0 && queue.used <= QUEUE_BYTES);
+    gate.resolve();
+    await until(() => slow.storage.writes > 0);
+    assert.equal(slow.states[0].send.written, 0);
+    assert.equal(slow.downloads.length, 0);
+    slow.peers[1].pause("receive");
+    await until(() => slow.states[0].send.state === "downloadRequested");
+    assert.equal(slow.downloads[0].blob.size, size);
+    await until(() => queue.used === 0);
   } finally {
-    slow.peers[0].cancel("send");
     gate.resolve();
   }
 });

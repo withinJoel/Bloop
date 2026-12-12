@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./LocalApp.js";
 
 async function onboard(page, name = "Jane") {
   await page.goto("/");
@@ -144,6 +144,16 @@ test("appearance and sound preferences persist", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.getByLabel("System", { exact: true }).check();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "system");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("html")).toHaveCSS(
+    "background-color",
+    "rgb(19, 18, 26)",
+  );
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(page.locator("html")).toHaveCSS(
+    "background-color",
+    "rgb(250, 248, 255)",
+  );
 });
 
 test("blocked storage permits a temporary profile", async ({ page }) => {

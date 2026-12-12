@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./LocalApp.js";
 
 // Real browser channels and disk storage. Closing a channel simulates route loss.
 function observeRecovery() {
@@ -59,7 +59,9 @@ for (const scenario of ["two rebuilds", "corrupt prefix", "revoked peer"]) {
     try {
       await guest.addInitScript(observeRecovery);
       await onboard(page, "/", "Owner");
-      await page.getByRole("button", { name: "Send", exact: true }).click();
+      await page
+        .getByRole("button", { name: "Send Share files and folders" })
+        .click();
       await page.locator(".share-selection input").first().setInputFiles({
         name: "recovery.bin",
         mimeType: "application/octet-stream",

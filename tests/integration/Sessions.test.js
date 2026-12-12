@@ -16,6 +16,7 @@ const admission = ({ roomId, inviteToken }, extra = {}) => ({
 });
 function setup(env = {}) {
   let now = Date.now();
+  // Two HTTP app instances share a simulated local authority and clock.
   const store = new LocalStore(() => now);
   const apps = [0, 1].map(() => createApp(runtime(origin, store, env)));
   let index = 0;
@@ -191,6 +192,58 @@ test("every expiry option has its specified hard cap while the owner remains onl
     const room = await create({ expiry });
     const { body } = await post("renew", {}, room.ownerToken).expect(200);
     assert.equal(room.expiresAt - body.now, duration);
+  }
+});
+
+test("hard expiry rejects the invite, owner, and active peer at the exact boundary", async () => {
+  const { create, join, post, advance } = setup();
+  const room = await create({ scopes: ["connect", "sendFiles", "messages"] });
+  const guest = await join(room);
+  for (let step = 0; step < 10; step++) {
+    advance(step === 9 ? 29999 : 30000);
+    await post("renew", {}, room.ownerToken).expect(200);
+    const { body } = await post("renew", {}, guest.peerToken).expect(200);
+    assert.equal(body.grants.length, 1);
+  }
+  const justBefore = await post(
+    "renew",
+    { ticket: true },
+    guest.peerToken,
+  ).expect(200);
+  assert.equal(justBefore.body.until, room.expiresAt);
+  assert.equal(justBefore.body.now, room.expiresAt - 1);
+  advance(1);
+  await post("join", admission(room)).expect(403);
+  await post("renew", {}, room.ownerToken).expect(403);
+  await post("renew", { ticket: true }, guest.peerToken).expect(403);
+});
+
+test("repeated room stop clears local authority and retired rooms stay denied", async () => {
+  const { create, join, post, store } = setup();
+  const retired = [];
+  for (let cycle = 0; cycle < 3; cycle++) {
+    const room = await create({ scopes: ["connect", "sendFiles"] });
+    const guest = await join(room);
+    const { body } = await post("renew", {}, guest.peerToken).expect(200);
+    assert.deepEqual(
+      body.grants.map(({ peerId }) => peerId),
+      [room.peerId],
+    );
+    for (const old of retired) {
+      await post("join", admission(old.room)).expect(403);
+      await post("renew", { ticket: true }, old.guest.peerToken).expect(403);
+    }
+    const stop = { operationId: id(), target: "room" };
+    await post("revoke", stop, guest.peerToken).expect(403);
+    await post("revoke", stop, room.ownerToken).expect(200, {
+      status: "stopped",
+    });
+    await post("revoke", stop, room.ownerToken).expect(403);
+    await post("renew", {}, room.peerToken).expect(403);
+    await post("renew", {}, guest.peerToken).expect(403);
+    await post("join", admission(room)).expect(403);
+    assert.equal(store.records.has(room.roomId), false);
+    retired.push({ room, guest });
   }
 });
 test("owner presence is independent of peer heartbeats and relay issuance is gated", async () => {

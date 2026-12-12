@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
-import { expect, firefox, test, webkit } from "@playwright/test";
+import { firefox, webkit } from "@playwright/test";
+import { expect, test } from "./LocalApp.js";
 
 function observeConnections() {
   const NativePeer = window.RTCPeerConnection;
@@ -138,7 +139,9 @@ for (const [engine, guestBrowser] of [
         ).toBeVisible();
       }
 
-      await page.getByRole("button", { name: "Stop session" }).click();
+      await page
+        .getByRole("button", { name: "Emergency stop session" })
+        .click();
       await expect(guest.getByRole("alert")).toContainText(
         /ended|removed|expired/,
         { timeout: 25000 },

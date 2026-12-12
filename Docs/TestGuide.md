@@ -2,11 +2,69 @@
 
 ## Current status
 
-The user confirmed Step 01 setup. Steps 02–13 are present and their outstanding checks await user reports.
+The user confirmed Step 01 setup. Steps 02–14 are present. Step 15 automated and manual results await the user's run.
+
+## Step 15 functional and failure tests
+
+### Windows CMD setup and commands
+
+Use Node 24.x and the pinned dependencies. Install the Playwright browser engines if they are missing or from a different Playwright version. Allow at least 1 GiB of free temporary disk space for the test files and browser downloads. Playwright builds the frontend and starts an isolated loopback server on an available port for each test. No preview, Redis or TURN settings are required.
+
+```cmd
+cd /d D:\Projects\Bloop
+node --version
+set "BLOOP_TEST_ORIGIN="
+set "BLOOP_TEST_GUEST_ORIGIN="
+set "BLOOP_TEST_REDIS="
+npm ci
+npx --no-install playwright install chromium firefox webkit
+npm run lint
+npm test
+npm run test:e2e -- --workers=1
+```
+
+Skip `npm ci` and the browser install if the checkout already has the locked dependencies and matching engines. The unset variables keep the optional hosted and Redis tests skipped. To repeat the new large-file and cleanup scenarios:
+
+```cmd
+npm run test:e2e -- Sharing.spec.js Calls.spec.js --workers=1 -g "streaming download|repeated teardown"
+```
+
+### Expected outcomes and test boundaries
+
+| Area | Expected outcome |
+| --- | --- |
+| Onboarding and themes | First-time invite visitors keep their destination and the fragment is removed. Returning visitors keep their local profile. Explicit themes persist and system mode responds to emulated light and dark preferences. |
+| Password, approval, QR, expiry and revocation | A wrong password gives a generic denial and a throttled self-declared-name notice. QR decoding waits for an explicit open. File metadata is hidden until approval. The invite and existing grants are rejected at hard expiry. Blocking removes one guest and rotates the link, and room stop invalidates all retired credentials. |
+| Files, folders and integrity | The nested path appears in the catalog. The zero-byte file is empty and the one-byte file contains the expected byte. The 100 MiB and 256 MiB Chromium cases use the download service worker and match the source size and SHA-256. In the simulated corrupt direct stream, the stream errors before the final byte and the sender gets no download request receipt. |
+| Slow, paused, interrupted and concurrent receivers | Ten active guests are admitted and the eleventh is rejected in the local HTTP integration. Nine simulated transfers finish while the tenth holds its write window, then the paused transfer resumes and the shared byte budget returns to zero. The 100 MiB browser case pauses and resumes after simulated congestion. Recovery tests check partial offsets, corrupt checkpoints and blocking during a transfer. |
+| Messages, requests, calls, screen and location | Private messages stay with their recipient. Approved guests can receive group chat. Denying a screen request and approving a camera request leave capture off. An approved file request still needs a selected file and separate acceptance. Fake media flows over WebRTC after call consent. Simulated location is peer-scoped and clears on stop, expiry or disconnect. Two consecutive browser sessions exercise room stop and peer block, checking for closed connections and sockets, ended tracks, cancelled location watches and empty room state. |
+
+Unit tests simulate RTC channels, clocks, browser storage and capture where applicable. HTTP integration uses Supertest and the simulated local authority by default. Playwright uses installed browser engines with real local WebRTC and browser storage and downloads. Its local authority, fake camera and microphone, canvas screen, denied permissions, synthetic geolocation, file-channel congestion and forced channel/socket closures are test simulations. Chromium, bundled Firefox and Playwright WebKit results do not establish results for installed Chrome, Edge, Firefox or Safari, phones or separate networks.
+
+### Real browsers, devices and networks
+
+For two profiles on one PC, run `npm run dev` from the project root and open `http://127.0.0.1:5173/`. For physical devices, use the same authorized, reachable HTTPS build on each device and check that `/api/health` returns HTTP 200. Use [the Step 08 preview setup](#step-08-vercel-preview-and-separate-networks) if a preview is already authorized. Leave TURN off by default. Keep the sender open and use disposable profiles and synthetic files.
+
+Create fixtures in a fresh temp folder from Windows CMD. The command prints its path. It generates an empty file, a one-byte nested file, a 100 MiB file and a 256 MiB file.
+
+```cmd
+node -e "const fs=require('node:fs'),os=require('node:os'),p=require('node:path');const d=fs.mkdtempSync(p.join(os.tmpdir(),'bloop-step15-'));fs.mkdirSync(p.join(d,'FixtureFolder','nested'),{recursive:true});fs.writeFileSync(p.join(d,'FixtureFolder','nested','one.bin'),Buffer.from([66]));for(const [name,size] of [['empty.bin',0],['100MiB.bin',104857600],['256MiB.bin',268435456]]){const fd=fs.openSync(p.join(d,name),'wx');try{fs.ftruncateSync(fd,size)}finally{fs.closeSync(fd)}}console.log(d)"
+certutil -hashfile "PATH_TO_SOURCE_FILE" SHA256
+certutil -hashfile "PATH_TO_DOWNLOADED_FILE" SHA256
+```
+
+| Setup | Manual check |
+| --- | --- |
+| Desktop Chrome, Edge and Firefox, plus Safari on macOS | Run each as a recipient and reverse at least one pairing. Check name setup, light/dark/system, keyboard focus and reduced motion. Scan the sender QR by image and by camera where supported. Try wrong then correct password, approval and a five-minute expiry. Choose and drop a nested folder. Download the empty and one-byte files and compare contents. |
+| Desktop streaming and concurrency | Transfer both large fixtures and compare actual saved sizes and SHA-256. Record direct download versus staging fallback. Pause, resume and cancel separate attempts. Use ten independent recipients on one link, try an eleventh, and confirm that pausing or blocking one recipient leaves the others running. Check that an interrupted file is absent or marked incomplete by the browser. |
+| Android Chrome and iPhone Safari | Join by QR or link and approve. Try file download, chat and a request, then calls with camera and microphone permission denied and allowed. Try screen sharing where offered, including picker cancel and stop. Exercise once/live location, deny and allow permission, and check stop or expiry after backgrounding. Record unavailable pickers, save options or capture modes as observed. |
+| Two separate networks | Keep one device on Wi-Fi and the other on cellular or another Wi-Fi network. Check admission, messaging, real file SHA-256 and call audio/video. Switch networks during an opted-in recoverable transfer and record reconnect, offset and outcome. Record the inspector route and any direct-only failure. Repeat block, expiry and emergency stop. Check camera, mic and location indicators turn off and that a new room starts cleanly. |
+
+For each attempt record browser and OS versions, network pairing, expected and observed outcome, and any failure output. Keep invitation secrets and coordinates out of reports. The browser download status is an application handoff. Check the actual file to confirm delivery.
 
 ## Step 13 checks (Windows CMD)
 
-Use Node 24.x and leave port 4173 free. If dependencies or Playwright Chromium are missing, use the setup commands below before running the checks.
+Use Node 24.x. If dependencies or Playwright Chromium are missing, use the setup commands below before running the checks.
 
 ```cmd
 cd /d D:\Projects\Bloop
@@ -37,7 +95,7 @@ The call unit tests use fake capture tracks, grants, channels and link state. Ch
 
 ## Step 12 checks (Windows CMD)
 
-Use Node 24.x, the checkout's locked dependencies and Playwright Chromium. Leave port 4173 free. Setup commands for missing dependencies or browser binaries are in the [Step 11 checks](#step-11-checks-windows-cmd).
+Use Node 24.x, the checkout's locked dependencies and Playwright Chromium. Setup commands for missing dependencies or browser binaries are in the [Step 11 checks](#step-11-checks-windows-cmd).
 
 ```cmd
 cd /d D:\Projects\Bloop
@@ -58,7 +116,7 @@ npm run test:e2e -- Room.spec.js --workers=1
 
 ## Step 11 checks (Windows CMD)
 
-Use Node 24.x. Leave port 4173 free for the Playwright local server. If the checkout already has its locked dependencies and browser binaries, skip the two setup commands.
+Use Node 24.x. If the checkout already has its locked dependencies and browser binaries, skip the two setup commands.
 
 ```cmd
 cd /d D:\Projects\Bloop
@@ -103,7 +161,7 @@ The Chromium recovery tests use real WebRTC, IndexedDB and OPFS on one computer.
 
 ## Step 10 checks (Windows CMD)
 
-Use Node 24.x and leave port 4173 free.
+Use Node 24.x.
 
 ```cmd
 cd /d D:\Projects\Bloop
@@ -130,10 +188,10 @@ Run the streaming and receiver tests in Windows CMD on Node 24.x:
 ```cmd
 cd /d D:\Projects\Bloop
 node --test tests\unit\StreamingDownload.test.js tests\unit\TransferPair.test.js tests\unit\FileSink.test.js
-npm run test:e2e -- tests/e2e/Sharing.spec.js -g "64 MiB download"
+npm run test:e2e -- Sharing.spec.js --workers=1 -g "streaming download"
 ```
 
-The Chromium test expects a configured browser download to start before all 64 MiB arrive and compares the resulting file digest. For a real-device check, start `npm run dev` in a separate CMD window and test with two browser profiles. Generate a 1 GiB fixture with:
+The Chromium cases check 100 MiB and 256 MiB browser downloads and compare the resulting digests. The 100 MiB case checks that the download starts before all bytes arrive. For a real-device check, start `npm run dev` in a separate CMD window and test with two browser profiles. Generate a 1 GiB fixture with:
 
 ```cmd
 node -e "const fs=require('node:fs'),os=require('node:os'),p=require('node:path');const file=p.join(fs.mkdtempSync(p.join(os.tmpdir(),'bloop-1gib-')),'bloop-1gib.bin');const fd=fs.openSync(file,'wx');fs.ftruncateSync(fd,1073741824);fs.closeSync(fd);console.log(file)"
@@ -152,7 +210,7 @@ Offer the printed file and click **Accept for download**. When supported, the br
 
 ## Step 09 automated checks (Windows CMD)
 
-Use Node 24.x and leave port 4173 free. Run these in a fresh CMD:
+Use Node 24.x. Run these in a fresh CMD:
 
 ```cmd
 cd /d D:\Projects\Bloop
@@ -199,7 +257,7 @@ In the Vercel project, check the environment serving the tested domain. For the 
 
 ## Step 08 automated checks (Windows CMD)
 
-Use Node 24.x and leave port 4173 free. The browser suite starts its own loopback server.
+Use Node 24.x. The browser suite starts its own loopback servers.
 
 ```cmd
 cd /d D:\Projects\Bloop
@@ -230,7 +288,7 @@ Run `npm run dev` and open [the loopback app](http://127.0.0.1:5173/) in two sep
 
 ## Step 07 sessions and authorization
 
-Use a fresh Windows CMD with Node 24.x and ports 4173 and 5173 free. The installation environment here reported Node 26.13.0 and an engine warning. npm metadata identified MIT packages ws 8.23.2 (Node >=10), helmet 9.0.0 (>=22), zod 4.6.7 and @upstash/redis 1.41.1 (no declared Node engine for the last two). See [Upstash Node deployment](https://upstash.com/docs/redis/sdks/ts/deployment) and the provider notes in Architecture.
+Use a fresh Windows CMD with Node 24.x and leave port 5173 free for local development. The installation environment here reported Node 26.13.0 and an engine warning. npm metadata identified MIT packages ws 8.23.2 (Node >=10), helmet 9.0.0 (>=22), zod 4.6.7 and @upstash/redis 1.41.1 (no declared Node engine for the last two). See [Upstash Node deployment](https://upstash.com/docs/redis/sdks/ts/deployment) and the provider notes in Architecture.
 
 ```cmd
 cd /d D:\Projects\Bloop
@@ -306,7 +364,7 @@ npx --no-install playwright install chromium firefox webkit
 npm run verify
 ```
 
-`verify` runs ESLint, Prettier, the Node test runner with Supertest, and the Vite build followed by a Playwright Chromium smoke test against the built app. Leave port 4173 free for Playwright. Use `npm test` for the HTTP tests or `npm run test:e2e` for the build and browser check separately.
+`verify` runs ESLint, Prettier, the Node test runner with Supertest, and the Vite build followed by Playwright against the built app. Use `npm test` for the HTTP tests or `npm run test:e2e` for the build and browser check separately.
 
 ### Step 05 manual checks (Windows CMD)
 
