@@ -80,11 +80,11 @@ for (const [engine, guestBrowser] of [
       const guestStatus = guest.getByRole("list", {
         name: "Browser connections",
       });
-      await expect(ownerStatus.getByText("Connected · Direct")).toBeVisible({
+      await expect(ownerStatus.getByText("Connected", { exact: true })).toBeVisible({
         timeout: 40000,
       });
       await expect(
-        guestStatus.getByText(/^Connected · (Direct|Route unknown)$/),
+        guestStatus.getByText("Connected", { exact: true }),
       ).toBeVisible({ timeout: 40000 });
 
       await page.evaluate(() => {

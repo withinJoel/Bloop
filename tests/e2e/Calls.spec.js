@@ -136,7 +136,7 @@ async function addGuest(host, guest, invite, name) {
   await host
     .getByRole("button", { name: "Admit", exact: true })
     .click({ timeout: 20000 });
-  await expect(guest.getByText("Connected ·", { exact: false })).toBeVisible({
+  await expect(guest.getByText("Connected", { exact: true })).toBeVisible({
     timeout: 35000,
   });
 }

@@ -124,7 +124,7 @@ test("scan the sender QR, gate file requests, and download automatically after a
     await joinButton.click();
     await expect(guest.getByRole("alert")).toContainText("Couldn’t join");
     await expect(
-      page.getByText("Wrong password from Recipient (self-declared name)."),
+      page.getByText("Wrong password from Recipient."),
     ).toBeVisible({ timeout: 15000 });
     await password.fill("sharing password");
     await joinButton.click();

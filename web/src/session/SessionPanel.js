@@ -292,7 +292,7 @@ export function mountSessionPanel(
     let row = rows.get(peerId);
     if (!row) {
       const element = document.createElement("li");
-      element.innerHTML = `<div class="connection-peer"><strong><bdi></bdi>${joining ? "" : " (self-declared)"}</strong><p role="status"></p></div>
+      element.innerHTML = `<div class="connection-peer"><strong><bdi></bdi></strong><p role="status"></p></div>
         <fieldset hidden><legend>Device permissions</legend>
           <label><input type="checkbox" value="messages" ${form.querySelector("#allow-messages")?.checked ? "checked" : ""}> Allow messages and requests</label>
           <label><input type="checkbox" value="location" ${form.querySelector("#allow-location")?.checked ? "checked" : ""}> Allow location sharing in messages</label>
@@ -337,12 +337,11 @@ export function mountSessionPanel(
     const description = row.pending
       ? "Waiting for approval"
       : (PEER_STATES[row.state] ?? "Waiting for signalling…");
-    const status =
-      row.state === "connected" && !row.pending
-        ? `${description} · ${ROUTES[row.route]}`
-        : description;
     const message = row.element.querySelector("p");
-    if (message.textContent !== status) message.textContent = status;
+    if (message.textContent !== description) message.textContent = description;
+    // Once connected the words shrink to a green dot, shown again on hover.
+    message.title =
+      row.state === "connected" && !row.pending ? description : "";
     row.permissions.hidden = !row.pending || Boolean(fixedScopes);
     if (row.pending) showJoinPrompt(peerId, row);
     else dismissJoinPrompt(row);
@@ -395,13 +394,12 @@ export function mountSessionPanel(
       iconUrl: janeUrl,
       name: row.name,
       message: "wants to join",
-      detail: `Self-declared name. ${
+      detail:
         mode === "send"
           ? "They can download your files."
           : mode === "call"
             ? "They can join calls with you."
-            : "Choose what this device can do."
-      }`,
+            : "Choose what this device can do.",
       options: fixedScopes ? undefined : row.permissions,
       allowLabel: "Admit",
       denyLabel: "Deny",
@@ -748,11 +746,7 @@ export function mountSessionPanel(
           const item = document.createElement("li");
           const attemptedName = document.createElement("bdi");
           attemptedName.textContent = notice.selfDeclaredName;
-          item.append(
-            "Wrong password from ",
-            attemptedName,
-            " (self-declared name).",
-          );
+          item.append("Wrong password from ", attemptedName, ".");
           notices.append(item);
           if (notices.children.length > 6) notices.firstElementChild.remove();
         }

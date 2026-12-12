@@ -384,6 +384,24 @@
   visibility: visible;
 }
 
+/* Connected: a green dot before the name. Other states keep their words. */
+#app .connection-list li[data-state="connected"] .connection-peer {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+#app .connection-list li[data-state="connected"] .connection-peer p {
+  order: -1;
+  flex: none;
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--success);
+  font-size: 0;
+}
+
 /* Transfers: one even gap between lines, no default paragraph margins. */
 #app .connection-list .file-transfers {
   display: flex;
