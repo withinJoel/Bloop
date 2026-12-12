@@ -10,6 +10,12 @@ Treat invitation fragments and every bearer or ticket as secrets. Disable body, 
 
 Never commit credentials. Keep future service secrets server-side, use placeholders in `.env.example`, and review staged changes before committing.
 
+## Publishing evidence
+
+Use disposable sessions, sample files and fictitious display names. Remove live invite URLs and QR codes, passwords, keys, personal data, network identifiers and account details from screenshots, demos and test reports. Summarize failures in prose. Keep raw network captures, headers and service logs private.
+
+Review tracked files, public links and reachable Git history before changing repository visibility. The Step 17 review identified Git metadata that warrants a privacy check. Review any existing author attribution in the app before including it in captures. The [evidence pack](Docs/EvidencePack.md) records the current repository access and verification status.
+
 ## Step 17 review · 12 December 2026
 
 Source review against [Architecture](Docs/Architecture.md), [Protocol](Docs/Protocol.md) and the [threat model](Docs/ThreatModel.md). Locations refer to the reviewed revision `1ad0c1d` before edits. The fixes below await [regression and device checks](Docs/TestGuide.md#step-17-security-and-regression-checks).

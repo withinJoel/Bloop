@@ -48,7 +48,7 @@
 - Updated avatar image sizing in `Shell.css` and added an image-loaded check to the first-visit browser test. Not built, tested or visually checked. Results await the user.
 - Follow-up: removed the dialog backdrop blur (kept the dim). Added a "Change avatar" button and radio picker to the profile dialog; choosing one stores its index as `avatarSeed`, so the saved profile format is unchanged. Added a browser test for changing and persisting the avatar. Not built, tested or visually checked. Results await the user.
 - Header: the top bar now spans the full viewport width, so the logo sits at the far left and the profile avatar at the far right; page content keeps its centred width. Not visually checked.
-- Footer: added a "Made with love ❤️ by Joel Jolly" line at the bottom of every page; the name links to the portfolio (opens in a new tab with `noopener noreferrer`). Added a browser test for the link. Not built, tested or visually checked.
+- Footer: added attribution with a portfolio link and a browser check for it. Build, browser and visual checks remained pending.
 
 ## 2026-12-11 — Step 10
 
@@ -95,3 +95,8 @@
 
 - Codex (GPT-6 family). The user selected GPT-6.2 Astra / Extra High. The runtime did not expose the exact variant or effort. Reviewed authorization, transfers, signalling, media, dependencies and reachable Git history. Fixed local blocking, recovery expiry, location consent, call lifecycle, input and queue limits, and Redis error disclosure. Added regression cases and documented findings in `SECURITY.md`.
 - JavaScript syntax and diff whitespace checked. Tests, registry audit and device checks await user results. GitHub showed a private repository with no open PR to review.
+
+## 2026-12-12 — Step 18
+
+- User-selected GPT-6.2 Sol / Medium. The runtime did not independently expose the exact variant or effort. Updated the README, security and verification guidance, changelog and contest evidence. Added screenshot placeholders as requested and verified the version-bump run in GitHub.
+- User-run tests, screenshot captures and a successful hosted retest remain pending.

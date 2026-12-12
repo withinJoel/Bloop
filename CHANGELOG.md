@@ -3,8 +3,15 @@
 Changes to Bloop are recorded here. The blueprint describes planned work and is not evidence that a feature has shipped.
 
 ## Unreleased
+
 - Set up repository guidance and initial product, architecture, design, protocol and test documentation.
 - Added the Bloop welcome screen, health endpoint, local development commands and automated smoke checks.
+- Added name-only onboarding, saved local preferences, theme switching and a responsive profile.
 - Added approved WebRTC connections through live links, with browser-reported direct or relay status and signalling recovery.
 - Added single-file streaming in Connect, per-device file permissions, write-based progress, pause and cancel, and SHA-256 integrity checks for incoming files.
+- Added file and folder catalogs, QR invites and independent transfer controls for up to ten recipients.
 - Accepted transfers download automatically. On compatible browsers, large files stream directly to Downloads while they arrive.
+- Added opt-in local recovery, live catalog edits, adaptive transfer pacing and a connection inspector.
+- Added private and group chat, manual clipboard sharing, file and media requests, voice and video calls, screen sharing and optional location sharing.
+- Tightened revocation, recovery deadlines, location permissions, media teardown and transfer buffering. Added regression coverage with user results pending.
+- Documented local setup, browser support, limits and privacy. Added the contest evidence pack and screenshot placeholders.

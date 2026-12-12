@@ -1,5 +1,11 @@
 # Architecture
 
+## Run modes and data flow
+
+In development, Vite proxies same-origin API requests to loopback Express. The built app can also run from the loopback Express server. Both default to in-process session state. Use an approved HTTPS deployment when testing across devices. Hosted Vercel functions require Redis and one exact HTTPS origin. Keep provider credentials in the server environment and use `.env.example` for the supported setting names.
+
+Admission, scoped grants and signalling use the application server and expiring session state. Files and room messages use WebRTC data channels. Calls use separate WebRTC media connections. STUN helps peers discover a route and budget-approved TURN can relay encrypted WebRTC traffic. Browser download staging and opt-in recovery stay on the receiver. See [local setup](../README.md#install-and-run) and [hosted checks](TestGuide.md#step-08-vercel-preview-and-separate-networks).
+
 ## Step 17 security boundaries
 
 The owner's local connection manager disconnects a blocked peer before HTTP revocation. It suppresses that peer across signalling updates until revocation succeeds or a subsequent owner roster confirms removal, then holds the suppression for the remaining maximum grant lifetime of 30 seconds. Invite rotation alone cannot confirm peer removal. Location uses the room channel and requires a separate location grant in addition to messaging. Recovery staging enforces the earlier of its original deadline and the current room deadline through the final download request. See the [security review](../SECURITY.md) for residual risks and pending checks.

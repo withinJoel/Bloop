@@ -2,7 +2,30 @@
 
 ## Current status
 
-The user confirmed Step 01 setup. Steps 02–16 are present. Automated, device, performance and visual verification remain pending wherever no user result was reported.
+The user confirmed Step 01 setup and reported a hosted create-link 503 on 11 December 2026. Steps 02–17 are present. Automated, device, performance and visual verification remain pending wherever no user result was reported. See the [evidence pack](EvidencePack.md).
+
+## Step 18 documentation and evidence checks
+
+Use Node 24.x and Windows CMD. Keep optional Redis and hosted checks disabled for the local run.
+
+```cmd
+cd /d D:\Projects\Bloop
+node --version
+git diff --check
+set "BLOOP_TEST_ORIGIN="
+set "BLOOP_TEST_GUEST_ORIGIN="
+set "BLOOP_TEST_REDIS="
+npm ci
+npx --no-install playwright install chromium firefox webkit
+npm run verify
+```
+
+1. Preview the README and evidence pack. Open local document links and the commit and workflow links with repository access. Confirm that the version-bump run is described as version automation.
+2. Follow the README's local quick start in two browser profiles. Use sample display names and a generated file. Check that approval, download and stop-sharing instructions match the app.
+3. Replace each screenshot placeholder with an approved image and descriptive alt text when available. Check each capture for live invite links, readable QR codes, credentials, private names and personal content.
+4. Report the first failing command or manual check, along with Node and browser versions and a sanitized error. Include skipped cases and any known limits when reporting a successful run.
+
+User-run checks remain pending.
 
 ## Step 17 security and regression checks
 

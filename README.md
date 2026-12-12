@@ -1,18 +1,22 @@
 # Bloop
 
-Bloop is planned as a browser-based way to share files, screens, cameras, audio, messages and locations through one live link or QR code. Its product and implementation plan is in [Blueprint.html](Blueprint.html).
+Bloop turns a file handoff into a live browser session. Share one link or QR code so someone can receive a file, send something back, or talk and share their screen in the same room. Participants use display names and need no account or app installation. The sender keeps Bloop open and chooses what to share. Bloop has no permanent cloud content store.
 
-## Status
+## Try a local session
 
-Open **Send** to select files or folders and share one live link or QR with up to ten recipients. Choose a password, expiry and whether to approve each recipient. Keep the sender’s page open while recipients request files. On the receiver, click **Accept for download** once. When the browser supports streaming, files of 64 MiB or larger start downloading while the bytes arrive and finish after the integrity check. Staged transfers download automatically after that check. The browser uses its configured download location and preferences. The shared list shows folder paths. Files download individually with their original filenames.
+1. Open **Send**, select files or a folder, and create a live link. You can set an expiry, require a password and approve each recipient. Share the link or have the recipient use **Scan** with a camera or QR image.
+2. Open the link in a separate browser profile, enter a display name and join. Approve the device from the sender, then request a file and choose **Accept for download** on the receiver. The browser uses its own download preferences. Folder paths appear in the shared list and files download individually.
+3. Use **Connect** for a two-way room with device permissions, messages, manual clipboard sharing and file, screen or camera requests. Use **Call** for voice or video and share a screen through the browser's picker. A room can also allow one-time or time-limited location sharing with explicit consent.
 
-Use **Scan** to read an invitation from the camera or an image. To manually choose a file for just one device, use **Connect**, approve the relevant file permissions and choose a file from that device’s row. Automated and device checks await user reports.
+## Screenshots
 
-Use **Call** to create a live link for a voice or video call. The room owner can invite up to three approved devices into a group call. Participants can choose a camera or microphone, share a screen with the browser's native picker and keep chatting or transferring files in the same session. System audio, fullscreen and local photo, video and audio previews depend on browser and device support. The [real-device checklist](Docs/TestGuide.md#two-device-audiovideoscreen-sharing-checklist) covers these limits.
+- Add the home screen image here, showing **Send**, **Connect**, **Call** and **Scan**.
+- Add the Send and recipient progress image here, using sample files and display names. Crop or mask the invite link and QR code.
+- Add the mobile room image here, using sample messages and leaving out private content.
 
-## Run locally
+## Install and run
 
-Install the latest [Node.js 24.x LTS](https://nodejs.org/en/download/archive/v24) patch. In Windows CMD, from the repository root, run:
+Install Node.js 24.x with npm. From the repository root in Windows CMD, run:
 
 ```cmd
 node --version
@@ -20,29 +24,46 @@ npm ci
 npm run dev
 ```
 
-Open [the development shell](http://127.0.0.1:5173/). Vite proxies same-origin API requests to a local Express listener. To serve the built shell locally, run `npm run build` followed by `npm start` and open [the local build](http://127.0.0.1:3000/). Both modes run without service credentials.
+Open [the local development app](http://127.0.0.1:5173/). For the built app, stop the development server and run:
 
-## Repository guide
+```cmd
+npm run build
+npm start
+```
 
-- `Blueprint.html` — Product blueprint and sequenced build prompts.
-- `AGENTS.md` — Shared conventions and working rules for future Codex sessions.
-- `CHANGELOG.md` — User-facing change history.
-- `SECURITY.md` — Security reporting guidance and current status.
-- `web/` — Vite welcome screen and local art.
-- `server/`, `api/` — Express endpoints, signalling, local launchers and Redis-backed Vercel functions. See [the Step 07 checks](Docs/TestGuide.md#step-07-sessions-and-authorization) before configuring managed services.
-- `tests/` — HTTP integration and browser smoke tests.
-- `Docs/Requirements.md` — Product requirements and constraints.
-- `Docs/Architecture.md` — Planned system architecture.
-- `Docs/Design.md` — Visual and accessibility direction.
-- `Docs/Protocol.md` — Admission, signalling, transfer and recovery rules.
-- `Docs/ThreatModel.md` — Trust boundaries, planned controls and residual risks.
-- `Docs/TestGuide.md` — Current verification steps and future test guidance.
-- `Docs/DevelopmentLog.md` — Concise dated development notes.
+Open [the local build](http://127.0.0.1:3000/). Both launchers use a loopback-only local store by default and require no service credentials. Test these URLs with separate browser profiles on the same machine. Hosted setup uses server-side configuration described in the [architecture](Docs/Architecture.md#run-modes-and-data-flow).
 
-## Verify the current step
+## Run the tests
 
-Use the Windows CMD commands and manual checklist in the [test guide](Docs/TestGuide.md).
+After `npm ci`, use Windows CMD and Node 24.x:
 
-## GitHub remote
+```cmd
+set "BLOOP_TEST_ORIGIN="
+set "BLOOP_TEST_GUEST_ORIGIN="
+set "BLOOP_TEST_REDIS="
+npx --no-install playwright install chromium firefox webkit
+npm run verify
+```
 
-This checkout currently has an `origin` remote tracking `https://github.com/withinJoel/ShareAnything.git` on branch `main`. Review it with `git remote -v`. If you intend to use a different GitHub repository, set its URL with `git remote set-url origin https://github.com/OWNER/REPOSITORY.git`, then verify with `git remote -v`. For a repository with no remote, use `git remote add origin https://github.com/OWNER/REPOSITORY.git`. Replace the placeholders with your repository URL.
+`verify` runs lint, formatting, unit and integration tests, the production build and Playwright. Optional Redis and hosted cases skip in the local run. See the [verification checklist](Docs/TestGuide.md#step-18-documentation-and-evidence-checks) for manual checks and how to report results.
+
+## Browser support and practical limits
+
+- Start with desktop Chrome or Edge on a recent release. The Playwright suite primarily uses Chromium and includes Firefox and WebKit peer-connection cases. Full feature coverage on desktop Firefox, Safari, Android Chrome and iPhone Safari awaits real-device results. Playwright WebKit coverage is scoped to its test cases and engine.
+- Camera, microphone, screen capture, system audio, location and storage depend on browser APIs, permission and the device. Use HTTPS for hosted sessions. Capture choices and background behavior vary, especially on mobile. TV browsers remain unverified.
+- **Send** allows up to ten simultaneous recipients sharing the sender's upload. Group calls allow up to four participants including the owner. Restrictive networks can prevent a connection. An operator can enable TURN within an approved budget.
+- File size depends on the network, available disk space and browser save APIs. Compatible browsers attempt direct streaming at 64 MiB and above. Other transfers use local staging or a bounded memory fallback. Recovery is opt-in, requires compatible storage and valid authorization, and may require selecting the source again. A successful integrity check and download request leave the final write to the browser.
+
+## Architecture
+
+The vanilla JavaScript client builds with Vite. Express and Vercel functions handle admission, scoped authorization and signalling, with expiring shared Redis state for hosted sessions. Browsers exchange content over encrypted WebRTC. STUN helps find a direct route, and optional TURN can relay encrypted traffic. Workers handle file hashing and staging, and a narrowly scoped service worker supports browser download streaming. [Architecture](Docs/Architecture.md) · [Protocol](Docs/Protocol.md)
+
+## Privacy and security
+
+Treat invite links and QR codes as secrets. Enable approval when the audience matters. Display names are self-declared. Access can expire or be revoked, and recipients can retain anything they already received. The application server never carries file payloads. Temporary signalling records can include connection metadata.
+
+The browser saves the local profile and preferences. Chat stays in memory unless you export it. Opt-in recovery stores partial data and checkpoints on the receiving device until cleanup or expiry. The browser and recipients control downloaded or exported copies. Opening an external map link shares its coordinates with the map provider. [Security and vulnerability reporting](SECURITY.md) · [Threat model](Docs/ThreatModel.md)
+
+## Project records
+
+[Blueprint](Blueprint.html) · [Requirements](Docs/Requirements.md) · [Design](Docs/Design.md) · [Changelog](CHANGELOG.md) · [Contest evidence](Docs/EvidencePack.md) · [Development log](Docs/DevelopmentLog.md)
