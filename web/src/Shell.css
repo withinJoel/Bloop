@@ -142,7 +142,12 @@ form label, .session-invite label { display: block; font-weight: 750; margin: 0 
 .call-devices label { display: grid; gap: .35rem; font-weight: 750; }
 .session-side :is(.share-selection, .session-invite) { text-align: left; }
 .session-side .share-selection { margin-top: 1rem; }
-.session-side .session-invite { margin: .75rem 0 0; gap: .75rem; }
+.session-side .session-invite { margin: .75rem 0 0; padding: 1.25rem 1.5rem; border-radius: 2rem; }
+.session-invite summary { font-weight: 750; cursor: pointer; }
+.invite-body { display: grid; gap: .75rem; margin-top: 1rem; }
+.is-live .session-side > [data-selection], .is-live .session-side .session-invite, .is-live .session-main { animation: rise .5s var(--ease) backwards; }
+.is-live .session-side .session-invite { animation-delay: .1s; }
+.is-live .session-main { animation-delay: .2s; }
 .password-field { padding: .5rem .25rem .25rem; }
 .more-options summary { width: fit-content; margin-inline: auto; padding: .65rem 1.25rem; border-radius: 2rem; background: var(--high); font-weight: 750; cursor: pointer; transition: border-radius .4s var(--spring); }
 .more-options[open] summary { border-radius: .9rem; }
@@ -268,7 +273,6 @@ input[role="switch"]:checked::before { translate: 1.4rem; background: var(--on-p
   .session-form { margin-top: 0; gap: .5rem; }
   .session-form > button { min-height: 3.5rem; }
   .session-panel.is-live { align-items: start; gap: 2.5rem; }
-  .is-live .link-art { display: none; }
   .is-live .session-side h1 { margin-bottom: .25rem; font-size: clamp(2rem, 6vh, 3rem); }
   .is-live .session-intro { margin-block: .25rem .75rem; }
   /* A long panel scrolls inside itself so the page stays put. */

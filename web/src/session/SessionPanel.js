@@ -78,14 +78,15 @@ export function mountSessionPanel(
       }
       <button class="primary" type="submit">${joining ? "Join session" : "Create live link"}</button>
     </form>
-    <details class="session-invite" open hidden><summary>Invitation privacy and sharing</summary>
-      <label for="session-link">Invitation link</label>
-      <div class="session-link"><input id="session-link" readonly /><button class="secondary" type="button" data-copy>Copy link</button></div>
-      <div class="connection-actions"><button class="secondary" type="button" data-share-link>Share link</button>
+    <details class="session-invite" open hidden><summary>Invitation link</summary><div class="invite-body">
+      <label class="visually-hidden" for="session-link">Invitation link</label>
+      <div class="session-link"><input id="session-link" readonly /></div>
+      <div class="connection-actions"><button class="secondary" type="button" data-copy>Copy link</button>
+        <button class="secondary" type="button" data-share-link>Share link</button>
         <button class="secondary" type="button" data-qr aria-expanded="false">Show QR code</button></div>
       <canvas class="invite-qr" hidden role="img" aria-label="Live invitation QR code"></canvas>
       <p class="invite-expiry"></p>
-    </details>
+    </div></details>
     <p class="session-feedback" role="status"></p>
     <p class="error session-error" role="alert"></p>
     <details data-recovery hidden><summary>Local recovery data</summary>
@@ -716,6 +717,19 @@ export function mountSessionPanel(
       if (closed) return;
       invite = null;
       room = admitted;
+      // Fade the connect dots and form away before the live view fades in.
+      const art = root.querySelector(".link-art");
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        for (const element of [art, form])
+          element.animate([{ opacity: 0, scale: 0.92 }], {
+            duration: 350,
+            fill: "forwards",
+          });
+        // A timer, so a background tab can't stall the connection.
+        await new Promise((resolve) => setTimeout(resolve, 350));
+        if (closed) return;
+      }
+      art.hidden = true;
       form.hidden = true;
       // Owners get files and the link beside the live panels, using the width.
       root.querySelector(".session-panel").classList.add("is-live");
