@@ -150,6 +150,20 @@ form label, .session-invite label { display: block; font-weight: 750; margin: 0 
 #app .select-wrap select { appearance: none; -webkit-appearance: none; padding-inline-end: 2.75rem; background-image: none; }
 .select-wrap::after { content: ""; position: absolute; inset-inline-end: 1.25rem; top: 50%; width: .45rem; height: .45rem; border: solid currentColor; border-width: 0 .15rem .15rem 0; rotate: 45deg; translate: 0 calc(-50% - .2rem); pointer-events: none; transition: rotate .4s var(--spring), translate .4s var(--spring); }
 .select-wrap:focus-within::after { rotate: 225deg; translate: 0 calc(-50% + .05rem); }
+/* The open list of every dropdown. Browsers without base-select keep their native list. */
+@supports (appearance: base-select) {
+  #app select, #app .select-wrap select, #app select::picker(select) { appearance: base-select; }
+  #app select { display: flex; align-items: center; min-width: 0; overflow: hidden; white-space: nowrap; }
+  #app select::picker-icon { display: none; }
+  #app select::picker(select) { min-width: anchor-size(width); margin-block: .4rem; padding: .4rem; border: 1px solid var(--line); border-radius: 1.25rem; background: var(--surface); color: var(--text); box-shadow: 0 1rem 2.5rem #0005; }
+  #app select option { min-height: 44px; padding: .5rem .9rem; border-radius: .8rem; font-weight: 650; cursor: pointer; }
+  #app select option::checkmark { display: none; }
+  #app select option:is(:hover, :focus-visible) { background: var(--high); color: var(--text); outline: none; }
+  #app select option:checked { background: var(--primary); color: var(--on-primary); }
+  /* The chevron follows the list, not focus, so it turns back once a choice is made. */
+  .select-wrap:focus-within:not(:has(select:open))::after { rotate: 45deg; translate: 0 calc(-50% - .2rem); }
+  .select-wrap:has(select:open)::after { rotate: 225deg; translate: 0 calc(-50% + .05rem); }
+}
 .call-panel { text-align: left; }
 .session-main .call-panel { margin-block: .75rem; padding: .75rem clamp(.75rem, 3vw, 1.5rem); border-radius: 1.75rem; }
 .call-panel > summary { align-content: center; color: var(--primary); font-weight: 750; }
@@ -226,7 +240,7 @@ dialog::backdrop { background: #1d1b2066; }
 .avatar-options label:has(:focus-visible) { outline: 3px solid var(--primary); outline-offset: 2px; }
 .avatar-options img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .avatar-options input[type="radio"] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.profile-heading, .profile-person, .sound-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.profile-heading, .profile-person { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .profile-person { justify-content: start; margin-block: 1.25rem .5rem; padding: 1rem; border-radius: 2rem; background: var(--container); color: var(--on-container); overflow-wrap: anywhere; }
 .profile-person p { margin: .2rem 0 0; font-size: .85rem; }
 /* The pencil sits at the far right of the card. */
@@ -242,13 +256,6 @@ legend { font-weight: 750; padding: 0 0 .5rem; }
 .theme-options label:has(:checked) { background: var(--primary); color: var(--on-primary); border-radius: 1rem; }
 .theme-options label:has(:focus-visible) { outline: 3px solid var(--primary); }
 .theme-options input[type="radio"] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.sound-row { margin-top: 1.25rem; }
-.sound-row small { display: block; color: var(--muted); }
-input[type="checkbox"][role="switch"] { appearance: none; position: relative; flex: none; width: 3.5rem; height: 2.1rem; margin: 0; border-radius: 2rem; background: var(--line); cursor: pointer; transition: background-color .2s; }
-input[role="switch"]::before { content: ""; position: absolute; top: .3rem; left: .3rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--surface); transition: translate .4s var(--spring), width .2s; }
-input[role="switch"]:active::before { width: 1.9rem; }
-input[type="checkbox"][role="switch"]:checked { background: var(--primary); }
-input[role="switch"]:checked::before { translate: 1.4rem; background: var(--on-primary); }
 .sheet-handle { display: none; }
 .build-version { margin: 1.25rem 0 0; text-align: center; color: var(--muted); font: .8rem ui-monospace, monospace; }
 

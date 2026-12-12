@@ -505,9 +505,6 @@ export function mountSessionPanel(
         online = status === "online";
         for (const row of rows.values()) row.retry.disabled = !online;
         if (status === "denied" || status === "unavailable") {
-          document.dispatchEvent(
-            new CustomEvent("bloop-feedback", { detail: "failure" }),
-          );
           endUnavailable(
             status === "denied"
               ? "This session ended or your access was removed."
@@ -523,13 +520,6 @@ export function mountSessionPanel(
       },
       onPeer: (peerId, status) => {
         if (closed) return;
-        if (
-          status?.state === "connected" &&
-          rows.get(peerId)?.state !== "connected"
-        )
-          document.dispatchEvent(
-            new CustomEvent("bloop-feedback", { detail: "success" }),
-          );
         if (status) updateRow(peerId, { ...status, pending: false });
         else if (joining)
           endUnavailable("The sender ended this connection or access expired.");

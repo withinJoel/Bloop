@@ -60,7 +60,6 @@ function loadProfile() {
         theme: ["system", "light", "dark"].includes(stored.theme)
           ? stored.theme
           : "system",
-        sound: stored.sound === true,
       };
     }
   } catch {
@@ -71,7 +70,6 @@ function loadProfile() {
     avatarSeed: createSeed(),
     onboarded: false,
     theme: "system",
-    sound: false,
   };
 }
 
@@ -103,7 +101,6 @@ function updateProfile() {
     profile.avatarSeed,
   );
   document.querySelector("#profile-name").textContent = profile.name;
-  document.querySelector("#sound").checked = profile.sound;
   for (const input of avatarPicker.querySelectorAll("input")) {
     input.checked =
       Number(input.value) === profile.avatarSeed % AVATAR_URLS.length;
@@ -321,59 +318,6 @@ document.querySelectorAll('input[name="theme"]').forEach((input) => {
     switchTheme(applyTheme, themeOrigin);
     saveProfile();
   });
-});
-let audioContext;
-let audioUnlocked = false;
-function unlockAudio() {
-  if (!profile.sound || audioUnlocked) return;
-  const AudioContextClass =
-    globalThis.AudioContext || globalThis.webkitAudioContext;
-  if (!AudioContextClass) return;
-  try {
-    audioContext = new AudioContextClass();
-    audioUnlocked = true;
-    void audioContext.resume().catch(() => {});
-  } catch {
-    audioContext = undefined;
-  }
-}
-document.addEventListener("pointerdown", unlockAudio);
-document.addEventListener("keydown", unlockAudio);
-document.addEventListener("bloop-feedback", (event) => {
-  if (!profile.sound || !audioContext || audioContext.state !== "running")
-    return;
-  const start = audioContext.currentTime;
-  const oscillator = audioContext.createOscillator();
-  const gain = audioContext.createGain();
-  oscillator.type = "sine";
-  oscillator.frequency.setValueAtTime(
-    event.detail === "success" ? 660 : 330,
-    start,
-  );
-  oscillator.frequency.linearRampToValueAtTime(
-    event.detail === "success" ? 880 : 220,
-    start + 0.12,
-  );
-  gain.gain.setValueAtTime(0.0001, start);
-  gain.gain.exponentialRampToValueAtTime(0.06, start + 0.015);
-  gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.2);
-  oscillator.connect(gain).connect(audioContext.destination);
-  oscillator.onended = () => {
-    oscillator.disconnect();
-    gain.disconnect();
-  };
-  oscillator.start(start);
-  oscillator.stop(start + 0.21);
-});
-window.addEventListener("pagehide", () => {
-  if (audioContext) void audioContext.close();
-  audioContext = undefined;
-  audioUnlocked = false;
-});
-document.querySelector("#sound").addEventListener("change", (event) => {
-  profile.sound = event.target.checked;
-  if (profile.sound) unlockAudio();
-  saveProfile();
 });
 document.querySelector("#build-version").textContent = `Version: ${version}`;
 applyTheme();

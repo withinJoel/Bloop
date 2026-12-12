@@ -30,7 +30,6 @@ test("first visit validates a name and saves a local profile", async ({
     name: "Alex",
     onboarded: true,
     theme: "system",
-    sound: false,
   });
   expect(Number.isInteger(profile.avatarSeed)).toBe(true);
   await expect
@@ -130,16 +129,14 @@ test("profile editing can be cancelled or saved as literal text", async ({
   ).toBeVisible();
 });
 
-test("appearance and sound preferences persist", async ({ page }) => {
+test("appearance preference persists", async ({ page }) => {
   await onboard(page);
   await page.getByRole("button", { name: "Open profile" }).click();
   await page.getByLabel("Dark", { exact: true }).check();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.getByRole("switch", { name: /Sound/ }).check();
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.getByRole("button", { name: "Open profile" }).click();
-  await expect(page.getByRole("switch", { name: /Sound/ })).toBeChecked();
   await page.getByLabel("Light", { exact: true }).check();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.getByLabel("System", { exact: true }).check();
