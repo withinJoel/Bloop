@@ -8,7 +8,6 @@ import {
 const HISTORY_LIMIT = 200;
 const CONTROL_WATERMARK = 128 * 1024;
 const DELIVERY_TIMEOUT = 15000;
-const REQUEST_TIMEOUT = 60000;
 const TYPING_TIMEOUT = 3500;
 const TYPING_INTERVAL = 1500;
 
@@ -37,12 +36,6 @@ export class RoomConversation {
 
   get locationPeers() {
     return this.peers.filter((id) => this.#peers.get(id).canLocate?.());
-  }
-
-  get requests() {
-    return [...this.#peers]
-      .filter(([peerId]) => this.#active(peerId))
-      .flatMap(([, peer]) => [peer.incoming, peer.outgoing].filter(Boolean));
   }
 
   #active(peerId) {
@@ -220,70 +213,6 @@ export class RoomConversation {
     return true;
   }
 
-  request(peerId, resource) {
-    const peer = this.#active(peerId);
-    if (!peer || this.isOwner || peer.outgoing?.status === "pending")
-      return false;
-    const id = operationId();
-    if (!this.#send(peerId, "request", { resource }, id)) return false;
-    peer.outgoing = this.#request(peerId, id, resource, false);
-    this.#onChange();
-    return true;
-  }
-
-  #request(peerId, id, resource, incoming) {
-    return {
-      peerId,
-      id,
-      resource,
-      incoming,
-      status: "pending",
-      deadline: this.clock() + REQUEST_TIMEOUT,
-    };
-  }
-
-  decide(request, approved) {
-    const peer = this.#active(request.peerId);
-    if (
-      peer?.incoming !== request ||
-      request.status !== "pending" ||
-      request.deadline <= this.clock() ||
-      (approved && request.resource === "file" && !peer.canOfferFile())
-    )
-      return false;
-    if (
-      !this.#send(request.peerId, "decision", {
-        requestId: request.id,
-        approved,
-      })
-    )
-      return false;
-    request.status = approved ? "approved" : "rejected";
-    if (approved && request.resource === "file")
-      request.deadline = this.clock() + REQUEST_TIMEOUT;
-    this.#onChange();
-    return true;
-  }
-
-  canOfferFile(request) {
-    const peer = this.#active(request.peerId);
-    return Boolean(peer?.incoming === request && peer.canOfferFile());
-  }
-
-  offerFile(request, file) {
-    if (
-      request.resource !== "file" ||
-      request.status !== "approved" ||
-      request.deadline <= this.clock() ||
-      !this.canOfferFile(request)
-    )
-      return false;
-    if (!this.#peers.get(request.peerId).offerFile(file)) return false;
-    request.status = "offered";
-    this.#onChange();
-    return true;
-  }
-
   #receive(peerId, peer, raw) {
     if (!isRoomFrame(raw) || this.#active(peerId) !== peer) return;
     const now = this.clock();
@@ -350,7 +279,7 @@ export class RoomConversation {
           if (destination !== peerId)
             this.#send(destination, type, relay, relayId);
       }
-    } else if (type === "receipt") {
+    } else {
       const entry = this.history.find(({ id }) => id === payload.messageId);
       const recipient = entry?.recipients?.[peerId];
       if (
@@ -361,21 +290,6 @@ export class RoomConversation {
       )
         return;
       recipient.status = payload.status;
-    } else if (type === "request") {
-      if (!this.isOwner) return;
-      if (peer.incoming?.deadline > now && peer.incoming.status === "pending")
-        return;
-      peer.incoming = this.#request(peerId, id, payload.resource, true);
-    } else {
-      const request = peer.outgoing;
-      if (
-        this.isOwner ||
-        request?.id !== payload.requestId ||
-        request.status !== "pending" ||
-        request.deadline <= now
-      )
-        return;
-      request.status = payload.approved ? "approved" : "rejected";
     }
     this.#onChange();
   }
@@ -397,26 +311,8 @@ export class RoomConversation {
       this.#typing.delete(id);
       changed = true;
     }
-    for (const peerId of this.#peers.keys()) {
-      if (!this.#active(peerId)) {
-        this.detach(peerId);
-        continue;
-      }
-      const request = this.#peers.get(peerId).incoming;
-      if (
-        request?.status === "approved" &&
-        request.resource === "file" &&
-        request.deadline <= now
-      ) {
-        request.status = "expired";
-        changed = true;
-      }
-    }
-    for (const request of this.requests) {
-      if (request.status !== "pending" || request.deadline > now) continue;
-      request.status = "expired";
-      changed = true;
-    }
+    for (const peerId of this.#peers.keys())
+      if (!this.#active(peerId)) this.detach(peerId);
     for (const entry of this.history) {
       if (!entry.recipients || entry.deadline > now) continue;
       for (const recipient of Object.values(entry.recipients)) {

@@ -56,8 +56,6 @@ function connect(host, guest, guestId = GUEST) {
   const access = {
     host: true,
     guest: true,
-    files: false,
-    offered: [],
     hostLocation: false,
     guestLocation: false,
   };
@@ -66,8 +64,6 @@ function connect(host, guest, guestId = GUEST) {
     generation: GENERATION,
     allowed: () => access.host,
     canLocate: () => access.hostLocation,
-    canOfferFile: () => access.files,
-    offerFile: (file) => access.offered.push(file),
   });
   guest.attach(HOST, {
     channel: inbound,
@@ -84,7 +80,7 @@ function connect(host, guest, guestId = GUEST) {
   };
 }
 
-test("room frames validate schema, generations, resources, and byte and character budgets", () => {
+test("room frames validate schema, generations, and byte and character budgets", () => {
   const id = operationId();
   const frame = (type, payload, limit) =>
     encodeRoomFrame(type, payload, GENERATION, id, limit);
@@ -117,8 +113,6 @@ test("room frames validate schema, generations, resources, and byte and characte
     null,
   );
   assert.equal(frame("typing", { audience: "private", text: "draft" }), null);
-  assert.equal(frame("request", { resource: "microphone" }), null);
-  assert.equal(frame("decision", { requestId: id, approved: 1 }), null);
 });
 
 test("message content uses text nodes and only valid HTTP(S) links become anchors", () => {
@@ -284,35 +278,6 @@ test("typing expires, duplicate messages are ignored, and history is capped in b
     assert.equal(conversation.history.length, 0);
     assert.deepEqual(conversation.peers, []);
   }
-});
-
-test("rejecting a request is final and approving a new file still requires a separate scoped offer", () => {
-  const { host, guest } = fixture();
-  const pair = connect(host, guest);
-  assert.equal(host.request(GUEST, "screen"), false);
-  assert.equal(guest.request(HOST, "file"), true);
-  pair.toHost();
-  const [incoming] = host.requests;
-  assert.equal(host.decide(incoming, true), false);
-  assert.equal(host.decide(incoming, false), true);
-  pair.toGuest();
-  assert.equal(guest.requests[0].status, "rejected");
-  pair.access.files = true;
-  assert.equal(host.decide(incoming, true), false);
-  const file = new File(["example"], "example.txt");
-  assert.equal(host.offerFile(incoming, file), false);
-  assert.deepEqual(pair.access.offered, []);
-
-  guest.request(HOST, "file");
-  pair.toHost();
-  const [next] = host.requests;
-  assert.equal(host.decide(next, true), true);
-  pair.toGuest();
-  assert.equal(guest.requests[0].status, "approved");
-  assert.deepEqual(pair.access.offered, []);
-  assert.equal(host.offerFile(next, file), true);
-  assert.equal(host.offerFile(next, file), false);
-  assert.deepEqual(pair.access.offered, [file]);
 });
 
 test("location frames are scoped to the peer and removed on stop or detach", () => {

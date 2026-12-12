@@ -85,7 +85,7 @@ export function mountSessionPanel(
         ${
           fixedScopes
             ? ""
-            : `<label class="approval-choice"><input id="allow-messages" type="checkbox" checked> Allow messages and requests</label>
+            : `<label class="approval-choice"><input id="allow-messages" type="checkbox" checked> Allow messages</label>
         <label class="approval-choice"><input id="allow-location" type="checkbox"> Allow location sharing in messages</label>
         <label class="approval-choice"><input id="allow-media" type="checkbox" checked> Allow calls and screen sharing</label>
         <label class="approval-choice"><input id="allow-file-offers" type="checkbox" checked> Allow me to send files</label>`
@@ -241,10 +241,7 @@ export function mountSessionPanel(
   });
   const roomPanel = mountRoomPanel(root.querySelector("[data-room]"), {
     signal: controller.signal,
-    isOwner: !joining,
     peerName,
-    canCall: callPanel.canCall,
-    openCall: callPanel.openFor,
   });
   let room;
   let passwordProtected = false;
@@ -294,7 +291,7 @@ export function mountSessionPanel(
       const element = document.createElement("li");
       element.innerHTML = `<div class="connection-peer"><strong><bdi></bdi></strong><p role="status"></p></div>
         <fieldset hidden><legend>Device permissions</legend>
-          <label><input type="checkbox" value="messages" ${form.querySelector("#allow-messages")?.checked ? "checked" : ""}> Allow messages and requests</label>
+          <label><input type="checkbox" value="messages" ${form.querySelector("#allow-messages")?.checked ? "checked" : ""}> Allow messages</label>
           <label><input type="checkbox" value="location" ${form.querySelector("#allow-location")?.checked ? "checked" : ""}> Allow location sharing in messages</label>
           <label><input type="checkbox" value="media" ${form.querySelector("#allow-media")?.checked ? "checked" : ""}> Allow calls and screen sharing</label>
           <label><input type="checkbox" value="sendFiles" ${sending || form.querySelector("#allow-file-offers")?.checked ? "checked" : ""}> Send files to this device</label>

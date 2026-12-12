@@ -496,14 +496,5 @@ export function mountCallPanel(root, { isOwner, peerName, signal }) {
       update();
     },
     update,
-    canCall: (peerId) => call?.peers.includes(peerId),
-    openFor(peerId) {
-      if (!call?.peers.includes(peerId)) return;
-      if (!call.active && !call.incoming) {
-        for (const [id, row] of targetRows) row.input.checked = id === peerId;
-        startButtons();
-      }
-      summary.focus();
-    },
   };
 }

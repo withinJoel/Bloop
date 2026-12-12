@@ -26,7 +26,7 @@ async function send(page, text) {
   await page.getByRole("button", { name: "Send message" }).click();
 }
 
-test("authorized browsers exchange private and group messages, handle simulated clipboard denial and decide requests", async ({
+test("authorized browsers exchange private and group messages, and handle simulated clipboard denial", async ({
   page,
   browser,
 }) => {
@@ -61,17 +61,17 @@ test("authorized browsers exchange private and group messages, handle simulated 
       await onboard(receiver, await invite.inputValue(), name);
       await receiver.getByRole("button", { name: "Join session" }).click();
       await expect(
-        receiver.getByText("Messages and requests", { exact: true }),
+        receiver.getByText("Messages", { exact: true }),
       ).toBeHidden();
       await page
         .getByRole("button", { name: "Admit", exact: true })
         .click({ timeout: 20000 });
       await receiver
-        .getByText("Messages and requests", { exact: true })
+        .getByText("Messages", { exact: true })
         .waitFor({ state: "visible", timeout: 35000 });
     }
     await expect(
-      page.getByText("Messages and requests", { exact: true }),
+      page.getByText("Messages", { exact: true }),
     ).toBeVisible();
     for (const device of [page, guest, other])
       await expect(
@@ -112,52 +112,8 @@ test("authorized browsers exchange private and group messages, handle simulated 
       "Manual paste",
     );
 
-    await guest.getByLabel("Ask the sender for").selectOption("screen");
-    await guest.getByRole("button", { name: "Send request" }).click();
-    await page.getByRole("button", { name: "Reject request" }).click();
-    await expect(guest.getByText(/screen request · rejected/)).toBeVisible();
-    await expect(
-      guest.getByRole("button", { name: "Accept for download" }),
-    ).toBeHidden();
-
-    await guest.getByLabel("Ask the sender for").selectOption("camera");
-    await guest.getByRole("button", { name: "Send request" }).click();
-    await page.getByRole("button", { name: "Approve request" }).click();
-    await expect(guest.getByText(/camera request · approved/)).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Open call controls" }),
-    ).toBeVisible();
-    await expect(page.getByRole("button", { name: "End call" })).toBeHidden();
-    await expect(
-      guest.getByRole("button", { name: "Accept call" }),
-    ).toBeHidden();
     for (const device of [page, guest])
       expect(await device.evaluate(() => window.captureRequests)).toBe(0);
-
-    await guest.getByLabel("Ask the sender for").selectOption("file");
-    await guest.getByRole("button", { name: "Send request" }).click();
-    await page.getByRole("button", { name: "Approve request" }).click();
-    await expect(guest.getByText(/file request · approved/)).toBeVisible();
-    await expect(
-      guest.getByRole("button", { name: "Accept for download" }),
-    ).toBeHidden();
-    await page
-      .getByRole("listitem")
-      .filter({ hasText: /file request · approved/ })
-      .locator("input[type=file]")
-      .setInputFiles({
-        name: "request.txt",
-        mimeType: "text/plain",
-        buffer: Buffer.from("requested file"),
-      });
-    await expect(
-      guest.getByRole("button", { name: "Accept for download" }),
-    ).toBeVisible();
-    const download = guest.waitForEvent("download");
-    await guest.getByRole("button", { name: "Accept for download" }).click();
-    expect(await readFile(await (await download).path(), "utf8")).toBe(
-      "requested file",
-    );
 
     const exportDownload = guest.waitForEvent("download");
     await guest.getByRole("button", { name: "Export recent messages" }).click();

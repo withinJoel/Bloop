@@ -217,7 +217,7 @@ test("fake camera, mic and screen move over WebRTC while chat and files remain a
     await Promise.all(
       [page, guest].map((device) =>
         expect(
-          device.getByText("Messages and requests", { exact: true }),
+          device.getByText("Messages", { exact: true }),
         ).toBeVisible(),
       ),
     );
@@ -228,9 +228,7 @@ test("fake camera, mic and screen move over WebRTC while chat and files remain a
     await expect(
       guest.getByRole("log").getByText("Chat during the call"),
     ).toBeVisible();
-    await guest.getByRole("button", { name: "Send request" }).click();
-    await page.getByRole("button", { name: "Approve request" }).click();
-    await page.locator(".room-requests input[type=file]").setInputFiles({
+    await page.locator("input[data-source]").setInputFiles({
       name: "during-call.txt",
       mimeType: "text/plain",
       buffer: Buffer.from("file during a call"),
@@ -362,12 +360,10 @@ test("repeated teardown closes WebRTC and clears fake capture and simulated loca
         .click({ timeout: 20000 });
       for (const device of [page, guest]) {
         await device
-          .getByText("Messages and requests", { exact: true })
+          .getByText("Messages", { exact: true })
           .waitFor({ state: "visible", timeout: 35000 });
         await expect(
-          device.locator(
-            ".room-history li, .room-requests li, [data-locations] li",
-          ),
+          device.locator(".room-history li, [data-locations] li"),
         ).toHaveCount(0);
       }
 
@@ -458,9 +454,7 @@ test("repeated teardown closes WebRTC and clears fake capture and simulated loca
       for (const device of [page, guest]) {
         await expect(callPanel(device)).toBeHidden();
         await expect(
-          device.locator(
-            ".room-history li, .room-requests li, [data-locations] li",
-          ),
+          device.locator(".room-history li, [data-locations] li"),
         ).toHaveCount(0);
         await expect
           .poll(() =>

@@ -4,7 +4,6 @@ export const MAX_ROOM_FRAME = 16 * 1024;
 
 const ID = /^[A-Za-z0-9_-]{21}[AQgw]$/;
 const KINDS = ["text", "code", "link", "clipboard"];
-const RESOURCES = ["file", "screen", "camera"];
 const encoder = new TextEncoder();
 
 function fields(value, required, optional = []) {
@@ -100,17 +99,6 @@ function validPayload(type, payload) {
         typeof payload.messageId === "string" &&
         ID.test(payload.messageId) &&
         ["delivered", "read"].includes(payload.status)
-      );
-    case "request":
-      return (
-        fields(payload, ["resource"]) && RESOURCES.includes(payload.resource)
-      );
-    case "decision":
-      return (
-        fields(payload, ["requestId", "approved"]) &&
-        typeof payload.requestId === "string" &&
-        ID.test(payload.requestId) &&
-        typeof payload.approved === "boolean"
       );
     default:
       return false;

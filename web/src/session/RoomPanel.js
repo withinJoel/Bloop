@@ -18,13 +18,10 @@ const icon = (name) =>
 // One tap shares a live location. It stops by itself after this long.
 const LOCATION_DURATION = 900000;
 
-export function mountRoomPanel(
-  root,
-  { signal, isOwner, peerName, canCall, openCall },
-) {
+export function mountRoomPanel(root, { signal, peerName }) {
   root.innerHTML = `<section class="room-panel" hidden>
     <div class="room-head">
-      <h2 tabindex="-1">Messages and requests</h2>
+      <h2 tabindex="-1">Messages</h2>
       <button type="button" class="room-icon" data-export disabled aria-label="Export recent messages" title="Export recent messages">${icon("download")}</button>
     </div>
     <ol class="room-history" role="log" aria-label="Recent messages" tabindex="0"></ol>
@@ -48,16 +45,6 @@ export function mountRoomPanel(
     <div data-manual-copy hidden><label>Text to copy manually
       <textarea readonly rows="2"></textarea></label>
       <button type="button" class="text-button">Done</button></div>
-    ${
-      isOwner
-        ? ""
-        : `<form class="room-request" aria-label="Request anything">
-      <label>Ask the sender for <select><option value="file">A file</option>
-        <option value="screen">Their screen</option><option value="camera">Their camera</option></select></label>
-      <button type="submit" class="secondary">Send request</button>
-    </form>`
-    }
-    <ul class="room-requests" aria-label="Sharing requests" hidden></ul>
     <p role="status" data-room-status></p>
   </section>`;
   const details = root.querySelector(".room-panel");
@@ -69,11 +56,8 @@ export function mountRoomPanel(
   const manualCopy = root.querySelector("[data-manual-copy]");
   const copyField = manualCopy.querySelector("textarea");
   const exportButton = root.querySelector("[data-export]");
-  const requestForm = root.querySelector(".room-request");
-  const requests = root.querySelector(".room-requests");
   const status = root.querySelector("[data-room-status]");
   const messages = new Map();
-  const requestRows = new Map();
   let conversation;
   let targetOptions = "";
   let manualEntry;
@@ -232,90 +216,6 @@ export function mountRoomPanel(
     exportButton.disabled = !entries.size;
   }
 
-  function requestRow(request) {
-    const item = document.createElement("li");
-    const description = document.createElement("p");
-    const chooseFile = document.createElement("input");
-    chooseFile.type = "file";
-    chooseFile.hidden = true;
-    chooseFile.onchange = () => {
-      const file = chooseFile.files[0];
-      chooseFile.value = "";
-      if (!file) return;
-      try {
-        if (conversation.offerFile(request, file)) return;
-      } catch (error) {
-        status.textContent = error.message;
-        return;
-      }
-      status.textContent =
-        "Couldn’t offer the file. Check the connection and try again.";
-    };
-    const decision = (approved) => {
-      if (!conversation.decide(request, approved))
-        status.textContent =
-          "Couldn’t send the decision. Check the connection and try again.";
-    };
-    const approve = button("Approve request", () => decision(true));
-    const reject = button("Reject request", () => decision(false));
-    const choose = button("Choose file for request", () => chooseFile.click());
-    const call = button("Open call controls", () => openCall(request.peerId));
-    item.append(description, approve, reject, choose, chooseFile, call);
-    requests.append(item);
-    return { item, description, approve, reject, choose, call };
-  }
-
-  function renderRequests() {
-    const current = new Set(conversation.requests);
-    for (const [request, row] of requestRows) {
-      if (current.has(request)) continue;
-      if (row.item.contains(document.activeElement))
-        details.querySelector("h2").focus();
-      row.item.remove();
-      requestRows.delete(request);
-    }
-    for (const request of current) {
-      const { incoming, resource, status: state, peerId } = request;
-      const row = requestRows.get(request) ?? requestRow(request);
-      requestRows.set(request, row);
-      const canOfferFile =
-        resource === "file" && incoming && conversation.canOfferFile(request);
-      const waiting = incoming && state === "pending";
-      row.approve.hidden = row.reject.hidden = !waiting;
-      row.approve.disabled = resource === "file" && !canOfferFile;
-      row.choose.hidden = !canOfferFile || state !== "approved";
-      row.call.hidden =
-        resource === "file" || state !== "approved" || !canCall(peerId);
-      const next =
-        resource === "file"
-          ? incoming
-            ? "Choose a file to offer."
-            : "The sender can now choose a file."
-          : canCall(peerId)
-            ? "Use the call controls to choose what to share."
-            : "Both devices need a live connection with call permission.";
-      setText(
-        row.description,
-        `${incoming ? "From" : "To"} ${peerName(peerId)} · ${resource} request · ${state}.${
-          state === "approved"
-            ? ` ${next}`
-            : waiting && resource === "file" && !canOfferFile
-              ? " This device needs permission to receive files."
-              : ""
-        }`,
-      );
-      if (
-        row.item.contains(document.activeElement) &&
-        document.activeElement.hidden
-      ) {
-        if (!row.choose.hidden) row.choose.focus();
-        else if (!row.call.hidden) row.call.focus();
-        else details.querySelector("h2").focus();
-      }
-    }
-    requests.hidden = !current.size;
-  }
-
   function update() {
     if (!conversation || signal.aborted) return;
     const peers = conversation.peers;
@@ -368,12 +268,7 @@ export function mountRoomPanel(
         ? `${[...new Set(conversation.typingNames)].join(", ")} typing…`
         : "",
     );
-    if (requestForm)
-      requestForm.querySelector("button").disabled =
-        !peers.length ||
-        conversation.requests.some(({ status }) => status === "pending");
     renderHistory();
-    renderRequests();
   }
 
   target.onchange = syncLocationButton;
@@ -406,17 +301,6 @@ export function mountRoomPanel(
     draft.value = "";
     status.textContent = "";
   };
-
-  if (requestForm)
-    requestForm.onsubmit = (event) => {
-      event.preventDefault();
-      status.textContent = conversation?.request(
-        conversation.peers[0],
-        requestForm.querySelector("select").value,
-      )
-        ? ""
-        : "Couldn’t send the request. Check the connection and try again.";
-    };
 
   exportButton.onclick = () => {
     const entries = conversation.history.map(
@@ -457,9 +341,7 @@ export function mountRoomPanel(
       draft.value = "";
       clearManualCopy();
       history.replaceChildren();
-      requests.replaceChildren();
       messages.clear();
-      requestRows.clear();
       conversation = undefined;
     },
     { once: true },

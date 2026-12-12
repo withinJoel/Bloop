@@ -155,9 +155,6 @@ export class ConnectionSession {
       allowed,
       canLocate: () => allowed() && pair.scopes.includes("location"),
       maxMessageSize: connection.maxMessageSize,
-      canOfferFile: () =>
-        Boolean(pair.transfers && this.#fileAccess(pair, "send")),
-      offerFile: (file) => pair.transfers?.offer(file),
     });
   }
 
