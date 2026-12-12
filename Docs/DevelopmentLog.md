@@ -64,3 +64,8 @@
 
 - Codex (GPT-6 family). The user selected GPT-6.2 Astra / High. The runtime did not expose the exact variant or effort. Added opt-in OPFS recovery with IndexedDB checkpoints, source and prefix SHA-256 checks, live catalog edits, WebRTC-based pacing, the inspector, handoff receipts and recovery privacy controls.
 - Lint and the production build passed. Added repeated-rebuild, corrupt-checkpoint, revocation and scheduling coverage and a Wi-Fi-to-cellular checklist. Automated tests, real-device recovery and media contention results await the user.
+
+## 2026-12-12 — Step 12
+
+- Codex (GPT-6 family). User-selected GPT-6.2 Sol / Medium. The runtime did not expose the exact variant or effort. Added grant-scoped private and group chat, bounded history, typing, delivery and optional read receipts, clipboard gestures and JSON export. Added file, screen and camera request decisions, with a separate file offer after selection.
+- Added protocol guidance, unit and browser coverage, and a two-device checklist. Syntax and targeted lint checks passed. Automated tests and device checks await user results.

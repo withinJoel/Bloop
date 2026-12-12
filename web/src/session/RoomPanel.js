@@ -1,0 +1,382 @@
+import {
+  MAX_ROOM_TEXT,
+  renderRoomContent,
+  safeRoomLink,
+} from "./RoomProtocol.js";
+import "./RoomPanel.css";
+
+export function mountRoomPanel(root, { signal, isOwner, peerName }) {
+  root.innerHTML = `<details class="room-panel" hidden>
+    <summary>Messages and requests</summary>
+    <p data-room-help></p>
+    <ol class="room-history" role="log" aria-label="Recent messages" tabindex="0"></ol>
+    <p role="status" data-typing></p>
+    <form class="room-composer" autocomplete="off">
+      <fieldset>
+        <legend>Send a message</legend>
+        <div class="room-fields">
+          <label>To <select data-room-target></select></label>
+          <label>Format <select data-room-format>
+            <option value="text">Text</option><option value="link">Link</option>
+            <option value="code">Code</option><option value="clipboard">Clipboard text</option>
+          </select></label>
+        </div>
+        <label>Message <textarea rows="3" maxlength="${MAX_ROOM_TEXT}" required spellcheck="false"></textarea></label>
+        <div class="connection-actions">
+          <button type="submit" class="primary">Send message</button>
+          <button type="button" class="secondary" data-paste>Read clipboard into draft</button>
+        </div>
+      </fieldset>
+    </form>
+    <div data-manual-copy hidden><label>Text to copy manually
+      <textarea readonly rows="2"></textarea></label>
+      <button type="button" class="text-button">Done</button></div>
+    <button type="button" class="text-button" data-export disabled>Export recent messages</button>
+    ${
+      isOwner
+        ? ""
+        : `<form class="room-request" aria-label="Request anything">
+      <label>Ask the sender for <select><option value="file">A file</option>
+        <option value="screen">Their screen</option><option value="camera">Their camera</option></select></label>
+      <button type="submit" class="secondary">Send request</button>
+    </form>`
+    }
+    <ul class="room-requests" aria-label="Sharing requests" hidden></ul>
+    <p role="status" data-room-status></p>
+  </details>`;
+  const details = root.querySelector("details");
+  const history = root.querySelector(".room-history");
+  const typing = root.querySelector("[data-typing]");
+  const form = root.querySelector(".room-composer");
+  const target = form.querySelector("[data-room-target]");
+  const format = form.querySelector("[data-room-format]");
+  const draft = form.querySelector("textarea");
+  const manualCopy = root.querySelector("[data-manual-copy]");
+  const copyField = manualCopy.querySelector("textarea");
+  const exportButton = root.querySelector("[data-export]");
+  const requestForm = root.querySelector(".room-request");
+  const requests = root.querySelector(".room-requests");
+  const status = root.querySelector("[data-room-status]");
+  const messages = new Map();
+  const requestRows = new Map();
+  let conversation;
+  let targetOptions = "";
+  let draftRevision = 0;
+  let manualEntry;
+
+  root.querySelector("[data-room-help]").textContent = isOwner
+    ? "Group messages go to connected devices with messaging permission. Private messages go to the selected device."
+    : "Private messages go to the sender. Group messages also go to other connected devices through the sender. Group delivery status shows the sender’s receipt.";
+
+  function setText(element, text) {
+    if (element.textContent !== text) element.textContent = text;
+  }
+
+  function button(text, action) {
+    const element = document.createElement("button");
+    element.type = "button";
+    element.className = "text-button";
+    element.textContent = text;
+    element.onclick = action;
+    return element;
+  }
+
+  function clearManualCopy() {
+    manualEntry = undefined;
+    copyField.value = "";
+    manualCopy.hidden = true;
+    status.textContent = "";
+  }
+
+  manualCopy.querySelector("button").onclick = () => {
+    clearManualCopy();
+    exportButton.focus();
+  };
+
+  async function copy(entry) {
+    clearManualCopy();
+    try {
+      await navigator.clipboard.writeText(entry.text);
+      if (!signal.aborted) status.textContent = "Text copied.";
+    } catch {
+      if (signal.aborted || !conversation.history.includes(entry)) return;
+      manualEntry = entry;
+      manualCopy.hidden = false;
+      copyField.value = entry.text;
+      copyField.focus();
+      copyField.select();
+      status.textContent =
+        "Use your device’s Copy command on the selected text.";
+    }
+  }
+
+  function renderHistory() {
+    const entries = new Set(conversation.history);
+    if (manualEntry && !entries.has(manualEntry)) clearManualCopy();
+    const atEnd =
+      history.scrollHeight - history.scrollTop - history.clientHeight < 24;
+    for (const [entry, row] of messages) {
+      if (entries.has(entry)) continue;
+      if (row.item.contains(document.activeElement)) history.focus();
+      row.item.remove();
+      messages.delete(entry);
+    }
+    for (const entry of entries) {
+      let row = messages.get(entry);
+      if (!row) {
+        const item = document.createElement("li");
+        const author = document.createElement("bdi");
+        const delivery = document.createElement("small");
+        const read = button("Send read receipt", () => {
+          if (conversation.markRead(entry)) history.focus();
+          else status.textContent = "Couldn’t send a read receipt.";
+        });
+        const share = button("Copy text", () => void copy(entry));
+        author.textContent = entry.name;
+        item.append(
+          author,
+          ` · ${entry.audience}${entry.kind === "clipboard" ? " · clipboard" : ""}`,
+          renderRoomContent(document, entry),
+          delivery,
+          share,
+          read,
+        );
+        row = { item, delivery, read };
+        messages.set(entry, row);
+        history.append(item);
+      }
+      row.read.hidden = !entry.canReceipt;
+      setText(
+        row.delivery,
+        entry.recipients
+          ? Object.values(entry.recipients)
+              .map(({ name, status }) => `${name}: ${status}`)
+              .join(" · ")
+          : entry.read
+            ? "Read receipt sent"
+            : "",
+      );
+    }
+    if (atEnd) history.scrollTop = history.scrollHeight;
+    exportButton.disabled = !entries.size;
+  }
+
+  function requestRow(request) {
+    const item = document.createElement("li");
+    const description = document.createElement("p");
+    const chooseFile = document.createElement("input");
+    chooseFile.type = "file";
+    chooseFile.hidden = true;
+    chooseFile.onchange = () => {
+      const file = chooseFile.files[0];
+      chooseFile.value = "";
+      if (!file) return;
+      try {
+        if (conversation.offerFile(request, file)) return;
+      } catch (error) {
+        status.textContent = error.message;
+        return;
+      }
+      status.textContent =
+        "Couldn’t offer the file. Check the connection and try again.";
+    };
+    const decision = (approved) => {
+      if (!conversation.decide(request, approved))
+        status.textContent =
+          "Couldn’t send the decision. Check the connection and try again.";
+    };
+    const approve = button("Approve request", () => decision(true));
+    const reject = button("Reject request", () => decision(false));
+    const choose = button("Choose file for request", () => chooseFile.click());
+    item.append(description, approve, reject, choose, chooseFile);
+    requests.append(item);
+    return { item, description, approve, reject, choose };
+  }
+
+  function renderRequests() {
+    const current = new Set(conversation.requests);
+    for (const [request, row] of requestRows) {
+      if (current.has(request)) continue;
+      if (row.item.contains(document.activeElement))
+        details.querySelector("summary").focus();
+      row.item.remove();
+      requestRows.delete(request);
+    }
+    for (const request of current) {
+      const { incoming, resource, status: state, peerId } = request;
+      const row = requestRows.get(request) ?? requestRow(request);
+      requestRows.set(request, row);
+      const canOfferFile =
+        resource === "file" && incoming && conversation.canOfferFile(request);
+      const waiting = incoming && state === "pending";
+      row.approve.hidden = row.reject.hidden = !waiting;
+      row.approve.disabled = resource === "file" && !canOfferFile;
+      row.choose.hidden = !canOfferFile || state !== "approved";
+      const next =
+        resource === "file"
+          ? incoming
+            ? "Choose a file to offer."
+            : "The sender can now choose a file."
+          : "Screen and camera sharing will be available with calls.";
+      setText(
+        row.description,
+        `${incoming ? "From" : "To"} ${peerName(peerId)} · ${resource} request · ${state}.${
+          state === "approved"
+            ? ` ${next}`
+            : waiting && resource === "file" && !canOfferFile
+              ? " This device needs permission to receive files."
+              : ""
+        }`,
+      );
+      if (
+        row.item.contains(document.activeElement) &&
+        document.activeElement.hidden
+      ) {
+        if (!row.choose.hidden) row.choose.focus();
+        else details.querySelector("summary").focus();
+      }
+    }
+    requests.hidden = !current.size;
+  }
+
+  function update() {
+    if (!conversation || signal.aborted) return;
+    const peers = conversation.peers;
+    details.hidden = !peers.length && !conversation.history.length;
+    const options = peers.map((id) => [id, peerName(id)]);
+    if (peers.length) options.push(["group", "Group"]);
+    const serialized = JSON.stringify(options);
+    if (serialized !== targetOptions) {
+      const selected = target.value;
+      targetOptions = serialized;
+      target.replaceChildren(
+        new Option("Choose a destination", ""),
+        ...options.map(([id, label]) => new Option(label, id)),
+      );
+      target.value = options.some(([id]) => id === selected) ? selected : "";
+    }
+    form.querySelector("fieldset").disabled = !peers.length;
+    setText(
+      typing,
+      conversation.typingNames.length
+        ? `${[...new Set(conversation.typingNames)].join(", ")} typing…`
+        : "",
+    );
+    if (requestForm)
+      requestForm.querySelector("button").disabled =
+        !peers.length ||
+        conversation.requests.some(({ status }) => status === "pending");
+    renderHistory();
+    renderRequests();
+  }
+
+  draft.oninput = () => {
+    draftRevision++;
+    if (draft.value.trim() && format.value !== "clipboard")
+      conversation?.sendTyping(target.value);
+  };
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    if (!target.value) {
+      status.textContent = "Choose a destination.";
+      return target.focus();
+    }
+    if (format.value === "link" && !safeRoomLink(draft.value)) {
+      status.textContent = "Enter a complete HTTP or HTTPS link.";
+      return draft.focus();
+    }
+    if (!conversation?.sendMessage(target.value, format.value, draft.value)) {
+      status.textContent =
+        "Message couldn’t be sent. Check the connection and message length.";
+      return;
+    }
+    draft.value = "";
+    draftRevision++;
+    status.textContent = "";
+  };
+
+  form.querySelector("[data-paste]").onclick = async () => {
+    if (draft.value) {
+      status.textContent =
+        "Clear the draft first, or paste using your device’s Paste command.";
+      return;
+    }
+    const revision = draftRevision;
+    try {
+      const text = await navigator.clipboard.readText();
+      if (signal.aborted || revision !== draftRevision) return;
+      if (!text || text.length > MAX_ROOM_TEXT) {
+        status.textContent = text
+          ? "Clipboard text is too long. Paste up to 4,096 characters."
+          : "The clipboard has no text.";
+        return;
+      }
+      draft.value = text;
+      draftRevision++;
+      format.value = "clipboard";
+      status.textContent =
+        "Clipboard text is in your draft. Review it before sending.";
+      draft.focus();
+    } catch {
+      if (signal.aborted) return;
+      format.value = "clipboard";
+      status.textContent =
+        "Use your device’s Paste command in the message field.";
+      draft.focus();
+    }
+  };
+
+  if (requestForm)
+    requestForm.onsubmit = (event) => {
+      event.preventDefault();
+      status.textContent = conversation?.request(
+        conversation.peers[0],
+        requestForm.querySelector("select").value,
+      )
+        ? ""
+        : "Couldn’t send the request. Check the connection and try again.";
+    };
+
+  exportButton.onclick = () => {
+    const entries = conversation.history.map(
+      ({ name, audience, kind, text, recipients }) => ({
+        name,
+        audience,
+        kind,
+        text,
+        ...(recipients && { recipients: Object.values(recipients) }),
+      }),
+    );
+    const blob = new Blob([JSON.stringify(entries, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "Bloop-Messages.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  signal.addEventListener(
+    "abort",
+    () => {
+      details.hidden = true;
+      draft.value = "";
+      clearManualCopy();
+      history.replaceChildren();
+      requests.replaceChildren();
+      messages.clear();
+      requestRows.clear();
+      conversation = undefined;
+    },
+    { once: true },
+  );
+  return {
+    bind(value) {
+      conversation = value;
+      update();
+    },
+    update,
+  };
+}

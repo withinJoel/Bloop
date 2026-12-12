@@ -10,6 +10,7 @@ export class ConnectionSession {
   #blockedUntil = new Map();
   #online = false;
   #signal;
+  #roomTimer;
 
   constructor({
     peerId,
@@ -22,6 +23,7 @@ export class ConnectionSession {
     onTransfer,
     onFiles,
     onCatalogError,
+    conversation,
   }) {
     this.peerId = peerId;
     this.isOwner = isOwner;
@@ -31,6 +33,7 @@ export class ConnectionSession {
     this.expiresAt = expiresAt;
     this.onFiles = onFiles;
     this.onCatalogError = onCatalogError;
+    this.conversation = conversation;
     this.#signal = new SignalingClient({
       peerId,
       peerToken,
@@ -54,6 +57,8 @@ export class ConnectionSession {
   }
 
   start() {
+    if (this.conversation)
+      this.#roomTimer = setInterval(() => this.conversation.expire(), 500);
     this.#signal.start();
   }
 
@@ -119,6 +124,30 @@ export class ConnectionSession {
     );
   }
 
+  #syncRoom(pair) {
+    if (!this.conversation) return;
+    const { connection, peerId, generation } = pair;
+    const allowed = () =>
+      this.#pairs.get(peerId) === pair &&
+      pair.state === "connected" &&
+      sessionClock() < pair.deadline &&
+      pair.scopes.includes("messages");
+    const channel = connection?.channels?.control;
+    if (!channel || !allowed()) {
+      this.conversation.detach(peerId);
+      return;
+    }
+    this.conversation.attach(peerId, {
+      channel,
+      generation,
+      allowed,
+      maxMessageSize: connection.maxMessageSize,
+      canOfferFile: () =>
+        Boolean(pair.transfers && this.#fileAccess(pair, "send")),
+      offerFile: (file) => pair.transfers?.offer(file),
+    });
+  }
+
   #syncTransfers(pair) {
     const { connection, peerId, generation } = pair;
     const send = this.#fileAccess(pair, "send");
@@ -162,6 +191,8 @@ export class ConnectionSession {
   }
 
   close(retain = false) {
+    clearInterval(this.#roomTimer);
+    this.conversation?.clear();
     this.#signal.close();
     for (const [peerId, pair] of this.#pairs)
       this.#remove(peerId, pair, retain);
@@ -188,6 +219,7 @@ export class ConnectionSession {
   #remove(peerId, pair, retain = false) {
     clearTimeout(pair.timer);
     this.#pairs.delete(peerId);
+    this.conversation?.detach(peerId);
     pair.transfers?.close(retain);
     if (!retain) this.#forget(pair);
     pair.connection?.close("expired");
@@ -218,6 +250,7 @@ export class ConnectionSession {
         else previous.connection?.authorize(deadline);
         if (previous.state === "connected")
           this.onPeer(peerId, this.#syncTransfers(previous));
+        this.#syncRoom(previous);
         continue;
       }
       const pair = {
@@ -231,6 +264,7 @@ export class ConnectionSession {
       };
       this.#pairs.set(peerId, pair);
       if (previous) {
+        this.conversation?.detach(peerId);
         clearTimeout(previous.timer);
         previous.transfers?.close(true);
         previous.connection?.close();
@@ -267,6 +301,7 @@ export class ConnectionSession {
               fileError: "",
               ...(pair.state === "connected" && this.#syncTransfers(pair)),
             });
+            this.#syncRoom(pair);
           },
           onSample: (sample) => {
             if (this.#pairs.get(peerId) !== pair) return;

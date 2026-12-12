@@ -1,0 +1,109 @@
+.room-panel {
+  padding: 0.75rem clamp(0.75rem, 3vw, 1.5rem);
+  margin-block: 0.75rem;
+  border-radius: 1.75rem;
+  background: var(--surface);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.room-panel > summary {
+  align-content: center;
+  min-height: 44px;
+  color: var(--primary);
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.room-panel p:empty,
+.room-history:empty,
+.room-history small:empty {
+  display: none;
+}
+
+.room-composer fieldset {
+  min-width: 0;
+  margin: 0 0 0.75rem;
+  padding: 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+
+.room-panel > form {
+  margin: 0;
+}
+
+.room-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.room-fields > label {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+
+.room-panel :is(select, textarea) {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-block: 0.25rem 0.65rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+}
+
+.room-panel textarea {
+  resize: vertical;
+}
+
+.room-panel button {
+  min-height: 44px;
+}
+
+.room-history,
+.room-requests {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0;
+  list-style: none;
+}
+
+.room-history {
+  max-height: 15rem;
+  overflow: auto;
+}
+
+.room-history li,
+.room-requests li {
+  padding: 0.55rem 0.7rem;
+  border-radius: 1rem;
+  background: var(--high);
+}
+
+.room-history :is(p, pre, a) {
+  display: block;
+  margin: 0.35rem 0;
+  white-space: pre-wrap;
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+.room-history a {
+  color: var(--primary);
+}
+
+.room-history small {
+  display: block;
+  color: var(--muted);
+}
+
+.room-panel li button {
+  margin: 0.2rem 0.35rem 0 0;
+  background: var(--surface);
+}

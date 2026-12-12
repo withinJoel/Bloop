@@ -1,0 +1,307 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { RoomConversation } from "../../web/src/session/RoomConversation.js";
+import {
+  encodeRoomFrame,
+  MAX_ROOM_TEXT,
+  parseRoomFrame,
+  renderRoomContent,
+  ROOM_PREFIX,
+  safeRoomLink,
+} from "../../web/src/session/RoomProtocol.js";
+import { operationId } from "../../web/src/session/SessionApi.js";
+
+const GENERATION = 1;
+const HOST = "A".repeat(22);
+const GUEST = "B".repeat(21) + "A";
+const OTHER = "C".repeat(21) + "A";
+
+function fixture() {
+  let now = 0;
+  const clock = () => now;
+  const create = (isOwner) =>
+    new RoomConversation({
+      isOwner,
+      peerName: (id) =>
+        ({ [HOST]: "Host", [GUEST]: "Guest", [OTHER]: "Other" })[id],
+      clock,
+      onChange() {},
+    });
+  return {
+    host: create(true),
+    guest: create(false),
+    other: create(false),
+    advance: (ms) => (now += ms),
+  };
+}
+
+class Channel extends EventTarget {
+  readyState = "open";
+  bufferedAmount = 0;
+  frames = [];
+
+  send(raw) {
+    this.frames.push(raw);
+  }
+
+  flush(destination) {
+    for (const data of this.frames.splice(0))
+      destination.dispatchEvent(new MessageEvent("message", { data }));
+  }
+}
+
+function connect(host, guest, guestId = GUEST) {
+  const outbound = new Channel();
+  const inbound = new Channel();
+  const access = { host: true, guest: true, files: false, offered: [] };
+  host.attach(guestId, {
+    channel: outbound,
+    generation: GENERATION,
+    allowed: () => access.host,
+    canOfferFile: () => access.files,
+    offerFile: (file) => access.offered.push(file),
+  });
+  guest.attach(HOST, {
+    channel: inbound,
+    generation: GENERATION,
+    allowed: () => access.guest,
+  });
+  return {
+    outbound,
+    inbound,
+    access,
+    toGuest: () => outbound.flush(inbound),
+    toHost: () => inbound.flush(outbound),
+  };
+}
+
+test("room frames validate schema, generations, resources, and byte and character budgets", () => {
+  const id = operationId();
+  const frame = (type, payload, limit) =>
+    encodeRoomFrame(type, payload, GENERATION, id, limit);
+  const message = {
+    audience: "group",
+    kind: "code",
+    text: "x".repeat(MAX_ROOM_TEXT),
+  };
+  const raw = frame("message", message);
+  assert.deepEqual(parseRoomFrame(raw, GENERATION)?.payload, message);
+  assert.equal(parseRoomFrame(raw, 2), null);
+  assert.equal(parseRoomFrame(raw.replace('"v":1', '"v":2'), GENERATION), null);
+  assert.equal(
+    parseRoomFrame(raw.replace('"payload"', '"extra":0,"payload"'), GENERATION),
+    null,
+  );
+  assert.equal(parseRoomFrame(ROOM_PREFIX + "{", GENERATION), null);
+  assert.equal(
+    frame("message", { ...message, text: message.text + "x" }),
+    null,
+  );
+  assert.equal(
+    frame("message", { ...message, text: "\u0001".repeat(MAX_ROOM_TEXT) }),
+    null,
+  );
+  assert.equal(frame("message", message, 1024), null);
+  assert.equal(frame("message", { ...message, kind: "html" }), null);
+  assert.equal(
+    frame("message", { ...message, kind: "link", text: "file:///local" }),
+    null,
+  );
+  assert.equal(frame("typing", { audience: "private", text: "draft" }), null);
+  assert.equal(frame("request", { resource: "microphone" }), null);
+  assert.equal(frame("decision", { requestId: id, approved: 1 }), null);
+});
+
+test("message content uses text nodes and only valid HTTP(S) links become anchors", () => {
+  const document = {
+    createElement(tag) {
+      return {
+        tag,
+        children: [],
+        append(child) {
+          this.children.push(child);
+        },
+        set innerHTML(value) {
+          assert.fail(value);
+        },
+      };
+    },
+  };
+  const text = "<b>literal markup</b>";
+  assert.equal(
+    renderRoomContent(document, { kind: "text", text }).textContent,
+    text,
+  );
+  assert.equal(
+    renderRoomContent(document, { kind: "clipboard", text }).tag,
+    "p",
+  );
+  const code = renderRoomContent(document, { kind: "code", text });
+  assert.equal(code.children[0].tag, "code");
+  assert.equal(code.children[0].textContent, text);
+  for (const bad of [
+    "javascript:",
+    "//example.org",
+    "https://user@host.example",
+    "https:\\example.org",
+  ])
+    assert.equal(
+      renderRoomContent(document, { kind: "link", text: bad }).tag,
+      "p",
+    );
+  assert.equal(safeRoomLink("http://example.org"), "http://example.org/");
+  const link = renderRoomContent(document, {
+    kind: "link",
+    text: "https://example.org",
+  });
+  assert.equal(link.href, "https://example.org/");
+  assert.equal(link.rel, "noopener noreferrer");
+});
+
+test("private stays on its pair, and only currently authorized guests receive group chat", () => {
+  const { host, guest, other } = fixture();
+  const first = connect(host, guest);
+  const second = connect(host, other, OTHER);
+  assert.equal(guest.sendMessage(HOST, "text", "private"), true);
+  first.toHost();
+  assert.deepEqual(
+    host.history.map(({ text }) => text),
+    ["private"],
+  );
+  assert.equal(second.outbound.frames.length, 0);
+
+  assert.equal(guest.sendMessage("group", "text", "group"), true);
+  first.toHost();
+  second.toGuest();
+  assert.deepEqual(
+    other.history.map(({ text, name }) => [text, name]),
+    [["group", "Guest"]],
+  );
+  assert.equal(other.markRead(other.history[0]), false);
+
+  second.access.host = false;
+  guest.sendMessage("group", "text", "restricted");
+  first.toHost();
+  assert.equal(second.outbound.frames.length, 0);
+
+  first.access.host = false;
+  assert.equal(host.sendMessage(GUEST, "text", "restricted"), false);
+  guest.sendMessage(HOST, "text", "restricted inbound");
+  first.toHost();
+  assert.equal(
+    host.history.some(({ text }) => text === "restricted inbound"),
+    false,
+  );
+  first.access.host = true;
+  first.inbound.send(
+    encodeRoomFrame(
+      "message",
+      {
+        audience: "group",
+        kind: "text",
+        text: "invalid relay",
+        author: { id: OTHER, name: "Other" },
+      },
+      GENERATION,
+      operationId(),
+    ),
+  );
+  first.toHost();
+  assert.equal(
+    host.history.some(({ text }) => text === "invalid relay"),
+    false,
+  );
+});
+
+test("delivery and optional read receipts apply only to the original recipient", () => {
+  const { host, guest, other, advance } = fixture();
+  const first = connect(host, guest);
+  const second = connect(host, other, OTHER);
+  host.sendMessage(GUEST, "text", "Hello");
+  const entry = host.history[0];
+  assert.equal(entry.recipients[GUEST].status, "sent");
+  second.inbound.send(
+    encodeRoomFrame(
+      "receipt",
+      {
+        messageId: entry.id,
+        status: "read",
+      },
+      GENERATION,
+      operationId(),
+    ),
+  );
+  second.toHost();
+  assert.equal(entry.recipients[GUEST].status, "sent");
+  first.toGuest();
+  first.toHost();
+  assert.equal(entry.recipients[GUEST].status, "delivered");
+  assert.equal(guest.markRead(guest.history[0]), true);
+  assert.equal(guest.markRead(guest.history[0]), false);
+  first.toHost();
+  assert.equal(entry.recipients[GUEST].status, "read");
+
+  host.sendMessage(GUEST, "text", "No receipt");
+  advance(15000);
+  host.expire();
+  assert.equal(host.history[1].recipients[GUEST].status, "unconfirmed");
+  host.detach(GUEST);
+  assert.equal(host.sendMessage(GUEST, "text", "offline"), false);
+});
+
+test("typing expires, duplicate messages are ignored, and history is capped in both browsers", () => {
+  const { host, guest, advance } = fixture();
+  const pair = connect(host, guest);
+  host.sendTyping(GUEST);
+  host.sendTyping(GUEST);
+  assert.equal(pair.outbound.frames.length, 1);
+  pair.toGuest();
+  assert.deepEqual(guest.typingNames, ["Host"]);
+  advance(3500);
+  guest.expire();
+  assert.deepEqual(guest.typingNames, []);
+  for (let index = 0; index < 205; index++) {
+    host.sendMessage(GUEST, "text", String(index));
+    pair.outbound.frames.push(pair.outbound.frames[0]);
+    pair.toGuest();
+    pair.toHost();
+    advance(125);
+  }
+  for (const conversation of [host, guest]) {
+    assert.equal(conversation.history.length, 200);
+    assert.equal(conversation.history[0].text, "5");
+    assert.equal(conversation.history.at(-1).text, "204");
+    conversation.clear();
+    assert.equal(conversation.history.length, 0);
+    assert.deepEqual(conversation.peers, []);
+  }
+});
+
+test("rejecting a request is final and approving a new file still requires a separate scoped offer", () => {
+  const { host, guest } = fixture();
+  const pair = connect(host, guest);
+  assert.equal(host.request(GUEST, "screen"), false);
+  assert.equal(guest.request(HOST, "file"), true);
+  pair.toHost();
+  const [incoming] = host.requests;
+  assert.equal(host.decide(incoming, true), false);
+  assert.equal(host.decide(incoming, false), true);
+  pair.toGuest();
+  assert.equal(guest.requests[0].status, "rejected");
+  pair.access.files = true;
+  assert.equal(host.decide(incoming, true), false);
+  const file = new File(["example"], "example.txt");
+  assert.equal(host.offerFile(incoming, file), false);
+  assert.deepEqual(pair.access.offered, []);
+
+  guest.request(HOST, "file");
+  pair.toHost();
+  const [next] = host.requests;
+  assert.equal(host.decide(next, true), true);
+  pair.toGuest();
+  assert.equal(guest.requests[0].status, "approved");
+  assert.deepEqual(pair.access.offered, []);
+  assert.equal(host.offerFile(next, file), true);
+  assert.equal(host.offerFile(next, file), false);
+  assert.deepEqual(pair.access.offered, [file]);
+});

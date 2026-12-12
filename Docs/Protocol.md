@@ -1,5 +1,21 @@
 # Protocol
 
+## Step 12 messaging and requests
+
+Room actions use the ordered WebRTC control channel with the `bloop-room:` prefix followed by the v1 JSON envelope `{v,type,operationId,generation,payload}`. The receiving browser binds the actor to its pair and checks the current generation, the live lease and the bilateral `messages` scope before acting. Room frames have a separate 40-frame burst budget replenished at 20 per second per peer, a 16 KiB byte ceiling subject to the negotiated limit, and a 128 KiB outgoing control queue threshold. History retains the latest 200 messages in the current tab. Text uses at most 4,096 UTF-16 code units and links must be absolute HTTP(S) URLs without embedded credentials.
+
+| Type | Payload and behavior |
+| --- | --- |
+| `message` | `{audience,kind,text}`. Audience is `private` or `group`; kind is `text`, `link`, `code` or `clipboard`. |
+| `typing` | `{audience}`. The sender throttles updates and the recipient clears the indicator after 3.5 seconds. |
+| `receipt` | `{messageId,status}`. `delivered` means the recipient's client accepted the message into memory. `read` is sent only when the recipient chooses **Send read receipt**. An unacknowledged send becomes unconfirmed after 15 seconds or when the connection ends. |
+| `request` | `{resource}`. A guest asks the host for `file`, `screen` or `camera`. There is one pending request per guest and the decision window is 60 seconds. |
+| `decision` | `{requestId,approved}`. The host explicitly approves or rejects a matching pending request. An approved file request still requires the host's file-send grant and a new local file choice. The recipient accepts the resulting offer through the ordinary transfer flow. Screen and camera approval records intent. Capture belongs to Step 13. |
+
+Private traffic stays on the selected pair. A host group message is sent separately to each connected messaging peer, with per-peer receipts. For a guest group message or typing event, the host's browser fans out to the other currently authorized connections and adds `author: {id,name}` using the source connection and its self-declared name. Guests accept relay attribution only from the host. A guest's group delivery status covers the host's receipt. Relayed copies have no receipt path back to the original guest. There is no server-side content relay or offline retry.
+
+Messages and draft text are kept in tab memory and cleared when the local session ends. **Export recent messages** downloads the visible history as JSON by an explicit user action. **Read clipboard into draft** accesses text only on click and requires a separate **Send message** action. **Copy text** writes only the chosen message. When the Clipboard API is unavailable or denied, use the system Paste command or the provided selectable copy field.
+
 ## Step 11 recoverable transfers
 
 The normal acceptance path remains available. Choosing disk recovery sends `identify` instead of granting initial credit. The sender hashes the selected file in bounded worker reads and replies with `identity {sha256}`. The receiver locates an eligible local partial by its opaque local ID on automatic retry, or by full digest and size after explicit acceptance. An exclusive local lock protects the staged file. The IndexedDB record contains the local ID, size, full SHA-256, committed offset, prefix SHA-256 and expiry. Both the current grant and the original storage deadline apply.

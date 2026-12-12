@@ -2,7 +2,28 @@
 
 ## Current status
 
-The user confirmed Step 01 setup. Steps 02–11 are present and their outstanding checks await user reports.
+The user confirmed Step 01 setup. Steps 02–12 are present and their outstanding checks await user reports.
+
+## Step 12 checks (Windows CMD)
+
+Use Node 24.x, the checkout's locked dependencies and Playwright Chromium. Leave port 4173 free. Setup commands for missing dependencies or browser binaries are in the [Step 11 checks](#step-11-checks-windows-cmd).
+
+```cmd
+cd /d D:\Projects\Bloop
+node --version
+node --test tests\unit\RoomConversation.test.js
+npm run lint
+npm test
+npm run test:e2e -- Room.spec.js --workers=1
+```
+
+### Two-device manual checks
+
+1. Open the same authorized HTTPS build containing Step 12 on a desktop and phone. On desktop, choose **Connect**, enable **Allow messages and requests** and **Allow me to send files**, then create a link with approval enabled. Open the link on the phone. Verify the room stays hidden until desktop approval and both devices connect. Repeat with **Allow messages and requests** unchecked for the pending device. It should still connect without chat or requests.
+2. With messaging allowed, open **Messages and requests**, select each other under **To** and exchange plain text, a **Code** message containing `<b>literal</b>` and a **Link** using `https://example.org/`. Confirm markup remains literal, the link opens only on click, a non-HTTP(S) link is rejected and an overlong draft cannot send as one message. Confirm typing appears and clears when typing stops, delivery appears before any read receipt, and **Send read receipt** changes the sender's status. Open the link in another browser profile on desktop and approve it. Send private and group messages from the phone. Confirm the extra profile receives only the group message.
+3. Copy a harmless value on one device, choose **Read clipboard into draft** and confirm nothing arrives until **Send message**. On the other device, choose **Copy text** and paste into a local text field. If access is denied or unavailable, use the system Paste command for the draft or the selectable copy field on receipt.
+4. On the phone, request the screen and have the desktop choose **Reject request**. Confirm rejection is shown and no capture opens. Approve a camera request and verify the decision appears without a browser camera prompt. Request a file, approve it on desktop and verify the phone has no offer until the desktop chooses a file. Choose a harmless file, accept it on the phone and compare the downloaded content.
+5. On the phone, choose **Export recent messages** and inspect the JSON. Stop the session from desktop and confirm the phone's messages and requests disappear. Reopen Bloop and confirm that recent chat is empty in a new session.
 
 ## Step 11 checks (Windows CMD)
 
