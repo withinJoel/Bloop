@@ -1,0 +1,9 @@
+# Exclude local environment files from Vercel CLI uploads.
+.env
+.env.*
+
+# Build and test outputs are generated separately.
+dist/
+coverage/
+playwright-report/
+test-results/

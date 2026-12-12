@@ -100,3 +100,8 @@
 
 - User-selected GPT-6.2 Sol / Medium. The runtime did not independently expose the exact variant or effort. Updated the README, security and verification guidance, changelog and contest evidence. Added screenshot placeholders as requested and verified the version-bump run in GitHub.
 - User-run tests, screenshot captures and a successful hosted retest remain pending.
+
+## 2026-12-12 — Step 19
+
+- Codex (GPT-6 family). The user selected GPT-6.2 Sol / Medium. The runtime did not independently expose the exact variant or effort. Confirmed Steps 01–18 in Git, made Fluid Compute and the lockfile-based build explicit, excluded local env files from CLI uploads, and documented deployment and budget checks. Added regression cases for exact HTTPS origin and missing Redis configuration.
+- Reviewed provider documentation. Changed JS passed syntax, lint and formatting checks. The user reports an existing deployment. The previously recorded domain could not be reached from this environment. Local tests, hosted checks, current account settings and publication authorization await the user.

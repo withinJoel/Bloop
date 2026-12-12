@@ -12,17 +12,17 @@ Updated 12 December 2026. This pack follows the eight stages in the [contest req
 | Test | Steps 15–16 prepared unit, integration and browser cases, synthetic file fixtures, and a manual plan for real browsers, restrictive networks, recovery, performance and accessibility. Fake media and simulated location are identified in the guide. User results are pending. [Test guide](TestGuide.md) · [Functional test commit](https://github.com/withinJoel/Bloop/commit/0c33b49fb4674b2900439566d1cb30a8413180a6316f9d833655900da71243b9) · [Performance verification commit](https://github.com/withinJoel/Bloop/commit/24a0bb057012818b3f218ee6c6903ae9d982e5481f28787c8b04613f4ab5c317) |
 | Review | Step 17 reviewed source, dependency metadata and reachable Git history. Fixes include immediate local isolation when blocking, enforced recovery deadlines, a separate location grant, media teardown and bounded input and queues. Regression results are pending. The GitHub PR search returned no results and there is no PR review link. [Security review](../SECURITY.md#step-17-review--12-december-2026) · [Review commit](https://github.com/withinJoel/Bloop/commit/0e7f4842ff32e60c98399d961f4e16a22759a5d4dd61249ec347d27575434b89) |
 | Document | Step 18 updated setup, testing, browser limits, security, the changelog and this pack. README screenshot placeholders await approved captures. The Step 18 commit link awaits the maintainer's commit and push. [README](../README.md) · [Changelog](../CHANGELOG.md) · [Dated log](DevelopmentLog.md#2026-12-12--step-18) |
-| Ship | The source includes a local build and Vercel configuration. The previously reported [hosted preview](https://bloop-flame.vercel.app/) returned 503 when the user tried to create a link. The preview could not be reached from this session. A successful hosted session, public runnable release and demo recording remain unverified. [Local run instructions](../README.md#install-and-run) · [Hosted failure notes](TestGuide.md#if-the-hosted-create-live-link-action-returns-503) |
+| Ship | The maintainer reports an existing Vercel deployment. The previously recorded domain was [bloop-flame.vercel.app](https://bloop-flame.vercel.app/). An earlier create attempt returned 503, and Step 19 could not reach the domain to retest it. Step 19 prepared the repository settings and hosted smoke checks. Hosted results, public repository authorization, and a demo recording remain pending. [Deployment runbook](Deployment.md) |
 | Automate | The existing push workflow updates the displayed version. GitHub returned a successful version-bump run for the Step 17 push. Verification CI and a reusable Codex skill are pending Step 20. [Workflow source](../.github/workflows/Version.yml) · [Version-bump run](https://github.com/withinJoel/Bloop/actions/runs/48939030009) |
 
 ## Model and effort record
 
-These are choices recorded in the development log or specified by the user for Step 18. Exact runtime variants and effort could not be independently verified in this session. Step 04 has a blueprint assignment and no verified selection in its log entry.
+These are choices recorded in the development log or specified by the user. Exact runtime variants and effort could not be independently verified. Step 04 has a blueprint assignment and no verified selection in its log entry.
 
 | Steps | Recorded selection |
 | --- | --- |
 | 01 | GPT-6 Luna / Low |
-| 02, 05, 12, 18 | GPT-6.2 Sol / Medium |
+| 02, 05, 12, 18, 19 | GPT-6.2 Sol / Medium |
 | 03, 07, 09, 11 | GPT-6.2 Astra / High |
 | 04 | Unknown actual selection. Blueprint assigns GPT-6.1 Terra / Medium. |
 | 06, 14, 16 | GPT-6.1 Terra / Medium |

@@ -31,7 +31,7 @@ npm run build
 npm start
 ```
 
-Open [the local build](http://127.0.0.1:3000/). Both launchers use a loopback-only local store by default and require no service credentials. Test these URLs with separate browser profiles on the same machine. Hosted setup uses server-side configuration described in the [architecture](Docs/Architecture.md#run-modes-and-data-flow).
+Open [the local build](http://127.0.0.1:3000/). Both launchers use a loopback-only local store by default and require no service credentials. Test these URLs with separate browser profiles on the same machine. For Vercel preview, production, and hosted checks, see the [deployment runbook](Docs/Deployment.md).
 
 ## Run the tests
 
