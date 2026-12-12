@@ -134,7 +134,12 @@ form label, .session-invite label { display: block; font-weight: 750; margin: 0 
   color: var(--text);
   font: inherit;
 }
-.session-form .approval-choice { display: flex; align-items: center; gap: .6rem; min-height: 44px; }
+.session-form .approval-choice { display: flex; align-items: center; gap: .6rem; min-height: 44px; margin: 0 0 0 .5rem; }
+.password-field { padding: .5rem .25rem .25rem; }
+.more-options summary { width: fit-content; margin-inline: auto; padding: .65rem 1.25rem; border-radius: 2rem; background: var(--high); font-weight: 750; cursor: pointer; transition: border-radius .4s var(--spring); }
+.more-options[open] summary { border-radius: .9rem; }
+.option-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .25rem 1rem; margin-top: .75rem; animation: rise .35s var(--ease); }
+.option-wide { grid-column: 1 / -1; }
 .share-selection { min-width: 0; margin: 0; border: 2px dashed var(--line); border-radius: 1.5rem; padding: .75rem 1rem; }
 .share-selection[data-dragging] { border-color: var(--primary); background: var(--container); }
 .share-selection ul, .password-notices { max-height: 9rem; overflow: auto; overflow-wrap: anywhere; }
@@ -252,7 +257,8 @@ input[role="switch"]:checked::before { translate: 1.4rem; background: var(--on-p
 
   .session-panel { max-width: none; width: 100%; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 4rem; }
   .session-side h1 { font-size: clamp(2.5rem, 10vh, 5rem); }
-  .session-form { margin-top: 0; }
+  .session-form { margin-top: 0; gap: .5rem; }
+  .session-form > button { min-height: 3.5rem; }
 }
 
 .text-button { background: var(--high); }

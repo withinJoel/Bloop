@@ -50,6 +50,7 @@ test("authorized browsers exchange private and group messages, handle simulated 
     });
     await onboard(page, "/", "Desktop");
     await page.getByRole("button", { name: "Connect" }).click();
+    await page.getByText("More options").click();
     await page.getByLabel("Allow me to send files").check();
     await page.getByRole("button", { name: "Create live link" }).click();
     const invite = page.getByLabel("Invitation link");

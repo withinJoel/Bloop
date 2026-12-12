@@ -115,3 +115,8 @@
 
 - GPT-6 Luna / Low (user-selected). Reviewed the blueprint, working rules, README, test guide, evidence pack, requirements, deployment notes and reachable Git history. Added a submission readiness checklist and a 90-second demo outline with explicit evidence limits, plus exact local verification and manual checks.
 - Verification: tests, public repository/evidence access, live or runnable release, CI result, screenshots and demo remain pending. Confirmed the configured remote and evidence links consistently use the Bloop repository URL. No feature work or publication performed.
+
+## 2026-12-12 — Live link form cleanup
+
+- Claude Sonnet 5.5 (user-requested). Moved expiry and permissions under More options, put the password behind a Set a password switch, showed Local recovery data only when a checkpoint exists, and updated the affected e2e steps.
+- Verification: tests and visual checks pending user run.

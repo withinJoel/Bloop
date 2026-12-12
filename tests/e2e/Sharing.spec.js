@@ -96,8 +96,12 @@ test("scan the sender QR, gate file requests, and download automatically after a
     await writeFile(nestedFile, Buffer.from([0x42]));
     await page.locator("input[webkitdirectory]").setInputFiles(folder);
     await expect(page.getByText("2 selected")).toBeVisible();
+    await page.getByText("More options").click();
     await page.getByLabel("Link expiry").selectOption("5m");
-    await page.getByLabel("Password (optional)").fill("sharing password");
+    await page.getByRole("switch", { name: "Set a password" }).check();
+    await page
+      .getByLabel("Password", { exact: true })
+      .fill("sharing password");
     await page.getByRole("button", { name: "Create live link" }).click();
     await page.getByRole("button", { name: "Show QR code" }).click();
     const qr = page.getByRole("img", { name: "Live invitation QR code" });

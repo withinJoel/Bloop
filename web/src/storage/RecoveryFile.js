@@ -131,6 +131,16 @@ export function forgetRecovery(recovery, direction) {
   return saved;
 }
 
+export async function countRecovery() {
+  if (
+    !globalThis.indexedDB ||
+    !navigator.storage?.getDirectory ||
+    !navigator.locks
+  )
+    return 0;
+  return transaction("readonly", (store) => store.count());
+}
+
 export async function sweepRecovery(clear = false) {
   if (
     !globalThis.indexedDB ||

@@ -3,7 +3,7 @@ import { ConnectionSession } from "./ConnectionSession.js";
 import { operationId, sessionRequest } from "./SessionApi.js";
 import { mountTransfers } from "../transfer/TransferPanel.js";
 import { sweepPartials } from "../storage/FileSink.js";
-import { sweepRecovery } from "../storage/RecoveryFile.js";
+import { countRecovery, sweepRecovery } from "../storage/RecoveryFile.js";
 import { mountFileSelection } from "../transfer/FileSelectionPanel.js";
 import { drawInvite, inviteUrl } from "./Invite.js";
 import { RoomConversation } from "./RoomConversation.js";
@@ -60,18 +60,22 @@ export function mountSessionPanel(
       <div data-selection ${sending ? "" : "hidden"}></div>
       ${
         joining
-          ? ""
-          : `<div><label for="link-expiry">Link expiry</label>
+          ? `<div><label for="join-password">Password (if the sender gave you one)</label>
+      <input id="join-password" type="password" autocomplete="off" maxlength="256" /></div>`
+          : `<div><label class="approval-choice"><input id="use-password" type="checkbox" role="switch"> Set a password</label>
+        <div class="slide" data-password inert><div><div class="password-field"><label for="join-password">Password</label>
+        <input id="join-password" type="password" autocomplete="off" maxlength="256" /></div></div></div></div>
+        <details class="more-options"><summary>More options</summary><div class="option-grid">
+        <div class="option-wide"><label for="link-expiry">Link expiry</label>
         <select id="link-expiry"><option value="session">This session</option><option value="5m">5 minutes</option>
         <option value="15m">15 minutes</option><option value="1h">1 hour</option><option value="24h">24 hours</option></select></div>
         <label class="approval-choice"><input id="require-approval" type="checkbox" checked> Approve each recipient</label>
         <label class="approval-choice"><input id="allow-messages" type="checkbox" checked> Allow messages and requests</label>
         <label class="approval-choice"><input id="allow-location" type="checkbox"> Allow location sharing in messages</label>
         <label class="approval-choice"><input id="allow-media" type="checkbox" ${sending ? "" : "checked"}> Allow calls and screen sharing</label>
-        ${sending ? "" : '<label class="approval-choice"><input id="allow-file-offers" type="checkbox"> Allow me to send files</label>'}`
+        ${sending ? "" : '<label class="approval-choice"><input id="allow-file-offers" type="checkbox"> Allow me to send files</label>'}
+        </div></details>`
       }
-      <div><label for="join-password">${joining ? "Password (if the sender gave you one)" : "Password (optional)"}</label>
-      <input id="join-password" type="password" autocomplete="off" maxlength="256" /></div>
       <button class="primary" type="submit">${joining ? "Join session" : "Create live link"}</button>
     </form>
     <details class="session-invite" open hidden><summary>Invitation privacy and sharing</summary>
@@ -84,7 +88,7 @@ export function mountSessionPanel(
     </details>
     <p class="session-feedback" role="status"></p>
     <p class="error session-error" role="alert"></p>
-    <details><summary>Local recovery data</summary>
+    <details data-recovery hidden><summary>Local recovery data</summary>
       <p>Disk recovery keeps a temporary copy on this device. After a refresh, rejoin and have the sender choose the source again.</p>
       <button type="button" class="secondary" data-forget>Clear inactive partial downloads</button></details>
     <p class="recipient-count" hidden></p>
@@ -104,11 +108,23 @@ export function mountSessionPanel(
     messages.onchange = update;
     update();
   }
-  if (!joining)
+  if (!joining) {
     bindLocationPermission(
       form.querySelector("#allow-messages"),
       form.querySelector("#allow-location"),
     );
+    const usePassword = form.querySelector("#use-password");
+    const slide = form.querySelector("[data-password]");
+    const field = form.querySelector("#join-password");
+    usePassword.onchange = () => {
+      const on = usePassword.checked;
+      slide.toggleAttribute("data-open", on);
+      slide.inert = !on;
+      field.required = on;
+      if (on) field.focus({ preventScroll: true });
+      else field.value = "";
+    };
+  }
   const intro = root.querySelector(".session-intro");
   const feedback = root.querySelector(".session-feedback");
   const error = root.querySelector(".session-error");
@@ -151,10 +167,21 @@ export function mountSessionPanel(
   let rotating = false;
   let refreshInvite = false;
   const pendingBlocks = new Set();
+  // Recovery controls only matter when a partial download is actually saved.
+  const recovery = root.querySelector("[data-recovery]");
+  async function showRecovery() {
+    try {
+      recovery.hidden = !(await countRecovery());
+    } catch {
+      recovery.hidden = true;
+    }
+  }
+  void showRecovery();
   root.querySelector("[data-forget]").onclick = async () => {
     try {
       const removed = await sweepRecovery(true);
       feedback.textContent = `Cleared ${removed} inactive partial downloads.`;
+      await showRecovery();
     } catch {
       error.textContent =
         "Couldn’t clear recovery storage. Check this browser’s site data settings.";

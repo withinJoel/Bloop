@@ -111,7 +111,10 @@ async function onboard(page, url, name) {
 async function openRoom(host, { files = false } = {}) {
   await onboard(host, "/", "Desktop");
   await host.getByRole("button", { name: "Call Talk face to face" }).click();
-  if (files) await host.getByLabel("Allow me to send files").check();
+  if (files) {
+    await host.getByText("More options").click();
+    await host.getByLabel("Allow me to send files").check();
+  }
   await host.getByRole("button", { name: "Create live link" }).click();
   return host.getByLabel("Invitation link").inputValue();
 }
