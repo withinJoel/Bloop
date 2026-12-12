@@ -62,10 +62,7 @@ export function mountSessionPanel(
         joining
           ? `<div><label for="join-password">Password (if the sender gave you one)</label>
       <input id="join-password" type="password" autocomplete="off" maxlength="256" /></div>`
-          : `<div><label class="approval-choice"><input id="use-password" type="checkbox"> Set a password</label>
-        <div class="slide" data-password inert><div><div class="password-field"><label for="join-password">Password</label>
-        <input id="join-password" type="password" autocomplete="off" maxlength="256" /></div></div></div></div>
-        <details class="more-options"><summary>More options</summary><div class="option-grid">
+          : `<details class="more-options"><summary>More options</summary><div class="option-grid">
         <div class="option-wide"><label for="link-expiry">Link expiry</label>
         <select id="link-expiry"><option value="session">This session</option><option value="5m">5 minutes</option>
         <option value="15m">15 minutes</option><option value="1h">1 hour</option><option value="24h">24 hours</option></select></div>
@@ -74,6 +71,9 @@ export function mountSessionPanel(
         <label class="approval-choice"><input id="allow-location" type="checkbox"> Allow location sharing in messages</label>
         <label class="approval-choice"><input id="allow-media" type="checkbox" ${sending ? "" : "checked"}> Allow calls and screen sharing</label>
         ${sending ? "" : '<label class="approval-choice"><input id="allow-file-offers" type="checkbox"> Allow me to send files</label>'}
+        <label class="approval-choice"><input id="use-password" type="checkbox"> Set a password</label>
+        <div class="slide option-wide" data-password inert><div><div class="password-field"><label for="join-password">Password</label>
+        <input id="join-password" type="password" autocomplete="off" maxlength="256" /></div></div></div>
         </div></details>`
       }
       <button class="primary" type="submit">${joining ? "Join session" : "Create live link"}</button>
@@ -116,6 +116,10 @@ export function mountSessionPanel(
     const usePassword = form.querySelector("#use-password");
     const slide = form.querySelector("[data-password]");
     const field = form.querySelector("#join-password");
+    // A required field inside closed options must be shown, or submit fails silently.
+    field.oninvalid = () => {
+      field.closest("details").open = true;
+    };
     usePassword.onchange = () => {
       const on = usePassword.checked;
       slide.toggleAttribute("data-open", on);
