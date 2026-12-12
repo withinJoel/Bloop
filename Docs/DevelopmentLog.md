@@ -110,3 +110,8 @@
 
 - GPT-6 Luna / Low (user-selected). Added push and pull-request GitHub Actions CI for npm ci, lint, unit/integration tests, build and configured Chromium Playwright; added the `verify-bloop` repository skill and updated verification, README and evidence guidance. No production secrets or paid automation.
 - Verification: tests and actual workflow result pending user run/push. Workflow and skill links are repository-relative until the maintainer supplies the resulting commit and Actions run links.
+
+## 2026-12-12 — Step 21
+
+- GPT-6 Luna / Low (user-selected). Reviewed the blueprint, working rules, README, test guide, evidence pack, requirements, deployment notes and reachable Git history. Added a submission readiness checklist and a 90-second demo outline with explicit evidence limits, plus exact local verification and manual checks.
+- Verification: tests, public repository/evidence access, live or runnable release, CI result, screenshots and demo remain pending. Found a mismatch between the configured `ShareAnything.git` remote and older `Bloop` evidence links; reconcile before submission. No feature work or publication performed.

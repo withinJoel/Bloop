@@ -1,5 +1,26 @@
 # Test Guide
 
+## Step 21 final submission verification (pending user results)
+
+From Windows CMD, run from the repository root with Node 24.x. This performs the project's configured local verification; it does not prove hosted, separate-network, media-device or public-access behavior.
+
+```cmd
+cd /d D:\Projects\Bloop
+node --version
+git status --short --branch
+git diff --check
+set "BLOOP_TEST_ORIGIN="
+set "BLOOP_TEST_GUEST_ORIGIN="
+set "BLOOP_TEST_REDIS="
+npm ci
+npx --no-install playwright install chromium firefox webkit
+npm run verify
+```
+
+Report the first failing command and sanitized output, or the exact successful command list and skipped cases. Then complete the manual checks in [Deployment](Deployment.md#hosted-smoke-checks): publicly open the repository and evidence pack in a signed-out browser; verify the live URL and `/api/health`; test a wrong and correct password, approval, a small synthetic file with a digest comparison, screen sharing and stop; use a second device on cellular with Wi-Fi disabled; and record actual per-recipient and recovery behavior. Do not report any item as verified unless observed. A Vercel error, inaccessible private repository, or missing second network is a blocker to the corresponding submission claim.
+
+Review [the Step 21 checklist and demo script](EvidencePack.md#step-21-final-submission-checklist-12-december-2026), replace placeholders and reconcile links before submitting. The official form requires response email, name, Codex registration email, workshop attendance date, project title, repository link, evidence-pack link and live project or runnable release link; confirm the live form and deadline before entry.
+
 ## Current status
 
 The user confirmed Step 01 setup and reported a hosted create-link 503 on 11 December 2026. Steps 02–17 are present. Automated, device, performance and visual verification remain pending wherever no user result was reported. See the [evidence pack](EvidencePack.md).

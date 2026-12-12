@@ -46,3 +46,34 @@ The recorded choices used lower effort for initial setup, medium effort for requ
 ## Publication status
 
 Repository access, approved screenshots, a usable live URL or runnable release, and reported verification results still need confirmation. Review existing Git metadata and history before any visibility change. Use sample files and display names in captures and remove live links, QR codes, credentials, private names and personal content. [Security guidance](../SECURITY.md#publishing-evidence)
+
+## Step 21 — final submission checklist (12 December 2026)
+
+Submission is **not ready to claim complete** from the evidence available in this checkout. The local branch is `main`, tracking `origin/main`, and the visible remote URL is `https://github.com/withinJoel/ShareAnything.git`; earlier evidence links use the `withinJoel/Bloop` repository path. Resolve that repository-name mismatch and verify the actual public URL and anonymous access before submitting. The latest reachable commit is `3effedf` (`Bump version`), following Step 20 commit `444ab3b`; this is genuine local Git evidence, not a public-access or review result.
+
+Before filling the [official submission form](https://docs.google.com/forms/d/e/1FAIpQLScmhNGybHj5MBDIqfYy_u_bZWBR7xec9_VbiInaSVbRYESVjg/viewform), confirm each item and retain only real links/results:
+
+- [ ] Public GitHub repository opens without sign-in and contains source, `AGENTS.md`, tests and the genuine history. Confirm the actual repository path; current Git remote and older evidence links disagree.
+- [ ] Public evidence pack URL opens without sign-in. This file is a candidate pack, but its old repository links, private-repository note and outstanding placeholders need reconciliation after publication.
+- [ ] A tested live URL or runnable release is reachable. The recorded Vercel URL previously returned/was associated with a 503 and was not successfully retested. README local setup is available, but a runnable release is not yet demonstrated for an evaluator.
+- [ ] Run and report the local verification commands in `TestGuide.md`; results are currently pending. Run the hosted, two-network checks and report the outcomes before making those claims.
+- [ ] Replace README screenshot placeholders with approved, redacted captures; attach a real demo recording only if captured and reviewed.
+- [ ] Reconcile genuine commit, CI run, public repository, deployment and demo links. No PR review link or Step 20 CI result is currently recorded.
+- [ ] Confirm official eligibility, new-project timing, required form fields and deadline directly before submission. Requirements were checked 10 December 2026: reported attendance was 22 November and the inferred calendar-month date is 22 December 2026, but the cutoff hour/time zone and some eligibility/reuse details remain unspecified. See [Requirements](Requirements.md).
+
+### 90-second demo story
+
+Use only on a deployment that has passed the checks above. If a behavior fails, state that and omit the claim; do not substitute a staged success screen.
+
+| Time | Show and say |
+| --- | --- |
+| 0–10s | **Problem:** “Moving a file often breaks the conversation into a separate tool. Bloop keeps a sender-controlled handoff and follow-up in one browser room.” |
+| 10–20s | Open Bloop, set a display name, choose **Send**, select a small synthetic file, set a password and approval, then show the generated link/QR. Explain that the sender stays present. |
+| 20–30s | Open the invite on a second device using cellular with Wi-Fi off (or clearly identify a same-network demo). Show the recipient name and the link/QR join. Do not imply a separate-network test unless that network change is real. |
+| 30–40s | Enter a wrong password and show denial plus the sender's failed-attempt notice. Then enter the correct password and show explicit sender approval before the file list is available. |
+| 40–55s | Accept and download the synthetic file. Show sender and receiver states accurately, then use **Connect** to request and approve screen sharing; share a harmless demo window and stop capture. |
+| 55–65s | Show each recipient's own progress/control state only if multiple real recipients are connected. Otherwise say the interface supports per-recipient status without implying a concurrency test. |
+| 65–78s | Demonstrate a real interruption/recovery only if it was tested and recorded. Otherwise show the recovery controls and label recovery behavior unverified. |
+| 78–90s | Stop sharing, show the room/peer is ended, and close with the verified scope: browser/device tested, network used, and any known limits. Never call a browser download request verified delivery. |
+
+Keep sample data generic. Hide invite fragments, QR contents, credentials and personal names in recording and screenshots. The honest demo may need more than 90 seconds if a real second network or recovery interruption takes time; edit only dead time, not evidence of the workflow.
