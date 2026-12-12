@@ -15,7 +15,7 @@ import { expect, test } from "./LocalApp.js";
 
 async function onboard(page, name, url = "/") {
   await page.goto(url);
-  await page.getByLabel("Display name").fill(name);
+  await page.getByRole("textbox", { name: "Display name" }).fill(name);
   await page.getByRole("button", { name: "Continue" }).click();
 }
 
@@ -99,9 +99,7 @@ test("scan the sender QR, gate file requests, and download automatically after a
     await page.getByText("More options").click();
     await page.getByLabel("Link expiry").selectOption("5m");
     await page.getByRole("checkbox", { name: "Set a password" }).check();
-    await page
-      .getByLabel("Password", { exact: true })
-      .fill("sharing password");
+    await page.getByLabel("Password", { exact: true }).fill("sharing password");
     await page.getByRole("button", { name: "Create live link" }).click();
     await page.getByRole("button", { name: "Show QR code" }).click();
     const qr = page.getByRole("img", { name: "Live invitation QR code" });
@@ -123,9 +121,9 @@ test("scan the sender QR, gate file requests, and download automatically after a
     await password.fill("wrong");
     await joinButton.click();
     await expect(guest.getByRole("alert")).toContainText("Couldn’t join");
-    await expect(
-      page.getByText("Wrong password from Recipient."),
-    ).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText("Wrong password from Recipient.")).toBeVisible({
+      timeout: 15000,
+    });
     await password.fill("sharing password");
     await joinButton.click();
     await expect(

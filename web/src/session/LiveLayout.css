@@ -288,7 +288,18 @@
   font-weight: 750;
 }
 
-#app .is-live .session-people:not(:has(> :is(.connection-list, .recipient-count, .password-notices, [data-recovery]):not([hidden]))) {
+#app
+  .is-live
+  .session-people:not(
+    :has(
+      > :is(
+          .connection-list,
+          .recipient-count,
+          .password-notices,
+          [data-recovery]
+        ):not([hidden])
+    )
+  ) {
   display: none;
 }
 
@@ -635,7 +646,10 @@ main:has(> .session-panel.is-files-only) {
 }
 
 /* With no stage to float over, messages sit in the page. */
-#app .is-live.is-files-only .session-main :is(.session-feedback, .session-error) {
+#app
+  .is-live.is-files-only
+  .session-main
+  :is(.session-feedback, .session-error) {
   position: static;
   align-self: center;
   max-inline-size: 100%;

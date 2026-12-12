@@ -3,7 +3,7 @@ import { expect, test } from "./LocalApp.js";
 
 async function onboard(page, url, name) {
   await page.goto(url);
-  await page.getByLabel("Display name").fill(name);
+  await page.getByRole("textbox", { name: "Display name" }).fill(name);
   await page.getByRole("button", { name: "Continue" }).click();
 }
 
@@ -68,9 +68,7 @@ test("authorized browsers exchange private and group messages, and handle simula
         .getByText("Messages", { exact: true })
         .waitFor({ state: "visible", timeout: 35000 });
     }
-    await expect(
-      page.getByText("Messages", { exact: true }),
-    ).toBeVisible();
+    await expect(page.getByText("Messages", { exact: true })).toBeVisible();
     for (const device of [page, guest, other])
       await expect(
         device.getByRole("button", { name: "Share location" }),
@@ -79,9 +77,7 @@ test("authorized browsers exchange private and group messages, and handle simula
       .getByLabel("To", { exact: true })
       .selectOption({ label: "Phone" });
     await send(page, "<b>literal text</b>");
-    await expect(
-      history(guest).getByText("<b>literal text</b>"),
-    ).toBeVisible();
+    await expect(history(guest).getByText("<b>literal text</b>")).toBeVisible();
     await expect(history(guest).locator("b")).toHaveCount(0);
     await expect(history(page).getByText("Phone: delivered")).toBeVisible();
 

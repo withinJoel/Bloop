@@ -2,7 +2,7 @@ import { expect, test } from "./LocalApp.js";
 
 async function onboard(page, name = "Jane") {
   await page.goto("/");
-  await page.getByLabel("Display name").fill(name);
+  await page.getByRole("textbox", { name: "Display name" }).fill(name);
   await page.getByRole("button", { name: "Continue" }).click();
 }
 
@@ -20,7 +20,7 @@ test("first visit validates a name and saves a local profile", async ({
     .toBeGreaterThan(0);
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("alert")).toContainText("Enter a name");
-  await page.getByLabel("Display name").fill("  Alex  ");
+  await page.getByRole("textbox", { name: "Display name" }).fill("  Alex  ");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("heading", { name: "Hi, Alex." })).toBeVisible();
   const profile = await page.evaluate(() =>
@@ -80,7 +80,7 @@ test("first-time invite keeps its destination in memory and removes the fragment
     page.getByRole("heading", { name: "First, what’s your name?" }),
   ).toBeVisible();
   expect(new URL(page.url()).hash).toBe("");
-  await page.getByLabel("Display name").fill("Visitor");
+  await page.getByRole("textbox", { name: "Display name" }).fill("Visitor");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(
     page.getByRole("heading", { name: "Your invitation" }),
@@ -98,7 +98,7 @@ test("an invalid fragment is scrubbed and cannot become a destination", async ({
   page,
 }) => {
   await page.goto("/join#invalid");
-  await page.getByLabel("Display name").fill("Visitor");
+  await page.getByRole("textbox", { name: "Display name" }).fill("Visitor");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(
     page.getByText("This invitation is missing or invalid.", { exact: false }),

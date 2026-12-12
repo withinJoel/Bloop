@@ -21,7 +21,7 @@ function observeRecovery() {
 
 async function onboard(page, url, name) {
   await page.goto(url);
-  await page.getByLabel("Display name").fill(name);
+  await page.getByRole("textbox", { name: "Display name" }).fill(name);
   await page.getByRole("button", { name: "Continue" }).click();
 }
 

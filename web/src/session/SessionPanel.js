@@ -39,10 +39,7 @@ const INVITE_ABOUT = {
     "You’re invited to receive files.",
     "Join to see them and download what you need.",
   ],
-  call: [
-    "You’re invited to a call.",
-    "Join to talk with voice or video.",
-  ],
+  call: ["You’re invited to a call.", "Join to talk with voice or video."],
 };
 const PEER_STATES = {
   connecting: "Connecting…",
@@ -265,12 +262,17 @@ export function mountSessionPanel(
     for (const animation of topbar.getAnimations()) animation.cancel();
     if (reducedMotion()) return;
     profileButton.animate(
-        [
-          { opacity: 0, scale: 0.85 },
-          { opacity: 1, scale: 1 },
-        ],
-        { duration: 450, delay: 80, easing: "cubic-bezier(.2, 0, 0, 1)", fill: "backwards" },
-      );
+      [
+        { opacity: 0, scale: 0.85 },
+        { opacity: 1, scale: 1 },
+      ],
+      {
+        duration: 450,
+        delay: 80,
+        easing: "cubic-bezier(.2, 0, 0, 1)",
+        fill: "backwards",
+      },
+    );
   }
   function restoreChrome() {
     if (!topbar) return;
@@ -1050,8 +1052,7 @@ export function mountSessionPanel(
       const people = document.createElement("section");
       people.className = "session-people";
       const peopleTitle = document.createElement("h2");
-      peopleTitle.textContent =
-        mode === "call" ? "People" : "People and files";
+      peopleTitle.textContent = mode === "call" ? "People" : "People and files";
       people.append(peopleTitle, count, notices, list, recovery);
       if (!joining) side.append(invitation);
       side.append(picker, root.querySelector("[data-room]"), people);

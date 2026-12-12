@@ -39,7 +39,7 @@ function observeConnections() {
 async function onboard(page, url, name) {
   await page.addInitScript(observeConnections);
   await page.goto(url);
-  await page.getByLabel("Display name").fill(name);
+  await page.getByRole("textbox", { name: "Display name" }).fill(name);
   await page.getByRole("button", { name: "Continue" }).click();
 }
 
@@ -74,7 +74,9 @@ for (const [engine, guestBrowser] of [
       const guestStatus = guest.getByRole("list", {
         name: "Browser connections",
       });
-      await expect(ownerStatus.getByText("Connected", { exact: true })).toBeVisible({
+      await expect(
+        ownerStatus.getByText("Connected", { exact: true }),
+      ).toBeVisible({
         timeout: 40000,
       });
       await expect(

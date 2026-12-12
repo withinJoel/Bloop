@@ -13,7 +13,8 @@ const ICONS = {
     '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M4 4l16 16"/>',
   camera: '<path d="M3 7h12v10H3zM15 11l6-4v10l-6-4"/>',
   cameraOff: '<path d="M3 7h12v10H3zM15 11l6-4v10l-6-4M4 4l16 16"/>',
-  screen: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  screen:
+    '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
   screenStop:
     '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M9.5 7.5l5 5M14.5 7.5l-5 5"/>',
   fullscreen: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
@@ -461,7 +462,8 @@ export function mountCallPanel(root, { isOwner, peerName, signal }) {
   play.onclick = () => [...blockedPlayback].forEach(playMedia);
   fullscreen.onclick = async () => {
     try {
-      if (document.fullscreenElement === details) await document.exitFullscreen();
+      if (document.fullscreenElement === details)
+        await document.exitFullscreen();
       else await details.requestFullscreen();
     } catch {
       setText(callStatus, "Fullscreen is unavailable here.");
