@@ -69,9 +69,11 @@ test("authorized browsers exchange private and group messages, handle simulated 
         .click({ timeout: 20000 });
       await receiver
         .getByText("Messages and requests", { exact: true })
-        .click({ timeout: 35000 });
+        .waitFor({ state: "visible", timeout: 35000 });
     }
-    await page.getByText("Messages and requests", { exact: true }).click();
+    await expect(
+      page.getByText("Messages and requests", { exact: true }),
+    ).toBeVisible();
     for (const device of [page, guest, other])
       await expect(device.locator(".location-panel")).toBeHidden();
     await page

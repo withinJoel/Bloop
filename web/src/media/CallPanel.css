@@ -1,18 +1,25 @@
+/* Call stage: a dark video surface. Remote people fill a grid (one tile, two
+   side by side, then two on top with the rest centred beneath). Your own view
+   floats small in the bottom-right corner, above the control bar. */
 .call-panel {
-  background: var(--surface);
-  border-radius: 1.5rem;
-  padding: 1rem;
+  --tile-gap: 0.5rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  block-size: 100%;
+  min-block-size: 0;
   min-inline-size: 0;
+  padding: 0.75rem;
+  overflow: hidden;
+  border-radius: 2rem;
+  background: var(--stage, #241f30);
+  color: var(--on-stage, #f6f1ff);
+  text-align: left;
 }
 
-.call-panel summary {
-  cursor: pointer;
-  min-block-size: 2.75rem;
-}
-
-.call-panel .connection-actions {
-  gap: 0.5rem;
-  margin-block: 0.5rem;
+.call-panel h2:focus {
+  outline: none;
 }
 
 .call-panel button {
@@ -24,28 +31,124 @@
   display: none;
 }
 
-.call-panel fieldset {
-  border: 1px solid var(--line);
-  border-radius: 1rem;
-  margin-block: 0.5rem;
-  min-inline-size: 0;
-}
-
 .call-panel bdi,
 .call-panel p,
 .call-panel figcaption {
   overflow-wrap: anywhere;
 }
 
-.call-devices,
-.call-streams {
+.call-panel .text-button {
+  background: color-mix(in srgb, #fff 14%, transparent);
+  color: #fff;
+}
+
+.call-panel fieldset {
+  min-inline-size: 0;
+  margin-block: 0.5rem;
+  border: 1px solid color-mix(in srgb, #fff 25%, transparent);
+  border-radius: 1rem;
+}
+
+/* Before and between calls */
+.call-lobby {
+  grid-row: 1 / -1;
+  grid-column: 1;
+  place-self: center;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.75rem;
+  inline-size: min(100%, 28rem);
+  padding: 1.25rem;
+  border-radius: 1.75rem;
+  background: color-mix(in srgb, #fff 8%, transparent);
+  text-align: center;
+}
+
+.call-lobby p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.call-lobby .connection-actions {
+  justify-content: center;
+  gap: 0.5rem;
+  margin-block: 0.5rem 0;
+}
+
+.call-lobby .approval-choice {
+  justify-content: center;
+}
+
+.call-lobby fieldset {
+  text-align: left;
+}
+
+/* Status toasts and device settings float over the video */
+.call-notices {
+  position: absolute;
+  inset-block-start: 0.75rem;
+  inset-inline: 0;
+  z-index: 6;
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  inline-size: min(36rem, calc(100% - 12rem));
+  margin-inline: auto;
+  pointer-events: none;
+}
+
+.call-notices p {
+  margin: 0;
+  padding: 0.45rem 1rem;
+  border-radius: 1rem;
+  background: #000b;
+  color: #fff;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.call-settings {
+  position: absolute;
+  inset-block-start: 0.75rem;
+  inset-inline-end: 0.75rem;
+  z-index: 7;
+  inline-size: min(20rem, calc(100% - 1.5rem));
+}
+
+.call-settings:not([open]) {
+  inline-size: auto;
+}
+
+.call-settings > summary {
+  inline-size: fit-content;
+  min-block-size: 2.25rem;
+  margin-inline-start: auto;
+  padding: 0.45rem 1rem;
+  border-radius: 2rem;
+  background: #000a;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.call-settings-body {
+  margin-block-start: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 1.25rem;
+  background: var(--surface, #1d1b24);
+  color: var(--text, #e6e1e5);
+}
+
+.call-devices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
 }
 
 .call-devices label {
+  display: grid;
+  gap: 0.35rem;
   min-inline-size: 0;
+  font-weight: 750;
 }
 
 .call-devices select,
@@ -53,45 +156,264 @@
   max-inline-size: 100%;
 }
 
-.call-streams figure {
-  background: var(--high);
-  border-radius: 1rem;
-  margin: 0;
-  min-inline-size: 0;
-  padding: 0.5rem;
+.local-preview {
+  margin-block-start: 0.75rem;
 }
 
-.call-streams video,
 .local-preview :is(img, video) {
-  background: #171219;
-  border-radius: 0.75rem;
   display: block;
   inline-size: 100%;
-  max-block-size: 24rem;
+  max-block-size: 12rem;
+  border-radius: 0.75rem;
+  background: #171219;
   object-fit: contain;
 }
 
-.call-streams figure:fullscreen {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  color: white;
-  background: #171219;
+/* While a call is on, its controls and tiles become direct children of the stage grid */
+.call-panel > [data-call-controls] {
+  display: contents;
 }
 
-.call-streams figure:fullscreen video {
-  block-size: 100%;
-  max-block-size: none;
+.call-bar {
+  grid-row: 2;
+  grid-column: 1;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.6rem 0 0;
+}
+
+.call-bar button {
+  padding: 0.5rem 1.2rem;
+  border-radius: 2rem;
+  background: color-mix(in srgb, #fff 16%, transparent);
+  color: #fff;
+}
+
+.call-bar .approval-choice {
+  max-inline-size: 11rem;
+  min-block-size: 2.75rem;
+  margin: 0;
+  color: #fff;
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+
+.call-stop,
+.call-bar .call-stop {
+  background: #c62828;
+  color: #fff;
+}
+
+.call-participants {
+  grid-row: 1;
+  grid-column: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: minmax(0, 1fr);
+  gap: var(--tile-gap);
+  min-block-size: 0;
+}
+
+.call-participants:has(> :nth-child(2)) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.call-participants > :last-child:nth-child(odd):not(:only-child) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  inline-size: calc(50% - var(--tile-gap) / 2);
 }
 
 .call-participants audio {
   display: none;
 }
 
-.call-stop {
-  background: var(--error);
-  color: var(--background);
+.call-tile {
+  position: relative;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: color-mix(in srgb, #fff 10%, transparent);
 }
 
-.local-preview {
-  margin-block-start: 0.75rem;
+.tile-avatar {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  inline-size: clamp(4rem, 30%, 8rem);
+  aspect-ratio: 1;
+  margin: auto;
+  border-radius: 40%;
+  background: var(--container, #4f378b);
+  color: var(--on-container, #eaddff);
+  font-size: clamp(1.75rem, 6vmin, 3.5rem);
+  font-weight: 850;
+}
+
+.call-tile:has(figure:not([hidden])) .tile-avatar {
+  display: none;
+}
+
+.call-tile > p {
+  position: absolute;
+  inset-block-end: 0.6rem;
+  inset-inline-start: 0.6rem;
+  z-index: 2;
+  max-inline-size: calc(100% - 1.2rem);
+  margin: 0;
+  padding: 0.25rem 0.7rem;
+  border-radius: 1rem;
+  background: #0009;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.call-tile .call-streams {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+
+.call-panel figure {
+  position: relative;
+  min-inline-size: 0;
+  min-block-size: 0;
+  margin: 0;
+  background: #000;
+}
+
+.call-panel figure video {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  background: #000;
+  object-fit: cover;
+}
+
+.call-panel figure[data-source="screen"] video {
+  object-fit: contain;
+}
+
+/* Camera tiles are labelled by the status chip. Screens keep their own caption. */
+.call-tile figure[data-source="camera"] figcaption {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.call-panel figure[data-source="screen"] figcaption,
+.call-streams[data-local-streams] figcaption {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  z-index: 2;
+  padding: 0.2rem 0.6rem;
+  border-radius: 1rem;
+  background: #0009;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.call-panel figure .text-button {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-end: 0.5rem;
+  z-index: 3;
+  min-block-size: 2.25rem;
+  padding: 0.3rem 0.9rem;
+  background: #000a;
+  font-size: 0.8rem;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.call-panel figure:hover .text-button,
+.call-panel figure .text-button:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .call-panel figure .text-button {
+    opacity: 0.85;
+  }
+}
+
+.call-panel figure:fullscreen {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: #000;
+  color: #fff;
+}
+
+.call-panel figure:fullscreen video {
+  position: static;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.call-panel figure:fullscreen :is(figcaption, .text-button) {
+  position: static;
+  inline-size: auto;
+  block-size: auto;
+  overflow: visible;
+  clip-path: none;
+  opacity: 1;
+  white-space: normal;
+}
+
+/* Your own view: small, bottom-right of the video area, above the control bar */
+.call-streams[data-local-streams] {
+  grid-row: 1;
+  grid-column: 1;
+  align-self: end;
+  justify-self: end;
+  z-index: 5;
+  display: grid;
+  gap: 0.4rem;
+  inline-size: clamp(8.5rem, 18%, 15rem);
+  margin: 0 0.75rem 0.75rem 0;
+}
+
+.call-streams[data-local-streams] figure {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 1rem;
+  outline: 2px solid #fff3;
+  box-shadow: 0 0.5rem 1.5rem #0008;
+}
+
+.call-streams[data-local-streams] figure[data-source="camera"] video {
+  transform: scaleX(-1);
+}
+
+.call-streams[data-local-streams] .text-button {
+  display: none;
+}
+
+@media (max-width: 599px) {
+  .call-participants:has(> :nth-child(2)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .call-participants > :last-child:nth-child(odd):not(:only-child) {
+    grid-column: auto;
+    inline-size: auto;
+  }
+
+  .call-notices {
+    inline-size: calc(100% - 1.5rem);
+    margin-block-start: 2.75rem;
+  }
 }

@@ -6,45 +6,54 @@ function setText(element, value) {
   if (element.textContent !== value) element.textContent = value;
 }
 
-export function mountCallPanel(root, { isOwner, peerName, signal, open }) {
-  root.innerHTML = `<details class="call-panel" name="session-panels" ${open ? "open" : ""} hidden>
-    <summary>Calls and screen sharing</summary>
-    <div data-call-invite hidden>
-      <p role="status" data-caller></p>
-      <div class="connection-actions">
-        <button type="button" class="primary" data-accept-call>Accept call</button>
-        <button type="button" class="text-button" data-reject-call>Decline call</button>
+export function mountCallPanel(root, { isOwner, peerName, signal }) {
+  root.innerHTML = `<section class="call-panel" hidden>
+    <h2 class="visually-hidden" tabindex="-1" data-call-title>Calls and screen sharing</h2>
+    <div class="call-notices">
+      <p role="status" data-call-message></p>
+      <p role="status" data-media-message></p>
+    </div>
+    <details class="call-settings">
+      <summary>Devices and preview</summary>
+      <div class="call-settings-body">
+        <div class="call-devices">
+          <label>Microphone <select data-mic-device><option value="">Default microphone</option></select></label>
+          <label>Camera <select data-camera-device><option value="">Default camera</option></select></label>
+        </div>
+        <details class="local-preview"></details>
       </div>
-    </div>
-    <div data-call-start>
-      <p data-call-help></p>
-      <fieldset data-call-targets hidden><legend>Invite up to three devices</legend></fieldset>
-      <div class="connection-actions">
-        <button type="button" class="primary" data-voice disabled>Start voice call</button>
-        <button type="button" class="secondary" data-video disabled>Start video call</button>
+    </details>
+    <div class="call-lobby">
+      <div data-call-invite hidden>
+        <p role="status" data-caller></p>
+        <div class="connection-actions">
+          <button type="button" class="primary" data-accept-call>Accept call</button>
+          <button type="button" class="text-button" data-reject-call>Decline call</button>
+        </div>
       </div>
+      <div data-call-start>
+        <p data-call-help></p>
+        <fieldset data-call-targets hidden><legend>Invite up to three devices</legend></fieldset>
+        <div class="connection-actions">
+          <button type="button" class="primary" data-voice disabled>Start voice call</button>
+          <button type="button" class="secondary" data-video disabled>Start video call</button>
+        </div>
+      </div>
+      <label class="approval-choice" data-join-muted><input type="checkbox"> Start with microphone and camera off</label>
     </div>
-    <div class="call-devices">
-      <label>Microphone <select data-mic-device><option value="">Default microphone</option></select></label>
-      <label>Camera <select data-camera-device><option value="">Default camera</option></select></label>
-    </div>
-    <label class="approval-choice" data-join-muted><input type="checkbox"> Start with microphone and camera off</label>
-    <p role="status" data-call-message></p>
-    <p role="status" data-media-message></p>
     <div data-call-controls hidden>
-      <div class="connection-actions">
+      <div class="connection-actions call-bar">
         <button type="button" class="text-button" data-mic>Turn microphone on</button>
         <button type="button" class="text-button" data-camera>Turn camera on</button>
         <button type="button" class="secondary" data-screen>Share screen</button>
+        <label class="approval-choice" data-share-audio><input type="checkbox"> Include screen audio where available</label>
         <button type="button" class="call-stop" data-end>End call</button>
         <button type="button" class="secondary" data-play hidden>Play call media</button>
       </div>
-      <label class="approval-choice" data-share-audio><input type="checkbox"> Include screen audio where available</label>
       <div class="call-streams" data-local-streams></div>
       <div class="call-participants"></div>
     </div>
-    <details class="local-preview"></details>
-  </details>`;
+  </section>`;
   const details = root.firstElementChild;
   const get = (selector) => details.querySelector(selector);
   const invite = get("[data-call-invite]");
@@ -63,7 +72,8 @@ export function mountCallPanel(root, { isOwner, peerName, signal, open }) {
   const joinMuted = get("[data-join-muted] input");
   const participants = get(".call-participants");
   const callStatus = get("[data-call-message]");
-  const summary = details.querySelector("summary");
+  const summary = details.querySelector("[data-call-title]");
+  const lobby = get(".call-lobby");
   const mediaDevices = navigator.mediaDevices;
   const localPreview = mountLocalPreview(get(".local-preview"));
   const rows = new Map();
@@ -141,6 +151,7 @@ export function mountCallPanel(root, { isOwner, peerName, signal, open }) {
       button.textContent =
         document.fullscreenElement === view ? "Exit fullscreen" : "Fullscreen";
     };
+    view.dataset.source = name;
     view.append(label, element, button);
     parent.append(view);
     return {
@@ -162,11 +173,15 @@ export function mountCallPanel(root, { isOwner, peerName, signal, open }) {
 
   function participantRow() {
     const tile = document.createElement("section");
+    tile.className = "call-tile";
+    const initial = document.createElement("span");
+    initial.className = "tile-avatar";
+    initial.setAttribute("aria-hidden", "true");
     const description = document.createElement("p");
     description.setAttribute("role", "status");
     const audio = document.createElement("audio");
     audio.autoplay = true;
-    tile.append(description, audio);
+    tile.append(initial, description, audio);
     const videoStage = document.createElement("div");
     videoStage.className = "call-streams";
     tile.append(videoStage);
@@ -185,6 +200,7 @@ export function mountCallPanel(root, { isOwner, peerName, signal, open }) {
               ? "Reconnecting media…"
               : "Connecting media…";
         setText(description, `${name} · ${info}`);
+        setText(initial, Array.from(name)[0]?.toUpperCase() ?? "?");
         setMedia(audio, mic ? [mic] : []);
         cameraView.rename(name);
         cameraView.update(camera ? [camera] : []);
@@ -266,7 +282,9 @@ export function mountCallPanel(root, { isOwner, peerName, signal, open }) {
     setText(
       get("[data-call-help]"),
       !peers.length
-        ? "Waiting for a connected device with call permission."
+        ? isOwner
+          ? "Waiting for someone to join. Share the invitation link on the left."
+          : "Waiting for the sender to connect."
         : isOwner
           ? ""
           : "Call the sender.",
@@ -276,13 +294,9 @@ export function mountCallPanel(root, { isOwner, peerName, signal, open }) {
 
   function update() {
     if (!call || signal.aborted) return;
-    // One panel open at a time, except that a live call stays on screen.
-    if (call.active) details.removeAttribute("name");
-    else if (!details.hasAttribute("name"))
-      details.setAttribute("name", "session-panels");
     const incoming = call.incoming;
-    if (incoming && invite.hidden) details.open = true;
     invite.hidden = !incoming;
+    lobby.hidden = call.active && !incoming;
     start.hidden = Boolean(incoming || call.active);
     controls.hidden = !call.active;
     get("[data-join-muted]").hidden = call.active;
@@ -433,7 +447,6 @@ export function mountCallPanel(root, { isOwner, peerName, signal, open }) {
     canCall: (peerId) => call?.peers.includes(peerId),
     openFor(peerId) {
       if (!call?.peers.includes(peerId)) return;
-      details.open = true;
       if (!call.active && !call.incoming) {
         for (const [id, row] of targetRows) row.input.checked = id === peerId;
         startButtons();

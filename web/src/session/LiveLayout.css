@@ -1,0 +1,358 @@
+/* Live session: a video-call layout.
+   Left rail (about 20%): invitation link with a QR popover, files, chat, people.
+   Right stage (about 80%): the call. Stacks with the stage first on small screens.
+   Selectors start with #app so they win over the older Shell.css session rules. */
+#app .session-panel.is-live {
+  --stage: light-dark(#241f30, #0c0b11);
+  --on-stage: #f6f1ff;
+  --rail-gap: clamp(0.5rem, 1vw, 0.85rem);
+  display: flex;
+  flex-direction: column;
+  gap: var(--rail-gap);
+  inline-size: 100%;
+  max-inline-size: none;
+  margin: 0;
+  text-align: left;
+}
+
+#app .is-live .session-main {
+  position: relative;
+  order: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  animation: none;
+}
+
+#app .is-live .session-side {
+  order: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--rail-gap);
+  min-inline-size: 0;
+}
+
+/* The stage */
+#app .is-live .session-main [data-call] {
+  display: flex;
+  flex-direction: column;
+  block-size: min(72dvh, 40rem);
+  min-block-size: 22rem;
+  border-radius: 2rem;
+  background: var(--stage);
+}
+
+#app .is-live .session-main .call-panel {
+  flex: 1 1 0;
+  margin: 0;
+  padding: 0.75rem;
+  border-radius: 2rem;
+}
+
+/* Signalling and error messages float over the stage instead of shifting it */
+#app .is-live .session-main :is(.session-feedback, .session-error) {
+  position: absolute;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 8;
+  inline-size: auto;
+  max-inline-size: min(22rem, calc(100% - 12rem));
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  pointer-events: none;
+}
+
+#app .is-live .session-main .session-feedback:not(:empty) {
+  padding: 0.3rem 0.8rem;
+  background: #000a;
+  color: #fff;
+}
+
+#app .is-live .session-main .session-error:not(:empty) {
+  padding: 0.5rem 0.9rem;
+  border-radius: 1rem;
+  background: var(--error);
+  color: var(--background);
+  pointer-events: auto;
+}
+
+#app .is-live .call-bar .approval-choice {
+  margin: 0;
+}
+
+/* Left rail: header */
+#app .is-live .session-head {
+  order: -2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.15rem 0.75rem;
+  padding: 0.25rem 0.5rem;
+}
+
+#app .is-live .session-head h1 {
+  grid-column: 1;
+  margin: 0;
+  font-size: 1.4rem;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+#app .is-live .session-head .session-intro {
+  grid-column: 1;
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+#app .is-live .session-head [data-exit] {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  max-inline-size: 9rem;
+  min-block-size: 2.5rem;
+  padding: 0.35rem 1rem;
+  font-size: 0.85rem;
+  white-space: normal;
+}
+
+#app .is-live .session-head [data-exit][data-danger] {
+  background: var(--error);
+  color: var(--background);
+}
+
+/* Left rail: invitation link above the files */
+#app .is-live .session-side .session-invite {
+  position: relative;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border-radius: 1.5rem;
+  animation: none;
+}
+
+#app .is-live .session-invite h2 {
+  font-size: 1rem;
+  font-weight: 750;
+}
+
+#app .is-live .session-invite .session-link input {
+  min-block-size: 2.5rem;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.85rem;
+  text-overflow: ellipsis;
+}
+
+#app .is-live .session-invite .connection-actions {
+  gap: 0.4rem;
+}
+
+#app .is-live .session-invite .connection-actions button {
+  flex: 1 1 auto;
+  min-block-size: 2.5rem;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+#app .is-live .session-invite .invite-expiry {
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+/* QR popover: top layer, positioned by script next to the invitation card */
+.invite-qr-pop {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 1rem;
+  border: 0;
+  border-radius: 1.75rem;
+  background: #fff;
+  color: #1d1b20;
+  box-shadow: 0 1.5rem 4rem #0006;
+  text-align: center;
+}
+
+.invite-qr-pop:popover-open {
+  animation: pop 0.25s var(--spring);
+}
+
+.invite-qr-pop .invite-qr {
+  display: block;
+  inline-size: min(16rem, 70vw);
+  block-size: auto;
+  margin: 0 auto 0.5rem;
+}
+
+.invite-qr-pop p {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* Left rail: files */
+#app .is-live .session-side .share-selection {
+  margin: 0;
+  padding: 0.6rem 0.9rem 0.85rem;
+  border-radius: 1.5rem;
+  background: var(--surface);
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+
+#app .is-live .share-selection legend {
+  padding: 0 0.4rem;
+  font-size: 0.95rem;
+}
+
+#app .is-live .share-selection > p {
+  margin: 0.1rem 0 0.6rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+#app .is-live .share-selection .connection-actions button {
+  min-block-size: 2.5rem;
+  padding: 0.35rem 1rem;
+  font-size: 0.85rem;
+}
+
+#app .is-live .share-selection ul {
+  max-block-size: 7rem;
+  margin: 0.6rem 0 0;
+  padding-inline-start: 1.1rem;
+  font-size: 0.85rem;
+}
+
+/* Left rail: people, approvals and file transfers */
+#app .is-live .session-people {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.85rem 1rem;
+  border-radius: 1.5rem;
+  background: var(--surface);
+}
+
+#app .is-live .session-people > h2 {
+  color: var(--primary);
+  font-size: 1rem;
+  font-weight: 750;
+}
+
+#app .is-live .session-people:not(:has(> :is(.connection-list, .recipient-count, .password-notices, [data-recovery]):not([hidden]))) {
+  display: none;
+}
+
+#app .is-live .session-people:has(li[data-state="pending"]) {
+  order: -1;
+  background: var(--pink);
+  color: var(--on-pink);
+}
+
+#app .is-live .session-people:has(li[data-state="pending"]) > h2 {
+  color: inherit;
+}
+
+#app .is-live .session-people .recipient-count,
+#app .is-live .session-people .password-notices {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+#app .is-live .connection-list {
+  gap: 0.5rem;
+  max-block-size: none;
+  min-block-size: 0;
+  margin: 0;
+  overflow: visible;
+}
+
+#app .is-live .connection-list li {
+  gap: 0.5rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 1.25rem;
+  background: var(--high);
+}
+
+#app .is-live .connection-list li[data-state="pending"] {
+  background: var(--surface);
+  color: var(--text);
+}
+
+#app .is-live .connection-peer {
+  font-size: 1rem;
+}
+
+#app .is-live .connection-list button,
+#app .is-live .session-people button {
+  min-block-size: 2.5rem;
+  padding: 0.35rem 1rem;
+  font-size: 0.85rem;
+}
+
+#app .is-live .connection-list fieldset {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+
+/* Desktop: one screen. Rail 20%, stage 80%, each scrolling on its own. */
+@media (min-width: 900px) {
+  body:has(.session-panel.is-live) {
+    block-size: 100dvh;
+    overflow: hidden;
+  }
+
+  main:has(> .session-panel.is-live) {
+    grid-template-rows: minmax(0, 1fr);
+    align-content: stretch;
+    max-inline-size: none;
+    min-block-size: 0;
+    padding-inline: clamp(0.75rem, 1.5vw, 1.5rem);
+    padding-block-end: 0.5rem;
+  }
+
+  #app .session-panel.is-live {
+    display: grid;
+    grid-template-columns: minmax(19rem, 20%) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    block-size: 100%;
+    min-block-size: 0;
+  }
+
+  #app .is-live .session-side {
+    order: 0;
+    min-block-size: 0;
+    padding-inline-end: 0.25rem;
+    overflow-y: auto;
+  }
+
+  #app .is-live .session-main {
+    min-block-size: 0;
+  }
+
+  #app .is-live .session-main [data-call] {
+    flex: 1 1 0;
+    block-size: auto;
+    min-block-size: 0;
+  }
+
+  #app .is-live .room-panel {
+    flex: 1 1 18rem;
+    min-block-size: 16rem;
+  }
+
+  #app .is-live .room-panel .room-history {
+    flex: 1 1 6rem;
+    min-block-size: 6rem;
+    max-block-size: none;
+  }
+
+  #app .is-live .call-devices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

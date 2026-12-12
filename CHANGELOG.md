@@ -15,3 +15,4 @@ Changes to Bloop are recorded here. The blueprint describes planned work and is 
 - Added private and group chat, manual clipboard sharing, file and media requests, voice and video calls, screen sharing and optional location sharing.
 - Tightened revocation, recovery deadlines, location permissions, media teardown and transfer buffering. Added regression coverage with user results pending.
 - Documented local setup, browser support, limits and privacy. Added the contest evidence pack and screenshot placeholders.
+- Reworked the live session into a video-call layout: the call stage takes the wide side with remote tiles (two on top, the rest centred beneath) and a small self view, while the invitation link, files, chat and people sit in a left rail. The QR code now appears as a popover on hover or click.

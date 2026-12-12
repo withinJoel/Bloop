@@ -10,8 +10,8 @@ export function mountRoomPanel(
   root,
   { signal, isOwner, peerName, canCall, openCall },
 ) {
-  root.innerHTML = `<details class="room-panel" name="session-panels" hidden>
-    <summary>Messages and requests</summary>
+  root.innerHTML = `<section class="room-panel" hidden>
+    <h2 tabindex="-1">Messages and requests</h2>
     <p data-room-help></p>
     <ol class="room-history" role="log" aria-label="Recent messages" tabindex="0"></ol>
     <p role="status" data-typing></p>
@@ -25,7 +25,7 @@ export function mountRoomPanel(
             <option value="code">Code</option><option value="clipboard">Clipboard text</option>
           </select></label>
         </div>
-        <label>Message <textarea rows="3" maxlength="${MAX_ROOM_TEXT}" required spellcheck="false"></textarea></label>
+        <label>Message <textarea rows="2" maxlength="${MAX_ROOM_TEXT}" required spellcheck="false"></textarea></label>
         <div class="connection-actions">
           <button type="submit" class="primary">Send message</button>
           <button type="button" class="secondary" data-paste>Read clipboard into draft</button>
@@ -56,8 +56,8 @@ export function mountRoomPanel(
     }
     <ul class="room-requests" aria-label="Sharing requests" hidden></ul>
     <p role="status" data-room-status></p>
-  </details>`;
-  const details = root.querySelector("details");
+  </section>`;
+  const details = root.querySelector(".room-panel");
   const history = root.querySelector(".room-history");
   const typing = root.querySelector("[data-typing]");
   const form = root.querySelector(".room-composer");
@@ -265,7 +265,7 @@ export function mountRoomPanel(
     for (const [request, row] of requestRows) {
       if (current.has(request)) continue;
       if (row.item.contains(document.activeElement))
-        details.querySelector("summary").focus();
+        details.querySelector("h2").focus();
       row.item.remove();
       requestRows.delete(request);
     }
@@ -305,7 +305,7 @@ export function mountRoomPanel(
       ) {
         if (!row.choose.hidden) row.choose.focus();
         else if (!row.call.hidden) row.call.focus();
-        else details.querySelector("summary").focus();
+        else details.querySelector("h2").focus();
       }
     }
     requests.hidden = !current.size;

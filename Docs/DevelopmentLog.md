@@ -121,3 +121,10 @@
 - Moved expiry and permissions under More options, put the password behind a Set a password checkbox, showed Local recovery data only when a checkpoint exists, and updated the affected e2e steps.
 - Live session view: files and invitation moved to the left column, call and message panels open one at a time (a live call stays open), and call controls styled.
 - Verification: tests and visual checks pending user run.
+
+## 2026-12-12 — Video-call live layout
+
+- Live sessions now use a video-call layout. Left rail (about 20%): invitation link with Copy, Share and a QR popover (hover previews, click pins, Escape or an outside click closes), then the file drop zone, chat, and people with file transfers. Right stage (about 80%): remote tiles in a grid (one fills the stage, two sit side by side, three or more put two on top with the remainder centred beneath), your own view small at the bottom right, and a control bar. Devices and local preview moved into a small settings panel on the stage. On small screens the stage comes first and the rail stacks below.
+- The call and message panels are no longer collapsible accordions. "Allow me to send files" is now checked by default for Connect and Call so dropped files are offered to everyone on the call. Recipients still approve and request each file.
+- Changed `SessionPanel.js`, `CallPanel.js`, `RoomPanel.js`, their CSS and a new `LiveLayout.css`. Updated the Room and Calls e2e steps that clicked the old panel summaries.
+- Verification: nothing run. Lint, format check, unit, integration and e2e tests and visual checks at several widths are pending user run.

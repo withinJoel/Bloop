@@ -18,6 +18,11 @@ body::before, body::after { content: ""; position: fixed; z-index: -1; width: 34
 body::before { top: -18rem; right: -10rem; }
 body::after { bottom: -22rem; left: -14rem; background: var(--pink); animation-delay: -9s; }
 [hidden] { display: none !important; }
+/* One chevron for every collapsible, in place of the browser’s text-glyph triangle. */
+summary { list-style: none; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; display: inline-block; width: .45rem; height: .45rem; margin-left: .75rem; border: solid currentColor; border-width: 0 .15rem .15rem 0; rotate: 45deg; translate: 0 -.2rem; transition: rotate .4s var(--spring), translate .4s var(--spring); }
+details[open] > summary::after { rotate: 225deg; translate: 0 .05rem; }
 /* No text selection or image saving. Form fields stay usable so people can type. */
 body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 input, textarea { -webkit-user-select: text; user-select: text; }

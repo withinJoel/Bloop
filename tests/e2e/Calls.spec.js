@@ -205,7 +205,9 @@ test("fake camera, mic and screen move over WebRTC while chat and files remain a
 
     await Promise.all(
       [page, guest].map((device) =>
-        device.getByText("Messages and requests", { exact: true }).click(),
+        expect(
+          device.getByText("Messages and requests", { exact: true }),
+        ).toBeVisible(),
       ),
     );
     await page
@@ -347,7 +349,7 @@ test("repeated teardown closes WebRTC and clears fake capture and simulated loca
       for (const device of [page, guest]) {
         await device
           .getByText("Messages and requests", { exact: true })
-          .click({ timeout: 35000 });
+          .waitFor({ state: "visible", timeout: 35000 });
         await expect(
           device.locator(
             ".room-history li, .room-requests li, [data-locations] li",
@@ -387,7 +389,6 @@ test("repeated teardown closes WebRTC and clears fake capture and simulated loca
         guest.getByRole("log").getByText(`Test session ${cycle}`),
       ).toBeVisible();
 
-      await page.locator(".call-panel summary").click();
       await page.getByRole("button", { name: "Start video call" }).click();
       await guest.getByRole("button", { name: "Accept call" }).click();
       await verifyVideo(remote(guest, "Sender", "camera"));

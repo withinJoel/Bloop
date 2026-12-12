@@ -10,6 +10,7 @@ import { RoomConversation } from "./RoomConversation.js";
 import { mountRoomPanel } from "./RoomPanel.js";
 import { CallSession } from "../media/CallSession.js";
 import { mountCallPanel } from "../media/CallPanel.js";
+import "./LiveLayout.css";
 
 const PEER_STATES = {
   connecting: "Connecting…",
@@ -53,10 +54,10 @@ export function mountSessionPanel(
   void sweepPartials();
   const joining = Boolean(invite);
   root.innerHTML = `<section class="session-panel" aria-labelledby="session-title">
-    <div class="session-side"><h1 id="session-title" tabindex="-1">${joining ? "Your invitation" : sending ? "Send" : calling ? "Call" : "Connect"}</h1>
+    <div class="session-side"><div class="session-head"><h1 id="session-title" tabindex="-1">${joining ? "Your invitation" : sending ? "Send" : calling ? "Call" : "Connect"}</h1>
     <div class="link-art" aria-hidden="true"><b></b><i></i><b></b></div>
     <p class="session-intro">${joining ? "Join with your display name and the password, if the sender set one." : "Create a live link and keep this page open while other devices connect."}</p>
-    </div><div class="session-main"><form class="session-form">
+    </div></div><div class="session-main"><form class="session-form">
       <div data-selection ${sending ? "" : "hidden"}></div>
       ${
         joining
@@ -70,7 +71,7 @@ export function mountSessionPanel(
         <label class="approval-choice"><input id="allow-messages" type="checkbox" checked> Allow messages and requests</label>
         <label class="approval-choice"><input id="allow-location" type="checkbox"> Allow location sharing in messages</label>
         <label class="approval-choice"><input id="allow-media" type="checkbox" ${sending ? "" : "checked"}> Allow calls and screen sharing</label>
-        ${sending ? "" : '<label class="approval-choice"><input id="allow-file-offers" type="checkbox"> Allow me to send files</label>'}
+        ${sending ? "" : '<label class="approval-choice"><input id="allow-file-offers" type="checkbox" checked> Allow me to send files</label>'}
         <label class="approval-choice"><input id="use-password" type="checkbox"> Set a password</label>
         <div class="slide option-wide" data-password inert><div><div class="password-field"><label for="join-password">Password</label>
         <input id="join-password" type="password" autocomplete="off" maxlength="256" /></div></div></div>
@@ -78,15 +79,19 @@ export function mountSessionPanel(
       }
       <button class="primary" type="submit">${joining ? "Join session" : "Create live link"}</button>
     </form>
-    <details class="session-invite" open hidden><summary>Invitation link</summary><div class="invite-body">
+    <section class="session-invite" hidden>
+      <h2>Invite people</h2>
       <label class="visually-hidden" for="session-link">Invitation link</label>
       <div class="session-link"><input id="session-link" readonly /></div>
       <div class="connection-actions"><button class="secondary" type="button" data-copy>Copy link</button>
         <button class="secondary" type="button" data-share-link>Share link</button>
-        <button class="secondary" type="button" data-qr aria-expanded="false">Show QR code</button></div>
-      <canvas class="invite-qr" hidden role="img" aria-label="Live invitation QR code"></canvas>
+        <button class="secondary" type="button" data-qr aria-expanded="false" aria-controls="invite-qr-pop">Show QR code</button></div>
+      <div class="invite-qr-pop" id="invite-qr-pop" popover="manual">
+        <canvas class="invite-qr" role="img" aria-label="Live invitation QR code"></canvas>
+        <p>Scan to join</p>
+      </div>
       <p class="invite-expiry"></p>
-    </div></details>
+    </section>
     <p class="session-feedback" role="status"></p>
     <p class="error session-error" role="alert"></p>
     <details data-recovery hidden><summary>Local recovery data</summary>
@@ -139,6 +144,7 @@ export function mountSessionPanel(
   const invitation = root.querySelector(".session-invite");
   const link = root.querySelector("#session-link");
   const qr = root.querySelector(".invite-qr");
+  const qrPop = root.querySelector(".invite-qr-pop");
   const qrButton = root.querySelector("[data-qr]");
   const count = root.querySelector(".recipient-count");
   const notices = root.querySelector(".password-notices");
@@ -155,7 +161,6 @@ export function mountSessionPanel(
     signal: controller.signal,
     isOwner: !joining,
     peerName,
-    open: calling,
   });
   const roomPanel = mountRoomPanel(root.querySelector("[data-room]"), {
     signal: controller.signal,
@@ -372,11 +377,71 @@ export function mountSessionPanel(
     connections.start();
   }
 
+  // The QR code floats over the call as a popover: hover previews it, a click pins it.
+  let qrPinned = false;
+  let qrHover = false;
+  let qrFor = "";
+  const popoverSupported = typeof qrPop.showPopover === "function";
+  if (!popoverSupported) qrPop.hidden = true;
+
+  function placeQr() {
+    const button = qrButton.getBoundingClientRect();
+    const card = invitation.getBoundingClientRect();
+    const width = qrPop.offsetWidth;
+    const height = qrPop.offsetHeight;
+    const beside = matchMedia("(min-width: 900px)").matches;
+    const left = beside ? card.right + 12 : button.left;
+    const top = beside ? button.top - 8 : button.bottom + 8;
+    const fits = top + height <= innerHeight - 8;
+    qrPop.style.left = `${Math.max(8, Math.min(left, innerWidth - width - 8))}px`;
+    qrPop.style.top = `${Math.max(8, fits ? top : innerHeight - height - 8)}px`;
+  }
+
+  function setQrOpen(open) {
+    if (popoverSupported) {
+      if (open && !qrPop.matches(":popover-open")) qrPop.showPopover();
+      else if (!open && qrPop.matches(":popover-open")) qrPop.hidePopover();
+    } else qrPop.hidden = !open;
+    if (open) placeQr();
+    qrButton.textContent = qrPinned ? "Hide QR code" : "Show QR code";
+    qrButton.setAttribute("aria-expanded", String(open));
+  }
+
   function resetQr() {
-    qr.hidden = true;
+    qrPinned = qrHover = false;
+    qrFor = "";
     qr.width = qr.height = 0;
-    qrButton.textContent = "Show QR code";
-    qrButton.setAttribute("aria-expanded", "false");
+    setQrOpen(false);
+  }
+
+  async function ensureQr() {
+    const value = link.value;
+    if (!value) return false;
+    if (qrFor === value) return true;
+    const draft = document.createElement("canvas");
+    try {
+      await drawInvite(draft, value);
+      if (closed || value !== link.value) return false;
+      qr.width = draft.width;
+      qr.height = draft.height;
+      qr.getContext("2d").drawImage(draft, 0, 0);
+      qrFor = value;
+      return true;
+    } catch {
+      if (!closed)
+        error.textContent =
+          "Couldn’t show a QR code. You can still copy the link.";
+      return false;
+    }
+  }
+
+  async function syncQr() {
+    if (!(qrPinned || qrHover)) return setQrOpen(false);
+    if (!(await ensureQr())) {
+      qrPinned = qrHover = false;
+      return setQrOpen(false);
+    }
+    if (!closed) setQrOpen(qrPinned || qrHover);
   }
 
   function updateLink(value) {
@@ -562,6 +627,7 @@ export function mountSessionPanel(
     pendingBlocks.clear();
     clearTimeout(renewTimer);
     picker.hidden = true;
+    delete exit.dataset.danger;
     connections?.close(retain);
     for (const id of rows.keys()) removeRow(id);
     invitation.hidden = true;
@@ -632,28 +698,40 @@ export function mountSessionPanel(
       if (!closed && failure.name !== "AbortError") await copyLink();
     }
   };
-  qrButton.onclick = async () => {
-    if (qrButton.getAttribute("aria-expanded") === "true") return resetQr();
-    const value = link.value;
-    qrButton.disabled = true;
-    const draft = document.createElement("canvas");
-    try {
-      await drawInvite(draft, value);
-      if (closed || value !== link.value) return;
-      qr.width = draft.width;
-      qr.height = draft.height;
-      qr.getContext("2d").drawImage(draft, 0, 0);
-      qr.hidden = false;
-      qrButton.textContent = "Hide QR code";
-      qrButton.setAttribute("aria-expanded", "true");
-    } catch {
-      if (!closed)
-        error.textContent =
-          "Couldn’t show a QR code. You can still copy the link.";
-    } finally {
-      qrButton.disabled = false;
-    }
+  qrButton.onclick = () => {
+    qrPinned = !qrPinned;
+    if (!qrPinned) qrHover = false;
+    void syncQr();
   };
+  qrButton.onpointerenter = (event) => {
+    if (event.pointerType !== "mouse" || qrPinned) return;
+    qrHover = true;
+    void syncQr();
+  };
+  qrButton.onpointerleave = () => {
+    if (!qrHover) return;
+    qrHover = false;
+    void syncQr();
+  };
+  document.addEventListener(
+    "pointerdown",
+    (event) => {
+      if (!qrPinned || qrPop.contains(event.target)) return;
+      if (qrButton.contains(event.target)) return;
+      qrPinned = qrHover = false;
+      void syncQr();
+    },
+    { signal: controller.signal },
+  );
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key !== "Escape" || !(qrPinned || qrHover)) return;
+      qrPinned = qrHover = false;
+      void syncQr();
+    },
+    { signal: controller.signal },
+  );
   form.onsubmit = async (event) => {
     event.preventDefault();
     if (!supported || busy || closed) return;
@@ -731,10 +809,17 @@ export function mountSessionPanel(
       }
       art.hidden = true;
       form.hidden = true;
-      // Owners get files and the link beside the live panels, using the width.
+      // Video-call layout: invitation, files and chat in a left rail, the call
+      // stage taking the wide side.
       root.querySelector(".session-panel").classList.add("is-live");
-      if (joining) form.after(picker);
-      else root.querySelector(".session-side").append(picker, invitation);
+      const side = root.querySelector(".session-side");
+      const people = document.createElement("section");
+      people.className = "session-people";
+      const peopleTitle = document.createElement("h2");
+      peopleTitle.textContent = "People and files";
+      people.append(peopleTitle, count, notices, list, recovery);
+      if (!joining) side.append(invitation);
+      side.append(picker, root.querySelector("[data-room]"), people);
       picker.hidden = joining;
       intro.textContent = joining
         ? "Keep this page open to connect to the sender."
@@ -742,10 +827,9 @@ export function mountSessionPanel(
           ? "Keep Bloop open. Your upload is shared across connected recipients."
           : "Keep this page open while recipients connect.";
       exit.textContent = joining ? "Leave session" : "Emergency stop session";
-      if (!joining) {
-        intro.after(exit);
-        exit.className = "secondary";
-      }
+      intro.after(exit);
+      exit.className = joining ? "text-button" : "secondary";
+      exit.dataset.danger = "";
       root.querySelector("h1").focus();
       if (!joining) {
         updateLink(room.inviteUrl);
