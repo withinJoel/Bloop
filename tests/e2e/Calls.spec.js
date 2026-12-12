@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { expect, test } from "./LocalApp.js";
+import { expect, skipIntro, test } from "./LocalApp.js";
 
 // Chromium's built-in fake microphone and camera. The screen picker and denial
 // below are simulated. Media and data between the browsers use real WebRTC.
@@ -110,6 +110,7 @@ function installSimulatedLocation() {
 
 async function onboard(page, url, name) {
   await page.goto(url);
+  await skipIntro(page);
   await page.getByRole("textbox", { name: "Display name" }).fill(name);
   await page.getByRole("button", { name: "Continue" }).click();
 }

@@ -227,7 +227,7 @@ dialog[open]::backdrop {
 .theme-options label:has(:checked) {
   background: var(--primary);
   color: var(--on-primary);
-  border-radius: 0.9rem;
+  border-radius: 2rem;
 }
 .theme-options label:has(:focus-visible) {
   outline: 3px solid var(--primary);

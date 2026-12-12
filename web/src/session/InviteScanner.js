@@ -45,7 +45,10 @@ export function openScanner(slot, onInvite, onClose) {
   panel.setAttribute("role", "group");
   panel.setAttribute("aria-labelledby", "scanner-title");
   panel.innerHTML = `<h2 class="visually-hidden" id="scanner-title">Scan a Bloop invite</h2>
-    <video muted playsinline hidden aria-label="Camera preview"></video>
+    <div class="scan-stage" hidden>
+      <video muted playsinline aria-label="Camera preview"></video>
+      <button type="button" class="scan-icon scan-stage-close" data-stop aria-label="Stop camera" title="Stop camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
     <div class="connection-actions">
       <button type="button" class="secondary scan-icon" data-camera aria-label="Start camera" title="Start camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4zM12 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg></button>
       <button type="button" class="secondary scan-icon" data-image aria-label="Choose QR image" title="Choose QR image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l4.5-4.5 4 4 3-3L20 17M15.5 9h.01"/></svg></button>
@@ -55,6 +58,10 @@ export function openScanner(slot, onInvite, onClose) {
     </div><p role="status"></p>`;
   slot.append(panel);
   const video = panel.querySelector("video");
+  // While the camera is live only the preview shows, with its own close button.
+  const stage = panel.querySelector(".scan-stage");
+  const stageClose = panel.querySelector("[data-stop]");
+  const actions = panel.querySelector(".connection-actions");
   const image = panel.querySelector("input");
   const status = panel.querySelector("p");
   const camera = panel.querySelector("[data-camera]");
@@ -74,7 +81,8 @@ export function openScanner(slot, onInvite, onClose) {
     for (const track of stream?.getTracks() ?? []) track.stop();
     stream = undefined;
     video.srcObject = null;
-    video.hidden = true;
+    stage.hidden = true;
+    actions.hidden = false;
     camera.disabled = false;
   }
 
@@ -132,11 +140,13 @@ export function openScanner(slot, onInvite, onClose) {
         return;
       }
       stream = selected;
-      video.hidden = false;
+      stage.hidden = false;
+      actions.hidden = true;
       video.srcObject = stream;
       await video.play();
       if (current !== version) return;
       status.textContent = "Hold the QR code in the camera preview.";
+      stageClose.focus({ preventScroll: true });
       void scan(current);
     } catch {
       if (current !== version || closed) return;
@@ -146,6 +156,12 @@ export function openScanner(slot, onInvite, onClose) {
     }
   };
   imageButton.onclick = () => image.click();
+  // The preview's close button turns the camera off and returns to the choices.
+  stageClose.onclick = () => {
+    stop();
+    status.textContent = "";
+    camera.focus({ preventScroll: true });
+  };
   image.onchange = async () => {
     const file = image.files[0];
     image.value = "";
@@ -199,7 +215,9 @@ export function openScanner(slot, onInvite, onClose) {
   window.addEventListener("pagehide", pagehide);
   close.onclick = () => dismiss(true);
   panel.onkeydown = (event) => {
-    if (event.key === "Escape") dismiss(true);
+    if (event.key !== "Escape") return;
+    if (stage.hidden) dismiss(true);
+    else stageClose.click();
   };
   open.onclick = () => {
     if (!invitation) return;

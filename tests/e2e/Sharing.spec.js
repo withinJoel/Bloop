@@ -11,10 +11,11 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { expect, test } from "./LocalApp.js";
+import { expect, skipIntro, test } from "./LocalApp.js";
 
 async function onboard(page, name, url = "/") {
   await page.goto(url);
+  await skipIntro(page);
   await page.getByRole("textbox", { name: "Display name" }).fill(name);
   await page.getByRole("button", { name: "Continue" }).click();
 }

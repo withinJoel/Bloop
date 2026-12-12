@@ -233,3 +233,24 @@
 - The light palette looked washed out: tiles, containers and the page differed by only a few percent of lightness, and the primary violet was greyish. Light-mode values only are now more saturated and further apart: stronger violet primary, deeper containers, tiles and surfaces, richer pink and mint, darker text and secondary text. Dark values are unchanged.
 - Changed `Shell.css`, `Expressive.css` and the token table in `Docs/Design.md`.
 - Contrast was estimated by hand for the main text and icon pairs, not measured with a tool. A check with a contrast tool and a visual check in light mode are pending user run.
+
+## 2026-12-12 — Theme picker selection is a full pill
+
+- The selected option in the System / Light / Dark picker had squarer corners (1rem in `Shell.css`, 0.9rem in `Expressive.css`) than the 2rem container. It now uses 2rem like the container, so it is a full pill.
+- Changed `Shell.css` and `Expressive.css`.
+- Verification: nothing run. A visual check is pending user run.
+
+## 2026-12-12 — Scanner camera view: one close button on the preview
+
+- While the camera is live, the camera, image and close buttons are hidden and only the preview shows, with one × in its top-right corner (accessible name "Stop camera"). It turns the camera off and returns to the camera / image / close choices. Escape does the same while the camera is live, and closes the scanner from the choices. When a QR code is found the camera stops and the choices return with **Open invitation**.
+- The light-theme e2e assertion in `Shell.spec.js` still expected the old background `rgb(250, 248, 255)`; it now expects `rgb(245, 239, 255)` after the palette change. Test-only.
+- Changed `InviteScanner.js`, `Shell.css` and `Shell.spec.js`.
+- Verification: nothing run. A camera check on a real device and a rerun of `npm run test:e2e` are pending user run.
+
+## 2026-12-12 — Chevron on the welcome Continue button
+
+- The → after **Continue** is replaced by a right-facing chevron. It is an inline svg about as tall as the label's capitals, with no hover movement. It is decorative (`aria-hidden`), so the button's accessible name is unchanged.
+- First version was a rotated CSS border: too small and off-centre, and the old arrow's hover slide moved it into the button's clipped edge. Replaced by the svg, which that rule does not match.
+- Spacing: the gap between the label and the chevron went from 0.15rem to 0.4rem, and the Continue button's side padding from 1.5rem to 2rem on the left and 1.75rem on the right.
+- Changed `Main.js` and `Shell.css`.
+- Verification: nothing run. A visual check is pending user run.

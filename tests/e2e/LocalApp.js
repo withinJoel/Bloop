@@ -14,6 +14,13 @@ const INDEX_PAGE = fileURLToPath(
 
 export { expect } from "@playwright/test";
 
+// First-time visitors see a short intro before the name step. Most tests only
+// want the name step, so they skip it. An invitation link has no intro.
+export async function skipIntro(page) {
+  const skip = page.getByRole("button", { name: "Skip intro" });
+  if (await skip.isVisible()) await skip.click();
+}
+
 export const test = base.extend({
   // Keep the real HTTP and signalling handlers. Isolate the simulated local
   // authority and IP rate limits for each case, including parallel workers.

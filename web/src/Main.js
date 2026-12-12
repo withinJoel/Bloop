@@ -7,6 +7,7 @@ import avatarFive from "./Avatars/5.png";
 import { mountSessionPanel } from "./session/SessionPanel.js";
 import { sweepRecovery } from "./storage/RecoveryFile.js";
 import { parseInvite } from "./session/Invite.js";
+import { mountIntro, CHEVRON } from "./Intro.js";
 import { version } from "./Version.json";
 
 const STORAGE_KEY = "bloop.profile";
@@ -128,11 +129,71 @@ function openSession(invitation, entry = "connect") {
   });
 }
 
+// The intro is for first-time visitors. Skipping or finishing it is remembered
+// when storage allows, and for this visit when it does not.
+const INTRO_KEY = "bloop.introSeen";
+function readIntroSeen() {
+  try {
+    return localStorage.getItem(INTRO_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+let introSeen = readIntroSeen();
+function markIntroSeen() {
+  introSeen = true;
+  try {
+    localStorage.setItem(INTRO_KEY, "1");
+  } catch {
+    // Remembered for this visit only.
+  }
+}
+
+// A short celebration once the first name is saved, then the home screen.
+function celebrate() {
+  updateProfile();
+  const colors = ["--primary", "--pink", "--mint", "--container"];
+  const pieces = Array.from({ length: 16 }, (_, index) => {
+    const angle = (index / 16) * Math.PI * 2;
+    const distance = 9 + (index % 3) * 2.5;
+    const x = (Math.cos(angle) * distance).toFixed(2);
+    const y = (Math.sin(angle) * distance).toFixed(2);
+    return `<i style="--x:${x}rem;--y:${y}rem;--c:var(${colors[index % colors.length]});--delay:${(index % 4) * 60}ms"></i>`;
+  }).join("");
+  app.innerHTML = `<section class="welcome celebrate"><div class="welcome-copy"><h1 tabindex="-1"></h1><p>Your space is ready. Let’s share something.</p><button class="primary" id="celebrate-go" type="button">Let’s go ${CHEVRON}</button></div><figure class="mascot"><div class="confetti" aria-hidden="true">${pieces}</div><div class="jane" aria-hidden="true"><img src="${janeUrl}" width="272" height="272" alt="" /></div><figcaption>Yay, you’re in!</figcaption></figure></section>`;
+  const title = app.querySelector("h1");
+  title.textContent = `Lovely to meet you, ${profile.name}!`;
+  title.focus();
+  let finished = false;
+  function finish() {
+    if (finished) return;
+    finished = true;
+    clearTimeout(timer);
+    render();
+    document.querySelector("h1").focus();
+  }
+  const timer = setTimeout(finish, 2400);
+  app.querySelector("#celebrate-go").onclick = finish;
+}
+
 function render() {
   profileButton.hidden = !profile.onboarded;
   if (!profile.onboarded) {
     const compact = location.pathname === "/join";
-    app.innerHTML = `<section class="welcome ${compact ? "compact" : ""}"><div class="welcome-copy"><h1>${compact ? "First, what’s your name?" : "A little closer, in a bloop."}</h1><p>${compact ? "Choose a display name to continue to your invitation." : "Share the things you choose, while you’re here. Let’s start with your name."}</p><form id="welcome-form" novalidate><label for="welcome-name">Display name</label><div class="welcome-input"><input id="welcome-name" autocomplete="nickname" maxlength="40" placeholder="What should we call you?" required /><button class="primary" type="submit">Continue <span aria-hidden="true">→</span></button></div><p class="error" id="welcome-error" role="alert"></p></form><p class="storage-note" id="welcome-storage"></p></div><figure class="mascot"><div class="jane" aria-hidden="true"><img src="${janeUrl}" width="272" height="272" alt="" /></div><figcaption>Meet Jane, your Bloop companion</figcaption></figure></section>`;
+    // First visit: a short, skippable intro before asking for a name. People
+    // arriving from an invitation go straight to the name.
+    if (!compact && !introSeen) {
+      mountIntro(app, {
+        janeUrl,
+        onDone: () => {
+          markIntroSeen();
+          render();
+          document.querySelector("h1").focus();
+        },
+      });
+      return;
+    }
+    app.innerHTML = `<section class="welcome ${compact ? "compact" : ""}"><div class="welcome-copy"><h1 tabindex="-1">${compact ? "First, what’s your name?" : "One last thing…"}</h1><p>${compact ? "Choose a display name to continue to your invitation." : "What should Jane call you? Any name works, and you can change it whenever you like."}</p><form id="welcome-form" novalidate><label for="welcome-name">Display name</label><div class="welcome-input"><input id="welcome-name" autocomplete="nickname" maxlength="40" placeholder="What should we call you?" required /><button class="primary" type="submit">Continue ${CHEVRON}</button></div><p class="error" id="welcome-error" role="alert"></p></form><p class="storage-note" id="welcome-storage"></p></div><figure class="mascot"><div class="jane" aria-hidden="true"><img src="${janeUrl}" width="272" height="272" alt="" /></div><figcaption>Meet Jane, your Bloop companion</figcaption></figure></section>`;
     document.querySelector("#welcome-storage").textContent = storageAvailable
       ? ""
       : "Browser storage is unavailable; your settings will last only for this visit.";
@@ -151,8 +212,11 @@ function render() {
         profile.name = name;
         profile.onboarded = true;
         saveProfile();
-        render();
-        document.querySelector("h1").focus();
+        // Invited guests go straight on. A first visit gets a small celebration.
+        if (compact) {
+          render();
+          document.querySelector("h1").focus();
+        } else celebrate();
       });
     return;
   }

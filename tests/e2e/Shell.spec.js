@@ -157,7 +157,7 @@ test("appearance preference persists", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await expect(page.locator("html")).toHaveCSS(
     "background-color",
-    "rgb(250, 248, 255)",
+    "rgb(245, 239, 255)",
   );
 });
 

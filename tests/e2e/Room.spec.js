@@ -1,8 +1,9 @@
 import { readFile } from "node:fs/promises";
-import { expect, test } from "./LocalApp.js";
+import { expect, skipIntro, test } from "./LocalApp.js";
 
 async function onboard(page, url, name) {
   await page.goto(url);
+  await skipIntro(page);
   await page.getByRole("textbox", { name: "Display name" }).fill(name);
   await page.getByRole("button", { name: "Continue" }).click();
 }

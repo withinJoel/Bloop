@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { firefox, webkit } from "@playwright/test";
-import { expect, test } from "./LocalApp.js";
+import { expect, skipIntro, test } from "./LocalApp.js";
 
 function observeConnections() {
   const NativePeer = window.RTCPeerConnection;
@@ -39,6 +39,7 @@ function observeConnections() {
 async function onboard(page, url, name) {
   await page.addInitScript(observeConnections);
   await page.goto(url);
+  await skipIntro(page);
   await page.getByRole("textbox", { name: "Display name" }).fill(name);
   await page.getByRole("button", { name: "Continue" }).click();
 }

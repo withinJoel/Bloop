@@ -237,6 +237,18 @@ button:disabled {
 .primary:hover span {
   transform: translateX(0.35rem);
 }
+/* A right-facing chevron sized to the text beside it. It is an svg, so the old arrow's hover slide (.primary:hover span) never touches it. */
+.primary .chevron {
+  width: 1.2em;
+  height: 1.2em;
+  margin-left: 0.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -0.2em;
+}
 .avatar-button,
 .profile-avatar {
   width: 3.5rem;
@@ -381,6 +393,12 @@ form label,
 }
 .welcome-input:focus-within {
   box-shadow: 0 0 0 3px var(--primary);
+}
+/* More room around the label and chevron. The button must not shrink: when
+   it did, its content spilled past the padding and sat against the edge. */
+.welcome-input .primary {
+  flex: none;
+  padding-inline: 2rem 1.75rem;
 }
 .welcome-input input:not([type]):focus {
   border-color: transparent;
@@ -1114,8 +1132,11 @@ form label,
   max-height: 30vh;
   object-fit: cover;
   border-radius: 1.5rem;
-  margin-block: 0 1rem;
   background: var(--surface);
+}
+/* The live preview carries its own close button in the top-right corner. */
+.scan-stage {
+  position: relative;
 }
 .invite-scanner .text-button {
   background: var(--surface);
@@ -1153,6 +1174,21 @@ form label,
 }
 .scan-icon:disabled {
   opacity: 0.5;
+}
+.invite-scanner .scan-stage-close {
+  position: absolute;
+  inset-block-start: 0.6rem;
+  inset-inline-end: 0.6rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  min-height: 0;
+  background: #000a;
+  color: #fff;
+  backdrop-filter: blur(6px);
+}
+.invite-scanner .scan-stage-close:is(:hover, :focus-visible) {
+  background: var(--error);
+  color: var(--background);
 }
 /* "Open invitation" appears after a scan, on its own row under the icons. */
 .invite-scanner [data-open] {
@@ -1429,7 +1465,7 @@ legend {
 .theme-options label:has(:checked) {
   background: var(--primary);
   color: var(--on-primary);
-  border-radius: 1rem;
+  border-radius: 2rem;
 }
 .theme-options label:has(:focus-visible) {
   outline: 3px solid var(--primary);
