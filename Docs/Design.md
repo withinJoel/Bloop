@@ -8,22 +8,22 @@ Material 3 Expressive uses a calm violet canvas, generous space, rounded contain
 
 | Token | Light | Dark |
 | --- | --- | --- |
-| Background | #FAF8FF | #13121A |
-| Surface | #F5EFFA | #1D1B24 |
-| Primary | #6750A4 | #D0BCFF |
+| Background | #F5EFFF | #13121A |
+| Surface | #EBE0FC | #1D1B24 |
+| Primary | #5A35D0 | #D0BCFF |
 | On primary | #FFFFFF | #381E72 |
-| Primary container | #EADDFF | #4F378B |
-| On primary container | #21005D | #EADDFF |
-| Secondary | #625B71 | #CCC2DC |
-| Text | #1D1B20 | #E6E1E5 |
+| Primary container | #D8C5FF | #4F378B |
+| On primary container | #1C0066 | #EADDFF |
+| Secondary | #54497A | #CCC2DC |
+| Text | #16112B | #E6E1E5 |
 | Error | #B3261E | #F2B8B5 |
-| Success | #236B50 | #A1D6BB |
+| Success | #14694A | #A1D6BB |
 
 Tactile state changes last 100–180 ms and transitions 200–350 ms. Respect reduced motion and avoid essential information in animation. Sound is optional and muted until an explicit user gesture. Use neutral feedback for browser download requests.
 
 ## Expressive components and motion
 
-Implemented in `web/src/Shell.css` (rewritten around morphing blob shapes, a hero Connect tile and a two-device link graphic). Buttons are pills that morph to squircles on press with a spring curve. Added tokens: high surface `#ECE4F8` / `#2A2735`, tertiary `#7D5260` / `#EFB8C8`, tertiary container `#FFD8E4` / `#633B48`. Styled states: segmented theme picker, Material switch, unavailable actions ("Soon"), connection status dots and transfer progress. Progress stripes move only while streaming. Jane floats and does a jelly squish on hover. Reduced motion removes all animation.
+Implemented in `web/src/Shell.css` (rewritten around morphing blob shapes, a hero Connect tile and a two-device link graphic). Buttons are pills that morph to squircles on press with a spring curve. Added tokens: high surface `#DCCFFA` / `#2B2933`, tertiary `#9C2A56` / `#EFB8C8`, tertiary container `#FFC1DA` / `#633B48`. Styled states: segmented theme picker, Material switch, unavailable actions ("Soon"), connection status dots and transfer progress. Progress stripes move only while streaming. Jane floats and does a jelly squish on hover. Reduced motion removes all animation.
 
 ## Journeys and states
 

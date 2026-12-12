@@ -1,9 +1,9 @@
 /* Material 3 Expressive layer: tokens, shape, spring motion. Loads after Shell.css. */
 :root {
-  --surface-high: light-dark(#ece6f4, #2b2933);
-  --tertiary: light-dark(#7d5260, #efb8c8);
-  --tertiary-container: light-dark(#ffd8e4, #633b48);
-  --success: light-dark(#236b50, #a1d6bb);
+  --surface-high: light-dark(#dccffa, #2b2933);
+  --tertiary: light-dark(#9c2a56, #efb8c8);
+  --tertiary-container: light-dark(#ffc1da, #633b48);
+  --success: light-dark(#14694a, #a1d6bb);
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease: cubic-bezier(0.2, 0, 0, 1);
 }

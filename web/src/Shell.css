@@ -1,20 +1,20 @@
 /* Bloop: Material 3 Expressive. Everything is a blob that reacts to you. */
 :root {
   color-scheme: light dark;
-  --background: light-dark(#faf8ff, #13121a);
-  --surface: light-dark(#f5effa, #1d1b24);
-  --high: light-dark(#ece4f8, #2a2735);
-  --text: light-dark(#1d1b20, #e6e1e5);
-  --muted: light-dark(#625b71, #ccc2dc);
-  --primary: light-dark(#6750a4, #d0bcff);
+  --background: light-dark(#f5efff, #13121a);
+  --surface: light-dark(#ebe0fc, #1d1b24);
+  --high: light-dark(#e0d3f8, #2a2735);
+  --text: light-dark(#16112b, #e6e1e5);
+  --muted: light-dark(#54497a, #ccc2dc);
+  --primary: light-dark(#5a35d0, #d0bcff);
   --on-primary: light-dark(#fff, #381e72);
-  --container: light-dark(#eaddff, #4f378b);
-  --on-container: light-dark(#21005d, #eaddff);
-  --pink: light-dark(#ffd8e4, #633b48);
-  --on-pink: light-dark(#31111d, #ffd8e4);
-  --mint: light-dark(#c4eed8, #1f4d3a);
-  --success: light-dark(#236b50, #a1d6bb);
-  --line: light-dark(#cbc1d6, #625b71);
+  --container: light-dark(#d8c5ff, #4f378b);
+  --on-container: light-dark(#1c0066, #eaddff);
+  --pink: light-dark(#ffbcd6, #633b48);
+  --on-pink: light-dark(#3b0a1f, #ffd8e4);
+  --mint: light-dark(#a8e6c4, #1f4d3a);
+  --success: light-dark(#14694a, #a1d6bb);
+  --line: light-dark(#b5a6d6, #625b71);
   --error: light-dark(#b3261e, #f2b8b5);
   --spring: cubic-bezier(0.34, 1.7, 0.5, 1);
   --ease: cubic-bezier(0.2, 0, 0, 1);
@@ -1119,6 +1119,11 @@ form label,
 }
 .invite-scanner .text-button {
   background: var(--surface);
+}
+/* Closing the scanner turns red on hover or focus, like removing a picked file. */
+.invite-scanner .text-button:is(:hover, :focus-visible) {
+  background: var(--error);
+  color: var(--background);
 }
 @keyframes fade {
   from {

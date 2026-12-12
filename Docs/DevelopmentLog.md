@@ -215,3 +215,21 @@
 - Third user run (2 workers): 24 passed, 1 failed, 1 skipped. All Calls, Connection (Firefox), Recovery, Room and Sharing cases passed; WebKit skipped.
 - Shell "change their avatar" failed about 1 run in 5: the first avatar is random, and when it already was Avatar 3 the test's `check()` fired no change event (seed 146253632 mod 5 = 2). The test now picks an avatar different from the current one. Test-only.
 - Not rerun; results pending user run.
+
+## 2026-12-12 — Show/hide eye on password fields
+
+- The password field now has an eye button that shows or hides what was typed. It covers both places a password is typed, **Set a password** when creating a link and **Password** when joining, because both use the one input. It hides again on submit and when **Set a password** is unticked, and its state is announced with `aria-pressed`.
+- Added `PasswordToggle.js` and `PasswordField.css`; changed `SessionPanel.js`.
+- Verification: nothing run. A visual check in light and dark themes, on a narrow screen and by keyboard is pending user run.
+
+## 2026-12-12 — Red hover on the scanner close button
+
+- The × in the Scan panel had no hover colour of its own: it only got the plain surface background and the faint hover overlay all buttons share. The red hover existed only for removing a picked file. It now turns red on hover and keyboard focus, using the same `--error` and `--background` colours.
+- Changed `Shell.css`.
+- Verification: nothing run. A visual check in light and dark themes is pending user run.
+
+## 2026-12-12 — More vivid light theme
+
+- The light palette looked washed out: tiles, containers and the page differed by only a few percent of lightness, and the primary violet was greyish. Light-mode values only are now more saturated and further apart: stronger violet primary, deeper containers, tiles and surfaces, richer pink and mint, darker text and secondary text. Dark values are unchanged.
+- Changed `Shell.css`, `Expressive.css` and the token table in `Docs/Design.md`.
+- Contrast was estimated by hand for the main text and icon pairs, not measured with a tool. A check with a contrast tool and a visual check in light mode are pending user run.

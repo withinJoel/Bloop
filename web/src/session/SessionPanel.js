@@ -13,6 +13,7 @@ import { CallSession } from "../media/CallSession.js";
 import { mountCallPanel } from "../media/CallPanel.js";
 import "./LiveLayout.css";
 import "./WaitingRoom.css";
+import { mountPasswordToggle } from "./PasswordToggle.js";
 
 // What each mode does and when to pick it, shown above the Create button.
 const MODE_ABOUT = {
@@ -160,6 +161,10 @@ export function mountSessionPanel(
   </section>`;
 
   const form = root.querySelector("form");
+  // The one password field, in Create and in Join, gets a show/hide eye.
+  const passwordToggle = mountPasswordToggle(
+    form.querySelector("#join-password"),
+  );
   function bindLocationPermission(messages, locationChoice) {
     const update = () => {
       locationChoice.disabled = !messages.checked;
@@ -189,7 +194,10 @@ export function mountSessionPanel(
       slide.inert = !on;
       field.required = on;
       if (on) field.focus({ preventScroll: true });
-      else field.value = "";
+      else {
+        field.value = "";
+        passwordToggle.hide();
+      }
     };
   }
   const intro = root.querySelector(".session-intro");
