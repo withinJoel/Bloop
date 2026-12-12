@@ -178,3 +178,11 @@
 - Participant tiles show only the person's name (like Meet). The "Sender · Microphone on/off" text is gone; a small slashed-microphone icon (accessible name **Microphone off**) appears next to the name only while that person is muted. Connection states ("Connecting media…", "Reconnecting media…") are still shown after the name.
 - Changed `CallPanel.js`, `CallPanel.css`, `SessionPanel.js`, `LiveLayout.css` and `Calls.spec.js` (new `mutedIcon` helper replaces the three text checks).
 - Verification: nothing run. Lint, format check, the Calls e2e spec and a visual check on a phone-width screen are pending user run.
+
+## 2026-12-12 — Signalling dot and names at the top right
+
+- Model: Claude Sonnet 5.5 (effort level not reported).
+- Signalling is a green or red dot at the top left of the stage; hover, focus or tap shows the text. A routine renewal stays green. Messages and errors now sit below the dot.
+- Participant names moved from the bottom left, where the logo covered them, to the top right of each tile. The top-right tile's name sits below the Devices menu and profile avatar.
+- Changed `LiveLayout.css`, `CallPanel.css` and `SessionPanel.js`. The existing e2e text check for "Signalling connected." still applies.
+- Verification: nothing run. Lint, format check, the Connection and Calls e2e specs and a visual check (desktop and phone width) are pending user run.

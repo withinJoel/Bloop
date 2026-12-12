@@ -259,8 +259,8 @@
 
 .call-tile > p {
   position: absolute;
-  inset-block-end: 0.6rem;
-  inset-inline-start: 0.6rem;
+  inset-block-start: 0.6rem;
+  inset-inline-end: 0.6rem;
   z-index: 2;
   max-inline-size: calc(100% - 1.2rem);
   margin: 0;
@@ -270,6 +270,17 @@
   color: #fff;
   font-size: 0.8rem;
   font-weight: 650;
+}
+
+/* The top-right tile's name sits below the Devices menu and profile avatar. */
+.call-participants > .call-tile:only-child > p,
+.call-participants > .call-tile:nth-child(2) > p {
+  inset-block-start: 3rem;
+}
+
+/* Keep a shared screen's caption clear of the signalling dot. */
+.call-participants > .call-tile:first-child figure[data-source="screen"] figcaption {
+  inset-inline-start: 2.75rem;
 }
 
 .tile-muted {
@@ -382,6 +393,15 @@
   .call-participants > :last-child:nth-child(odd):not(:only-child) {
     grid-column: auto;
     inline-size: auto;
+  }
+
+  /* Stacked tiles: only the first one is under the buttons. */
+  .call-participants > .call-tile:nth-child(2) > p {
+    inset-block-start: 0.6rem;
+  }
+
+  .call-participants > .call-tile:first-child > p {
+    inset-block-start: 3rem;
   }
 
   .call-notices {

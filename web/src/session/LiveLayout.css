@@ -78,6 +78,59 @@
   pointer-events: auto;
 }
 
+/* Signalling: a green or red dot at the top left of the stage. The words show on
+   hover, focus or tap, and stay readable to screen readers. */
+#app .is-live .signal-status {
+  position: absolute;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  min-block-size: 2rem;
+  margin: 0;
+  padding: 0 0.625rem;
+  border-radius: 2rem;
+  background: #000a;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+#app .signal-dot {
+  flex: none;
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  border-radius: 50%;
+  background: #ff5252;
+}
+
+#app .signal-status[data-state="online"] .signal-dot {
+  background: #3ddc84;
+}
+
+#app .signal-text {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+#app .signal-status:is(:hover, :focus) .signal-text {
+  position: static;
+  inline-size: auto;
+  block-size: auto;
+  margin-inline-start: 0.5rem;
+  clip-path: none;
+}
+
+/* Messages and errors sit under the dot. */
+#app .is-live .session-main :is(.session-feedback, .session-error) {
+  inset-block-start: 3.25rem;
+}
+
 /* Left rail: header */
 #app .is-live .session-head {
   order: -2;

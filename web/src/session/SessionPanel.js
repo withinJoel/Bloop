@@ -30,7 +30,7 @@ const ROUTES = {
 };
 const SIGNAL_STATES = {
   online: "Signalling connected.",
-  reconnecting: "Reconnecting to signalling…",
+  reconnecting: "Signalling disconnected. Reconnecting…",
   rotating: "Renewing signalling…",
 };
 
@@ -58,7 +58,7 @@ export function mountSessionPanel(
     <div class="session-side"><div class="session-head"><h1 id="session-title" tabindex="-1">${joining ? "Your invitation" : sending ? "Send" : calling ? "Call" : "Connect"}</h1>
     <div class="link-art" aria-hidden="true"><b></b><i></i><b></b></div>
     <p class="session-intro">${joining ? "Join with your display name and the password, if the sender set one." : "Create a live link and keep this page open while other devices connect."}</p>
-    </div></div><div class="session-main"><div class="stage-profile" data-stage-profile></div><form class="session-form">
+    </div></div><div class="session-main"><div class="stage-profile" data-stage-profile></div><p class="signal-status" role="status" tabindex="0" data-signal hidden><span class="signal-dot" aria-hidden="true"></span><span class="signal-text"></span></p><form class="session-form">
       <div data-selection ${sending ? "" : "hidden"}></div>
       ${
         joining
@@ -140,6 +140,15 @@ export function mountSessionPanel(
   }
   const intro = root.querySelector(".session-intro");
   const feedback = root.querySelector(".session-feedback");
+  const signalStatus = root.querySelector("[data-signal]");
+  // Signalling shows as a coloured dot on the stage. The words appear on hover,
+  // focus or tap, and stay available to screen readers.
+  function showSignal(state, text) {
+    const label = signalStatus.querySelector(".signal-text");
+    signalStatus.hidden = false;
+    signalStatus.dataset.state = state;
+    if (label.textContent !== text) label.textContent = text;
+  }
   const error = root.querySelector(".session-error");
   const exit = root.querySelector("[data-exit]");
   // While live, the logo and profile avatar leave the top bar and sit on the
@@ -469,8 +478,11 @@ export function mountSessionPanel(
               : "Signalling is unavailable. Check your connection and start or reopen the invitation.",
           );
         } else {
-          feedback.textContent =
-            SIGNAL_STATES[status] ?? "Connecting to signalling…";
+          // A routine renewal keeps the dot green.
+          showSignal(
+            status === "online" || status === "rotating" ? "online" : "offline",
+            SIGNAL_STATES[status] ?? "Connecting to signalling…",
+          );
         }
       },
       onPeer: (peerId, status) => {
@@ -767,6 +779,7 @@ export function mountSessionPanel(
     resetQr();
     link.value = "";
     feedback.textContent = "";
+    signalStatus.hidden = true;
   }
 
   function endUnavailable(message) {
