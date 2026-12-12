@@ -130,6 +130,50 @@
   font-weight: 700;
 }
 
+/* A round gear button, with no chevron. */
+#app .call-settings > summary {
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.call-settings > summary::after {
+  display: none;
+}
+
+.call-settings > summary svg {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  fill: currentColor;
+}
+
+/* In the call bar the menu opens upwards. */
+#app .call-panel .call-bar .call-settings {
+  position: relative;
+  inset: auto;
+  inline-size: auto;
+}
+
+#app .call-panel .call-bar .call-settings > summary {
+  inline-size: 3rem;
+  block-size: 3rem;
+  margin: 0;
+  background: color-mix(in srgb, #fff 16%, transparent);
+}
+
+.call-bar .call-settings-body {
+  position: absolute;
+  inset-block-end: calc(100% + 0.5rem);
+  inset-inline-start: 50%;
+  inline-size: min(18rem, 70vw);
+  margin: 0;
+  translate: -50%;
+  text-align: left;
+}
+
 .call-settings-body {
   margin-block-start: 0.5rem;
   padding: 0.75rem;

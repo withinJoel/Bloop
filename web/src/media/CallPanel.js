@@ -19,7 +19,8 @@ const ICONS = {
   fullscreen: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
   fullscreenExit: '<path d="M9 4v5H4M15 4v5h5M20 15h-5v5M4 15h5v5"/>',
   endCall:
-    '<path d="M3 14.5c5.5-5 12.5-5 18 0 .4.4.4 1 0 1.4l-1.9 1.9a1 1 0 0 1-1.2.2l-2.6-1.3a1 1 0 0 1-.55-.9v-1.6a9 9 0 0 0-5.5 0v1.6a1 1 0 0 1-.55.9l-2.6 1.3a1 1 0 0 1-1.2-.2L3 15.9a1 1 0 0 1 0-1.4z"/>',
+    // Shifted up so the handset sits in the middle of its 24px box.
+    '<path transform="translate(0 -2.4)" d="M3 14.5c5.5-5 12.5-5 18 0 .4.4.4 1 0 1.4l-1.9 1.9a1 1 0 0 1-1.2.2l-2.6-1.3a1 1 0 0 1-.55-.9v-1.6a9 9 0 0 0-5.5 0v1.6a1 1 0 0 1-.55.9l-2.6 1.3a1 1 0 0 1-1.2-.2L3 15.9a1 1 0 0 1 0-1.4z"/>',
 };
 
 function setAction(button, label, icon, off = false) {
@@ -43,7 +44,7 @@ export function mountCallPanel(root, { isOwner, peerName, signal }) {
       <p role="status" data-media-message></p>
     </div>
     <details class="call-settings">
-      <summary>Devices</summary>
+      <summary aria-label="Devices" title="Devices"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg></summary>
       <div class="call-settings-body">
         <div class="call-devices">
           <label>Microphone <select data-mic-device><option value="">Default microphone</option></select></label>
@@ -102,6 +103,15 @@ export function mountCallPanel(root, { isOwner, peerName, signal }) {
   const callStatus = get("[data-call-message]");
   const summary = details.querySelector("[data-call-title]");
   const lobby = get(".call-lobby");
+  const settings = get(".call-settings");
+  const callBar = get(".call-bar");
+  document.addEventListener(
+    "pointerdown",
+    (event) => {
+      if (!settings.contains(event.target)) settings.open = false;
+    },
+    { signal },
+  );
   setAction(get("[data-end]"), "End call", "endCall");
   const mediaDevices = navigator.mediaDevices;
   const rows = new Map();
@@ -322,6 +332,12 @@ export function mountCallPanel(root, { isOwner, peerName, signal }) {
     start.hidden = Boolean(incoming || call.active);
     controls.hidden = !call.active;
     get("[data-join-muted]").hidden = call.active;
+    // Device settings sit beside End call during a call, else top right.
+    if (call.active !== (settings.parentElement === callBar)) {
+      settings.open = false;
+      if (call.active) callBar.insertBefore(settings, get("[data-end]"));
+      else lobby.before(settings);
+    }
     if (
       details.contains(document.activeElement) &&
       document.activeElement.closest("[hidden]")
