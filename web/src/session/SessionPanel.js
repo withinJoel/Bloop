@@ -299,9 +299,10 @@ export function mountSessionPanel(
           <label><input type="checkbox" value="media" ${form.querySelector("#allow-media")?.checked ? "checked" : ""}> Allow calls and screen sharing</label>
           <label><input type="checkbox" value="sendFiles" ${sending || form.querySelector("#allow-file-offers")?.checked ? "checked" : ""}> Send files to this device</label>
           <label><input type="checkbox" value="receiveFiles"> Receive files from this device</label></fieldset>
-        <div class="connection-actions"><button class="secondary" type="button" data-retry hidden>Retry connection</button>
+        <div class="connection-actions"><button class="connection-info" type="button" data-info hidden aria-label="Connection details" title="Connection details" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg></button>
+        <button class="secondary" type="button" data-retry hidden>Retry connection</button>
         <button class="text-button" type="button" data-block hidden>Block device</button></div>
-        <details><summary>Connection inspector</summary><p data-inspector></p></details>
+        <p class="connection-details" data-inspector hidden></p>
         <div class="file-transfers"></div>`;
       row = {
         element,
@@ -310,6 +311,12 @@ export function mountSessionPanel(
       };
       row.retry = element.querySelector("[data-retry]");
       row.block = element.querySelector("[data-block]");
+      row.info = element.querySelector("[data-info]");
+      row.inspector = element.querySelector("[data-inspector]");
+      row.info.onclick = () => {
+        row.inspector.hidden = !row.inspector.hidden;
+        row.info.setAttribute("aria-expanded", String(!row.inspector.hidden));
+      };
       row.permissions = element.querySelector("fieldset");
       bindLocationPermission(
         row.permissions.querySelector('[value="messages"]'),
@@ -344,18 +351,22 @@ export function mountSessionPanel(
     if (row.pending) showJoinPrompt(peerId, row);
     else dismissJoinPrompt(row);
     const sample = row.state === "connected" ? row.sample : null;
-    row.element.querySelector("[data-inspector]").textContent = [
+    // Only values the browser actually reports are listed.
+    row.inspector.textContent = [
       ROUTES[row.route] ?? ROUTES.unknown,
-      sample?.rtt != null
-        ? `Round trip ${Math.round(sample.rtt)} ms`
-        : "Round trip unavailable",
-      sample?.available != null
-        ? `Estimated outgoing capacity ${Math.round(sample.available / 1000)} kbit/s`
-        : "Outgoing capacity unavailable",
-      sample?.media != null
-        ? `Outgoing media ${Math.round(sample.media / 1000)} kbit/s`
-        : "Media rate unavailable",
-    ].join(" · ");
+      sample?.rtt != null && `Round trip ${Math.round(sample.rtt)} ms`,
+      sample?.available != null &&
+        `Estimated outgoing capacity ${Math.round(sample.available / 1000)} kbit/s`,
+      sample?.media != null &&
+        `Outgoing media ${Math.round(sample.media / 1000)} kbit/s`,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    row.info.hidden = row.state !== "connected" || Boolean(row.pending);
+    if (row.info.hidden) {
+      row.inspector.hidden = true;
+      row.info.setAttribute("aria-expanded", "false");
+    }
     row.transfers.access(
       row.canSend && !row.pending,
       row.fileError,

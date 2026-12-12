@@ -260,7 +260,7 @@
 .call-tile > p {
   position: absolute;
   inset-block-start: 0.6rem;
-  inset-inline-end: 0.6rem;
+  inset-inline-start: 0.6rem;
   z-index: 2;
   max-inline-size: calc(100% - 1.2rem);
   margin: 0;
@@ -272,15 +272,34 @@
   font-weight: 650;
 }
 
-/* The top-right tile's name sits below the Devices menu and profile avatar. */
-.call-participants > .call-tile:only-child > p,
-.call-participants > .call-tile:nth-child(2) > p {
-  inset-block-start: 3rem;
+/* The signalling dot follows the first name. Red until signalling is online. */
+.call-participants > .call-tile:first-child > p::after {
+  content: "";
+  display: inline-block;
+  inline-size: 0.65rem;
+  block-size: 0.65rem;
+  margin-inline-start: 0.45rem;
+  border-radius: 50%;
+  background: #ff5252;
 }
 
-/* Keep a shared screen's caption clear of the signalling dot. */
-.call-participants > .call-tile:first-child figure[data-source="screen"] figcaption {
-  inset-inline-start: 2.75rem;
+.session-main:has(.signal-status[data-state="online"])
+  .call-participants
+  > .call-tile:first-child
+  > p::after {
+  background: #3ddc84;
+}
+
+/* The separate corner dot steps aside, but stays readable to screen readers
+   and shows again on keyboard focus. */
+#app .is-live .session-main:has(.call-tile) .signal-status:not(:focus) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* A shared screen's caption sits under the name. */
+.call-tile figure[data-source="screen"] figcaption {
+  margin-block-start: 2rem;
 }
 
 .tile-muted {
@@ -393,15 +412,6 @@
   .call-participants > :last-child:nth-child(odd):not(:only-child) {
     grid-column: auto;
     inline-size: auto;
-  }
-
-  /* Stacked tiles: only the first one is under the buttons. */
-  .call-participants > .call-tile:nth-child(2) > p {
-    inset-block-start: 0.6rem;
-  }
-
-  .call-participants > .call-tile:first-child > p {
-    inset-block-start: 3rem;
   }
 
   .call-notices {

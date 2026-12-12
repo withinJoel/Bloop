@@ -335,6 +335,34 @@
   margin: 0;
 }
 
+/* Connection details sit behind a round info button. */
+#app .session-panel .connection-list button.connection-info {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  min-block-size: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--primary);
+}
+
+#app .connection-info svg {
+  display: block;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  fill: currentColor;
+}
+
+#app .connection-list .connection-details {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
 /* Desktop: one screen. Rail 20%, stage 80%, each scrolling on its own. */
 @media (min-width: 900px) {
   body:has(.session-panel.is-live) {

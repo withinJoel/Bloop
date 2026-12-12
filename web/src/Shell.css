@@ -227,6 +227,8 @@ dialog::backdrop { background: #1d1b2066; }
 .profile-heading, .profile-person, .sound-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .profile-person { justify-content: start; margin-block: 1.25rem .5rem; padding: 1rem; border-radius: 2rem; background: var(--container); color: var(--on-container); overflow-wrap: anywhere; }
 .profile-person p { margin: .2rem 0 0; font-size: .85rem; }
+/* The pencil sits at the far right of the card. */
+#edit-name { margin-inline-start: auto; }
 .icon-button { display: grid; place-items: center; flex: none; width: 3.5rem; height: 3.5rem; padding: 0; background: var(--high); }
 .icon-button svg { display: block; width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
 .icon-button:hover { transform: rotate(90deg); }
