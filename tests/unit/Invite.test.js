@@ -52,6 +52,25 @@ test("only a canonical invite on the current Bloop origin is accepted", () => {
   });
 });
 
+test("Send and Call links carry a mode hint, Connect links do not", () => {
+  for (const [mode, mark] of [
+    ["send", ".s"],
+    ["call", ".c"],
+  ]) {
+    const marked = inviteUrl(origin, roomId, inviteToken, true, mode);
+    assert.equal(marked, url + ".p" + mark);
+    assert.deepEqual(parseInvite(marked, origin), {
+      roomId,
+      inviteToken,
+      passwordRequired: true,
+      mode,
+    });
+  }
+  assert.equal(inviteUrl(origin, roomId, inviteToken, false, "connect"), url);
+  for (const input of [url + ".x", url + ".s.c", url + ".s.p"])
+    assert.equal(parseInvite(input, origin), null, input);
+});
+
 test("the password hint is optional and only the exact marker is accepted", () => {
   const protectedUrl = inviteUrl(origin, roomId, inviteToken, true);
   assert.equal(protectedUrl, url + ".p");

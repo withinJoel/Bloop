@@ -116,7 +116,12 @@ async function onboard(page, url, name) {
 
 async function openRoom(host, { files = false } = {}) {
   await onboard(host, "/", "Desktop");
-  await host.getByRole("button", { name: "Call Talk face to face" }).click();
+  // Call is calling only, so anything with files or chat starts from Connect.
+  await host
+    .getByRole("button", {
+      name: files ? "Connect Start a live link" : "Call Talk face to face",
+    })
+    .click();
   if (files) {
     await host.getByText("More options").click();
     await host.getByLabel("Allow me to send files").check();
@@ -334,7 +339,7 @@ test("repeated teardown closes WebRTC and clears fake capture and simulated loca
     await onboard(page, "/", "Desktop");
     for (const cycle of [1, 2]) {
       await page
-        .getByRole("button", { name: "Call Talk face to face" })
+        .getByRole("button", { name: "Connect Start a live link" })
         .click();
       await page.getByRole("button", { name: "Create live link" }).click();
       const invitation = page.getByLabel("Invitation link");

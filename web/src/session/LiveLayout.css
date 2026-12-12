@@ -507,6 +507,42 @@ body.stage-chrome .topbar {
   min-inline-size: 0;
 }
 
+/* Send is files only: one centred column, no video stage, top bar kept. */
+body:has(.session-panel.is-files-only) {
+  block-size: auto;
+  overflow: visible;
+}
+
+main:has(> .session-panel.is-files-only) {
+  grid-template-rows: none;
+  align-content: center;
+}
+
+#app .session-panel.is-live.is-files-only {
+  display: flex;
+  flex-direction: column;
+  block-size: auto;
+  max-inline-size: 36rem;
+  margin-inline: auto;
+}
+
+#app .is-live.is-files-only .session-side {
+  order: 0;
+  overflow: visible;
+}
+
+#app .is-live.is-files-only .session-main {
+  order: 1;
+}
+
+/* With no stage to float over, the dot and messages sit in the page. */
+#app .is-live.is-files-only .signal-status,
+#app .is-live.is-files-only .session-main :is(.session-feedback, .session-error) {
+  position: static;
+  align-self: center;
+  max-inline-size: 100%;
+}
+
 #app .session-invite .connection-actions svg {
   display: block;
   inline-size: 1.5rem;

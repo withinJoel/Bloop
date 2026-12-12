@@ -33,6 +33,11 @@ const SIGNAL_STATES = {
   reconnecting: "Signalling disconnected. Reconnecting…",
   rotating: "Renewing signalling…",
 };
+// Send and Call each do one thing. Connect has no fixed list: the sender chooses.
+const MODE_SCOPES = {
+  send: ["connect", "sendFiles"],
+  call: ["connect", "media"],
+};
 
 function requestError(error, joining) {
   if (error.status === 503)
@@ -54,6 +59,14 @@ export function mountSessionPanel(
 ) {
   void sweepPartials();
   const joining = Boolean(invite);
+  const mode = joining
+    ? (invite.mode ?? "connect")
+    : sending
+      ? "send"
+      : calling
+        ? "call"
+        : "connect";
+  const fixedScopes = MODE_SCOPES[mode];
   root.innerHTML = `<section class="session-panel" aria-labelledby="session-title">
     <div class="session-side"><div class="session-head"><h1 id="session-title" tabindex="-1">${joining ? "Your invitation" : sending ? "Send" : calling ? "Call" : "Connect"}</h1>
     <div class="link-art" aria-hidden="true"><b></b><i></i><b></b></div>
@@ -69,10 +82,14 @@ export function mountSessionPanel(
         <div class="select-wrap"><select id="link-expiry"><option value="session">This session</option><option value="5m">5 minutes</option>
         <option value="15m">15 minutes</option><option value="1h">1 hour</option><option value="24h">24 hours</option></select></div></div>
         <label class="approval-choice"><input id="require-approval" type="checkbox" checked> Approve each recipient</label>
-        <label class="approval-choice"><input id="allow-messages" type="checkbox" checked> Allow messages and requests</label>
+        ${
+          fixedScopes
+            ? ""
+            : `<label class="approval-choice"><input id="allow-messages" type="checkbox" checked> Allow messages and requests</label>
         <label class="approval-choice"><input id="allow-location" type="checkbox"> Allow location sharing in messages</label>
-        <label class="approval-choice"><input id="allow-media" type="checkbox" ${sending ? "" : "checked"}> Allow calls and screen sharing</label>
-        ${sending ? "" : '<label class="approval-choice"><input id="allow-file-offers" type="checkbox" checked> Allow me to send files</label>'}
+        <label class="approval-choice"><input id="allow-media" type="checkbox" checked> Allow calls and screen sharing</label>
+        <label class="approval-choice"><input id="allow-file-offers" type="checkbox" checked> Allow me to send files</label>`
+        }
         <label class="approval-choice"><input id="use-password" type="checkbox"> Set a password</label>
         <div class="slide option-wide" data-password inert><div><div class="password-field"><label for="join-password">Password</label>
         <input id="join-password" type="password" autocomplete="off" maxlength="256" /></div></div></div>
@@ -118,10 +135,11 @@ export function mountSessionPanel(
   if (!joining) {
     // More options sits below the Create button, in both visual and tab order.
     form.append(form.querySelector(".more-options"));
-    bindLocationPermission(
-      form.querySelector("#allow-messages"),
-      form.querySelector("#allow-location"),
-    );
+    if (!fixedScopes)
+      bindLocationPermission(
+        form.querySelector("#allow-messages"),
+        form.querySelector("#allow-location"),
+      );
     const usePassword = form.querySelector("#use-password");
     const slide = form.querySelector("[data-password]");
     const field = form.querySelector("#join-password");
@@ -248,7 +266,7 @@ export function mountSessionPanel(
       recovery.hidden = true;
     }
   }
-  void showRecovery();
+  if (mode !== "call") void showRecovery();
   root.querySelector("[data-forget]").onclick = async () => {
     try {
       const removed = await sweepRecovery(true);
@@ -322,7 +340,7 @@ export function mountSessionPanel(
         : description;
     const message = row.element.querySelector("p");
     if (message.textContent !== status) message.textContent = status;
-    row.permissions.hidden = !row.pending;
+    row.permissions.hidden = !row.pending || Boolean(fixedScopes);
     if (row.pending) showJoinPrompt(peerId, row);
     else dismissJoinPrompt(row);
     const sample = row.state === "connected" ? row.sample : null;
@@ -374,8 +392,14 @@ export function mountSessionPanel(
       iconUrl: janeUrl,
       name: row.name,
       message: "wants to join",
-      detail: "Self-declared name. Choose what this device can do.",
-      options: row.permissions,
+      detail: `Self-declared name. ${
+        mode === "send"
+          ? "They can download your files."
+          : mode === "call"
+            ? "They can join calls with you."
+            : "Choose what this device can do."
+      }`,
+      options: fixedScopes ? undefined : row.permissions,
       allowLabel: "Admit",
       denyLabel: "Deny",
       onAllow: () => void decide(peerId, row, "approve"),
@@ -572,6 +596,9 @@ export function mountSessionPanel(
     if (!closed) setQrOpen(qrPinned);
   }
 
+  const inviteLink = (token) =>
+    inviteUrl(location.origin, room.roomId, token, passwordProtected, mode);
+
   function updateLink(value) {
     resetQr();
     link.value = value;
@@ -596,14 +623,7 @@ export function mountSessionPanel(
       if (closed) return;
       refreshInvite = false;
       error.textContent = "";
-      updateLink(
-        inviteUrl(
-          location.origin,
-          room.roomId,
-          result.inviteToken,
-          passwordProtected,
-        ),
-      );
+      updateLink(inviteLink(result.inviteToken));
       feedback.textContent =
         "New link created. Share it with future recipients.";
     } catch {
@@ -642,14 +662,7 @@ export function mountSessionPanel(
         return;
       }
       refreshInvite = false;
-      updateLink(
-        inviteUrl(
-          location.origin,
-          room.roomId,
-          result.inviteToken,
-          passwordProtected,
-        ),
-      );
+      updateLink(inviteLink(result.inviteToken));
       feedback.textContent =
         "Device blocked. Share the new link with future recipients.";
     } catch {
@@ -673,7 +686,7 @@ export function mountSessionPanel(
           peerId,
           decision,
           ...(decision === "approve" && {
-            scopes: [
+            scopes: fixedScopes ?? [
               "connect",
               ...Array.from(
                 row.permissions.querySelectorAll(":checked"),
@@ -911,9 +924,9 @@ export function mountSessionPanel(
               name,
               expiry,
               requireApproval,
-              scopes: [
+              scopes: fixedScopes ?? [
                 "connect",
-                ...(sending || form.querySelector("#allow-file-offers")?.checked
+                ...(form.querySelector("#allow-file-offers").checked
                   ? ["sendFiles"]
                   : []),
                 ...(form.querySelector("#allow-messages").checked
@@ -942,26 +955,36 @@ export function mountSessionPanel(
             duration: 350,
             fill: "forwards",
           });
-        topbar?.animate([{ opacity: 0 }], { duration: 350, fill: "forwards" });
+        // Send has no video stage, so its top bar stays.
+        if (mode !== "send")
+          topbar?.animate([{ opacity: 0 }], {
+            duration: 350,
+            fill: "forwards",
+          });
         // A timer, so a background tab can't stall the connection.
         await new Promise((resolve) => setTimeout(resolve, 350));
         if (closed) return;
       }
       art.hidden = true;
       form.hidden = true;
-      adoptChrome();
+      if (mode !== "send") adoptChrome();
       // Video-call layout: invitation, files and chat in a left rail, the call
-      // stage taking the wide side.
-      root.querySelector(".session-panel").classList.add("is-live");
+      // stage taking the wide side. Send is files only, in one column.
+      const panel = root.querySelector(".session-panel");
+      panel.classList.add("is-live");
+      panel.classList.toggle("is-files-only", mode === "send");
+      root.querySelector("[data-call]").hidden = mode === "send";
+      root.querySelector("[data-room]").hidden = Boolean(fixedScopes);
       const side = root.querySelector(".session-side");
       const people = document.createElement("section");
       people.className = "session-people";
       const peopleTitle = document.createElement("h2");
-      peopleTitle.textContent = "People and files";
+      peopleTitle.textContent =
+        mode === "call" ? "People" : "People and files";
       people.append(peopleTitle, count, notices, list, recovery);
       if (!joining) side.append(invitation);
       side.append(picker, root.querySelector("[data-room]"), people);
-      picker.hidden = joining;
+      picker.hidden = joining || mode === "call";
       intro.textContent = joining
         ? "Keep this page open to connect to the sender."
         : sending
@@ -973,14 +996,7 @@ export function mountSessionPanel(
       exit.dataset.danger = "";
       root.querySelector("h1").focus();
       if (!joining) {
-        updateLink(
-          inviteUrl(
-            location.origin,
-            room.roomId,
-            room.inviteToken,
-            passwordProtected,
-          ),
-        );
+        updateLink(inviteLink(room.inviteToken));
         delete room.inviteUrl;
         delete room.inviteToken;
         root.querySelector(".invite-expiry").textContent =

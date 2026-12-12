@@ -164,7 +164,6 @@
 
 ## 2026-12-12 — Centred decision prompts for joins and files
 
-- Model: Claude Sonnet 5.5 (effort level not reported).
 - Join requests and incoming file offers no longer live in the left rail, where the sender had to scroll to find them. They now appear as a centred pill near the top of the screen, like a video call's "someone wants to join" notice. A join pill shows the device's self-declared name with **Admit** and **Deny**; **More options** expands the per-device permissions (messages, location, calls and screen sharing, send files, receive files). A file pill shows the sender, file name and size with **Accept** and **Decline**; **More options** holds the disk-recovery choice. Several requests stack. The stack is a manual popover, so it sits in the top layer above the stage, rail and profile menu, and names and file names are inserted as text only.
 - New `ApprovalPrompts.js` and `ApprovalPrompts.css`. `SessionPanel.js` shows the join pill for pending devices and the file pill through a new `onOffer` callback, and no longer renders Approve and Deny buttons in the rail. Rows still waiting for approval are hidden in the rail and the list stays hidden until someone has been let in. `TransferPanel.js` no longer renders the in-rail **Accept for download** button or recovery checkbox; it reports offers and exposes `accept(recover)`. The accessible name of the file pill's accept button is still **Accept for download**. Removed the old pink pending styles from `LiveLayout.css`.
 - Tests: the Connection, Sharing, Room, Recovery and Calls e2e steps now click **Admit** (exact) instead of **Approve**, and open **More options** before ticking a permission or the disk-recovery box. The Approve request and Reject request buttons for sharing requests in the messages panel are unchanged.
@@ -172,7 +171,6 @@
 
 ## 2026-12-12 — Icon-only End call, logo inside the video, name-only tiles
 
-- Model: Claude Sonnet 5.5 (effort level not reported).
 - **End call** is now an icon-only red button (inline hang-up SVG, same size as the other call controls) on every screen size, so the bar fits on one row on phones. It keeps the accessible name **End call**. I used a drawn icon rather than an emoji so it matches the other controls and looks the same on every device.
 - The Bloop logo moved from the bottom of the stage panel into the video area: it is now a grid item of the call panel at the bottom-left of the video, so it no longer sits beside the controls. Removed the call-bar side padding that made room for it, so the controls are centred. The logo is also inside fullscreen now.
 - Participant tiles show only the person's name (like Meet). The "Sender · Microphone on/off" text is gone; a small slashed-microphone icon (accessible name **Microphone off**) appears next to the name only while that person is muted. Connection states ("Connecting media…", "Reconnecting media…") are still shown after the name.
@@ -181,8 +179,15 @@
 
 ## 2026-12-12 — Signalling dot and names at the top right
 
-- Model: Claude Sonnet 5.5 (effort level not reported).
 - Signalling is a green or red dot at the top left of the stage; hover, focus or tap shows the text. A routine renewal stays green. Messages and errors now sit below the dot.
 - Participant names moved from the bottom left, where the logo covered them, to the top right of each tile. The top-right tile's name sits below the Devices menu and profile avatar.
 - Changed `LiveLayout.css`, `CallPanel.css` and `SessionPanel.js`. The existing e2e text check for "Signalling connected." still applies.
 - Verification: nothing run. Lint, format check, the Connection and Calls e2e specs and a visual check (desktop and phone width) are pending user run.
+
+## 2026-12-12 — Send, Call and Connect do different things
+
+- Model: Claude Sonnet 5.5 (effort level not reported).
+- Send is files only (no call stage, chat or location). Call is calls and screen sharing only (no files, chat or location). Connect keeps every option.
+- Send and Call sessions use a fixed permission list, so their options and join prompt no longer offer permission checkboxes. Their invite links end in `.s` or `.c` so the joining device shows the same layout.
+- Changed `SessionPanel.js`, `Invite.js`, `LiveLayout.css`, `Invite.test.js` and `Calls.spec.js` (steps that need chat or files now start from Connect).
+- Verification: nothing run. Lint, format check, unit and e2e tests and a visual check of all three modes on both devices are pending user run.
