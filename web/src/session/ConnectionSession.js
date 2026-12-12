@@ -2,6 +2,8 @@ import { PeerConnection } from "./PeerConnection.js";
 import { SignalingClient } from "./SignalingClient.js";
 import { sessionClock } from "./SessionApi.js";
 import { TransferPair } from "../transfer/TransferPair.js";
+import { forgetRecovery } from "../storage/RecoveryFile.js";
+import { frameDelay } from "./Bandwidth.js";
 
 export class ConnectionSession {
   #pairs = new Map();
@@ -14,6 +16,7 @@ export class ConnectionSession {
     peerToken,
     isOwner,
     files,
+    expiresAt,
     onStatus,
     onPeer,
     onTransfer,
@@ -25,6 +28,7 @@ export class ConnectionSession {
     this.onPeer = onPeer;
     this.onTransfer = onTransfer;
     this.files = files;
+    this.expiresAt = expiresAt;
     this.onFiles = onFiles;
     this.onCatalogError = onCatalogError;
     this.#signal = new SignalingClient({
@@ -57,6 +61,55 @@ export class ConnectionSession {
     return this.#pairs.get(peerId)?.transfers;
   }
 
+  cancel(peerId, direction) {
+    const pair = this.#pairs.get(peerId);
+    if (pair?.transfers) return pair.transfers.cancel(direction);
+    const saved = pair && forgetRecovery(pair.recovery, direction);
+    if (!saved) return;
+    this.onTransfer(peerId, direction, {
+      ...saved,
+      written: 0,
+      state: "cancelled",
+    });
+  }
+
+  setFiles(files) {
+    this.files = files;
+    for (const pair of this.#pairs.values()) {
+      const task = pair.transfers?.tasks.send ?? pair.recovery.send;
+      if (
+        task?.path &&
+        !files.some(
+          (entry) => entry.path === task.path && entry.source === task.source,
+        )
+      ) {
+        this.cancel(pair.peerId, "send");
+      }
+      if (pair.state === "connected")
+        this.onPeer(pair.peerId, this.#syncTransfers(pair));
+    }
+  }
+
+  #pace(bytes, pair) {
+    const connected = [...this.#pairs.values()].filter(
+      (p) => p.state === "connected",
+    );
+    return frameDelay(
+      bytes,
+      connected
+        .filter(
+          (p) => p.sample && (p.sample.activeMedia || p.transfers?.tasks.send),
+        )
+        .map((p) => p.sample),
+      Math.max(
+        1,
+        connected.filter((p) => p.transfers?.tasks.send?.state === "streaming")
+          .length,
+      ),
+      pair.sample,
+    );
+  }
+
   #fileAccess(pair, direction) {
     const fromOwner = (direction === "send") === this.isOwner;
     return (
@@ -75,6 +128,9 @@ export class ConnectionSession {
         pair.transfers = new TransferPair({
           ...connection.channels,
           generation,
+          recovery: pair.recovery,
+          expiresAt: this.expiresAt,
+          pacing: (bytes) => this.#pace(bytes, pair),
           maxMessageSize: connection.maxMessageSize,
           allowed: (direction) => this.#fileAccess(pair, direction),
           onChange: (direction, state) =>
@@ -82,6 +138,7 @@ export class ConnectionSession {
           onFiles: (files) => this.onFiles(peerId, files),
           onCatalogError: (message) => this.onCatalogError(peerId, message),
         });
+        pair.transfers.restore();
       } catch {
         return {
           fileError: "File streaming is unavailable on this connection.",
@@ -91,7 +148,7 @@ export class ConnectionSession {
     if (pair.transfers) {
       if (!send) pair.transfers.cancel("send");
       if (!receive) pair.transfers.cancel("receive");
-      if (send && this.files?.length) {
+      if (send && this.files) {
         try {
           pair.transfers.publishFiles(this.files);
         } catch {
@@ -104,9 +161,10 @@ export class ConnectionSession {
     return { canSend: Boolean(connection?.channels && send && pair.transfers) };
   }
 
-  close() {
+  close(retain = false) {
     this.#signal.close();
-    this.#clearPairs();
+    for (const [peerId, pair] of this.#pairs)
+      this.#remove(peerId, pair, retain);
     this.files = undefined;
     this.#blockedUntil.clear();
   }
@@ -127,23 +185,24 @@ export class ConnectionSession {
       this.#rebuild(pair);
   }
 
-  #clearPairs() {
-    for (const [peerId, pair] of this.#pairs) this.#remove(peerId, pair);
-  }
-
-  #remove(peerId, pair) {
+  #remove(peerId, pair, retain = false) {
     clearTimeout(pair.timer);
-    pair.transfers?.close();
-    pair.connection?.close("expired");
     this.#pairs.delete(peerId);
+    pair.transfers?.close(retain);
+    if (!retain) this.#forget(pair);
+    pair.connection?.close("expired");
     this.onPeer(peerId, null);
     this.onFiles?.(peerId, []);
+  }
+
+  #forget(pair) {
+    forgetRecovery(pair.recovery, "send");
+    forgetRecovery(pair.recovery, "receive");
   }
 
   #update(grants, newEpoch) {
     for (const [peerId, deadline] of this.#blockedUntil)
       if (sessionClock() >= deadline) this.#blockedUntil.delete(peerId);
-    if (newEpoch) this.#clearPairs();
     const allowed = new Set(grants.map((grant) => grant.peerId));
     for (const [peerId, pair] of this.#pairs) {
       if (!allowed.has(peerId)) this.#remove(peerId, pair);
@@ -152,7 +211,7 @@ export class ConnectionSession {
       const { peerId, generation, deadline } = grant;
       if (this.#blockedUntil.has(peerId)) continue;
       const previous = this.#pairs.get(peerId);
-      if (previous?.generation === generation) {
+      if (!newEpoch && previous?.generation === generation) {
         previous.deadline = deadline;
         previous.scopes = grant.scopes;
         if (previous.state === "expired") this.#rebuild(previous);
@@ -166,16 +225,19 @@ export class ConnectionSession {
         generation,
         deadline,
         scopes: grant.scopes,
+        recovery: previous?.recovery ?? {},
         rebuilt: Boolean(previous),
         state: "connecting",
       };
+      this.#pairs.set(peerId, pair);
       if (previous) {
         clearTimeout(previous.timer);
-        previous.transfers?.close();
+        previous.transfers?.close(true);
         previous.connection?.close();
         this.onFiles?.(peerId, []);
       }
-      this.#pairs.set(peerId, pair);
+      for (const direction of ["send", "receive"])
+        if (!this.#fileAccess(pair, direction)) forgetRecovery(pair.recovery, direction);
       this.onPeer(peerId, { state: "connecting", route: "unknown" });
       try {
         pair.connection = new PeerConnection({
@@ -187,12 +249,15 @@ export class ConnectionSession {
           send: (type, payload) =>
             this.#signal.send(peerId, generation, type, payload),
           onStatus: (status) => {
+            if (this.#pairs.get(peerId) !== pair) return;
             pair.state = status.state;
             if (pair.state === "connected") pair.rebuilt = false;
             if (
               !["connected", "reconnecting", "connecting"].includes(pair.state)
             ) {
-              pair.transfers?.close();
+              pair.transfers?.close(
+                ["rebuilding", "expired"].includes(pair.state),
+              );
               pair.transfers = null;
             }
             this.onPeer(peerId, {
@@ -201,6 +266,11 @@ export class ConnectionSession {
               fileError: "",
               ...(pair.state === "connected" && this.#syncTransfers(pair)),
             });
+          },
+          onSample: (sample) => {
+            if (this.#pairs.get(peerId) !== pair) return;
+            pair.sample = sample;
+            this.onPeer(peerId, { sample });
           },
           onRebuild: () => {
             if (pair.rebuilt) this.#fail(pair);

@@ -2,6 +2,7 @@ import { ConnectionSession } from "./ConnectionSession.js";
 import { operationId, sessionRequest } from "./SessionApi.js";
 import { mountTransfers } from "../transfer/TransferPanel.js";
 import { sweepPartials } from "../storage/FileSink.js";
+import { sweepRecovery } from "../storage/RecoveryFile.js";
 import { mountFileSelection } from "../transfer/FileSelectionPanel.js";
 import { drawInvite, inviteUrl } from "./Invite.js";
 
@@ -42,7 +43,7 @@ export function mountSessionPanel(root, { invite, name, sending, onExit }) {
     <div class="link-art" aria-hidden="true"><b></b><i></i><b></b></div>
     <p class="session-intro">${joining ? "Join with your display name and the password, if the sender set one." : "Create a live link and keep this page open while other devices connect."}</p>
     </div><div class="session-main"><form class="session-form">
-      ${sending ? "<div data-selection></div>" : ""}
+      <div data-selection ${sending ? "" : "hidden"}></div>
       ${
         joining
           ? ""
@@ -55,16 +56,19 @@ export function mountSessionPanel(root, { invite, name, sending, onExit }) {
       <input id="join-password" type="password" autocomplete="off" maxlength="256" /></div>
       <button class="primary" type="submit">${joining ? "Join session" : "Create live link"}</button>
     </form>
-    <div class="session-invite" hidden>
+    <details class="session-invite" open hidden><summary>Invitation privacy and sharing</summary>
       <label for="session-link">Invitation link</label>
       <div class="session-link"><input id="session-link" readonly /><button class="secondary" type="button" data-copy>Copy link</button></div>
       <div class="connection-actions"><button class="secondary" type="button" data-share-link>Share link</button>
         <button class="secondary" type="button" data-qr aria-expanded="false">Show QR code</button></div>
       <canvas class="invite-qr" hidden role="img" aria-label="Live invitation QR code"></canvas>
       <p class="invite-expiry"></p>
-    </div>
+    </details>
     <p class="session-feedback" role="status"></p>
     <p class="error session-error" role="alert"></p>
+    <details><summary>Local recovery data</summary>
+      <p>Disk recovery keeps a temporary copy on this device. After a refresh, rejoin and have the sender choose the source again.</p>
+      <button type="button" class="secondary" data-forget>Clear inactive partial downloads</button></details>
     <p class="recipient-count" hidden></p>
     <ul class="password-notices" aria-label="Failed password attempts" aria-live="polite" hidden></ul>
     <ul class="connection-list" role="list" aria-label="Browser connections" hidden></ul>
@@ -84,12 +88,10 @@ export function mountSessionPanel(root, { invite, name, sending, onExit }) {
   const notices = root.querySelector(".password-notices");
   const list = root.querySelector(".connection-list");
   const controller = new AbortController();
-  const selection = sending
-    ? mountFileSelection(
-        root.querySelector("[data-selection]"),
-        controller.signal,
-      )
-    : null;
+  const picker = root.querySelector("[data-selection]");
+  const selection = mountFileSelection(picker, controller.signal, (files) => {
+    connections?.setFiles(files);
+  });
   const rows = new Map();
   let room;
   let connections;
@@ -100,6 +102,14 @@ export function mountSessionPanel(root, { invite, name, sending, onExit }) {
   let closed = false;
   let rotating = false;
   let refreshInvite = false;
+  root.querySelector("[data-forget]").onclick = async () => {
+    try {
+      const removed = await sweepRecovery(true);
+      feedback.textContent = `Cleared ${removed} inactive partial downloads.`;
+    } catch {
+      error.textContent = "Couldn’t clear recovery storage. Check this browser’s site data settings.";
+    }
+  };
 
   const supported =
     globalThis.isSecureContext &&
@@ -122,6 +132,7 @@ export function mountSessionPanel(root, { invite, name, sending, onExit }) {
         <div class="connection-actions"><button class="secondary" type="button" data-approve hidden>Approve</button>
         <button class="text-button" type="button" data-deny hidden>Deny</button><button class="secondary" type="button" data-retry hidden>Retry connection</button>
         <button class="text-button" type="button" data-block hidden>Block device</button></div>
+        <details><summary>Connection inspector</summary><p data-inspector></p></details>
         <div class="file-transfers"></div>`;
       row = {
         element,
@@ -136,7 +147,8 @@ export function mountSessionPanel(root, { invite, name, sending, onExit }) {
       row.transfers = mountTransfers(
         element.querySelector(".file-transfers"),
         () => connections?.transfers(peerId),
-        selection?.files.length ?? 0,
+        selection.files,
+        (direction) => connections?.cancel(peerId, direction),
       );
       row.approve.onclick = () => void decide(peerId, row, "approve");
       row.deny.onclick = () => void decide(peerId, row, "deny");
@@ -159,7 +171,25 @@ export function mountSessionPanel(root, { invite, name, sending, onExit }) {
     if (message.textContent !== status) message.textContent = status;
     row.approve.hidden = row.deny.hidden = !row.pending;
     row.permissions.hidden = !row.pending;
-    row.transfers.access(row.canSend && !row.pending, row.fileError);
+    const sample = row.state === "connected" ? row.sample : null;
+    row.element.querySelector("[data-inspector]").textContent = [
+      ROUTES[row.route] ?? ROUTES.unknown,
+      sample?.rtt != null
+        ? `Round trip ${Math.round(sample.rtt)} ms`
+        : "Round trip unavailable",
+      sample?.available != null
+        ? `Estimated outgoing capacity ${Math.round(sample.available / 1000)} kbit/s`
+        : "Outgoing capacity unavailable",
+      sample?.media != null
+        ? `Outgoing media ${Math.round(sample.media / 1000)} kbit/s`
+        : "Media rate unavailable",
+    ].join(" · ");
+    row.transfers.access(
+      row.canSend && !row.pending,
+      row.fileError,
+      selection.files,
+    );
+    if (row.canSend && !closed) picker.hidden = false;
     row.retry.hidden = row.state !== "failed";
     row.element.dataset.state = row.pending
       ? "pending"
@@ -185,6 +215,7 @@ export function mountSessionPanel(root, { invite, name, sending, onExit }) {
       peerToken: room.peerToken,
       isOwner: !joining,
       files: selection?.files,
+      expiresAt: room.expiresAt,
       onTransfer: (peerId, direction, state) =>
         rows.get(peerId)?.transfers.update(direction, state),
       onFiles: (peerId, files) => rows.get(peerId)?.transfers.files(files),
@@ -391,13 +422,14 @@ export function mountSessionPanel(root, { invite, name, sending, onExit }) {
       renewTimer = setTimeout(renew, pending ? 3000 : 10000);
   }
 
-  function close() {
+  function close(retain = false) {
     if (closed) return;
     closed = true;
     window.removeEventListener("pagehide", onPageHide);
     controller.abort();
     clearTimeout(renewTimer);
-    connections?.close();
+    picker.hidden = true;
+    connections?.close(retain);
     for (const id of rows.keys()) removeRow(id);
     invitation.hidden = true;
     count.hidden = notices.hidden = true;
@@ -415,10 +447,10 @@ export function mountSessionPanel(root, { invite, name, sending, onExit }) {
     error.textContent = message;
   }
 
-  async function stop() {
+  async function stop(retain = false) {
     const token = joining ? room?.peerToken : room?.ownerToken;
     room = undefined;
-    close();
+    close(retain);
     if (token)
       await sessionRequest(
         "revoke",
@@ -432,8 +464,8 @@ export function mountSessionPanel(root, { invite, name, sending, onExit }) {
     form.hidden = true;
     exit.textContent = "Back to Bloop";
     error.textContent =
-      "Create or reopen a link to connect after leaving this page.";
-    void stop().catch(() => {});
+      "Create or reopen a link, get fresh approval and choose the source file again.";
+    void stop(true).catch(() => {});
   }
 
   window.addEventListener("pagehide", onPageHide);
@@ -492,7 +524,7 @@ export function mountSessionPanel(root, { invite, name, sending, onExit }) {
   form.onsubmit = async (event) => {
     event.preventDefault();
     if (!supported || busy || closed) return;
-    if (selection && (selection.selecting || !selection.files.length)) {
+    if (sending && (selection.selecting || !selection.files.length)) {
       error.textContent = selection.selecting
         ? "Wait for Bloop to finish reading the selection."
         : "Choose at least one file.";
@@ -536,12 +568,18 @@ export function mountSessionPanel(root, { invite, name, sending, onExit }) {
           );
       if (closed) return;
       form.hidden = true;
+      form.after(picker);
+      picker.hidden = joining;
       intro.textContent = joining
         ? "Keep this page open to connect to the sender."
         : sending
           ? "Keep Bloop open. Your upload is shared across connected recipients."
           : "Keep this page open while recipients connect.";
-      exit.textContent = joining ? "Leave session" : "Stop session";
+      exit.textContent = joining ? "Leave session" : "Emergency stop session";
+      if (!joining) {
+        intro.after(exit);
+        exit.className = "secondary";
+      }
       root.querySelector("h1").focus();
       if (!joining) {
         updateLink(room.inviteUrl);

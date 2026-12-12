@@ -1,3 +1,5 @@
+import { BandwidthSample, selectedPair } from "./Bandwidth.js";
+
 const DEFAULT_ICE_SERVERS = [{ urls: "stun:stun.l.google.com:19302" }];
 const CHANNEL_LABELS = ["control", "file"];
 const FIRST_CONNECTION_MS = 25000;
@@ -19,16 +21,7 @@ function routeFromTypes(local, remote) {
 }
 
 export function selectedRoute(stats) {
-  const reports = Array.from(stats.values());
-  const pairId = reports.find(
-    (report) => report.type === "transport" && report.selectedCandidatePairId,
-  )?.selectedCandidatePairId;
-  const pair = pairId
-    ? stats.get(pairId)
-    : reports.find(
-        (report) =>
-          report.type === "candidate-pair" && report.selected === true,
-      );
+  const pair = selectedPair(stats);
   const local = stats.get(pair?.localCandidateId)?.candidateType;
   const remote = stats.get(pair?.remoteCandidateId)?.candidateType;
   return routeFromTypes(local, remote);
@@ -55,6 +48,7 @@ export class PeerConnection {
   #deadline = 0;
   #turnExpiry = 0;
   #checkingRoute = false;
+  #bandwidth = new BandwidthSample();
   #status = { state: "connecting", route: "unknown" };
 
   constructor({
@@ -63,6 +57,7 @@ export class PeerConnection {
     send,
     onStatus,
     onRebuild,
+    onSample = () => {},
     getTurn,
     allowInitialRestart = true,
     iceServers = DEFAULT_ICE_SERVERS,
@@ -73,6 +68,7 @@ export class PeerConnection {
     this.initiator = initiator;
     this.send = send;
     this.onStatus = onStatus;
+    this.onSample = onSample;
     this.onRebuild = onRebuild;
     this.getTurn = getTurn;
     this.iceServers = iceServers;
@@ -230,6 +226,7 @@ export class PeerConnection {
     this.#candidateKeys.clear();
     this.#lastDescription = undefined;
     pc.close();
+    this.onSample(null);
     this.#publish(state);
   }
 
@@ -375,8 +372,16 @@ export class PeerConnection {
   async #inspectRoute() {
     if (this.#checkingRoute || !this.channels) return;
     this.#checkingRoute = true;
+    const active =
+      this.#pc
+        .getSenders?.()
+        .some(({ track }) => track?.readyState === "live" && track.enabled) ??
+      false;
     try {
-      let route = selectedRoute(await this.#pc.getStats());
+      const stats = await this.#pc.getStats();
+      if (!this.channels) return;
+      this.onSample(this.#bandwidth.measure(stats, active));
+      let route = selectedRoute(stats);
       if (route === "unknown") {
         const pair =
           this.#pc.sctp?.transport?.iceTransport?.getSelectedCandidatePair?.();
@@ -392,6 +397,8 @@ export class PeerConnection {
           this.#restart();
       }
     } catch {
+      if (this.channels)
+        this.onSample(this.#bandwidth.measure(new Map(), active));
       if (this.channels) this.#publish("connected");
     } finally {
       this.#checkingRoute = false;

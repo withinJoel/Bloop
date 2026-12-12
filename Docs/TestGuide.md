@@ -2,7 +2,52 @@
 
 ## Current status
 
-The user confirmed Step 01 setup. Steps 02–10 are present and their checks await user reports.
+The user confirmed Step 01 setup. Steps 02–11 are present and their outstanding checks await user reports.
+
+## Step 11 checks (Windows CMD)
+
+Use Node 24.x. Leave port 4173 free for the Playwright local server. If the checkout already has its locked dependencies and browser binaries, skip the two setup commands.
+
+```cmd
+cd /d D:\Projects\Bloop
+node --version
+npm ci
+npx --no-install playwright install chromium firefox webkit
+node --test tests\unit\Bandwidth.test.js tests\unit\TransferPair.test.js tests\unit\FileSink.test.js tests\unit\PeerConnection.test.js tests\integration\Sessions.test.js
+npm run test:e2e -- Recovery.spec.js Sharing.spec.js --workers=1
+```
+
+For the full regression run:
+
+```cmd
+npm run lint
+npm test
+npm run test:e2e -- --workers=1
+```
+
+The Chromium recovery tests use real WebRTC, IndexedDB and OPFS on one computer. They close the control channel to force generation rebuilds, change a checkpoint digest to exercise rejection, and revoke a live transfer. The two-rebuild case checks fresh transfer IDs, nonzero offsets and the exported bytes. Unit tests use simulated media counters, slow writers and a blocked read scheduler. Actual call quality requires the later call implementation and real devices.
+
+### Wi-Fi to mobile data
+
+1. Open the same reachable HTTPS build on a desktop and a phone with mobile data enabled. Use a test link whose expiry leaves time for the transfer. The local Playwright server is loopback-only. Use a non-sensitive 100 MiB or larger file, enough free receiver storage for staging and export, and keep both browsers in the foreground. To generate a file and print its reference SHA-256 in CMD:
+
+   ```cmd
+   node -e "const f=require('node:fs'),p=require('node:path'),d=f.mkdtempSync(p.join(require('node:os').tmpdir(),'bloop-recovery-')),s=p.join(d,'handoff.bin'),fd=f.openSync(s,'wx');f.ftruncateSync(fd,104857600);f.closeSync(fd);console.log(s)"
+   ```
+
+   Run `certutil -hashfile "FULL_PATH_PRINTED_ABOVE" SHA256`. Keep the hash and the original file.
+
+2. On desktop choose **Send**, select the file and create a link. On the phone join via Wi-Fi. Approve the phone, request the file, check **Allow disk recovery** and choose **Accept for download**. Open **Connection inspector** and record the route and the first positive **Last verified disk offset**.
+3. While the transfer is active, turn off Wi-Fi on the phone. Leave cellular data on. Keep the original tabs open and note the interruption time. A surviving ICE transport may continue in place. A rebuilt connection should show **Resumed from** a positive byte offset, then progress beyond it. Repeat by switching back to Wi-Fi before completion. The automated channel-close case forces a rebuild even when a real network switch preserves the transport.
+4. Compare the receipt's byte count and SHA-256 on both devices. Copy the phone's actual downloaded file back to the desktop and run `certutil -hashfile "PATH_TO_RECEIVED_FILE" SHA256`. All three digests should match. Record browser versions, route before and after, observed offsets and outcome. Keep link tokens and candidate addresses out of reports.
+5. If cellular cannot establish a permitted route, record the displayed state and retry while the grant is live. The existing direct-only configuration can fail across carrier NAT. A missing grant or expired room should prevent further bytes. A transfer waiting for a route is an incomplete test.
+
+### Additional manual checks
+
+- **Refresh and source identity.** After a positive disk offset, choose **Stop and keep partial** on the receiver. Refresh the owner and create a new room. Reselect the same file, authorize the receiver again and accept with recovery. Check that the resumed offset is positive. Repeat with a different file of the same name and size. Its different digest should start at zero.
+- **Cleanup and privacy.** Cancel an active recoverable transfer. Inspect the receiver’s `bloop-recovery/checkpoints` store and OPFS directory for removal. Repeat using **Block device**, a five-minute link expiry and **Emergency stop session**. A retained partial can be removed with **Local recovery data → Clear inactive partial downloads**. Close and reopen the app after expiry to check the startup sweep. After a completed download allow one minute for browser handoff cleanup.
+- **Universal link and isolation.** Keep two approved recipients on the same link. Pause one and continue the other. Add a file, remove the file being sent, then clear the selection. Check both catalogs, cancellation of the removed source, and the original URL. Grant the reverse file direction to a recipient and repeat from that device. Collapse invitation sharing to hide the link and QR.
+- **Inspector.** Check direct, relay or unknown against the selected route exposed by browser WebRTC diagnostics. Missing bitrate or RTT should read unavailable. Use an already-authorized relay only where configured. Record actual contention with media when calls become available.
 
 ## Step 10 checks (Windows CMD)
 

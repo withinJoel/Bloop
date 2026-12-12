@@ -9,6 +9,7 @@ import { newId, requireValue } from "./FileFrame.js";
 const PAGE_BYTES = 3700;
 const PAGE_INTERVAL = 150;
 export const CATALOG_FIELDS = {
+  catalogReset: [],
   catalogPage: ["start", "total", "entries"],
   catalogNext: ["start"],
   requestFile: ["index"],
@@ -25,7 +26,15 @@ export class ShareCatalog {
   }
 
   publish(files, maxMessageSize) {
-    if (!files.length || this.#outgoing || !this.allowed("send")) return;
+    if (!this.allowed("send") || this.#outgoing?.files === files) return;
+    if (this.#outgoing) {
+      clearTimeout(this.#timer);
+      this.#timer = undefined;
+      const previous = this.#outgoing;
+      this.#outgoing = undefined;
+      this.send(previous.id, "catalogReset", {});
+    }
+    if (!files.length) return;
     const pages = new Map();
     const limit = Math.min(PAGE_BYTES, maxMessageSize - 256);
     let page = [];
@@ -94,6 +103,14 @@ export class ShareCatalog {
   }
 
   handle(type, { transferId, start, total, entries, index }) {
+    if (type === "catalogReset") {
+      requireValue(this.allowed("receive"));
+      if (this.#incoming?.id === transferId) {
+        this.#incoming = undefined;
+        this.onFiles([]);
+      }
+      return;
+    }
     if (type === "catalogPage") {
       requireValue(
         this.allowed("receive") &&
@@ -147,7 +164,8 @@ export class ShareCatalog {
       return;
     }
     const outgoing = this.#outgoing;
-    requireValue(this.allowed("send") && outgoing?.id === transferId);
+    requireValue(this.allowed("send"));
+    if (outgoing?.id !== transferId) return;
     if (type === "requestFile") {
       requireValue(Number.isInteger(index) && outgoing.files[index]);
       try {

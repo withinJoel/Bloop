@@ -1,4 +1,5 @@
 let access;
+let position = 0;
 self.onmessage = async ({ data }) => {
   try {
     switch (data.type) {
@@ -9,10 +10,19 @@ self.onmessage = async ({ data }) => {
             "NotSupportedError",
           );
         access = await data.handle.createSyncAccessHandle();
+        position = data.offset ?? 0;
+        if (access.getSize() < position) throw new Error("Incomplete partial.");
+        access.truncate(position);
         break;
       case "write":
-        if (access.write(data.bytes) !== data.bytes.byteLength)
+        if (
+          access.write(data.bytes, { at: position }) !== data.bytes.byteLength
+        )
           throw new Error("Incomplete storage write.");
+        position += data.bytes.byteLength;
+        break;
+      case "flush":
+        access.flush();
         break;
       case "close":
         access.flush();

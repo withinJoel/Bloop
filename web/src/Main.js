@@ -5,10 +5,12 @@ import avatarThree from "./Avatars/3.png";
 import avatarFour from "./Avatars/4.png";
 import avatarFive from "./Avatars/5.png";
 import { mountSessionPanel } from "./session/SessionPanel.js";
+import { sweepRecovery } from "./storage/RecoveryFile.js";
 import { parseInvite } from "./session/Invite.js";
 import { version } from "./Version.json";
 
 const STORAGE_KEY = "bloop.profile";
+void sweepRecovery().catch(() => {});
 const AVATAR_URLS = [avatarOne, avatarTwo, avatarThree, avatarFour, avatarFive];
 const app = document.querySelector("#app");
 const profileButton = document.querySelector("#profile-button");

@@ -8,6 +8,10 @@ export class ReadScheduler {
 
   read(readFrame) {
     return new Promise((resolve, reject) => {
+      if (this.#waiting.length >= 20) {
+        reject(new Error("The file read queue is full."));
+        return;
+      }
       this.#waiting.push({ readFrame, resolve, reject });
       this.#start();
     });

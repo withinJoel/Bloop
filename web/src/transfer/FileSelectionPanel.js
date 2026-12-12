@@ -1,6 +1,6 @@
 import { droppedFiles, pickedFiles, selectFiles } from "./FileSelection.js";
 
-export function mountFileSelection(root, signal) {
+export function mountFileSelection(root, signal, onChange = () => {}) {
   root.innerHTML = `<fieldset class="share-selection">
     <legend>Files to share</legend>
     <p>Drop files or folders here, or choose them below.</p>
@@ -29,11 +29,23 @@ export function mountFileSelection(root, signal) {
       ...files.map(({ path }) => {
         const item = document.createElement("li");
         item.textContent = path;
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "text-button";
+        remove.textContent = "Remove";
+        remove.setAttribute("aria-label", "Remove " + path);
+        remove.onclick = () => {
+          files = files.filter((entry) => entry.path !== path);
+          render();
+          root.querySelector("[data-files]").focus();
+        };
+        item.append(" ", remove);
         return item;
       }),
     );
     clear.hidden = list.hidden = !files.length;
     status.textContent = files.length ? `${files.length} selected` : "";
+    if (!signal.aborted) onChange(files);
   }
 
   async function add(read) {

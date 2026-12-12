@@ -88,6 +88,15 @@ test("scan the sender QR, gate file requests, and download automatically after a
     }
     const link = page.getByLabel("Invitation link");
     const original = await link.inputValue();
+    await page.getByRole("button", { name: "Remove two.txt", exact: true }).click();
+    await expect(shared.locator("option")).toHaveCount(1);
+    await page.locator(".share-selection input").first().setInputFiles({
+      name: "new.txt", mimeType: "text/plain", buffer: Buffer.from("new"),
+    });
+    await expect(shared.locator("option")).toHaveText(["one.txt (3 B)", "new.txt (3 B)"]);
+    await expect(link).toHaveValue(original);
+    await page.getByRole("button", { name: "Clear selection" }).click();
+    await expect(shared).toBeHidden();
     await page.getByRole("button", { name: "Block device" }).click();
     await expect(link).not.toHaveValue(original);
     await expect(guest.getByRole("alert")).toContainText(

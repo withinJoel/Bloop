@@ -1,5 +1,15 @@
 # Protocol
 
+## Step 11 recoverable transfers
+
+The normal acceptance path remains available. Choosing disk recovery sends `identify` instead of granting initial credit. The sender hashes the selected file in bounded worker reads and replies with `identity {sha256}`. The receiver locates an eligible local partial by its opaque local ID on automatic retry, or by full digest and size after explicit acceptance. An exclusive local lock protects the staged file. The IndexedDB record contains the local ID, size, full SHA-256, committed offset, prefix SHA-256 and expiry. Both the current grant and the original storage deadline apply.
+
+The receiver hashes the stored prefix, verifies its length and digest, and truncates the uncommitted tail before appending. It sends `resume {offset,prefix,chunk,credit}`. The sender checks bounds and rehashes that prefix of the selected source before reading the suffix. Both incremental hash states include the prefix. The receiver flushes OPFS at credit boundaries after at least another MiB, and at the final byte. Only then does it commit the new offset and prefix digest to IndexedDB. Recoverable ACKs add `durable` to the ordinary written offset. The last browser handoff uses the complete size and SHA-256.
+
+A surviving ICE transport continues with its current transfer. A rebuilt transport uses `reoffer {recoveryId,name,size,chunk}` with a fresh transfer ID. Only an already accepted matching recovery ID on that peer and direction permits automatic acceptance. A receiver can send `recoverQuery` for an interrupted transfer. The sender reoffers a retained source or answers `recoverEnded`. Bad proofs fail the transfer. Starting over takes another acceptance. Cancel, removal of a shared source, revocation and emergency stop release affected active resources. **Stop and keep partial** explicitly retains a flushed prefix for later recovery. Startup and expiry sweeps remove expired or orphaned recovery data when the browser can run. Privacy controls clear inactive partials. Receipts keep the most recent ten browser handoffs per connection in memory.
+
+Live catalog changes send `catalogReset` for the previous catalog ID, then publish a fresh paged catalog under a new ID when files remain. Requests against a retired catalog cannot select an item by its former index. Removing an active catalog source also stops that transfer. Editing the selection preserves the invitation and directional grants.
+
 Proposed v1 contract for [Bloop](Architecture.md). The numeric limits below are starting budgets to test. All deadlines use server UTC milliseconds. Derive conservative local countdowns with a monotonic clock, subtract request time, and revalidate after suspension.
 
 ## Step 10 catalogs and admission UI
@@ -28,7 +38,7 @@ Every control envelope has exactly `v` (1), `generation`, `operationId`, `type`,
 
 Each frame fills the negotiated chunk except at the file end. A credit window fits at most 32 complete frames and 256 KiB including headers. Each ACK grants one more window, clipped to the offered size. ACKs are coalesced at window boundaries and spaced by at least 110 ms. This bounds outstanding writes even when SCTP drains faster than disk. The sender checks the 512 KiB high watermark before each read and listens for the 128 KiB low-water event. Peer pumps have independent workers and yield between reads. The shared 8 MiB application queue budget reserves space for transport, worker scratch and pending writes before admitting work. Blob retention has a separate shared 32 MiB budget within the page. Browser, OS and device memory usage may exceed these application budgets.
 
-Step 09 keeps source identity for this uninterrupted transfer through the selected File snapshot and its final incremental digest. Pause/resume uses the same live transfer. A lost generation requires a new offer. The checkpoint and source-reselection rules below describe a later step.
+Ordinary downloads use the selected File snapshot and final incremental digest. Pause/resume stays on the live transfer. After a lost generation, ordinary downloads need a fresh acceptance. Disk recovery uses the Step 11 handshake above.
 
 ## Step 08 negotiation and recovery
 

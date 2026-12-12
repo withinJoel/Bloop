@@ -19,7 +19,7 @@ export class HashClient {
       if (!this.#worker || this.#pending)
         throw new Error("File worker unavailable.");
       this.#pending = { resolve, reject };
-      if (message.file) {
+      if (message.type === "read" && message.file) {
         if (this.#source === message.file)
           message = { ...message, file: undefined };
         else this.#source = message.file;

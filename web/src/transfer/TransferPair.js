@@ -23,6 +23,7 @@ import {
 import { relativePath } from "./FileSelection.js";
 import { CATALOG_FIELDS, ShareCatalog } from "./ShareCatalog.js";
 import { ReadScheduler } from "./ReadScheduler.js";
+import { discardPartial, forgetRecovery, openRecoveryFile } from "../storage/RecoveryFile.js";
 
 const budget = new ByteBudget(QUEUE_BYTES);
 const readScheduler = new ReadScheduler();
@@ -32,6 +33,12 @@ const DOWNLOAD_HANDOFF_GRACE_MS = 60000;
 const CONTROL_KEYS = {
   offer: "name size chunk",
   accept: "chunk credit",
+  identify: "",
+  identity: "sha256",
+  reoffer: "name size chunk recoveryId",
+  recoverQuery: "",
+  recoverEnded: "",
+  resume: "chunk credit offset prefix",
   ack: "writtenOffset credit",
   finish: "size sha256",
   downloadRequested: "size sha256",
@@ -104,6 +111,10 @@ export class TransferPair {
     openStreamingSink = openStreamingDownload,
     requestDownload = requestBrowserDownload,
     queue = budget,
+    recovery = {},
+    expiresAt,
+    openRecovery = openRecoveryFile,
+    pacing = () => 0,
   }) {
     Object.assign(this, {
       control,
@@ -117,6 +128,10 @@ export class TransferPair {
       openStreamingSink,
       requestDownload,
       queue,
+      recovery,
+      expiresAt,
+      openRecovery,
+      pacing,
     });
     this.chunk = chunkLimit(maxMessageSize);
     this.tasks = {};
@@ -200,12 +215,15 @@ export class TransferPair {
       paused: t.paused,
       remotePaused: t.remotePaused,
       speed: t.speed,
+      digest: t.state === "downloadRequested" ? t.digest : undefined,
+      durable: t.durable,
+      resumedFrom: t.resumedFrom,
       message,
     });
   }
 
   startMeter(t) {
-    let previousOffset = 0;
+    let previousOffset = t.written;
     let previousTime = performance.now();
     t.meter = setInterval(() => {
       if (t.state !== "streaming") {
@@ -283,13 +301,47 @@ export class TransferPair {
     }
   }
 
-  async accept() {
+  restore() {
+    if (this.recovery.receive && this.allowed("receive"))
+      this.sendEnvelope(this.recovery.receive.recoveryId, "recoverQuery", {});
+    this.restoreSend();
+  }
+
+  restoreSend() {
+    const saved = this.recovery.send;
+    if (!saved || !this.allowed("send") || this.tasks.send) return;
+    const t = this.make(
+      "send",
+      newId(),
+      saved.source.name,
+      saved.source.size,
+      this.chunk,
+    );
+    Object.assign(t, saved);
+    try {
+      this.sendControl(t, "reoffer", {
+        recoveryId: t.recoveryId,
+        name: t.name,
+        size: t.size,
+        chunk: t.chunk,
+      });
+    } catch (error) {
+      this.fail(t, error);
+    }
+  }
+
+  async accept(recover = false) {
     const t = this.tasks.receive;
     if (!this.active(t) || t.state !== "offered") return;
     try {
       t.state = "preparing";
       this.publish(t);
       t.release = this.queue.reserve(WINDOW_BYTES + CHUNK_BYTES + HEADER_BYTES);
+      if (recover) {
+        t.recoveryId ??= t.id;
+        this.sendControl(t, "identify");
+        return;
+      }
       t.preparing = new AbortController();
       const streaming = await this.openStreamingSink(
         t.name,
@@ -327,6 +379,95 @@ export class TransferPair {
     }
   }
 
+  async identify(t) {
+    t.worker = this.createHash();
+    const digest = await t.worker.run({
+      type: "identity",
+      file: t.source,
+      length: t.size,
+    });
+    if (!this.active(t)) return;
+    requireValue(
+      !t.identity || t.identity === digest,
+      "The selected source changed.",
+    );
+    t.identity = digest;
+    this.sendControl(t, "identity", { sha256: digest });
+  }
+
+  async prepareRecovery(t, identity) {
+    requireValue(
+      !t.identity || t.identity === identity,
+      "The offered file changed.",
+    );
+    t.identity = identity;
+    await this.recovery.ready;
+    if (!this.active(t)) return;
+    t.worker = this.createHash();
+    const sink = await this.openRecovery({
+      id: t.partialId,
+      size: t.size,
+      identity,
+      expiresAt: this.expiresAt,
+      worker: t.worker,
+      active: () => this.active(t),
+      keepOnInterrupt: () => t.keepPartial && Boolean(t.partialId),
+    });
+    if (!this.active(t)) {
+      if (t.keepPartial && t.partialId) await sink.suspend();
+      else await sink.dispose();
+      return;
+    }
+    t.sink = sink;
+    t.partialId = sink.id;
+    t.cursor = t.written = t.durable = sink.offset;
+    t.resumedFrom = sink.offset;
+    t.state = "streaming";
+    this.startMeter(t);
+    t.credit = Math.min(t.size, t.written + windowSize(t.chunk));
+    this.sendControl(t, "resume", {
+      chunk: t.chunk,
+      credit: t.credit,
+      offset: t.written,
+      prefix: sink.prefix,
+    });
+    this.publish(t);
+  }
+
+  async resumeSend(t, p) {
+    requireValue(
+      t.state === "identifying" &&
+        HASH.test(t.identity) &&
+        HASH.test(p.prefix) &&
+        Number.isSafeInteger(p.offset) &&
+        p.offset >= 0 &&
+        p.offset <= t.size &&
+        Number.isInteger(p.chunk) &&
+        p.chunk > 0 &&
+        p.chunk <= t.chunk &&
+        p.credit === Math.min(t.size, p.offset + windowSize(p.chunk)),
+    );
+    t.state = "checking";
+    const prefix = await t.worker.run({
+      type: "seed",
+      file: t.source,
+      length: p.offset,
+    });
+    if (!this.active(t)) return;
+    requireValue(
+      prefix === p.prefix,
+      "The durable prefix differs from the source.",
+    );
+    t.cursor = t.written = t.durable = p.offset;
+    t.resumedFrom = p.offset;
+    t.chunk = p.chunk;
+    t.credit = p.credit;
+    t.state = "streaming";
+    this.startMeter(t);
+    this.publish(t);
+    this.pump(t);
+  }
+
   controlMessage(raw) {
     let t;
     try {
@@ -355,8 +496,22 @@ export class TransferPair {
       }
       const fields = CONTROL_KEYS[msg.type].split(" ").filter(Boolean);
       if (msg.type === "offer" && Object.hasOwn(p, "path")) fields.push("path");
+      if (msg.type === "ack" && Object.hasOwn(p, "durable"))
+        fields.push("durable");
       requireValue(keysMatch(p, ["transferId", ...fields]));
-      if (msg.type === "offer") {
+      if (msg.type === "recoverQuery") {
+        requireValue(this.allowed("send"));
+        if (this.tasks.send?.recoveryId === p.transferId) return;
+        if (this.recovery.send?.recoveryId === p.transferId) this.restoreSend();
+        else this.sendEnvelope(p.transferId, "recoverEnded", {});
+        return;
+      }
+      if (msg.type === "recoverEnded") {
+        if (this.recovery.receive?.recoveryId === p.transferId)
+          this.cancel("receive");
+        return;
+      }
+      if (msg.type === "offer" || msg.type === "reoffer") {
         requireValue(
           !this.retired.has(p.transferId) &&
             this.tasks.send?.id !== p.transferId,
@@ -370,6 +525,19 @@ export class TransferPair {
           path === undefined ||
             (index !== undefined && path.split("/").at(-1) === p.name),
         );
+        const saved = this.recovery.receive;
+        if (msg.type === "reoffer") {
+          requireValue(validId(p.recoveryId) && this.allowed("receive"));
+          if (
+            !saved ||
+            saved.recoveryId !== p.recoveryId ||
+            saved.name !== p.name ||
+            saved.size !== p.size
+          ) {
+            this.sendEnvelope(p.transferId, "failure", {});
+            return;
+          }
+        }
         t = this.make(
           "receive",
           p.transferId,
@@ -384,12 +552,45 @@ export class TransferPair {
         );
         t.path = path;
         t.catalogIndex = index;
+        if (msg.type === "reoffer") {
+          Object.assign(t, saved);
+          void this.accept(true);
+        }
         if (path) this.publish(t);
         return;
       }
       t = Object.values(this.tasks).find((item) => item.id === p.transferId);
       if (!t) return; // In flight when a local cancel crossed the other channel.
       requireValue(this.active(t));
+      if (msg.type === "identify") {
+        requireValue(t.direction === "send" && t.state === "offered");
+        t.release = this.queue.reserve(
+          HIGH_WATER + 2 * (CHUNK_BYTES + HEADER_BYTES),
+        );
+        t.recoveryId ??= t.id;
+        t.state = "identifying";
+        this.publish(t);
+        void this.identify(t).catch((error) => this.fail(t, error));
+        return;
+      }
+      if (msg.type === "identity") {
+        requireValue(
+          t.direction === "receive" &&
+            t.state === "preparing" &&
+            t.recoveryId &&
+            HASH.test(p.sha256),
+        );
+        t.state = "checking";
+        t.chain = this.prepareRecovery(t, p.sha256).catch((error) =>
+          this.fail(t, error),
+        );
+        return;
+      }
+      if (msg.type === "resume") {
+        requireValue(t.direction === "send");
+        void this.resumeSend(t, p).catch((error) => this.fail(t, error));
+        return;
+      }
       if (msg.type === "cancel")
         return this.end(
           t,
@@ -420,9 +621,13 @@ export class TransferPair {
             HASH.test(p.sha256),
         );
         t.digest = p.sha256;
+        requireValue(
+          !t.identity || t.digest === t.identity,
+          "Source identity changed.",
+        );
         t.state = "checking";
         this.publish(t);
-        void this.finishReceive(t);
+        t.chain = this.finishReceive(t);
         return;
       }
       requireValue(t.direction === "send");
@@ -458,6 +663,15 @@ export class TransferPair {
               Math.min(t.size, p.writtenOffset + windowSize(t.chunk)),
         );
         t.written = p.writtenOffset;
+        if (p.durable !== undefined) {
+          requireValue(
+            t.recoveryId &&
+              Number.isSafeInteger(p.durable) &&
+              p.durable >= t.durable &&
+              p.durable <= t.written,
+          );
+          t.durable = p.durable;
+        }
       }
       t.credit = p.credit;
       this.publish(t);
@@ -502,6 +716,15 @@ export class TransferPair {
         );
         if (!this.active(t) || t.paused || t.remotePaused) return;
         if (!t.frame) continue;
+        const delay = this.pacing(length);
+        if (delay > 0) {
+          await new Promise((resolve) => {
+            t.wake = resolve;
+            t.paceTimer = setTimeout(resolve, delay);
+          });
+          t.wake = undefined;
+          if (!this.active(t) || t.paused || t.remotePaused) return;
+        }
         this.file.send(t.frame);
         t.frame = null;
         t.cursor += length;
@@ -542,6 +765,16 @@ export class TransferPair {
           await t.worker.run({ type: "write", buffer, start: HEADER_BYTES });
           if (!this.active(t)) return;
           t.written += length;
+          if (
+            t.sink.checkpoint &&
+            t.written === t.credit &&
+            (t.written - t.durable >= 1024 * 1024 || t.written === t.size)
+          ) {
+            const prefix = await t.worker.run({ type: "prefix" });
+            await t.sink.checkpoint(t.written, prefix);
+            if (!this.active(t)) return;
+            t.durable = t.written;
+          }
           if (t.written === t.credit) this.scheduleAck(t);
         })
         .catch((error) => this.fail(t, error));
@@ -572,6 +805,7 @@ export class TransferPair {
         this.sendControl(t, "ack", {
           writtenOffset: t.written,
           credit: t.credit,
+          ...(t.durable !== undefined && { durable: t.durable }),
         });
         t.lastAck = performance.now();
         t.finalAck = t.written === t.size;
@@ -640,7 +874,18 @@ export class TransferPair {
 
   cancel(direction) {
     const t = this.tasks[direction];
-    if (t) this.stop(t, "cancelled", "Transfer cancelled.");
+    if (t) return this.stop(t, "cancelled", "Transfer cancelled.");
+    const saved = forgetRecovery(this.recovery, direction);
+    if (!saved) return;
+    this.onChange(direction, { ...saved, written: 0, state: "cancelled" });
+  }
+
+  retain() {
+    const t = this.tasks.receive;
+    if (!this.active(t) || t.state !== "streaming" || !t.durable) return;
+    try { this.sendControl(t, "cancel"); } catch { /* The peer may already be offline. */ }
+    this.end(t, "retained", "Partial kept on this device until expiry. Accept a matching file with disk recovery to continue.", true);
+    delete this.recovery.receive;
   }
 
   fail(t, error) {
@@ -662,7 +907,7 @@ export class TransferPair {
       this.stop(t, "failed", "Invalid file transfer message.");
   }
 
-  end(t, state, message) {
+  end(t, state, message, interrupted = false) {
     delete this.tasks[t.direction];
     if (t.direction === "receive") {
       this.retired.add(t.id);
@@ -671,14 +916,45 @@ export class TransferPair {
     }
     clearTimeout(t.timer);
     clearInterval(t.meter);
+    clearTimeout(t.paceTimer);
+    t.wake?.();
+    if (interrupted && t.recoveryId) {
+      const {
+        name,
+        size,
+        recoveryId,
+        path,
+        catalogIndex,
+        identity,
+        partialId,
+        source,
+        paused,
+      } = t;
+      t.keepPartial = true;
+      this.recovery[t.direction] = {
+        name,
+        size,
+        recoveryId,
+        path,
+        catalogIndex,
+        identity,
+        partialId,
+        source,
+        paused,
+      };
+    } else delete this.recovery[t.direction];
     t.preparing?.abort();
     t.worker?.close();
     t.frame = t.source = null;
     t.state = state;
     this.publish(t, message);
-    void (async () => {
+    const cleanup = (async () => {
       try {
-        await t.sink?.dispose();
+        if (t.recoveryId) await t.chain;
+        if (interrupted && t.sink?.suspend) await t.sink.suspend();
+        else if (t.sink) await t.sink.dispose();
+        else if (!interrupted && t.partialId && state !== "downloadRequested")
+          await discardPartial(t.partialId);
       } catch {
         if (!this.tasks[t.direction])
           this.publish(t, "Temporary file cleanup could not be confirmed.");
@@ -689,9 +965,10 @@ export class TransferPair {
         else t.release?.();
       }
     })();
+    if (t.direction === "receive") this.recovery.ready = cleanup;
   }
 
-  close() {
+  close(interrupted = false) {
     this.events.abort();
     this.catalog.close();
     for (const dir of directionKeys) {
@@ -699,8 +976,11 @@ export class TransferPair {
       if (t)
         this.end(
           t,
-          "failed",
-          "Connection ended before the download request was confirmed.",
+          interrupted && t.recoveryId ? "interrupted" : "failed",
+          interrupted && t.recoveryId
+            ? "Waiting to verify the saved offset on reconnect."
+            : "Connection ended before the download request was confirmed.",
+          interrupted,
         );
     }
   }

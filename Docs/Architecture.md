@@ -1,5 +1,13 @@
 # Architecture
 
+## Step 11 recovery and bandwidth
+
+The receiver can choose disk recovery before accepting a file. This uses IndexedDB for checkpoint metadata, OPFS for partial bytes, a lock per local partial and a dedicated worker for positioned writes and flushes. Both staging modes reserve estimated space for the staged file and export against the same page budget. The regular direct-download and bounded Blob paths keep their existing acceptance flow.
+
+The session owns interrupted transfers separately from their WebRTC connection generation. A fresh grant for the same peer and direction permits a new offer with a fresh wire ID. Source files, room credentials and automatic-retry associations live in memory. Reloading the owner requires a new room and source selection. A receiver who chose **Stop and keep partial** can accept the same content in a freshly authorized session before the original deadline. The app also attempts to retain opted-in partials when the receiver leaves by refreshing. Browser storage availability and abrupt process termination affect recovery.
+
+The connection inspector samples the selected ICE pair and outbound RTP reports every three seconds. It exposes route, available outgoing bitrate and current round-trip time when the browser supplies them. Media bitrate comes from successive timestamped byte counters. Each data sender takes a share of one observed capacity budget, capped by its own path estimate. An active outbound track or increasing RTP bytes reserves at least half of that budget, or 125% of measured media traffic when larger. A depleted estimate permits occasional probe frames. With active media and no capacity estimate, the scheduler limits the group to roughly four frames per second. Those limits are pacing policy. The inspector displays only measurements. Each sending transfer holds at most one pending frame read, with four concurrent reads, a 20-job FIFO limit, and the existing per-peer credit and page byte bounds.
+
 ## Step 10 sharing
 
 Send holds one in-memory selection for the room. Each approved, send-scoped browser gets its own bounded catalog and can request a file independently. A page-at-a-time catalog stays on the ordered WebRTC control channel. Each transfer retains its own worker, byte credit, verification and controls. Sender reads enter a first-in, first-out queue with at most four reads in progress, one outstanding read per transfer. A receiver waiting on its disk or user keeps only its own transfer window occupied. All recipients still share the sender’s upload and application queue budget.

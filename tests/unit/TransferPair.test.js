@@ -307,6 +307,24 @@ test("a second peer can finish while the first holds its write window", async (t
   }
 });
 
+test("recovery refuses a prefix that differs from the selected source before sending bytes", async (t) => {
+  const { peers, control, states, offer, file } = setup(t);
+  await offer(1024);
+  // Simulate a validly shaped resume message with a corrupted prefix digest.
+  control[0].map = raw => {
+    const { type, payload } = JSON.parse(raw);
+    if (type !== "identity") return [raw];
+    peers[1].sendEnvelope(payload.transferId, "resume", {
+      offset: 512, prefix: "f".repeat(64), chunk: CHUNK_BYTES, credit: 1024,
+    });
+    return [];
+  };
+  await peers[1].accept(true);
+  await until(() => states[0].send.state === "failed");
+  assert.match(states[0].send.message, /durable prefix differs/);
+  assert.equal(file[0].bytes, 0);
+});
+
 test("a failed staging write close prevents a download request", async (t) => {
   const { peers, states, storage, offer, downloads } = setup(t);
   storage.finish = async () => {

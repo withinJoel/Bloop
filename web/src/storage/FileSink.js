@@ -12,6 +12,16 @@ const DIRECTORY = "bloop-transfers-v1";
 const MAX_AGE_MS = 25 * 60 * 60 * 1000;
 let promisedSpace = 0;
 
+export async function reserveDiskSpace(storage, needed) {
+  const { quota, usage } = await storage.estimate();
+  requireValue(
+    Number.isFinite(quota) && Number.isFinite(usage) && needed <= quota - usage - promisedSpace,
+    "Insufficient estimated space to stage and export this file.",
+  );
+  promisedSpace += needed;
+  return () => { promisedSpace -= needed; needed = 0; };
+}
+
 export async function sweepPartials(storage = navigator.storage) {
   if (!storage?.getDirectory) return;
   try {
@@ -93,25 +103,15 @@ export async function openSink(name, size, platform = globalThis) {
   } catch {
     return blobSink(size);
   }
-  const { quota, usage } = await storage.estimate();
-  const needed = 2 * size;
-  requireValue(
-    Number.isFinite(quota) &&
-      Number.isFinite(usage) &&
-      needed <= quota - usage - promisedSpace,
-    "Insufficient estimated space to stage and export this file.",
-  );
-  promisedSpace += needed;
+  const releaseSpace = await reserveDiskSpace(storage, 2 * size);
   const entry = Date.now() + "-" + newId();
   let directory;
   let created = false;
-  let released = false;
   async function remove() {
     try {
       if (created) await directory.removeEntry(entry);
     } finally {
-      if (!released) promisedSpace -= needed;
-      released = true;
+      releaseSpace();
     }
   }
   try {
