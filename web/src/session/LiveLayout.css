@@ -242,16 +242,6 @@
   display: none;
 }
 
-#app .is-live .session-people:has(li[data-state="pending"]) {
-  order: -1;
-  background: var(--pink);
-  color: var(--on-pink);
-}
-
-#app .is-live .session-people:has(li[data-state="pending"]) > h2 {
-  color: inherit;
-}
-
 #app .is-live .session-people .recipient-count,
 #app .is-live .session-people .password-notices {
   margin: 0;
@@ -273,9 +263,9 @@
   background: var(--high);
 }
 
+/* Devices waiting for approval are decided in the centred prompt instead. */
 #app .is-live .connection-list li[data-state="pending"] {
-  background: var(--surface);
-  color: var(--text);
+  display: none;
 }
 
 #app .is-live .connection-peer {

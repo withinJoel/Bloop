@@ -326,51 +326,9 @@
   font-weight: 650;
 }
 
-.call-panel figure .text-button {
-  position: absolute;
-  inset-block-start: 0.5rem;
-  inset-inline-end: 0.5rem;
-  z-index: 3;
-  min-block-size: 2.25rem;
-  padding: 0.3rem 0.9rem;
-  background: #000a;
-  font-size: 0.8rem;
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-
-.call-panel figure:hover .text-button,
-.call-panel figure .text-button:focus-visible {
-  opacity: 1;
-}
-
-@media (hover: none) {
-  .call-panel figure .text-button {
-    opacity: 0.85;
-  }
-}
-
-.call-panel figure:fullscreen {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  background: #000;
-  color: #fff;
-}
-
-.call-panel figure:fullscreen video {
-  position: static;
-  block-size: 100%;
-  object-fit: contain;
-}
-
-.call-panel figure:fullscreen :is(figcaption, .text-button) {
-  position: static;
-  inline-size: auto;
-  block-size: auto;
-  overflow: visible;
-  clip-path: none;
-  opacity: 1;
-  white-space: normal;
+/* Fullscreen covers the whole call, controls included */
+.call-panel:fullscreen {
+  border-radius: 0;
 }
 
 /* Your own view: small, bottom-right of the video area, above the control bar */
@@ -396,10 +354,6 @@
 
 .call-streams[data-local-streams] figure[data-source="camera"] video {
   transform: scaleX(-1);
-}
-
-.call-streams[data-local-streams] .text-button {
-  display: none;
 }
 
 @media (max-width: 599px) {

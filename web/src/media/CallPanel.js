@@ -16,6 +16,8 @@ const ICONS = {
   screen: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
   screenStop:
     '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M9.5 7.5l5 5M14.5 7.5l-5 5"/>',
+  fullscreen: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+  fullscreenExit: '<path d="M9 4v5H4M15 4v5h5M20 15h-5v5M4 15h5v5"/>',
 };
 
 function setAction(button, label, icon, off = false) {
@@ -69,6 +71,7 @@ export function mountCallPanel(root, { isOwner, peerName, signal }) {
         <button type="button" class="text-button call-icon" data-mic aria-label="Turn microphone on"></button>
         <button type="button" class="text-button call-icon" data-camera aria-label="Turn camera on"></button>
         <button type="button" class="secondary call-icon" data-screen aria-label="Share screen"></button>
+        <button type="button" class="text-button call-icon" data-fullscreen aria-label="Fullscreen" hidden></button>
         <button type="button" class="call-stop" data-end>End call</button>
         <button type="button" class="secondary" data-play hidden>Play call media</button>
       </div>
@@ -86,6 +89,7 @@ export function mountCallPanel(root, { isOwner, peerName, signal }) {
   const controls = get("[data-call-controls]");
   const play = get("[data-play]");
   const screen = get("[data-screen]");
+  const fullscreen = get("[data-fullscreen]");
   const mic = get("[data-mic]");
   const camera = get("[data-camera]");
   const micSelect = get("[data-mic-device]");
@@ -100,7 +104,6 @@ export function mountCallPanel(root, { isOwner, peerName, signal }) {
   const targetRows = new Map();
   const blockedPlayback = new Set();
   const tracksByElement = new WeakMap();
-  let labelIndex = 0;
   let call;
 
   function playMedia(element) {
@@ -127,11 +130,6 @@ export function mountCallPanel(root, { isOwner, peerName, signal }) {
     )
       return;
     tracksByElement.set(element, tracks);
-    if (
-      document.fullscreenElement === element ||
-      element.parentElement === document.fullscreenElement
-    )
-      void document.exitFullscreen?.().catch(() => {});
     element.pause();
     element.srcObject = null;
     blockedPlayback.delete(element);
@@ -145,33 +143,12 @@ export function mountCallPanel(root, { isOwner, peerName, signal }) {
   function videoView(parent, name, muted) {
     const view = document.createElement("figure");
     const label = document.createElement("figcaption");
-    label.id = `call-media-${++labelIndex}`;
     const element = document.createElement("video");
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "text-button";
-    button.textContent = "Fullscreen";
-    button.setAttribute("aria-describedby", label.id);
-    button.hidden = !view.requestFullscreen && !element.webkitEnterFullscreen;
-    button.onclick = async () => {
-      try {
-        if (document.fullscreenElement === view)
-          await document.exitFullscreen();
-        else if (view.requestFullscreen) await view.requestFullscreen();
-        else element.webkitEnterFullscreen();
-      } catch {
-        setText(callStatus, "Fullscreen is unavailable for this video.");
-      }
-    };
     element.autoplay = true;
     element.playsInline = true;
     element.muted = muted;
-    view.onfullscreenchange = () => {
-      button.textContent =
-        document.fullscreenElement === view ? "Exit fullscreen" : "Fullscreen";
-    };
     view.dataset.source = name;
-    view.append(label, element, button);
+    view.append(label, element);
     parent.append(view);
     return {
       update(tracks) {
@@ -311,8 +288,22 @@ export function mountCallPanel(root, { isOwner, peerName, signal }) {
     startButtons();
   }
 
+  // Fullscreen covers the whole call, so the controls stay in reach.
+  function syncFullscreen() {
+    const on = document.fullscreenElement === details;
+    setAction(
+      fullscreen,
+      on ? "Exit fullscreen" : "Fullscreen",
+      on ? "fullscreenExit" : "fullscreen",
+    );
+  }
+
   function update() {
     if (!call || signal.aborted) return;
+    fullscreen.hidden = !details.requestFullscreen;
+    if (!call.active && document.fullscreenElement === details)
+      void document.exitFullscreen().catch(() => {});
+    syncFullscreen();
     const incoming = call.incoming;
     invite.hidden = !incoming;
     lobby.hidden = call.active && !incoming;
@@ -440,6 +431,15 @@ export function mountCallPanel(root, { isOwner, peerName, signal }) {
     else void call.local.shareScreen(true);
   };
   play.onclick = () => [...blockedPlayback].forEach(playMedia);
+  fullscreen.onclick = async () => {
+    try {
+      if (document.fullscreenElement === details) await document.exitFullscreen();
+      else await details.requestFullscreen();
+    } catch {
+      setText(callStatus, "Fullscreen is unavailable here.");
+    }
+  };
+  details.addEventListener("fullscreenchange", syncFullscreen, { signal });
   mediaDevices?.addEventListener?.(
     "devicechange",
     () => {
@@ -450,6 +450,8 @@ export function mountCallPanel(root, { isOwner, peerName, signal }) {
   signal.addEventListener(
     "abort",
     () => {
+      if (document.fullscreenElement === details)
+        void document.exitFullscreen().catch(() => {});
       selfCamera.update([]);
       selfScreen.update([]);
       for (const row of rows.values()) row.dispose();

@@ -73,10 +73,13 @@ for (const scenario of ["two rebuilds", "corrupt prefix", "revoked peer"]) {
       await onboard(guest, await link.inputValue(), "Receiver");
       await guest.getByRole("button", { name: "Join session" }).click();
       await page
-        .getByRole("button", { name: "Approve" })
+        .getByRole("button", { name: "Admit", exact: true })
         .click({ timeout: 20000 });
       await guest
         .getByRole("button", { name: "Request file" })
+        .click({ timeout: 40000 });
+      await guest
+        .getByRole("button", { name: "More options" })
         .click({ timeout: 40000 });
       await guest.getByLabel(/Allow disk recovery/).check();
       await guest.getByRole("button", { name: "Accept for download" }).click();

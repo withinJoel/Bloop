@@ -23,6 +23,7 @@ export function mountTransfers(
   getPair,
   sharedFiles = [],
   cancelTransfer,
+  onOffer = () => {},
 ) {
   container.innerHTML = `<button type="button" class="secondary" data-share hidden>Choose file to send</button>
     <input type="file" data-source hidden><p role="status" data-error></p>
@@ -81,8 +82,7 @@ export function mountTransfers(
     const section = document.createElement("section");
     section.hidden = true;
     section.innerHTML = `<strong></strong><p role="status"></p><progress max="1"></progress><p data-stats></p><p class="visually-hidden" role="status" data-progress-announcement></p>
-      <div class="connection-actions"><button type="button" class="primary" data-accept>Accept for download</button>
-      <label data-recovery><input type="checkbox"> Allow disk recovery and reuse matching saved bytes until link expiry</label>
+      <div class="connection-actions">
       <button type="button" class="secondary" data-pause>Pause</button>
       <button type="button" class="secondary" data-retain hidden>Stop and keep partial</button>
       <button type="button" class="text-button" data-cancel>Cancel</button></div>`;
@@ -97,8 +97,6 @@ export function mountTransfers(
       announcedAt: 0,
       announcedPercent: -10,
       progress: el("progress"),
-      accept: el("[data-accept]"),
-      recovery: el("[data-recovery]"),
       pause: el("[data-pause]"),
       retain: el("[data-retain]"),
       cancel: el("[data-cancel]"),
@@ -109,8 +107,6 @@ export function mountTransfers(
         ? "File bytes accepted by receiver"
         : "File bytes received",
     );
-    row.accept.onclick = () =>
-      void getPair()?.accept(row.recovery.querySelector("input").checked);
     row.pause.onclick = () => getPair()?.pause(direction);
     row.retain.onclick = () => getPair()?.retain();
     row.cancel.onclick = () => cancelTransfer(direction);
@@ -141,6 +137,10 @@ export function mountTransfers(
     },
     dispose() {
       clearTimeout(pending);
+    },
+    // The accept decision is made in the session's offer prompt.
+    accept(recover = false) {
+      void getPair()?.accept(recover);
     },
     catalogError(message) {
       error.textContent = message;
@@ -245,8 +245,12 @@ export function mountTransfers(
           ? ` · Last verified disk offset: ${t.durable} bytes`
           : "") +
         (t.resumedFrom ? ` · Resumed from ${t.resumedFrom} bytes` : "");
-      r.accept.hidden = direction !== "receive" || t.state !== "offered";
-      r.recovery.hidden = r.accept.hidden;
+      if (direction === "receive")
+        onOffer(
+          t.state === "offered"
+            ? { name: t.path ?? t.name, size: bytes(t.size) }
+            : null,
+        );
       r.retain.hidden =
         direction !== "receive" || t.state !== "streaming" || !t.durable;
       r.pause.hidden =

@@ -1,0 +1,202 @@
+/* Decision prompts: a centred pill near the top of the screen, like a video
+   call's "someone wants to join" notice. The stack is a manual popover, so it
+   sits in the top layer above the stage, the rail and the profile menu. */
+.prompt-stack {
+  position: fixed;
+  inset: max(0.75rem, env(safe-area-inset-top, 0px)) 0 auto 0;
+  z-index: 50;
+  box-sizing: border-box;
+  inline-size: min(34rem, calc(100% - 1rem));
+  max-block-size: calc(100dvh - 1.5rem);
+  margin: 0 auto;
+  padding: 0.25rem 0.5rem 1.5rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overflow: auto;
+  pointer-events: none;
+}
+
+/* Only show the grid while open. A bare display rule would defeat the
+   popover's own display:none when it is closed. */
+.prompt-stack:popover-open,
+.prompt-stack:not([popover]) {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+}
+
+.prompt-pill {
+  display: grid;
+  gap: 0;
+  padding: 0.75rem 0.85rem 0.75rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 1.75rem;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 0.75rem 2.5rem #0006;
+  text-align: left;
+  pointer-events: auto;
+  animation: prompt-in 0.45s var(--spring);
+}
+
+.prompt-main {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+
+.prompt-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: 40%;
+  background: var(--container);
+  color: var(--on-container);
+  overflow: hidden;
+}
+
+.prompt-icon img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.prompt-icon svg {
+  display: block;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  fill: currentColor;
+}
+
+.prompt-text {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.prompt-title,
+.prompt-detail {
+  margin: 0;
+}
+
+.prompt-title {
+  font-weight: 650;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.prompt-name {
+  font-weight: 850;
+}
+
+.prompt-detail {
+  margin-block-start: 0.1rem;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prompt-detail:empty {
+  display: none;
+}
+
+.prompt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-block-start: 0.65rem;
+}
+
+.prompt-pill button {
+  min-block-size: 2.5rem;
+  padding: 0.35rem 1.1rem;
+  font-size: 0.9rem;
+}
+
+.prompt-pill .prompt-deny {
+  background: var(--high);
+  color: var(--text);
+}
+
+.prompt-pill .prompt-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline-end: auto;
+  padding-inline: 0.75rem;
+  background: transparent;
+  color: var(--primary);
+}
+
+/* The same chevron the collapsibles use, drawn as a real element so the
+   button's hover overlay can't fade it. */
+.prompt-chevron {
+  display: inline-block;
+  inline-size: 0.45rem;
+  block-size: 0.45rem;
+  border: solid currentColor;
+  border-width: 0 0.15rem 0.15rem 0;
+  rotate: 45deg;
+  translate: 0 -0.2rem;
+  transition:
+    rotate 0.4s var(--spring),
+    translate 0.4s var(--spring);
+}
+
+.prompt-more[aria-expanded="true"] .prompt-chevron {
+  rotate: 225deg;
+  translate: 0 0.05rem;
+}
+
+/* Collapsed, the slide has no height, so it adds no gap either. */
+.prompt-options > div {
+  min-block-size: 0;
+}
+
+.prompt-options :is(fieldset, .prompt-option-list) {
+  display: grid;
+  gap: 0;
+  margin: 0.5rem 0 0;
+  padding: 0.25rem 0.25rem 0;
+  border: 0;
+  border-block-start: 1px solid var(--line);
+}
+
+.prompt-options legend {
+  padding: 0.5rem 0 0.15rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 750;
+}
+
+.prompt-options label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-block-size: 2.75rem;
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+@media (max-width: 380px) {
+  .prompt-actions button {
+    flex: 1 1 auto;
+  }
+}
+
+@keyframes prompt-in {
+  from {
+    opacity: 0;
+    translate: 0 -1.25rem;
+    scale: 0.94;
+  }
+}

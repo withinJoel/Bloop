@@ -8,6 +8,7 @@ import { mountFileSelection } from "../transfer/FileSelectionPanel.js";
 import { drawInvite, inviteUrl } from "./Invite.js";
 import { RoomConversation } from "./RoomConversation.js";
 import { mountRoomPanel } from "./RoomPanel.js";
+import { mountApprovalPrompts } from "./ApprovalPrompts.js";
 import { CallSession } from "../media/CallSession.js";
 import { mountCallPanel } from "../media/CallPanel.js";
 import "./LiveLayout.css";
@@ -200,6 +201,12 @@ export function mountSessionPanel(
   const rows = new Map();
   const peerName = (peerId) =>
     rows.get(peerId)?.name ?? (joining ? "Sender" : "Approved device");
+  // Join requests and incoming files are decided in a centred pill, not in the
+  // rail, so nobody has to scroll to find them.
+  const prompts = mountApprovalPrompts(root, {
+    signal: controller.signal,
+    restoreFocus: () => root.querySelector("h1")?.focus(),
+  });
   const callPanel = mountCallPanel(root.querySelector("[data-call]"), {
     signal: controller.signal,
     isOwner: !joining,
@@ -265,8 +272,7 @@ export function mountSessionPanel(
           <label><input type="checkbox" value="media" ${form.querySelector("#allow-media")?.checked ? "checked" : ""}> Allow calls and screen sharing</label>
           <label><input type="checkbox" value="sendFiles" ${sending || form.querySelector("#allow-file-offers")?.checked ? "checked" : ""}> Send files to this device</label>
           <label><input type="checkbox" value="receiveFiles"> Receive files from this device</label></fieldset>
-        <div class="connection-actions"><button class="secondary" type="button" data-approve hidden>Approve</button>
-        <button class="text-button" type="button" data-deny hidden>Deny</button><button class="secondary" type="button" data-retry hidden>Retry connection</button>
+        <div class="connection-actions"><button class="secondary" type="button" data-retry hidden>Retry connection</button>
         <button class="text-button" type="button" data-block hidden>Block device</button></div>
         <details><summary>Connection inspector</summary><p data-inspector></p></details>
         <div class="file-transfers"></div>`;
@@ -275,8 +281,6 @@ export function mountSessionPanel(
         name: joining ? "Sender" : "Approved device",
         pending: false,
       };
-      row.approve = element.querySelector("[data-approve]");
-      row.deny = element.querySelector("[data-deny]");
       row.retry = element.querySelector("[data-retry]");
       row.block = element.querySelector("[data-block]");
       row.permissions = element.querySelector("fieldset");
@@ -289,14 +293,12 @@ export function mountSessionPanel(
         () => connections?.transfers(peerId),
         selection.files,
         (direction) => connections?.cancel(peerId, direction),
+        (offer) => showOfferPrompt(peerId, offer),
       );
-      row.approve.onclick = () => void decide(peerId, row, "approve");
-      row.deny.onclick = () => void decide(peerId, row, "deny");
       row.retry.onclick = () => connections?.retry(peerId);
       row.block.onclick = () => void block(peerId);
       rows.set(peerId, row);
       list.append(element);
-      list.hidden = false;
     }
     Object.assign(row, details);
     row.element.querySelector("bdi").textContent = row.name;
@@ -311,8 +313,9 @@ export function mountSessionPanel(
         : description;
     const message = row.element.querySelector("p");
     if (message.textContent !== status) message.textContent = status;
-    row.approve.hidden = row.deny.hidden = !row.pending;
     row.permissions.hidden = !row.pending;
+    if (row.pending) showJoinPrompt(peerId, row);
+    else dismissJoinPrompt(row);
     const sample = row.state === "connected" ? row.sample : null;
     row.element.querySelector("[data-inspector]").textContent = [
       ROUTES[row.route] ?? ROUTES.unknown,
@@ -343,15 +346,83 @@ export function mountSessionPanel(
       roomPanel.update();
       callPanel.update();
     }
+    syncList();
+  }
+
+  // Devices still waiting for approval are decided in the prompt, so the list
+  // only shows once somebody has been let in.
+  function syncList() {
+    list.hidden = ![...rows.values()].some((row) => !row.pending);
+  }
+
+  function showJoinPrompt(peerId, row) {
+    if (row.joinPrompt) {
+      row.joinPrompt.update({ name: row.name });
+      return;
+    }
+    row.joinPrompt = prompts.show({
+      kind: "join",
+      iconUrl: janeUrl,
+      name: row.name,
+      message: "wants to join",
+      detail: "Self-declared name. Choose what this device can do.",
+      options: row.permissions,
+      allowLabel: "Admit",
+      denyLabel: "Deny",
+      onAllow: () => void decide(peerId, row, "approve"),
+      onDeny: () => void decide(peerId, row, "deny"),
+    });
+  }
+
+  function dismissJoinPrompt(row) {
+    if (!row.joinPrompt) return;
+    row.joinPrompt.remove();
+    row.joinPrompt = undefined;
+    // The permission checkboxes go back to the row they belong to.
+    row.element.querySelector(".connection-actions").before(row.permissions);
+  }
+
+  function showOfferPrompt(peerId, offer) {
+    const row = rows.get(peerId);
+    if (!row) return;
+    if (!offer) {
+      row.offerPrompt?.remove();
+      row.offerPrompt = undefined;
+      return;
+    }
+    if (row.offerPrompt) return;
+    const recovery = document.createElement("div");
+    recovery.className = "prompt-option-list";
+    recovery.innerHTML = `<label><input type="checkbox"> Allow disk recovery and reuse matching saved bytes until link expiry</label>`;
+    row.offerPrompt = prompts.show({
+      kind: "file",
+      icon: "file",
+      name: peerName(peerId),
+      message: "wants to send you a file",
+      detail: `${offer.name} · ${offer.size}`,
+      options: recovery,
+      allowLabel: "Accept",
+      allowAriaLabel: "Accept for download",
+      denyLabel: "Decline",
+      denyAriaLabel: "Decline file",
+      onAllow: () =>
+        row.transfers.accept(recovery.querySelector("input").checked),
+      onDeny: () => connections?.cancel(peerId, "receive"),
+    });
   }
 
   function removeRow(peerId) {
     const row = rows.get(peerId);
     if (row?.element.contains(document.activeElement)) exit.focus();
+    if (row) {
+      dismissJoinPrompt(row);
+      row.offerPrompt?.remove();
+      row.offerPrompt = undefined;
+    }
     row?.transfers.dispose();
     row?.element.remove();
     rows.delete(peerId);
-    list.hidden = rows.size === 0;
+    syncList();
   }
 
   function startConnections() {
@@ -580,7 +651,7 @@ export function mountSessionPanel(
   }
 
   async function decide(peerId, row, decision) {
-    row.approve.disabled = row.deny.disabled = true;
+    row.joinPrompt?.setBusy(true);
     error.textContent = "";
     try {
       await sessionRequest(
@@ -612,7 +683,7 @@ export function mountSessionPanel(
             ? "This request was already handled."
             : requestError(failure, false);
     } finally {
-      row.approve.disabled = row.deny.disabled = false;
+      row.joinPrompt?.setBusy(false);
     }
   }
 

@@ -123,7 +123,7 @@ async function addGuest(host, guest, invite, name) {
   await onboard(guest, invite, name);
   await guest.getByRole("button", { name: "Join session" }).click();
   await host
-    .getByRole("button", { name: "Approve", exact: true })
+    .getByRole("button", { name: "Admit", exact: true })
     .click({ timeout: 20000 });
   await expect(guest.getByText("Connected ·", { exact: false })).toBeVisible({
     timeout: 35000,
@@ -337,14 +337,17 @@ test("repeated teardown closes WebRTC and clears fake capture and simulated loca
         await onboard(guest, await invitation.inputValue(), "Phone");
       else await guest.goto(await invitation.inputValue());
       await guest.getByRole("button", { name: "Join session" }).click();
+      await page
+        .getByRole("button", { name: "More options" })
+        .click({ timeout: 20000 });
       const permission = page
-        .locator(".connection-list")
+        .getByRole("group", { name: /wants to join/ })
         .getByLabel("Allow location sharing in messages");
-      await expect(permission).toBeVisible({ timeout: 20000 });
+      await expect(permission).toBeVisible();
       await expect(permission).not.toBeChecked();
       await permission.check();
       await page
-        .getByRole("button", { name: "Approve", exact: true })
+        .getByRole("button", { name: "Admit", exact: true })
         .click({ timeout: 20000 });
       for (const device of [page, guest]) {
         await device

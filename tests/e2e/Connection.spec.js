@@ -65,12 +65,14 @@ for (const [engine, guestBrowser] of [
         guest.getByText("Waiting for the sender to approve this device…"),
       ).toBeVisible();
       expect(await guest.evaluate(() => window.bloopTest.peers.length)).toBe(0);
-      if (engine === "Firefox")
+      if (engine === "Firefox") {
         await page
-          .getByLabel("Send files to this device")
-          .check({ timeout: 20000 });
+          .getByRole("button", { name: "More options" })
+          .click({ timeout: 20000 });
+        await page.getByLabel("Send files to this device").check();
+      }
       await page
-        .getByRole("button", { name: "Approve" })
+        .getByRole("button", { name: "Admit", exact: true })
         .click({ timeout: 20000 });
       const ownerStatus = page.getByRole("list", {
         name: "Browser connections",

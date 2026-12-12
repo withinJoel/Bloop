@@ -133,7 +133,7 @@ test("scan the sender QR, gate file requests, and download automatically after a
     ).toBeVisible();
     await expect(guest.getByLabel("Shared files")).toBeHidden();
     await page
-      .getByRole("button", { name: "Approve" })
+      .getByRole("button", { name: "Admit", exact: true })
       .click({ timeout: 15000 });
     const shared = guest.getByLabel("Shared files");
     await expect(shared).toBeVisible({ timeout: 35000 });
@@ -217,9 +217,10 @@ for (const sizeMiB of [100, 256]) {
       await onboard(guest, "Streaming recipient", await link.inputValue());
       await guest.getByRole("button", { name: "Join session" }).click();
       await page
-        .getByLabel("Send files to this device")
-        .check({ timeout: 20000 });
-      await page.getByRole("button", { name: "Approve" }).click();
+        .getByRole("button", { name: "More options" })
+        .click({ timeout: 20000 });
+      await page.getByLabel("Send files to this device").check();
+      await page.getByRole("button", { name: "Admit", exact: true }).click();
       const chooser = page.getByRole("button", { name: "Choose file to send" });
       await expect(chooser).toBeVisible({ timeout: 40000 });
       await page.locator("[data-source]").setInputFiles(source);

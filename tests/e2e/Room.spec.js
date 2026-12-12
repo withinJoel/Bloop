@@ -64,7 +64,7 @@ test("authorized browsers exchange private and group messages, handle simulated 
         receiver.getByText("Messages and requests", { exact: true }),
       ).toBeHidden();
       await page
-        .getByRole("button", { name: "Approve", exact: true })
+        .getByRole("button", { name: "Admit", exact: true })
         .click({ timeout: 20000 });
       await receiver
         .getByText("Messages and requests", { exact: true })
