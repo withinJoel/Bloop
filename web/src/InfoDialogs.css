@@ -1,0 +1,177 @@
+/* Help and About: two quiet pills under the greeting, and the dialogs they open. */
+.home-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+  animation: rise 0.5s var(--ease) 0.2s backwards;
+}
+.home-links button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.5rem 1.35rem 0.5rem 1rem;
+  background: var(--high);
+  color: var(--text);
+}
+.home-links svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--primary);
+  transition: transform 0.4s var(--spring);
+}
+.home-links button:hover svg {
+  transform: rotate(-12deg) scale(1.15);
+}
+@media (max-width: 700px) {
+  .home-links {
+    justify-content: center;
+  }
+}
+@media (min-width: 900px) {
+  .home-links {
+    grid-area: note;
+    align-self: start;
+    margin-top: clamp(1rem, 3vh, 1.75rem);
+  }
+}
+
+/* Centred on large screens. Small screens keep the bottom sheet from Shell.css. */
+@media (min-width: 701px) {
+  .info-dialog {
+    top: 50%;
+    left: 50%;
+    right: auto;
+    margin: 0;
+    translate: -50% -50%;
+    width: min(34rem, calc(100vw - 2rem));
+    max-height: min(82vh, 46rem);
+  }
+}
+.info-body {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.info-intro {
+  margin: 0.25rem 0.5rem 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.info-body h3 {
+  margin: 1rem 0.5rem 0.1rem;
+  color: var(--primary);
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+}
+.help-list {
+  display: grid;
+  gap: 0.4rem;
+}
+.help-list details {
+  border-radius: 1.5rem;
+  background: var(--high);
+}
+.help-list summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1.25rem;
+  border-radius: inherit;
+  font-weight: 750;
+}
+.help-list summary::after {
+  flex: none;
+}
+.help-list details p {
+  margin: 0;
+  padding: 0 1.25rem 1rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.about-body {
+  justify-items: center;
+  gap: 0.35rem;
+  text-align: center;
+}
+.about-body p {
+  margin: 0;
+}
+.about-art {
+  display: grid;
+  place-content: center;
+  width: 10rem;
+  aspect-ratio: 1;
+  margin-bottom: 0.5rem;
+  background: var(--pink);
+  border-radius: 63% 37% 44% 56% / 49% 56% 44% 51%;
+  animation: morph 10s ease-in-out infinite alternate;
+}
+.about-art img {
+  display: block;
+  width: 7.5rem;
+  height: auto;
+  filter: drop-shadow(0 0.75rem 1rem #21005d33);
+  animation: float 4s ease-in-out infinite;
+}
+.about-by {
+  color: var(--muted);
+}
+.about-by a {
+  color: var(--primary);
+  font-weight: 750;
+  text-decoration: none;
+}
+.about-body .about-line {
+  max-width: 20rem;
+  margin-top: 0.75rem;
+  color: var(--muted);
+  font-style: italic;
+  line-height: 1.5;
+}
+.about-body .about-version {
+  margin-top: 0.75rem;
+  color: var(--muted);
+  font:
+    0.8rem ui-monospace,
+    monospace;
+}
+
+/* A slim pill scrollbar that follows the theme, instead of the browser's grey bar. */
+.info-dialog::-webkit-scrollbar {
+  width: 1rem;
+}
+.info-dialog::-webkit-scrollbar-track {
+  margin-block: 1.75rem;
+  background: transparent;
+}
+.info-dialog::-webkit-scrollbar-thumb {
+  min-height: 3rem;
+  border: 0.3rem solid transparent;
+  border-radius: 1rem;
+  background: var(--line);
+  background-clip: padding-box;
+}
+.info-dialog::-webkit-scrollbar-thumb:hover {
+  border-width: 0.2rem;
+  background-color: var(--primary);
+  background-clip: padding-box;
+}
+.info-dialog::-webkit-scrollbar-thumb:active {
+  background-color: var(--primary);
+  background-clip: padding-box;
+}
+/* Firefox has no pseudo-elements for this, so it gets the thin themed bar. */
+@supports not selector(::-webkit-scrollbar) {
+  .info-dialog {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+}

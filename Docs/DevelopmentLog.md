@@ -268,3 +268,24 @@
 - The header logo looked soft, most likely because the browser was shrinking the 3012×3413 `Bloop.png` to about 132 px wide. It now uses pre-resized `BloopLogo1x.png`, `BloopLogo2x.png` and `BloopLogo3x.png` through `srcset`. `Bloop.png` remains the favicon.
 - Changed `index.html`; added the three logo files (user saves them into `web/src`).
 - Verification: nothing run. A visual check is pending user run.
+
+## 2026-12-12 — Hosted health check
+
+- User ran `curl.exe -i https://bloop-flame.vercel.app/api/health` at 15:19 GMT: HTTP 200, `{"status":"ok"}`, `Cache-Control: no-store`. The server started and Redis answered.
+- Creating a link, joining from a second device and transferring a file are still pending.
+- Changed `EvidencePack.md` and this log.
+
+## 2026-12-12 — Time greeting and tappable Jane
+
+- The home heading now greets by local time (morning, afternoon, evening, or "Hello" at night) on a smaller line above the name. Tapping Jane on the home screen makes her wiggle and say a random line; reduced motion skips the wiggle.
+- Updated browser tests for the new greeting. `Shell.spec.js` also now skips the first-visit intro, which its older tests did not expect.
+- Changed `Main.js`, `Shell.css`, `Shell.spec.js`, `Calls.spec.js`; added `Greeting.js`, `Jane.js` and `Greeting.test.js`.
+- Verification: nothing run. `npm run verify` and a visual check are pending user run.
+
+## 2026-12-12 — Help and About
+
+- Model: Claude Sonnet 5.5.
+- Added two pill buttons under the home greeting (below the action tiles on small screens). **Help** opens a dialog that explains Send, Connect, Call, Scan and the profile button, the link options, and common questions. **About** shows who built Bloop (Joel Jolly, linked to the portfolio), a short line, and the version, which is the same `Version.json` value the profile shows.
+- The dialogs are built on first open by `InfoDialogs.js`. Small screens keep the bottom-sheet style; larger screens centre them. Their scrollbar is a slim themed pill (WebKit/Blink pseudo-elements, with a thin themed bar in Firefox).
+- Changed `Main.js` and `Shell.spec.js`; added `InfoDialogs.js` and `InfoDialogs.css`.
+- Verification: nothing run. `npm run verify` and a visual check at desktop and phone widths are pending user run.

@@ -1,7 +1,12 @@
-import { expect, test } from "./LocalApp.js";
+import { expect, skipIntro, test } from "./LocalApp.js";
+
+// The greeting changes with the time of day.
+const greeting = (name) =>
+  new RegExp(`^(Good (morning|afternoon|evening)|Hello), ${name}\\.$`);
 
 async function onboard(page, name = "Jane") {
   await page.goto("/");
+  await skipIntro(page);
   await page.getByRole("textbox", { name: "Display name" }).fill(name);
   await page.getByRole("button", { name: "Continue" }).click();
 }
@@ -11,18 +16,21 @@ test("first visit validates a name and saves a local profile", async ({
 }) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "A little closer, in a bloop." }),
+    page.getByRole("heading", { name: "Hi, I’m Jane." }),
   ).toBeVisible();
   await expect
     .poll(() =>
       page.locator(".mascot img").evaluate((image) => image.naturalWidth),
     )
     .toBeGreaterThan(0);
+  await skipIntro(page);
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("alert")).toContainText("Enter a name");
   await page.getByRole("textbox", { name: "Display name" }).fill("  Alex  ");
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByRole("heading", { name: "Hi, Alex." })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: greeting("Alex") }),
+  ).toBeVisible();
   const profile = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("bloop.profile")),
   );
@@ -47,7 +55,9 @@ test("returning visitors keep their name and avatar", async ({ page }) => {
   await onboard(page);
   const avatar = await page.locator("#profile-button").innerHTML();
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Hi, Jane." })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: greeting("Jane") }),
+  ).toBeVisible();
   expect(await page.locator("#profile-button").innerHTML()).toBe(avatar);
 });
 
@@ -133,7 +143,7 @@ test("profile editing can be cancelled or saved as literal text", async ({
   ).toBeFocused();
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Hi, <b>Alex</b>." }),
+    page.getByRole("heading", { name: greeting("<b>Alex</b>") }),
   ).toBeVisible();
 });
 
@@ -171,7 +181,7 @@ test("blocked storage permits a temporary profile", async ({ page }) => {
   });
   await onboard(page, "Temporary");
   await expect(
-    page.getByRole("heading", { name: "Hi, Temporary." }),
+    page.getByRole("heading", { name: greeting("Temporary") }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Open profile" }).click();
   await expect(
@@ -179,6 +189,41 @@ test("blocked storage permits a temporary profile", async ({ page }) => {
       exact: false,
     }),
   ).toBeVisible();
+});
+
+test("tapping Jane shows a line", async ({ page }) => {
+  await onboard(page);
+  await page.getByRole("button", { name: "Say hi to Jane" }).click();
+  await expect(page.locator(".jane-bubble")).not.toBeEmpty();
+});
+
+test("Help explains each option and closes with Escape", async ({ page }) => {
+  await onboard(page);
+  const open = page.getByRole("button", { name: "Help" });
+  await open.click();
+  const dialog = page.getByRole("dialog", { name: "Help" });
+  await expect(dialog).toBeVisible();
+  for (const option of ["Send", "Connect", "Call", "Scan"]) {
+    const summary = dialog.locator("summary", {
+      hasText: new RegExp(`^${option}$`),
+    });
+    await expect(summary).toBeVisible();
+  }
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(open).toBeFocused();
+});
+
+test("About credits the author and shows the version", async ({ page }) => {
+  await onboard(page);
+  await page.getByRole("button", { name: "About" }).click();
+  const dialog = page.getByRole("dialog", { name: "About Bloop" });
+  await expect(dialog).toBeVisible();
+  const author = dialog.getByRole("link", { name: "Joel Jolly" });
+  await expect(author).toHaveAttribute("href", "https://joeljolly.vercel.app");
+  await expect(dialog).toContainText(/Version: \d{4}\.\d{4}\.\d+/);
+  await dialog.getByRole("button", { name: "Close about" }).click();
+  await expect(dialog).toBeHidden();
 });
 
 test("the footer credits the author and links to the portfolio", async ({

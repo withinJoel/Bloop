@@ -12,6 +12,9 @@ import { sweepRecovery } from "./storage/RecoveryFile.js";
 import { parseInvite } from "./session/Invite.js";
 import { mountIntro, CHEVRON } from "./Intro.js";
 import { version } from "./Version.json";
+import { greetingFor } from "./Greeting.js";
+import { attachJane } from "./Jane.js";
+import { openAbout, openHelp } from "./InfoDialogs.js";
 
 const STORAGE_KEY = "bloop.profile";
 void sweepRecovery().catch(() => {});
@@ -242,13 +245,22 @@ function render() {
     return;
   }
   closeScanner?.();
-  app.innerHTML = `<section class="home"><div class="home-intro"><div><h1 tabindex="-1"></h1><p>${joining ? "This invitation is missing or invalid. Reopen the full link from the sender." : "What would you like to do today?"}</p></div><div class="jane home-jane" aria-hidden="true"><img src="${janeUrl}" width="240" height="240" alt="" /></div></div><div class="actions"><button id="send"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></svg></span><strong>Send</strong><small>Share files and folders</small></button><button id="connect"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1m2 4a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg></span><strong>Connect</strong><small>Start a live link</small></button><button id="call"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h12v10H3zM15 11l6-4v10l-6-4"/></svg></span><strong>Call</strong><small>Talk face to face</small></button><div class="scan-slot"><button id="scan"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M7 12h10"/></svg></span><strong>Scan</strong><small>Open an invitation</small></button></div></div><p class="home-footer">Made for the moments you want to share <span aria-hidden="true">✳</span></p></section>`;
-  document.querySelector("h1").textContent = joining
-    ? "Your invitation"
-    : `Hi, ${profile.name}.`;
+  app.innerHTML = `<section class="home"><div class="home-intro"><div><h1 tabindex="-1"></h1><p>${joining ? "This invitation is missing or invalid. Reopen the full link from the sender." : "What would you like to do today?"}</p></div><div class="jane home-jane"><img src="${janeUrl}" width="240" height="240" alt="" /><button type="button" class="jane-tap" aria-label="Say hi to Jane"></button><p class="jane-bubble" role="status"></p></div></div><div class="actions"><button id="send"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></svg></span><strong>Send</strong><small>Share files and folders</small></button><button id="connect"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1m2 4a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg></span><strong>Connect</strong><small>Start a live link</small></button><button id="call"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h12v10H3zM15 11l6-4v10l-6-4"/></svg></span><strong>Call</strong><small>Talk face to face</small></button><div class="scan-slot"><button id="scan"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M7 12h10"/></svg></span><strong>Scan</strong><small>Open an invitation</small></button></div></div><div class="home-links"><button type="button" id="help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1.9-1.1 1.7M12 17h.01"/></svg>Help</button><button type="button" id="about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>About</button></div><p class="home-footer">Made for the moments you want to share <span aria-hidden="true">✳</span></p></section>`;
+  const title = document.querySelector("h1");
+  if (joining) title.textContent = "Your invitation";
+  else {
+    // The greeting sits on its own smaller line so long names still fit.
+    const greeting = document.createElement("span");
+    greeting.className = "greeting";
+    greeting.textContent = `${greetingFor(new Date().getHours())}, `;
+    title.replaceChildren(greeting, `${profile.name}.`);
+  }
+  attachJane(app.querySelector(".home-jane"));
   app.querySelector("#connect").onclick = () => openSession();
   app.querySelector("#send").onclick = () => openSession(null, "send");
   app.querySelector("#call").onclick = () => openSession(null, "call");
+  app.querySelector("#help").onclick = openHelp;
+  app.querySelector("#about").onclick = openAbout;
   const scan = app.querySelector("#scan");
   scan.onclick = async () => {
     scan.disabled = true;

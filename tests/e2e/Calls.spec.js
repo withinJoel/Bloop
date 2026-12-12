@@ -447,7 +447,9 @@ test("repeated teardown closes WebRTC and clears fake capture and simulated loca
       }
       await page.getByRole("button", { name: "Stop session" }).click();
       await expect(
-        page.getByRole("heading", { name: "Hi, Desktop." }),
+        page.getByRole("heading", {
+          name: /^(Good (morning|afternoon|evening)|Hello), Desktop\.$/,
+        }),
       ).toBeVisible();
       await expect(guest.getByRole("alert")).toContainText(
         /ended|removed|expired/,
