@@ -114,4 +114,4 @@
 ## 2026-12-12 — Step 21
 
 - GPT-6 Luna / Low (user-selected). Reviewed the blueprint, working rules, README, test guide, evidence pack, requirements, deployment notes and reachable Git history. Added a submission readiness checklist and a 90-second demo outline with explicit evidence limits, plus exact local verification and manual checks.
-- Verification: tests, public repository/evidence access, live or runnable release, CI result, screenshots and demo remain pending. Found a mismatch between the configured `ShareAnything.git` remote and older `Bloop` evidence links; reconcile before submission. No feature work or publication performed.
+- Verification: tests, public repository/evidence access, live or runnable release, CI result, screenshots and demo remain pending. Confirmed the configured remote and evidence links consistently use the Bloop repository URL. No feature work or publication performed.

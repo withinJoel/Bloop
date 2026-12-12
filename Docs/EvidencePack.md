@@ -49,16 +49,16 @@ Repository access, approved screenshots, a usable live URL or runnable release, 
 
 ## Step 21 — final submission checklist (12 December 2026)
 
-Submission is **not ready to claim complete** from the evidence available in this checkout. The local branch is `main`, tracking `origin/main`, and the visible remote URL is `https://github.com/withinJoel/ShareAnything.git`; earlier evidence links use the `withinJoel/Bloop` repository path. Resolve that repository-name mismatch and verify the actual public URL and anonymous access before submitting. The latest reachable commit is `3effedf` (`Bump version`), following Step 20 commit `444ab3b`; this is genuine local Git evidence, not a public-access or review result.
+Submission is **not ready to claim complete** from the evidence available in this checkout. The local branch is `main`, tracking `origin/main`, and the configured remote is `https://github.com/withinJoel/Bloop.git`, consistent with the repository links in this pack. The latest reachable commit is `3effedf` (`Bump version`), following Step 20 commit `444ab3b`; this is genuine local Git evidence, not a public-access or review result. Verify the repository URL opens without sign-in before submitting.
 
 Before filling the [official submission form](https://docs.google.com/forms/d/e/1FAIpQLScmhNGybHj5MBDIqfYy_u_bZWBR7xec9_VbiInaSVbRYESVjg/viewform), confirm each item and retain only real links/results:
 
-- [ ] Public GitHub repository opens without sign-in and contains source, `AGENTS.md`, tests and the genuine history. Confirm the actual repository path; current Git remote and older evidence links disagree.
+- [ ] Public GitHub repository opens without sign-in and contains source, `AGENTS.md`, tests and the genuine history. Confirm anonymous access to the configured Bloop repository URL.
 - [ ] Public evidence pack URL opens without sign-in. This file is a candidate pack, but its old repository links, private-repository note and outstanding placeholders need reconciliation after publication.
 - [ ] A tested live URL or runnable release is reachable. The recorded Vercel URL previously returned/was associated with a 503 and was not successfully retested. README local setup is available, but a runnable release is not yet demonstrated for an evaluator.
 - [ ] Run and report the local verification commands in `TestGuide.md`; results are currently pending. Run the hosted, two-network checks and report the outcomes before making those claims.
 - [ ] Replace README screenshot placeholders with approved, redacted captures; attach a real demo recording only if captured and reviewed.
-- [ ] Reconcile genuine commit, CI run, public repository, deployment and demo links. No PR review link or Step 20 CI result is currently recorded.
+- [ ] Confirm genuine commit, CI run, public repository, deployment and demo links. No PR review link or Step 20 CI result is currently recorded.
 - [ ] Confirm official eligibility, new-project timing, required form fields and deadline directly before submission. Requirements were checked 10 December 2026: reported attendance was 22 November and the inferred calendar-month date is 22 December 2026, but the cutoff hour/time zone and some eligibility/reuse details remain unspecified. See [Requirements](Requirements.md).
 
 ### 90-second demo story
