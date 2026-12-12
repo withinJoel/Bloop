@@ -237,7 +237,8 @@ export class ConnectionSession {
         this.onFiles?.(peerId, []);
       }
       for (const direction of ["send", "receive"])
-        if (!this.#fileAccess(pair, direction)) forgetRecovery(pair.recovery, direction);
+        if (!this.#fileAccess(pair, direction))
+          forgetRecovery(pair.recovery, direction);
       this.onPeer(peerId, { state: "connecting", route: "unknown" });
       try {
         pair.connection = new PeerConnection({

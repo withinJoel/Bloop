@@ -311,11 +311,14 @@ test("recovery refuses a prefix that differs from the selected source before sen
   const { peers, control, states, offer, file } = setup(t);
   await offer(1024);
   // Simulate a validly shaped resume message with a corrupted prefix digest.
-  control[0].map = raw => {
+  control[0].map = (raw) => {
     const { type, payload } = JSON.parse(raw);
     if (type !== "identity") return [raw];
     peers[1].sendEnvelope(payload.transferId, "resume", {
-      offset: 512, prefix: "f".repeat(64), chunk: CHUNK_BYTES, credit: 1024,
+      offset: 512,
+      prefix: "f".repeat(64),
+      chunk: CHUNK_BYTES,
+      credit: 1024,
     });
     return [];
   };

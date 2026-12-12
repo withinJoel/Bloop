@@ -59,3 +59,8 @@
 - 2026-12-11 follow-up. Exact runtime model and effort were unavailable. Accepted files now start a browser download automatically after the incoming integrity check. The sender shows the download request. Updated the protocol, interface, blueprint and automated checks. Lint and build passed on Node 26.13.0. Automated and device test results await the user.
 - 2026-12-11 follow-up. Exact runtime model and effort were unavailable. Added a browser-only direct download stream for files of 64 MiB or more, with staging fallback. The last chunk waits for the integrity check. Added stream backpressure and interruption tests, a 64 MiB Chromium scenario and a 1 GiB manual check. Lint and production build passed on Node 26.13.0. Automated and device results await the user.
 - 2026-12-11 follow-up. Desktop CSS: visible secondary and text buttons, a compact Connect screen with a scrolling device list, and a smaller invitation QR. Not built or visually checked.
+
+## 2026-12-12 — Step 11
+
+- Codex (GPT-6 family). The user selected GPT-6.2 Astra / High. The runtime did not expose the exact variant or effort. Added opt-in OPFS recovery with IndexedDB checkpoints, source and prefix SHA-256 checks, live catalog edits, WebRTC-based pacing, the inspector, handoff receipts and recovery privacy controls.
+- Lint and the production build passed. Added repeated-rebuild, corrupt-checkpoint, revocation and scheduling coverage and a Wi-Fi-to-cellular checklist. Automated tests, real-device recovery and media contention results await the user.

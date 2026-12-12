@@ -15,11 +15,16 @@ let promisedSpace = 0;
 export async function reserveDiskSpace(storage, needed) {
   const { quota, usage } = await storage.estimate();
   requireValue(
-    Number.isFinite(quota) && Number.isFinite(usage) && needed <= quota - usage - promisedSpace,
+    Number.isFinite(quota) &&
+      Number.isFinite(usage) &&
+      needed <= quota - usage - promisedSpace,
     "Insufficient estimated space to stage and export this file.",
   );
   promisedSpace += needed;
-  return () => { promisedSpace -= needed; needed = 0; };
+  return () => {
+    promisedSpace -= needed;
+    needed = 0;
+  };
 }
 
 export async function sweepPartials(storage = navigator.storage) {

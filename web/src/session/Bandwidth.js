@@ -61,9 +61,10 @@ export function frameDelay(bytes, samples, senders, ownSample) {
         media.reduce((sum, s) => sum + (s.media ?? 0), 0) * 1.25,
       )
     : 0;
-  const data = Math.min((capacity - reserve) / senders, ownSample?.available ?? Infinity);
+  const data = Math.min(
+    (capacity - reserve) / senders,
+    ownSample?.available ?? Infinity,
+  );
   // When the estimate is exhausted, probe one frame per second across the senders.
-  return data > 0
-    ? Math.min(60000, (8000 * bytes) / data)
-    : 1000 * senders;
+  return data > 0 ? Math.min(60000, (8000 * bytes) / data) : 1000 * senders;
 }

@@ -15,10 +15,13 @@ function sweepAt(expiresAt) {
   if (expiresAt >= nextSweep) return;
   nextSweep = expiresAt;
   clearTimeout(sweepTimer);
-  sweepTimer = setTimeout(() => {
-    nextSweep = Infinity;
-    void sweepRecovery().catch(() => {});
-  }, Math.max(0, expiresAt - Date.now()));
+  sweepTimer = setTimeout(
+    () => {
+      nextSweep = Infinity;
+      void sweepRecovery().catch(() => {});
+    },
+    Math.max(0, expiresAt - Date.now()),
+  );
 }
 
 function openDatabase() {
@@ -41,7 +44,11 @@ function openDatabase() {
 async function transaction(mode, operation) {
   const db = await openDatabase();
   return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE, mode, mode === "readwrite" ? { durability: "strict" } : undefined);
+    const tx = db.transaction(
+      STORE,
+      mode,
+      mode === "readwrite" ? { durability: "strict" } : undefined,
+    );
     const request = operation(tx.objectStore(STORE));
     tx.oncomplete = () => resolve(request.result);
     tx.onabort = tx.onerror = () =>
@@ -60,7 +67,8 @@ export function verifyCheckpoint(row, id, identity, size) {
     row &&
       validId(id) &&
       row.id === id &&
-      typeof identity === "string" && DIGEST.test(identity) &&
+      typeof identity === "string" &&
+      DIGEST.test(identity) &&
       row.identity === identity &&
       row.size === size &&
       Number.isSafeInteger(size) &&
@@ -68,7 +76,8 @@ export function verifyCheckpoint(row, id, identity, size) {
       Number.isSafeInteger(row.offset) &&
       row.offset >= 0 &&
       row.offset <= size &&
-      typeof row.prefix === "string" && DIGEST.test(row.prefix) &&
+      typeof row.prefix === "string" &&
+      DIGEST.test(row.prefix) &&
       Number.isSafeInteger(row.expiresAt) &&
       row.expiresAt > Date.now(),
     "The recovery checkpoint is invalid or expired. Accept a new transfer to restart.",
@@ -115,7 +124,9 @@ export function forgetRecovery(recovery, direction) {
   const saved = recovery[direction];
   delete recovery[direction];
   if (saved?.partialId) {
-    recovery.ready = Promise.resolve(recovery.ready).then(() => discardPartial(saved.partialId)).catch(() => {});
+    recovery.ready = Promise.resolve(recovery.ready)
+      .then(() => discardPartial(saved.partialId))
+      .catch(() => {});
   }
   return saved;
 }
@@ -133,23 +144,35 @@ export async function sweepRecovery(clear = false) {
   // was never created or was already removed when the browser stopped.
   let after;
   for (;;) {
-    const ids = await transaction("readonly", store => store.getAllKeys(after === undefined ? undefined : IDBKeyRange.lowerBound(after, true), 64));
+    const ids = await transaction("readonly", (store) =>
+      store.getAllKeys(
+        after === undefined ? undefined : IDBKeyRange.lowerBound(after, true),
+        64,
+      ),
+    );
     if (!ids.length) break;
     after = ids.at(-1);
     for (const id of ids) {
-    if (!validId(id)) { await transaction("readwrite", store => store.delete(id)); continue; }
-    const unlock = await lock(id);
-    if (!unlock) continue;
-    try {
-      const row = await transaction("readonly", (store) => store.get(id));
-      if (!row) continue;
-      if (clear || !Number.isSafeInteger(row.expiresAt) || row.expiresAt <= Date.now()) {
-        await remove(id);
-        removed++;
-      } else sweepAt(row.expiresAt);
-    } finally {
-      unlock();
-    }
+      if (!validId(id)) {
+        await transaction("readwrite", (store) => store.delete(id));
+        continue;
+      }
+      const unlock = await lock(id);
+      if (!unlock) continue;
+      try {
+        const row = await transaction("readonly", (store) => store.get(id));
+        if (!row) continue;
+        if (
+          clear ||
+          !Number.isSafeInteger(row.expiresAt) ||
+          row.expiresAt <= Date.now()
+        ) {
+          await remove(id);
+          removed++;
+        } else sweepAt(row.expiresAt);
+      } finally {
+        unlock();
+      }
     }
   }
   for await (const id of dir.keys()) {
@@ -157,8 +180,11 @@ export async function sweepRecovery(clear = false) {
     const unlock = await lock(id);
     if (!unlock) continue;
     try {
-      if (!await transaction("readonly", store => store.getKey(id))) await dir.removeEntry(id);
-    } finally { unlock(); }
+      if (!(await transaction("readonly", (store) => store.getKey(id))))
+        await dir.removeEntry(id);
+    } finally {
+      unlock();
+    }
   }
   return removed;
 }
@@ -223,7 +249,10 @@ export async function openRecoveryFile({
     verifyCheckpoint(row, id, identity, size);
     row.expiresAt = Math.min(row.expiresAt, expiresAt);
     expiresAt = row.expiresAt;
-    releaseSpace = await reserveDiskSpace(navigator.storage, 2 * size - row.offset);
+    releaseSpace = await reserveDiskSpace(
+      navigator.storage,
+      2 * size - row.offset,
+    );
     // Record ownership before creating bytes so a crash can be swept.
     await transaction("readwrite", (store) => store.put(row));
     const handle = await (

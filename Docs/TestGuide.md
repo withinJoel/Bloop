@@ -29,7 +29,7 @@ The Chromium recovery tests use real WebRTC, IndexedDB and OPFS on one computer.
 
 ### Wi-Fi to mobile data
 
-1. Open the same reachable HTTPS build on a desktop and a phone with mobile data enabled. Use a test link whose expiry leaves time for the transfer. The local Playwright server is loopback-only. Use a non-sensitive 100 MiB or larger file, enough free receiver storage for staging and export, and keep both browsers in the foreground. To generate a file and print its reference SHA-256 in CMD:
+1. Open the same reachable HTTPS build on a desktop and a phone with mobile data enabled. Use a test link whose expiry leaves time for the transfer. The local Playwright server is loopback-only. Use a non-sensitive 100 MiB or larger file, enough free receiver storage for staging and export, and keep both browsers in the foreground. This CMD command creates a fixture and prints its path.
 
    ```cmd
    node -e "const f=require('node:fs'),p=require('node:path'),d=f.mkdtempSync(p.join(require('node:os').tmpdir(),'bloop-recovery-')),s=p.join(d,'handoff.bin'),fd=f.openSync(s,'wx');f.ftruncateSync(fd,104857600);f.closeSync(fd);console.log(s)"

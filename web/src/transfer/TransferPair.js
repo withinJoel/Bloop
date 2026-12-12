@@ -23,7 +23,11 @@ import {
 import { relativePath } from "./FileSelection.js";
 import { CATALOG_FIELDS, ShareCatalog } from "./ShareCatalog.js";
 import { ReadScheduler } from "./ReadScheduler.js";
-import { discardPartial, forgetRecovery, openRecoveryFile } from "../storage/RecoveryFile.js";
+import {
+  discardPartial,
+  forgetRecovery,
+  openRecoveryFile,
+} from "../storage/RecoveryFile.js";
 
 const budget = new ByteBudget(QUEUE_BYTES);
 const readScheduler = new ReadScheduler();
@@ -883,8 +887,17 @@ export class TransferPair {
   retain() {
     const t = this.tasks.receive;
     if (!this.active(t) || t.state !== "streaming" || !t.durable) return;
-    try { this.sendControl(t, "cancel"); } catch { /* The peer may already be offline. */ }
-    this.end(t, "retained", "Partial kept on this device until expiry. Accept a matching file with disk recovery to continue.", true);
+    try {
+      this.sendControl(t, "cancel");
+    } catch {
+      /* The peer may already be offline. */
+    }
+    this.end(
+      t,
+      "retained",
+      "Partial kept on this device until expiry. Accept a matching file with disk recovery to continue.",
+      true,
+    );
     delete this.recovery.receive;
   }
 

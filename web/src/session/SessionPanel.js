@@ -107,7 +107,8 @@ export function mountSessionPanel(root, { invite, name, sending, onExit }) {
       const removed = await sweepRecovery(true);
       feedback.textContent = `Cleared ${removed} inactive partial downloads.`;
     } catch {
-      error.textContent = "Couldn’t clear recovery storage. Check this browser’s site data settings.";
+      error.textContent =
+        "Couldn’t clear recovery storage. Check this browser’s site data settings.";
     }
   };
 

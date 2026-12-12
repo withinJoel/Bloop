@@ -145,9 +145,12 @@ export function mountTransfers(
     },
     update(direction, t) {
       const r = rows[direction];
-      const done = ["downloadRequested", "cancelled", "retained", "failed"].includes(
-        t.state,
-      );
+      const done = [
+        "downloadRequested",
+        "cancelled",
+        "retained",
+        "failed",
+      ].includes(t.state);
       if (direction === "send") share.disabled = !done;
       if (direction === "receive") {
         receiveBusy = !done;
@@ -222,10 +225,12 @@ export function mountTransfers(
           : "") +
         (t.durable !== undefined
           ? ` · Last verified disk offset: ${t.durable} bytes`
-          : "") + (t.resumedFrom ? ` · Resumed from ${t.resumedFrom} bytes` : "");
+          : "") +
+        (t.resumedFrom ? ` · Resumed from ${t.resumedFrom} bytes` : "");
       r.accept.hidden = direction !== "receive" || t.state !== "offered";
       r.recovery.hidden = r.accept.hidden;
-      r.retain.hidden = direction !== "receive" || t.state !== "streaming" || !t.durable;
+      r.retain.hidden =
+        direction !== "receive" || t.state !== "streaming" || !t.durable;
       r.pause.hidden =
         t.state !== "streaming" || (!t.paused && t.written === t.size);
       r.pause.textContent = t.paused ? "Resume" : "Pause";
