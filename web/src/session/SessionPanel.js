@@ -29,6 +29,21 @@ const MODE_ABOUT = {
     "Use it to talk with up to three others.",
   ],
 };
+// The same two lines from the guest's side, shown above Join session.
+const INVITE_ABOUT = {
+  connect: [
+    "You’re invited to share files, chat and call.",
+    "Join to get started. The sender may need to let you in.",
+  ],
+  send: [
+    "You’re invited to receive files.",
+    "Join to see them and download what you need.",
+  ],
+  call: [
+    "You’re invited to a call.",
+    "Join to talk with voice or video.",
+  ],
+};
 const PEER_STATES = {
   connecting: "Connecting…",
   connected: "Connected",
@@ -83,12 +98,13 @@ export function mountSessionPanel(
         ? "call"
         : "connect";
   const fixedScopes = MODE_SCOPES[mode];
+  const [aboutTitle, aboutText] = (joining ? INVITE_ABOUT : MODE_ABOUT)[mode];
   root.innerHTML = `<section class="session-panel" aria-labelledby="session-title">
     <div class="session-side"><div class="session-head"><h1 id="session-title" tabindex="-1">${joining ? "Your invitation" : sending ? "Send" : calling ? "Call" : "Connect"}</h1>
     <div class="link-art" aria-hidden="true"><b></b><i></i><b></b></div>
     <p class="session-intro">${joining ? "Join with your display name and the password, if the sender set one." : "Create a live link and keep this page open while other devices connect."}</p>
     </div></div><div class="session-main"><div class="stage-profile" data-stage-profile></div><p class="signal-status" role="status" tabindex="0" data-signal hidden><span class="signal-dot" aria-hidden="true"></span><span class="signal-text"></span></p><form class="session-form">
-      ${joining ? "" : `<p class="session-about"><strong>${MODE_ABOUT[mode][0]}</strong><span>${MODE_ABOUT[mode][1]}</span></p>`}
+      <p class="session-about"><strong>${aboutTitle}</strong><span>${aboutText}</span></p>
       <div data-selection ${sending ? "" : "hidden"}></div>
       ${
         joining
