@@ -169,3 +169,12 @@
 - New `ApprovalPrompts.js` and `ApprovalPrompts.css`. `SessionPanel.js` shows the join pill for pending devices and the file pill through a new `onOffer` callback, and no longer renders Approve and Deny buttons in the rail. Rows still waiting for approval are hidden in the rail and the list stays hidden until someone has been let in. `TransferPanel.js` no longer renders the in-rail **Accept for download** button or recovery checkbox; it reports offers and exposes `accept(recover)`. The accessible name of the file pill's accept button is still **Accept for download**. Removed the old pink pending styles from `LiveLayout.css`.
 - Tests: the Connection, Sharing, Room, Recovery and Calls e2e steps now click **Admit** (exact) instead of **Approve**, and open **More options** before ticking a permission or the disk-recovery box. The Approve request and Reject request buttons for sharing requests in the messages panel are unchanged.
 - Verification: nothing run. Lint, format check and e2e tests, plus a visual check of both pills (light and dark, desktop and mobile, one and several stacked) are pending user run.
+
+## 2026-12-12 — Icon-only End call, logo inside the video, name-only tiles
+
+- Model: Claude Sonnet 5.5 (effort level not reported).
+- **End call** is now an icon-only red button (inline hang-up SVG, same size as the other call controls) on every screen size, so the bar fits on one row on phones. It keeps the accessible name **End call**. I used a drawn icon rather than an emoji so it matches the other controls and looks the same on every device.
+- The Bloop logo moved from the bottom of the stage panel into the video area: it is now a grid item of the call panel at the bottom-left of the video, so it no longer sits beside the controls. Removed the call-bar side padding that made room for it, so the controls are centred. The logo is also inside fullscreen now.
+- Participant tiles show only the person's name (like Meet). The "Sender · Microphone on/off" text is gone; a small slashed-microphone icon (accessible name **Microphone off**) appears next to the name only while that person is muted. Connection states ("Connecting media…", "Reconnecting media…") are still shown after the name.
+- Changed `CallPanel.js`, `CallPanel.css`, `SessionPanel.js`, `LiveLayout.css` and `Calls.spec.js` (new `mutedIcon` helper replaces the three text checks).
+- Verification: nothing run. Lint, format check, the Calls e2e spec and a visual check on a phone-width screen are pending user run.

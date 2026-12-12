@@ -58,7 +58,7 @@ export function mountSessionPanel(
     <div class="session-side"><div class="session-head"><h1 id="session-title" tabindex="-1">${joining ? "Your invitation" : sending ? "Send" : calling ? "Call" : "Connect"}</h1>
     <div class="link-art" aria-hidden="true"><b></b><i></i><b></b></div>
     <p class="session-intro">${joining ? "Join with your display name and the password, if the sender set one." : "Create a live link and keep this page open while other devices connect."}</p>
-    </div></div><div class="session-main"><div class="stage-brand" data-stage-brand></div><div class="stage-profile" data-stage-profile></div><form class="session-form">
+    </div></div><div class="session-main"><div class="stage-profile" data-stage-profile></div><form class="session-form">
       <div data-selection ${sending ? "" : "hidden"}></div>
       ${
         joining

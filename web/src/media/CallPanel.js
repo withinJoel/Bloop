@@ -18,6 +18,8 @@ const ICONS = {
     '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M9.5 7.5l5 5M14.5 7.5l-5 5"/>',
   fullscreen: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
   fullscreenExit: '<path d="M9 4v5H4M15 4v5h5M20 15h-5v5M4 15h5v5"/>',
+  endCall:
+    '<path d="M3 14.5c5.5-5 12.5-5 18 0 .4.4.4 1 0 1.4l-1.9 1.9a1 1 0 0 1-1.2.2l-2.6-1.3a1 1 0 0 1-.55-.9v-1.6a9 9 0 0 0-5.5 0v1.6a1 1 0 0 1-.55.9l-2.6 1.3a1 1 0 0 1-1.2-.2L3 15.9a1 1 0 0 1 0-1.4z"/>',
 };
 
 function setAction(button, label, icon, off = false) {
@@ -35,6 +37,7 @@ function setAction(button, label, icon, off = false) {
 export function mountCallPanel(root, { isOwner, peerName, signal }) {
   root.innerHTML = `<section class="call-panel" hidden>
     <h2 class="visually-hidden" tabindex="-1" data-call-title>Calls and screen sharing</h2>
+    <div class="stage-brand" data-stage-brand></div>
     <div class="call-notices">
       <p role="status" data-call-message></p>
       <p role="status" data-media-message></p>
@@ -72,7 +75,7 @@ export function mountCallPanel(root, { isOwner, peerName, signal }) {
         <button type="button" class="text-button call-icon" data-camera aria-label="Turn camera on"></button>
         <button type="button" class="secondary call-icon" data-screen aria-label="Share screen"></button>
         <button type="button" class="text-button call-icon" data-fullscreen aria-label="Fullscreen" hidden></button>
-        <button type="button" class="call-stop" data-end>End call</button>
+        <button type="button" class="call-stop call-icon" data-end aria-label="End call"></button>
         <button type="button" class="secondary" data-play hidden>Play call media</button>
       </div>
       <div class="call-streams" data-local-streams></div>
@@ -99,6 +102,7 @@ export function mountCallPanel(root, { isOwner, peerName, signal }) {
   const callStatus = get("[data-call-message]");
   const summary = details.querySelector("[data-call-title]");
   const lobby = get(".call-lobby");
+  setAction(get("[data-end]"), "End call", "endCall");
   const mediaDevices = navigator.mediaDevices;
   const rows = new Map();
   const targetRows = new Map();
@@ -175,6 +179,15 @@ export function mountCallPanel(root, { isOwner, peerName, signal }) {
     initial.setAttribute("aria-hidden", "true");
     const description = document.createElement("p");
     description.setAttribute("role", "status");
+    const label = document.createElement("span");
+    // Like other video calls: just the name, plus a small icon while muted.
+    const muted = document.createElement("span");
+    muted.className = "tile-muted";
+    muted.setAttribute("role", "img");
+    muted.setAttribute("aria-label", "Microphone off");
+    muted.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS.micOff}</svg>`;
+    muted.hidden = true;
+    description.append(label, muted);
     const audio = document.createElement("audio");
     audio.autoplay = true;
     tile.append(initial, description, audio);
@@ -187,15 +200,14 @@ export function mountCallPanel(root, { isOwner, peerName, signal }) {
     return {
       render({ name, link }) {
         const { mic, camera, screen, screenAudio } = link.remoteTracks;
-        const info =
-          link.state === "connected"
-            ? mic
-              ? "Microphone on"
-              : "Microphone off"
-            : link.state === "reconnecting"
-              ? "Reconnecting media…"
-              : "Connecting media…";
-        setText(description, `${name} · ${info}`);
+        const connected = link.state === "connected";
+        setText(
+          label,
+          connected
+            ? name
+            : `${name} · ${link.state === "reconnecting" ? "Reconnecting media…" : "Connecting media…"}`,
+        );
+        muted.hidden = !connected || Boolean(mic);
         setText(initial, Array.from(name)[0]?.toUpperCase() ?? "?");
         setMedia(audio, mic ? [mic] : []);
         cameraView.rename(name);

@@ -13,6 +13,12 @@ test.use({
 });
 
 const callPanel = (page) => page.locator(".call-panel");
+// The muted-microphone icon on a person's tile. Tiles only show the name.
+const mutedIcon = (page, name) =>
+  callPanel(page)
+    .locator(".call-tile")
+    .filter({ hasText: name })
+    .getByRole("img", { name: "Microphone off" });
 const remote = (page, name, source) =>
   callPanel(page)
     .locator(".call-participants figure")
@@ -185,11 +191,11 @@ test("fake camera, mic and screen move over WebRTC while chat and files remain a
     await callPanel(page)
       .getByRole("button", { name: "Mute microphone", exact: true })
       .click();
-    await expect(guest.getByText("Sender · Microphone off")).toBeVisible();
+    await expect(mutedIcon(guest, "Sender")).toBeVisible();
     await callPanel(page)
       .getByRole("button", { name: "Unmute microphone" })
       .click();
-    await expect(guest.getByText("Sender · Microphone on")).toBeVisible();
+    await expect(mutedIcon(guest, "Sender")).toBeHidden();
 
     await page
       .getByRole("button", { name: "Share screen", exact: true })
@@ -294,7 +300,7 @@ test("fake permission denial keeps the other approved devices in a four-particip
     await verifyVideo(remote(denied, "Tablet", "camera"));
     await verifyVideo(remote(tablet, "Laptop", "camera"));
     await verifyVideo(remote(laptop, "Tablet", "camera"));
-    await expect(laptop.getByText("Phone · Microphone off")).toBeVisible();
+    await expect(mutedIcon(laptop, "Phone")).toBeVisible();
     await denied
       .getByRole("button", { name: "Share screen", exact: true })
       .click();
@@ -303,7 +309,7 @@ test("fake permission denial keeps the other approved devices in a four-particip
     ).toBeVisible();
     await expect(remote(tablet, "Phone", "screen")).toBeHidden();
     await denied.getByRole("button", { name: "End call" }).click();
-    await expect(tablet.getByText("Phone · Microphone off")).toBeHidden();
+    await expect(mutedIcon(tablet, "Phone")).toBeHidden();
     await expect(remote(tablet, "Laptop", "camera")).toBeVisible();
     await page.getByRole("button", { name: "Stop session" }).click();
     for (const guest of guests)

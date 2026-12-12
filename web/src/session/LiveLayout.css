@@ -355,7 +355,8 @@
   display: none;
 }
 
-#app .is-live .stage-brand,
+/* The profile avatar floats on the stage. The logo is a grid item of the call
+   panel, so it sits inside the video area, bottom-left, not in the control bar. */
 #app .is-live .stage-profile {
   position: absolute;
   z-index: 9;
@@ -363,9 +364,16 @@
 }
 
 #app .is-live .stage-brand {
-  inset-block-end: 0.75rem;
-  inset-inline-start: 0.75rem;
+  position: relative;
+  z-index: 5;
+  display: block;
+  grid-row: 1;
+  grid-column: 1;
+  align-self: end;
+  justify-self: start;
+  margin: 0 0 0.25rem 0.25rem;
   line-height: 0;
+  pointer-events: none;
 }
 
 #app .stage-brand .brand {
@@ -411,10 +419,6 @@
   inline-size: min(36rem, calc(100% - 17rem));
 }
 
-#app .is-live .call-bar {
-  padding-inline-start: 5.25rem;
-}
-
 body.stage-chrome .topbar {
   display: none;
 }
@@ -428,11 +432,6 @@ body.stage-chrome .topbar {
 @media (min-width: 900px) {
   #app .stage-brand .brand img {
     width: 6rem;
-  }
-
-  /* Symmetric, so the controls stay centred beside the logo. */
-  #app .is-live .call-bar {
-    padding-inline: 7rem;
   }
 }
 
