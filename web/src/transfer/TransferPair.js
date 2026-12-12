@@ -24,6 +24,7 @@ import { relativePath } from "./FileSelection.js";
 import { CATALOG_FIELDS, ShareCatalog } from "./ShareCatalog.js";
 import { ReadScheduler } from "./ReadScheduler.js";
 import { isRoomFrame } from "../session/RoomProtocol.js";
+import { isCallFrame } from "../media/CallProtocol.js";
 import {
   discardPartial,
   forgetRecovery,
@@ -474,7 +475,7 @@ export class TransferPair {
   }
 
   controlMessage(raw) {
-    if (isRoomFrame(raw)) return;
+    if (isRoomFrame(raw) || isCallFrame(raw)) return;
     let t;
     try {
       requireValue(typeof raw === "string" && raw.length <= 4096);

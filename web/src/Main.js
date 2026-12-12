@@ -111,19 +111,20 @@ function updateProfile() {
   applyTheme();
 }
 
-function openSession(invitation, sending = false) {
+function openSession(invitation, entry = "connect") {
   sessionPanelOpen = true;
   mountSessionPanel(app, {
     invite: invitation,
     name: profile.name,
-    sending,
+    sending: entry === "send",
+    calling: entry === "call",
     onExit: () => {
       sessionPanelOpen = false;
       if (invitation || location.pathname === "/join")
         history.replaceState(null, "", "/");
       invite = null;
       render();
-      app.querySelector(sending ? "#send" : "#connect").focus();
+      app.querySelector("#" + entry).focus();
     },
   });
 }
@@ -165,12 +166,13 @@ function render() {
     openSession(pending);
     return;
   }
-  app.innerHTML = `<section class="home"><div class="home-intro"><div><h1 tabindex="-1"></h1><p>${joining ? "This invitation is missing or invalid. Reopen the full link from the sender." : "What would you like to do today?"}</p></div><div class="jane home-jane" aria-hidden="true"><img src="${janeUrl}" width="240" height="240" alt="" /></div></div><div class="actions"><button id="send"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></svg></span><strong>Send</strong><small>Share files and folders</small></button><button id="connect"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1m2 4a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg></span><strong>Connect</strong><small>Start a live link</small></button><button disabled><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h12v10H3zM15 11l6-4v10l-6-4"/></svg></span><strong>Call</strong><small>Talk face to face</small></button><button id="scan"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M7 12h10"/></svg></span><strong>Scan</strong><small>Open an invitation</small></button></div><p class="home-footer">Made for the moments you want to share <span aria-hidden="true">✳</span></p></section>`;
+  app.innerHTML = `<section class="home"><div class="home-intro"><div><h1 tabindex="-1"></h1><p>${joining ? "This invitation is missing or invalid. Reopen the full link from the sender." : "What would you like to do today?"}</p></div><div class="jane home-jane" aria-hidden="true"><img src="${janeUrl}" width="240" height="240" alt="" /></div></div><div class="actions"><button id="send"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></svg></span><strong>Send</strong><small>Share files and folders</small></button><button id="connect"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1m2 4a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg></span><strong>Connect</strong><small>Start a live link</small></button><button id="call"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h12v10H3zM15 11l6-4v10l-6-4"/></svg></span><strong>Call</strong><small>Talk face to face</small></button><button id="scan"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M7 12h10"/></svg></span><strong>Scan</strong><small>Open an invitation</small></button></div><p class="home-footer">Made for the moments you want to share <span aria-hidden="true">✳</span></p></section>`;
   document.querySelector("h1").textContent = joining
     ? "Your invitation"
     : `Hi, ${profile.name}.`;
   app.querySelector("#connect").onclick = () => openSession();
-  app.querySelector("#send").onclick = () => openSession(null, true);
+  app.querySelector("#send").onclick = () => openSession(null, "send");
+  app.querySelector("#call").onclick = () => openSession(null, "call");
   const scan = app.querySelector("#scan");
   scan.onclick = async () => {
     scan.disabled = true;

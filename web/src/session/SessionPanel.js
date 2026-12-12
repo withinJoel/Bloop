@@ -7,6 +7,8 @@ import { mountFileSelection } from "../transfer/FileSelectionPanel.js";
 import { drawInvite, inviteUrl } from "./Invite.js";
 import { RoomConversation } from "./RoomConversation.js";
 import { mountRoomPanel } from "./RoomPanel.js";
+import { CallSession } from "../media/CallSession.js";
+import { mountCallPanel } from "../media/CallPanel.js";
 
 const PEER_STATES = {
   connecting: "Connecting…",
@@ -21,6 +23,11 @@ const ROUTES = {
   direct: "Direct",
   relay: "TURN relay",
   unknown: "Route unknown",
+};
+const SIGNAL_STATES = {
+  online: "Signalling connected.",
+  reconnecting: "Reconnecting to signalling…",
+  rotating: "Renewing signalling…",
 };
 
 function requestError(error, joining) {
@@ -37,11 +44,14 @@ function requestError(error, joining) {
   return "Couldn’t reach the session service. Check your connection and try again.";
 }
 
-export function mountSessionPanel(root, { invite, name, sending, onExit }) {
+export function mountSessionPanel(
+  root,
+  { invite, name, sending, calling, onExit },
+) {
   void sweepPartials();
   const joining = Boolean(invite);
   root.innerHTML = `<section class="session-panel" aria-labelledby="session-title">
-    <div class="session-side"><h1 id="session-title" tabindex="-1">${joining ? "Your invitation" : sending ? "Send" : "Connect"}</h1>
+    <div class="session-side"><h1 id="session-title" tabindex="-1">${joining ? "Your invitation" : sending ? "Send" : calling ? "Call" : "Connect"}</h1>
     <div class="link-art" aria-hidden="true"><b></b><i></i><b></b></div>
     <p class="session-intro">${joining ? "Join with your display name and the password, if the sender set one." : "Create a live link and keep this page open while other devices connect."}</p>
     </div><div class="session-main"><form class="session-form">
@@ -54,6 +64,7 @@ export function mountSessionPanel(root, { invite, name, sending, onExit }) {
         <option value="15m">15 minutes</option><option value="1h">1 hour</option><option value="24h">24 hours</option></select></div>
         <label class="approval-choice"><input id="require-approval" type="checkbox" checked> Approve each recipient</label>
         <label class="approval-choice"><input id="allow-messages" type="checkbox" checked> Allow messages and requests</label>
+        <label class="approval-choice"><input id="allow-media" type="checkbox" ${sending ? "" : "checked"}> Allow calls and screen sharing</label>
         ${sending ? "" : '<label class="approval-choice"><input id="allow-file-offers" type="checkbox"> Allow me to send files</label>'}`
       }
       <div><label for="join-password">${joining ? "Password (if the sender gave you one)" : "Password (optional)"}</label>
@@ -75,6 +86,7 @@ export function mountSessionPanel(root, { invite, name, sending, onExit }) {
       <button type="button" class="secondary" data-forget>Clear inactive partial downloads</button></details>
     <p class="recipient-count" hidden></p>
     <ul class="password-notices" aria-label="Failed password attempts" aria-live="polite" hidden></ul>
+    <div data-call></div>
     <div data-room></div>
     <ul class="connection-list" role="list" aria-label="Browser connections" hidden></ul>
     <button class="text-button" type="button" data-exit>${joining ? "Back to Bloop" : "Back"}</button></div>
@@ -100,10 +112,18 @@ export function mountSessionPanel(root, { invite, name, sending, onExit }) {
   const rows = new Map();
   const peerName = (peerId) =>
     rows.get(peerId)?.name ?? (joining ? "Sender" : "Approved device");
+  const callPanel = mountCallPanel(root.querySelector("[data-call]"), {
+    signal: controller.signal,
+    isOwner: !joining,
+    peerName,
+    open: calling,
+  });
   const roomPanel = mountRoomPanel(root.querySelector("[data-room]"), {
     signal: controller.signal,
     isOwner: !joining,
     peerName,
+    canCall: callPanel.canCall,
+    openCall: callPanel.openFor,
   });
   let room;
   let connections;
@@ -141,6 +161,7 @@ export function mountSessionPanel(root, { invite, name, sending, onExit }) {
       element.innerHTML = `<div class="connection-peer"><strong><bdi></bdi>${joining ? "" : " (self-declared)"}</strong><p role="status"></p></div>
         <fieldset hidden><legend>Device permissions</legend>
           <label><input type="checkbox" value="messages" ${form.querySelector("#allow-messages")?.checked ? "checked" : ""}> Allow messages and requests</label>
+          <label><input type="checkbox" value="media" ${form.querySelector("#allow-media")?.checked ? "checked" : ""}> Allow calls and screen sharing</label>
           <label><input type="checkbox" value="sendFiles" ${sending || form.querySelector("#allow-file-offers")?.checked ? "checked" : ""}> Send files to this device</label>
           <label><input type="checkbox" value="receiveFiles"> Receive files from this device</label></fieldset>
         <div class="connection-actions"><button class="secondary" type="button" data-approve hidden>Approve</button>
@@ -211,7 +232,10 @@ export function mountSessionPanel(root, { invite, name, sending, onExit }) {
     row.retry.disabled = !online;
     row.block.hidden = joining || row.pending;
     row.block.disabled = rotating;
-    if (Object.hasOwn(details, "name")) roomPanel.update();
+    if (Object.hasOwn(details, "name")) {
+      roomPanel.update();
+      callPanel.update();
+    }
   }
 
   function removeRow(peerId) {
@@ -231,6 +255,16 @@ export function mountSessionPanel(root, { invite, name, sending, onExit }) {
       onChange: roomPanel.update,
     });
     roomPanel.bind(conversation);
+    const call = new CallSession({
+      peerId: room.peerId,
+      isOwner: !joining,
+      peerName,
+      onChange: () => {
+        callPanel.update();
+        roomPanel.update();
+      },
+    });
+    callPanel.bind(call);
     connections = new ConnectionSession({
       peerId: room.peerId,
       peerToken: room.peerToken,
@@ -238,6 +272,7 @@ export function mountSessionPanel(root, { invite, name, sending, onExit }) {
       files: selection?.files,
       expiresAt: room.expiresAt,
       conversation,
+      call,
       onTransfer: (peerId, direction, state) =>
         rows.get(peerId)?.transfers.update(direction, state),
       onFiles: (peerId, files) => rows.get(peerId)?.transfers.files(files),
@@ -254,11 +289,7 @@ export function mountSessionPanel(root, { invite, name, sending, onExit }) {
           );
         } else {
           feedback.textContent =
-            status === "reconnecting"
-              ? "Reconnecting to signalling…"
-              : status === "online"
-                ? "Signalling connected."
-                : "Connecting to signalling…";
+            SIGNAL_STATES[status] ?? "Connecting to signalling…";
         }
       },
       onPeer: (peerId, status) => {
@@ -590,6 +621,7 @@ export function mountSessionPanel(root, { invite, name, sending, onExit }) {
                 ...(form.querySelector("#allow-messages").checked
                   ? ["messages"]
                   : []),
+                ...(form.querySelector("#allow-media").checked ? ["media"] : []),
               ],
               ...(password && { password }),
             },

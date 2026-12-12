@@ -1,5 +1,11 @@
 # Architecture
 
+## Step 13 calls and screen sharing
+
+The room grants call access separately from messaging and files. One-to-one calls and owner-coordinated groups of up to four use separate WebRTC media connections. In a group, the owner forwards bounded negotiation frames over existing room control channels. Each accepted participant sends media directly to each other accepted participant over DTLS-SRTP, with the existing optional budget-approved TURN configuration when available. The owner must stay in the room and call. Restrictive routes can prevent individual mesh links from connecting. File pacing incorporates outgoing media samples when available, and video senders cap bitrate and frame rate using observed capacity, latency and mesh size. Browsers can fall back to their own congestion control if sender parameters or statistics are unavailable. [WebRTC sender parameters](https://developer.mozilla.org/en-US/docs/Web/API/RTCRtpSender/setParameters)
+
+The browser opens the native screen, window or tab picker from the share button. Audio is an explicit request and depends on the browser, OS and chosen source. Camera, screen and both audio sources have independent tracks. Finishing a call closes its media connections and releases local devices and player attachments while the room remains available for chat and file transfers. Photo, video and audio previews use local Blob URLs in image or media elements, with browser playback controls for supported codecs. Preview files stay on the device. Closing a preview revokes its URL. [Screen capture API](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getDisplayMedia)
+
 ## Step 11 recovery and bandwidth
 
 The receiver can choose disk recovery before accepting a file. This uses IndexedDB for checkpoint metadata, OPFS for partial bytes, a lock per local partial and a dedicated worker for positioned writes and flushes. Both staging modes reserve estimated space for the staged file and export against the same page budget. The regular direct-download and bounded Blob paths keep their existing acceptance flow.

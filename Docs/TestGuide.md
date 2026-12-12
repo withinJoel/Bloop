@@ -2,7 +2,38 @@
 
 ## Current status
 
-The user confirmed Step 01 setup. Steps 02–12 are present and their outstanding checks await user reports.
+The user confirmed Step 01 setup. Steps 02–13 are present and their outstanding checks await user reports.
+
+## Step 13 checks (Windows CMD)
+
+Use Node 24.x and leave port 4173 free. If dependencies or Playwright Chromium are missing, use the setup commands below before running the checks.
+
+```cmd
+cd /d D:\Projects\Bloop
+npm ci
+npx --no-install playwright install chromium
+```
+
+```cmd
+cd /d D:\Projects\Bloop
+node --version
+npm run lint
+node --test tests\unit\CallSession.test.js
+npm test
+npm run test:e2e -- Calls.spec.js Room.spec.js --workers=1
+```
+
+The call unit tests use fake capture tracks, grants, channels and link state. Chromium uses fake camera and microphone devices and a synthetic canvas stream for the simulated screen picker. The browser tests check actual WebRTC delivery of that media, denial behavior, the four-person mesh and continued chat and file exchange. Native picker behavior, system audio, hardware switching and real-network quality require the manual checks.
+
+### Two-device audio/video/screen-sharing checklist
+
+1. Open the same reachable HTTPS build on a desktop and a second device. The local test server is loopback-only. Choose **Call** on the desktop. Create a live link with call, messaging and file-send permissions. Open it on the second device and approve the individual grant. Check that a device approved without call permission cannot be invited. If testing across networks, start with the same network and repeat with the second device on mobile data or another Wi-Fi network.
+2. Start a **voice call** on desktop. On the second device confirm the invitation names the sender and the browser has yet to open any capture permission prompt. Decline and confirm no remote audio plays and any desktop microphone indicator goes away. Start another voice call and accept. Speak both ways with headphones and mute/unmute either microphone. End the call and repeat from the second device using **Start video call**. Check picture and sound both ways, camera on/off and microphone/camera selection with a second input or a device with front and rear cameras. Switch microphone inputs while muted and confirm the remote side stays silent.
+3. Deny camera or microphone permission at the browser prompt. Confirm the permission message is visible, the recipient can still receive the other device's media, and controls can retry after changing site permission. Also try **Start with microphone and camera off** and turn on just the needed device.
+4. On desktop choose **Share screen**, cancel the picker and confirm no remote screen appears. Reopen it and share a harmless browser tab. Where available, repeat with a window and the entire screen. Verify the chosen content, camera alongside the screen and fullscreen entry/exit on the receiver. Repeat with **Include screen audio where available**, enabling audio in the native picker if it offers the option. Play a harmless test sound and verify it on the receiver independently of the microphone. Record the browser, OS and selected source if audio is unavailable. Stop from the browser's capture UI, then repeat and stop from Bloop. The remote screen and any screen audio should disappear while the call continues.
+5. During the call send a message and transfer a harmless file over the same link. Verify the received file content. Open **Preview a local file**, choose a local photo, video and audio file and check inline playback where supported. The other device should receive no preview. Clear and reopen previews and try an unsupported file. If testing adaptive quality, use browser WebRTC statistics and a controllable network with reduced upstream capacity. Check that video adapts and record the observed frame rate, bitrate and audio behavior during the transfer.
+6. End the call and confirm camera, mic and screen indicators go away on both devices while chat and files remain usable. Start another call and repeat using **Block device**, **Emergency stop session**, link expiry and an unexpected signalling disconnect. Confirm remote output, local capture and media connections close. On a phone, check that unsupported screen capture is visibly unavailable and camera/voice controls can still be used where supported.
+7. For mesh verification, add two more approved browser profiles or devices for four people total. Select the three guests, accept on each, and verify that guest-to-guest audio and video reach each other. Have one guest leave and check the others continue. End from the owner and confirm all participants stop. Record the actual browser versions and network setup with any failure.
 
 ## Step 12 checks (Windows CMD)
 

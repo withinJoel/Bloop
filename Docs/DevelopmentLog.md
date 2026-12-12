@@ -69,3 +69,8 @@
 
 - Codex (GPT-6 family). User-selected GPT-6.2 Sol / Medium. The runtime did not expose the exact variant or effort. Added grant-scoped private and group chat, bounded history, typing, delivery and optional read receipts, clipboard gestures and JSON export. Added file, screen and camera request decisions, with a separate file offer after selection.
 - Added protocol guidance, unit and browser coverage, and a two-device checklist. Syntax and targeted lint checks passed. Automated tests and device checks await user results.
+
+## 2026-12-12 — Step 13
+
+- Codex (GPT-6 family). The user selected GPT-6.2 Sol / High. The runtime did not expose the exact variant or effort. Confirmed the committed Step 01–12 work. Added consent-based voice and video calls, owner-coordinated four-person mesh, device controls, adaptive video, native screen sharing and local previews in the existing room.
+- Lint and the production build passed on Node 26.13.0. Added clearly labeled fake-media unit and browser tests and a two-device checklist. Node 24 tests and real-device checks await user results.

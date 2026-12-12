@@ -1,0 +1,97 @@
+.call-panel {
+  background: var(--surface);
+  border-radius: 1.5rem;
+  padding: 1rem;
+  min-inline-size: 0;
+}
+
+.call-panel summary {
+  cursor: pointer;
+  min-block-size: 2.75rem;
+}
+
+.call-panel .connection-actions {
+  gap: 0.5rem;
+  margin-block: 0.5rem;
+}
+
+.call-panel button {
+  min-block-size: 2.75rem;
+  white-space: normal;
+}
+
+.call-panel [role="status"]:empty {
+  display: none;
+}
+
+.call-panel fieldset {
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  margin-block: 0.5rem;
+  min-inline-size: 0;
+}
+
+.call-panel bdi,
+.call-panel p,
+.call-panel figcaption {
+  overflow-wrap: anywhere;
+}
+
+.call-devices,
+.call-streams {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.75rem;
+}
+
+.call-devices label {
+  min-inline-size: 0;
+}
+
+.call-devices select,
+.local-preview :is(input, img, video, audio) {
+  max-inline-size: 100%;
+}
+
+.call-streams figure {
+  background: var(--high);
+  border-radius: 1rem;
+  margin: 0;
+  min-inline-size: 0;
+  padding: 0.5rem;
+}
+
+.call-streams video,
+.local-preview :is(img, video) {
+  background: #171219;
+  border-radius: 0.75rem;
+  display: block;
+  inline-size: 100%;
+  max-block-size: 24rem;
+  object-fit: contain;
+}
+
+.call-streams figure:fullscreen {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  color: white;
+  background: #171219;
+}
+
+.call-streams figure:fullscreen video {
+  block-size: 100%;
+  max-block-size: none;
+}
+
+.call-participants audio {
+  display: none;
+}
+
+.call-stop {
+  background: var(--error);
+  color: var(--background);
+}
+
+.local-preview {
+  margin-block-start: 0.75rem;
+}

@@ -1,0 +1,440 @@
+import { MAX_CALL_GUESTS } from "./CallProtocol.js";
+import { mountLocalPreview } from "./LocalPreview.js";
+import "./CallPanel.css";
+
+function setText(element, value) {
+  if (element.textContent !== value) element.textContent = value;
+}
+
+export function mountCallPanel(root, { isOwner, peerName, signal, open }) {
+  root.innerHTML = `<details class="call-panel" ${open ? "open" : ""} hidden>
+    <summary>Calls and screen sharing</summary>
+    <div data-call-invite hidden>
+      <p role="status" data-caller></p>
+      <div class="connection-actions">
+        <button type="button" class="primary" data-accept-call>Accept call</button>
+        <button type="button" class="text-button" data-reject-call>Decline call</button>
+      </div>
+    </div>
+    <div data-call-start>
+      <p data-call-help></p>
+      <fieldset data-call-targets hidden><legend>Invite up to three devices</legend></fieldset>
+      <div class="connection-actions">
+        <button type="button" class="primary" data-voice disabled>Start voice call</button>
+        <button type="button" class="secondary" data-video disabled>Start video call</button>
+      </div>
+    </div>
+    <div class="call-devices">
+      <label>Microphone <select data-mic-device><option value="">Default microphone</option></select></label>
+      <label>Camera <select data-camera-device><option value="">Default camera</option></select></label>
+    </div>
+    <label class="approval-choice" data-join-muted><input type="checkbox"> Start with microphone and camera off</label>
+    <p role="status" data-call-message></p>
+    <p role="status" data-media-message></p>
+    <div data-call-controls hidden>
+      <div class="connection-actions">
+        <button type="button" class="text-button" data-mic>Turn microphone on</button>
+        <button type="button" class="text-button" data-camera>Turn camera on</button>
+        <button type="button" class="secondary" data-screen>Share screen</button>
+        <button type="button" class="call-stop" data-end>End call</button>
+        <button type="button" class="secondary" data-play hidden>Play call media</button>
+      </div>
+      <label class="approval-choice" data-share-audio><input type="checkbox"> Include screen audio where available</label>
+      <div class="call-streams" data-local-streams></div>
+      <div class="call-participants"></div>
+    </div>
+    <details class="local-preview"></details>
+  </details>`;
+  const details = root.firstElementChild;
+  const get = (selector) => details.querySelector(selector);
+  const invite = get("[data-call-invite]");
+  const start = get("[data-call-start]");
+  const targets = get("[data-call-targets]");
+  const voice = get("[data-voice]");
+  const video = get("[data-video]");
+  const controls = get("[data-call-controls]");
+  const play = get("[data-play]");
+  const screen = get("[data-screen]");
+  const mic = get("[data-mic]");
+  const camera = get("[data-camera]");
+  const micSelect = get("[data-mic-device]");
+  const cameraSelect = get("[data-camera-device]");
+  const screenAudio = get("[data-share-audio] input");
+  const joinMuted = get("[data-join-muted] input");
+  const participants = get(".call-participants");
+  const callStatus = get("[data-call-message]");
+  const summary = details.querySelector("summary");
+  const mediaDevices = navigator.mediaDevices;
+  const localPreview = mountLocalPreview(get(".local-preview"));
+  const rows = new Map();
+  const targetRows = new Map();
+  const blockedPlayback = new Set();
+  const tracksByElement = new WeakMap();
+  let labelIndex = 0;
+  let call;
+  let wasActive = false;
+
+  function playMedia(element) {
+    const stream = element.srcObject;
+    void element
+      .play()
+      .then(() => {
+        if (element.srcObject !== stream) return;
+        blockedPlayback.delete(element);
+        play.hidden = !blockedPlayback.size;
+      })
+      .catch(() => {
+        if (element.srcObject !== stream || element.muted) return;
+        blockedPlayback.add(element);
+        play.hidden = false;
+      });
+  }
+
+  function setMedia(element, tracks) {
+    const previous = tracksByElement.get(element) ?? [];
+    if (
+      previous.length === tracks.length &&
+      tracks.every((track, i) => track === previous[i])
+    )
+      return;
+    tracksByElement.set(element, tracks);
+    if (
+      document.fullscreenElement === element ||
+      element.parentElement === document.fullscreenElement
+    )
+      void document.exitFullscreen?.().catch(() => {});
+    element.pause();
+    element.srcObject = null;
+    blockedPlayback.delete(element);
+    play.hidden = !blockedPlayback.size;
+    if (tracks.length) {
+      element.srcObject = new MediaStream(tracks);
+      playMedia(element);
+    }
+  }
+
+  function videoView(parent, name, muted) {
+    const view = document.createElement("figure");
+    const label = document.createElement("figcaption");
+    label.id = `call-media-${++labelIndex}`;
+    const element = document.createElement("video");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "text-button";
+    button.textContent = "Fullscreen";
+    button.setAttribute("aria-describedby", label.id);
+    button.hidden = !view.requestFullscreen && !element.webkitEnterFullscreen;
+    button.onclick = async () => {
+      try {
+        if (document.fullscreenElement === view)
+          await document.exitFullscreen();
+        else if (view.requestFullscreen) await view.requestFullscreen();
+        else element.webkitEnterFullscreen();
+      } catch {
+        setText(callStatus, "Fullscreen is unavailable for this video.");
+      }
+    };
+    element.autoplay = true;
+    element.playsInline = true;
+    element.muted = muted;
+    view.onfullscreenchange = () => {
+      button.textContent =
+        document.fullscreenElement === view ? "Exit fullscreen" : "Fullscreen";
+    };
+    view.append(label, element, button);
+    parent.append(view);
+    return {
+      update(tracks) {
+        view.hidden = !tracks.length;
+        setMedia(element, tracks);
+      },
+      rename(person) {
+        setText(label, `${person} · ${name}`);
+      },
+    };
+  }
+
+  const localStage = get("[data-local-streams]");
+  const selfCamera = videoView(localStage, "camera", true);
+  const selfScreen = videoView(localStage, "screen", true);
+  selfCamera.rename("You");
+  selfScreen.rename("You");
+
+  function participantRow() {
+    const tile = document.createElement("section");
+    const description = document.createElement("p");
+    description.setAttribute("role", "status");
+    const audio = document.createElement("audio");
+    audio.autoplay = true;
+    tile.append(description, audio);
+    const videoStage = document.createElement("div");
+    videoStage.className = "call-streams";
+    tile.append(videoStage);
+    const cameraView = videoView(videoStage, "camera", false);
+    const screenView = videoView(videoStage, "screen", false);
+    participants.append(tile);
+    return {
+      render({ name, link }) {
+        const { mic, camera, screen, screenAudio } = link.remoteTracks;
+        const info =
+          link.state === "connected"
+            ? mic
+              ? "Microphone on"
+              : "Microphone off"
+            : link.state === "reconnecting"
+              ? "Reconnecting media…"
+              : "Connecting media…";
+        setText(description, `${name} · ${info}`);
+        setMedia(audio, mic ? [mic] : []);
+        cameraView.rename(name);
+        cameraView.update(camera ? [camera] : []);
+        screenView.rename(name);
+        screenView.update(
+          screen ? [screen, ...(screenAudio ? [screenAudio] : [])] : [],
+        );
+      },
+      dispose() {
+        if (tile.contains(document.activeElement)) summary.focus();
+        setMedia(audio, []);
+        cameraView.update([]);
+        screenView.update([]);
+        tile.remove();
+      },
+    };
+  }
+
+  function deviceOptions(select, kind, label) {
+    const original = select.value;
+    const options = call.local.devices.filter(
+      (device) => device.kind === kind && device.deviceId,
+    );
+    const identity = JSON.stringify(
+      options.map(({ deviceId, label }) => [deviceId, label]),
+    );
+    if (select.dataset.options === identity) return;
+    select.dataset.options = identity;
+    select.replaceChildren(
+      new Option(`Default ${label.toLowerCase()}`, ""),
+      ...options.map(
+        ({ label: deviceName, deviceId }, index) =>
+          new Option(deviceName || `${label} ${index + 1}`, deviceId),
+      ),
+    );
+    if (options.some(({ deviceId }) => deviceId === original))
+      select.value = original;
+  }
+
+  function selected() {
+    return isOwner
+      ? [...targetRows].filter(([, row]) => row.input.checked).map(([id]) => id)
+      : call.peers.slice(0, 1);
+  }
+
+  function startButtons() {
+    const count = selected().length;
+    voice.disabled = video.disabled = !count;
+    for (const { input } of targetRows.values())
+      input.disabled = !input.checked && count >= MAX_CALL_GUESTS;
+  }
+
+  function updateTargets() {
+    const peers = call.peers;
+    for (const [id, row] of targetRows) {
+      if (peers.includes(id)) continue;
+      if (row.label.contains(document.activeElement)) summary.focus();
+      row.label.remove();
+      targetRows.delete(id);
+    }
+    if (isOwner) {
+      for (const id of peers) {
+        if (!targetRows.has(id)) {
+          const label = document.createElement("label");
+          label.className = "approval-choice";
+          const input = document.createElement("input");
+          input.type = "checkbox";
+          input.checked = !targetRows.size && peers.length === 1;
+          input.onchange = startButtons;
+          const name = document.createElement("bdi");
+          label.append(input, name);
+          targets.append(label);
+          targetRows.set(id, { label, input, name });
+        }
+        setText(targetRows.get(id).name, peerName(id));
+      }
+    }
+    targets.hidden = !isOwner || !peers.length;
+    setText(
+      get("[data-call-help]"),
+      !peers.length
+        ? "Waiting for a connected device with call permission."
+        : isOwner
+          ? ""
+          : "Call the sender.",
+    );
+    startButtons();
+  }
+
+  function update() {
+    if (!call || signal.aborted) return;
+    const incoming = call.incoming;
+    if (incoming && invite.hidden) details.open = true;
+    invite.hidden = !incoming;
+    start.hidden = Boolean(incoming || call.active);
+    controls.hidden = !call.active;
+    get("[data-join-muted]").hidden = call.active;
+    if (
+      details.contains(document.activeElement) &&
+      document.activeElement.closest("[hidden]")
+    )
+      (incoming
+        ? get("[data-accept-call]")
+        : call.active
+          ? get("[data-end]")
+          : summary
+      ).focus();
+    if (incoming) {
+      const type = `${incoming.group ? "group " : ""}${incoming.mode} call`;
+      setText(
+        get("[data-caller]"),
+        `${peerName(incoming.peerId)} invited you to a ${type}.${incoming.group ? " Up to four people can share audio, video and screens in this call." : ""}`,
+      );
+    }
+    updateTargets();
+    const { tracks, pending, message } = call.local;
+    setText(
+      summary,
+      tracks.screen
+        ? "Calls and screen sharing · Sharing screen"
+        : call.active
+          ? "Calls and screen sharing · Call open"
+          : "Calls and screen sharing",
+    );
+    setText(
+      callStatus,
+      [
+        call.message,
+        ...call.waiting.map((id) => `Waiting for ${peerName(id)}.`),
+      ]
+        .filter(Boolean)
+        .join(" "),
+    );
+    setText(get("[data-media-message]"), message);
+    deviceOptions(micSelect, "audioinput", "Microphone");
+    deviceOptions(cameraSelect, "videoinput", "Camera");
+    mic.disabled = !mediaDevices?.getUserMedia || pending.has("mic");
+    camera.disabled = !mediaDevices?.getUserMedia || pending.has("camera");
+    micSelect.disabled = mic.disabled;
+    cameraSelect.disabled = camera.disabled;
+    setText(
+      mic,
+      tracks.mic
+        ? tracks.mic.enabled
+          ? "Mute microphone"
+          : "Unmute microphone"
+        : "Turn microphone on",
+    );
+    setText(camera, tracks.camera ? "Turn camera off" : "Turn camera on");
+    screen.disabled = !mediaDevices?.getDisplayMedia || !call.participants.size;
+    screenAudio.disabled =
+      screen.disabled || Boolean(tracks.screen || pending.has("screen"));
+    setText(
+      screen,
+      tracks.screen
+        ? "Stop sharing screen"
+        : pending.has("screen")
+          ? "Cancel screen share"
+          : "Share screen",
+    );
+    if (!mediaDevices?.getDisplayMedia)
+      setText(screen, "Screen capture unavailable");
+    selfCamera.update(tracks.camera ? [tracks.camera] : []);
+    selfScreen.update(tracks.screen ? [tracks.screen] : []);
+    for (const [id, row] of rows) {
+      if (call.participants.has(id)) continue;
+      row.dispose();
+      rows.delete(id);
+    }
+    for (const [id, participant] of call.participants) {
+      if (!rows.has(id)) rows.set(id, participantRow());
+      rows.get(id).render(participant);
+    }
+    if (wasActive && !call.active) {
+      localPreview();
+      screenAudio.checked = false;
+    }
+    wasActive = call.active;
+  }
+
+  const devices = () => ({
+    micId: micSelect.value,
+    cameraId: cameraSelect.value,
+    muted: joinMuted.checked,
+  });
+  voice.onclick = () => call.start(selected(), "voice", devices());
+  video.onclick = () => call.start(selected(), "video", devices());
+  get("[data-accept-call]").onclick = () => call.accept(devices());
+  get("[data-reject-call]").onclick = () => call.reject();
+  get("[data-end]").onclick = () => call.end();
+  mic.onclick = () => call.toggleMic(micSelect.value);
+  camera.onclick = () => {
+    if (!call.active) return;
+    if (call.local.tracks.camera) call.local.stop("camera");
+    else
+      void call.local.capture({ camera: true, cameraId: cameraSelect.value });
+  };
+  micSelect.onchange = () => {
+    if (call.active && call.local.tracks.mic)
+      void call.local.capture({ mic: true, micId: micSelect.value });
+  };
+  cameraSelect.onchange = () => {
+    if (call.active && call.local.tracks.camera) {
+      call.local.stop("camera");
+      void call.local.capture({ camera: true, cameraId: cameraSelect.value });
+    }
+  };
+  screen.onclick = () => {
+    if (!call.active || !call.participants.size) return;
+    if (call.local.tracks.screen || call.local.pending.has("screen"))
+      call.local.stop("screen");
+    else void call.local.shareScreen(screenAudio.checked);
+  };
+  play.onclick = () => [...blockedPlayback].forEach(playMedia);
+  mediaDevices?.addEventListener?.(
+    "devicechange",
+    () => {
+      if (call) void call.local.enumerate();
+    },
+    { signal },
+  );
+  signal.addEventListener(
+    "abort",
+    () => {
+      localPreview();
+      selfCamera.update([]);
+      selfScreen.update([]);
+      for (const row of rows.values()) row.dispose();
+      rows.clear();
+      details.hidden = true;
+    },
+    { once: true },
+  );
+  return {
+    bind(session) {
+      call = session;
+      details.hidden = false;
+      void call.local.enumerate();
+      update();
+    },
+    update,
+    canCall: (peerId) => call?.peers.includes(peerId),
+    openFor(peerId) {
+      if (!call?.peers.includes(peerId)) return;
+      details.open = true;
+      if (!call.active && !call.incoming) {
+        for (const [id, row] of targetRows) row.input.checked = id === peerId;
+        startButtons();
+      }
+      summary.focus();
+    },
+  };
+}

@@ -17,6 +17,8 @@ export function createApp({ origin, sessions, allowed, source }) {
         useDefaults: false,
         directives: {
           defaultSrc: ["'self'"],
+          imgSrc: ["'self'", "blob:"],
+          mediaSrc: ["'self'", "blob:"],
           objectSrc: ["'none'"],
           baseUri: ["'none'"],
           frameAncestors: ["'none'"],

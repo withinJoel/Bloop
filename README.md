@@ -8,6 +8,8 @@ Open **Send** to select files or folders and share one live link or QR with up t
 
 Use **Scan** to read an invitation from the camera or an image. To manually choose a file for just one device, use **Connect**, approve the relevant file permissions and choose a file from that device’s row. Automated and device checks await user reports.
 
+Use **Call** to create a live link for a voice or video call. The room owner can invite up to three approved devices into a group call. Participants can choose a camera or microphone, share a screen with the browser's native picker and keep chatting or transferring files in the same session. System audio, fullscreen and local photo, video and audio previews depend on browser and device support. The [real-device checklist](Docs/TestGuide.md#two-device-audiovideoscreen-sharing-checklist) covers these limits.
+
 ## Run locally
 
 Install the latest [Node.js 24.x LTS](https://nodejs.org/en/download/archive/v24) patch. In Windows CMD, from the repository root, run:

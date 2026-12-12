@@ -283,7 +283,7 @@ export class SignalingClient {
       this.#finish("unavailable");
       return;
     }
-    this.onStatus("reconnecting");
+    this.onStatus(immediate ? "rotating" : "reconnecting");
     const delay = immediate
       ? 0
       : Math.min(8000, 500 * 2 ** this.#retryCount++) * (1 + Math.random() / 4);

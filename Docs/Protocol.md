@@ -1,5 +1,19 @@
 # Protocol
 
+## Step 13 calls and screen sharing
+
+Call frames use the ordered room control channel with the `bloop-call:` prefix and the v1 envelope `{v,generation,callId,type,payload}`. The receiving browser checks the bilateral `media` scope, live pair generation and lease. Frames are capped at 32 KiB and the negotiated SCTP limit. Each pair has a 160-frame allowance per ten-second window and a 128 KiB outgoing control queue threshold. New invitations from the same peer are spaced at least three seconds apart and expire after 45 seconds.
+
+| Type | Payload and behavior |
+| --- | --- |
+| `invite` | `{mode,group}`. The mode is `voice` or `video`. The room owner selects up to three guests before starting. A guest may invite the owner to a one-to-one call. |
+| `accept`, `reject`, `leave` | `null`. Accept joins the matching invitation. A participant leaves the call and the owner can end it for everyone. These actions leave the room permissions and data channels in place. |
+| `link`, `unlink` | `{memberId,name}` or `{memberId}`. In a consented group call the owner introduces accepted participants to one another and removes members who leave or lose access. One-to-one consent cannot be expanded into a group. |
+| `leaseQuery`, `lease` | `{nonce}` or `{nonce,members}`. A guest asks the owner about authorized mesh peers every three seconds. Each peer's link expires at most 12 seconds after its introduction or the local send time of a matching lease query if renewal stops. |
+| `rtc` | `{memberId,signal}`. Carries one bounded offer and answer, trickled ICE, or the list of current media slots. The owner forwards only between accepted members and derives the sending member from the control channel. |
+
+Each consented pair has a separate media connection with four fixed slots in order: microphone, camera, screen video and optional screen audio. One side offers and the other answers. Later track changes replace the sender's track in its existing slot. A call places no media in the application signalling service or file channel. An unexpected signalling disconnect ends the call. Scheduled socket renewal can preserve an existing call while the current room grant is live. Loss of authorization or an expired lease closes the affected call connection.
+
 ## Step 12 messaging and requests
 
 Room actions use the ordered WebRTC control channel with the `bloop-room:` prefix followed by the v1 JSON envelope `{v,type,operationId,generation,payload}`. The receiving browser binds the actor to its pair and checks the current generation, the live lease and the bilateral `messages` scope before acting. Room frames have a separate 40-frame burst budget replenished at 20 per second per peer, a 16 KiB byte ceiling subject to the negotiated limit, and a 128 KiB outgoing control queue threshold. History retains the latest 200 messages in the current tab. Text uses at most 4,096 UTF-16 code units and links must be absolute HTTP(S) URLs without embedded credentials.
@@ -10,7 +24,7 @@ Room actions use the ordered WebRTC control channel with the `bloop-room:` prefi
 | `typing` | `{audience}`. The sender throttles updates and the recipient clears the indicator after 3.5 seconds. |
 | `receipt` | `{messageId,status}`. `delivered` means the recipient's client accepted the message into memory. `read` is sent only when the recipient chooses **Send read receipt**. An unacknowledged send becomes unconfirmed after 15 seconds or when the connection ends. |
 | `request` | `{resource}`. A guest asks the host for `file`, `screen` or `camera`. There is one pending request per guest and the decision window is 60 seconds. |
-| `decision` | `{requestId,approved}`. The host explicitly approves or rejects a matching pending request. An approved file request still requires the host's file-send grant and a new local file choice. The recipient accepts the resulting offer through the ordinary transfer flow. Screen and camera approval records intent. Capture belongs to Step 13. |
+| `decision` | `{requestId,approved}`. The host explicitly approves or rejects a matching pending request. An approved file request still requires the host's file-send grant and a new local file choice. The recipient accepts the resulting offer through the ordinary transfer flow. Screen and camera approval records intent and can open call controls when the pair has media permission. Capture still requires its own action. |
 
 Private traffic stays on the selected pair. A host group message is sent separately to each connected messaging peer, with per-peer receipts. For a guest group message or typing event, the host's browser fans out to the other currently authorized connections and adds `author: {id,name}` using the source connection and its self-declared name. Guests accept relay attribution only from the host. A guest's group delivery status covers the host's receipt. Relayed copies have no receipt path back to the original guest. There is no server-side content relay or offline retry.
 

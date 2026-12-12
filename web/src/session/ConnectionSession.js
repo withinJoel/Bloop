@@ -9,6 +9,7 @@ export class ConnectionSession {
   #pairs = new Map();
   #blockedUntil = new Map();
   #online = false;
+  #rotating = false;
   #signal;
   #roomTimer;
 
@@ -24,6 +25,7 @@ export class ConnectionSession {
     onFiles,
     onCatalogError,
     conversation,
+    call,
   }) {
     this.peerId = peerId;
     this.isOwner = isOwner;
@@ -34,13 +36,19 @@ export class ConnectionSession {
     this.onFiles = onFiles;
     this.onCatalogError = onCatalogError;
     this.conversation = conversation;
+    this.call = call;
     this.#signal = new SignalingClient({
       peerId,
       peerToken,
       onStatus: (status) => {
+        this.#rotating = status === "rotating";
+        if (status !== "online" && !this.#rotating)
+          this.call?.end("The call ended when signalling disconnected.");
         this.#online = status === "online";
-        for (const pair of this.#pairs.values())
+        for (const pair of this.#pairs.values()) {
           pair.connection?.setSignaling(this.#online);
+          this.#syncCall(pair);
+        }
         onStatus(status);
       },
       onState: (grants, newEpoch) => {
@@ -57,8 +65,11 @@ export class ConnectionSession {
   }
 
   start() {
-    if (this.conversation)
-      this.#roomTimer = setInterval(() => this.conversation.expire(), 500);
+    if (this.conversation || this.call)
+      this.#roomTimer = setInterval(() => {
+        this.conversation?.expire();
+        this.call?.expire();
+      }, 500);
     this.#signal.start();
   }
 
@@ -105,7 +116,8 @@ export class ConnectionSession {
         .filter(
           (p) => p.sample && (p.sample.activeMedia || p.transfers?.tasks.send),
         )
-        .map((p) => p.sample),
+        .map((p) => p.sample)
+        .concat(this.call?.samples ?? []),
       Math.max(
         1,
         connected.filter((p) => p.transfers?.tasks.send?.state === "streaming")
@@ -145,6 +157,29 @@ export class ConnectionSession {
       canOfferFile: () =>
         Boolean(pair.transfers && this.#fileAccess(pair, "send")),
       offerFile: (file) => pair.transfers?.offer(file),
+    });
+  }
+
+  #syncCall(pair) {
+    if (!this.call) return;
+    const { connection, peerId, generation } = pair;
+    const channel = connection?.channels?.control;
+    const allowed = () =>
+      (this.#online || this.#rotating) &&
+      this.#pairs.get(peerId) === pair &&
+      pair.state === "connected" &&
+      sessionClock() < pair.deadline &&
+      pair.scopes.includes("media");
+    if (!channel || !allowed()) {
+      this.call.detach(peerId);
+      return;
+    }
+    this.call.attach(peerId, {
+      channel,
+      generation,
+      allowed,
+      maxMessageSize: connection.maxMessageSize,
+      getTurn: () => this.#signal.getTurn(),
     });
   }
 
@@ -192,6 +227,7 @@ export class ConnectionSession {
 
   close(retain = false) {
     clearInterval(this.#roomTimer);
+    this.call?.close();
     this.conversation?.clear();
     this.#signal.close();
     for (const [peerId, pair] of this.#pairs)
@@ -220,6 +256,7 @@ export class ConnectionSession {
     clearTimeout(pair.timer);
     this.#pairs.delete(peerId);
     this.conversation?.detach(peerId);
+    this.call?.detach(peerId);
     pair.transfers?.close(retain);
     if (!retain) this.#forget(pair);
     pair.connection?.close("expired");
@@ -251,6 +288,7 @@ export class ConnectionSession {
         if (previous.state === "connected")
           this.onPeer(peerId, this.#syncTransfers(previous));
         this.#syncRoom(previous);
+        this.#syncCall(previous);
         continue;
       }
       const pair = {
@@ -265,6 +303,7 @@ export class ConnectionSession {
       this.#pairs.set(peerId, pair);
       if (previous) {
         this.conversation?.detach(peerId);
+        this.call?.detach(peerId);
         clearTimeout(previous.timer);
         previous.transfers?.close(true);
         previous.connection?.close();
@@ -302,6 +341,7 @@ export class ConnectionSession {
               ...(pair.state === "connected" && this.#syncTransfers(pair)),
             });
             this.#syncRoom(pair);
+            this.#syncCall(pair);
           },
           onSample: (sample) => {
             if (this.#pairs.get(peerId) !== pair) return;

@@ -5,7 +5,10 @@ import {
 } from "./RoomProtocol.js";
 import "./RoomPanel.css";
 
-export function mountRoomPanel(root, { signal, isOwner, peerName }) {
+export function mountRoomPanel(
+  root,
+  { signal, isOwner, peerName, canCall, openCall },
+) {
   root.innerHTML = `<details class="room-panel" hidden>
     <summary>Messages and requests</summary>
     <p data-room-help></p>
@@ -188,9 +191,10 @@ export function mountRoomPanel(root, { signal, isOwner, peerName }) {
     const approve = button("Approve request", () => decision(true));
     const reject = button("Reject request", () => decision(false));
     const choose = button("Choose file for request", () => chooseFile.click());
-    item.append(description, approve, reject, choose, chooseFile);
+    const call = button("Open call controls", () => openCall(request.peerId));
+    item.append(description, approve, reject, choose, chooseFile, call);
     requests.append(item);
-    return { item, description, approve, reject, choose };
+    return { item, description, approve, reject, choose, call };
   }
 
   function renderRequests() {
@@ -212,12 +216,16 @@ export function mountRoomPanel(root, { signal, isOwner, peerName }) {
       row.approve.hidden = row.reject.hidden = !waiting;
       row.approve.disabled = resource === "file" && !canOfferFile;
       row.choose.hidden = !canOfferFile || state !== "approved";
+      row.call.hidden =
+        resource === "file" || state !== "approved" || !canCall(peerId);
       const next =
         resource === "file"
           ? incoming
             ? "Choose a file to offer."
             : "The sender can now choose a file."
-          : "Screen and camera sharing will be available with calls.";
+          : canCall(peerId)
+            ? "Use the call controls to choose what to share."
+            : "Both devices need a live connection with call permission.";
       setText(
         row.description,
         `${incoming ? "From" : "To"} ${peerName(peerId)} · ${resource} request · ${state}.${
@@ -233,6 +241,7 @@ export function mountRoomPanel(root, { signal, isOwner, peerName }) {
         document.activeElement.hidden
       ) {
         if (!row.choose.hidden) row.choose.focus();
+        else if (!row.call.hidden) row.call.focus();
         else details.querySelector("summary").focus();
       }
     }
