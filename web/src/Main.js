@@ -21,6 +21,8 @@ const avatarPicker = document.querySelector("#avatar-picker");
 const changeAvatarButton = document.querySelector("#change-avatar");
 let storageAvailable = true;
 let sessionPanelOpen = false;
+// Set while the scanner is open, so leaving the home screen turns the camera off.
+let closeScanner;
 function takeInvite() {
   if (location.pathname !== "/join") return null;
   const invitation = parseInvite(location.href, location.origin);
@@ -110,6 +112,7 @@ function updateProfile() {
 
 function openSession(invitation, entry = "connect") {
   sessionPanelOpen = true;
+  closeScanner?.();
   mountSessionPanel(app, {
     invite: invitation,
     name: profile.name,
@@ -162,7 +165,8 @@ function render() {
     openSession(pending);
     return;
   }
-  app.innerHTML = `<section class="home"><div class="home-intro"><div><h1 tabindex="-1"></h1><p>${joining ? "This invitation is missing or invalid. Reopen the full link from the sender." : "What would you like to do today?"}</p></div><div class="jane home-jane" aria-hidden="true"><img src="${janeUrl}" width="240" height="240" alt="" /></div></div><div class="actions"><button id="send"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></svg></span><strong>Send</strong><small>Share files and folders</small></button><button id="connect"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1m2 4a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg></span><strong>Connect</strong><small>Start a live link</small></button><button id="call"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h12v10H3zM15 11l6-4v10l-6-4"/></svg></span><strong>Call</strong><small>Talk face to face</small></button><button id="scan"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M7 12h10"/></svg></span><strong>Scan</strong><small>Open an invitation</small></button></div><p class="home-footer">Made for the moments you want to share <span aria-hidden="true">✳</span></p></section>`;
+  closeScanner?.();
+  app.innerHTML = `<section class="home"><div class="home-intro"><div><h1 tabindex="-1"></h1><p>${joining ? "This invitation is missing or invalid. Reopen the full link from the sender." : "What would you like to do today?"}</p></div><div class="jane home-jane" aria-hidden="true"><img src="${janeUrl}" width="240" height="240" alt="" /></div></div><div class="actions"><button id="send"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></svg></span><strong>Send</strong><small>Share files and folders</small></button><button id="connect"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1m2 4a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg></span><strong>Connect</strong><small>Start a live link</small></button><button id="call"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h12v10H3zM15 11l6-4v10l-6-4"/></svg></span><strong>Call</strong><small>Talk face to face</small></button><div class="scan-slot"><button id="scan"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M7 12h10"/></svg></span><strong>Scan</strong><small>Open an invitation</small></button></div></div><p class="home-footer">Made for the moments you want to share <span aria-hidden="true">✳</span></p></section>`;
   document.querySelector("h1").textContent = joining
     ? "Your invitation"
     : `Hi, ${profile.name}.`;
@@ -174,11 +178,22 @@ function render() {
     scan.disabled = true;
     try {
       const { openScanner } = await import("./session/InviteScanner.js");
-      if (scan.isConnected)
-        openScanner(app, (invitation) => {
-          history.replaceState(null, "", "/join");
-          openSession(invitation);
-        });
+      if (scan.isConnected) {
+        scan.classList.add("is-scanning");
+        closeScanner = openScanner(
+          scan.parentElement,
+          (invitation) => {
+            history.replaceState(null, "", "/join");
+            openSession(invitation);
+          },
+          () => {
+            closeScanner = undefined;
+            scan.classList.remove("is-scanning");
+            scan.disabled = false;
+            scan.focus({ preventScroll: true });
+          },
+        );
+      }
     } catch {
       if (scan.isConnected) {
         const status = document.createElement("p");

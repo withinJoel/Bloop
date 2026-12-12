@@ -37,27 +37,31 @@ async function makeDecoder() {
   };
 }
 
-export function openScanner(root, onInvite) {
-  const dialog = document.createElement("dialog");
-  dialog.className = "invite-scanner";
-  dialog.setAttribute("aria-labelledby", "scanner-title");
-  dialog.innerHTML = `<h2 id="scanner-title">Scan a Bloop invite</h2>
+// Fills `slot` (the Scan tile's grid cell) with the scanner controls.
+// Returns a function that closes it; pass true to fade out.
+export function openScanner(slot, onInvite, onClose) {
+  const panel = document.createElement("div");
+  panel.className = "invite-scanner";
+  panel.setAttribute("role", "group");
+  panel.setAttribute("aria-labelledby", "scanner-title");
+  panel.innerHTML = `<h2 class="visually-hidden" id="scanner-title">Scan a Bloop invite</h2>
     <video muted playsinline hidden aria-label="Camera preview"></video>
     <div class="connection-actions">
-      <button type="button" class="secondary" data-camera>Start camera</button>
-      <button type="button" class="secondary" data-image>Choose QR image</button>
+      <button type="button" class="secondary scan-icon" data-camera aria-label="Start camera" title="Start camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4zM12 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg></button>
+      <button type="button" class="secondary scan-icon" data-image aria-label="Choose QR image" title="Choose QR image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l4.5-4.5 4 4 3-3L20 17M15.5 9h.01"/></svg></button>
       <input type="file" accept="image/png,image/jpeg,image/webp" hidden>
       <button type="button" class="primary" data-open hidden>Open invitation</button>
-      <button type="button" class="text-button" data-close>Close</button>
+      <button type="button" class="text-button scan-icon" data-close aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div><p role="status"></p>`;
-  root.append(dialog);
-  const video = dialog.querySelector("video");
-  const image = dialog.querySelector("input");
-  const status = dialog.querySelector("p");
-  const camera = dialog.querySelector("[data-camera]");
-  const imageButton = dialog.querySelector("[data-image]");
-  const open = dialog.querySelector("[data-open]");
-  const close = dialog.querySelector("[data-close]");
+  slot.append(panel);
+  const video = panel.querySelector("video");
+  const image = panel.querySelector("input");
+  const status = panel.querySelector("p");
+  const camera = panel.querySelector("[data-camera]");
+  const imageButton = panel.querySelector("[data-image]");
+  const open = panel.querySelector("[data-open]");
+  const close = panel.querySelector("[data-close]");
+  let closed = false;
   const decoder = makeDecoder();
   let stream;
   let timer;
@@ -72,7 +76,6 @@ export function openScanner(root, onInvite) {
     video.srcObject = null;
     video.hidden = true;
     camera.disabled = false;
-    camera.textContent = "Start camera";
   }
 
   function read(values) {
@@ -91,12 +94,12 @@ export function openScanner(root, onInvite) {
   }
 
   async function scan(current) {
-    if (!dialog.open || current !== version) return;
+    if (closed || current !== version) return;
     try {
       if (video.videoWidth) {
         const decode = await decoder;
         const values = await decode(video, video.videoWidth, video.videoHeight);
-        if (current !== version || !dialog.open) return;
+        if (current !== version || closed) return;
         if (values.length) read(values);
       }
     } catch {
@@ -124,7 +127,7 @@ export function openScanner(root, onInvite) {
         },
         audio: false,
       });
-      if (current !== version || !dialog.open) {
+      if (current !== version || closed) {
         for (const track of selected.getTracks()) track.stop();
         return;
       }
@@ -136,7 +139,7 @@ export function openScanner(root, onInvite) {
       status.textContent = "Hold the QR code in the camera preview.";
       void scan(current);
     } catch {
-      if (current !== version || !dialog.open) return;
+      if (current !== version || closed) return;
       stop();
       status.textContent =
         "The camera is unavailable. Choose a QR image instead.";
@@ -159,42 +162,51 @@ export function openScanner(root, onInvite) {
       )
         throw new Error("Unsupported QR image");
       bitmap = await createImageBitmap(file);
-      if (current !== version || !dialog.open) return;
+      if (current !== version || closed) return;
       const decode = await decoder;
       const values = await decode(bitmap, bitmap.width, bitmap.height);
-      if (current === version && dialog.open) read(values);
+      if (current === version && !closed) read(values);
     } catch {
-      if (current === version && dialog.open)
+      if (current === version && !closed)
         status.textContent =
           "Choose a readable PNG, JPEG, or WebP image up to 12 MiB.";
     } finally {
       bitmap?.close();
     }
   };
-  const pagehide = () => {
-    stop();
-    if (dialog.open) dialog.close();
-  };
-  window.addEventListener("pagehide", pagehide);
-  dialog.addEventListener(
-    "close",
-    () => {
+  function dismiss(fade = false) {
+    if (closed) return;
+    closed = true;
+    version++;
+    window.removeEventListener("pagehide", pagehide);
+    const remove = () => {
       stop();
-      window.removeEventListener("pagehide", pagehide);
-      dialog.remove();
-    },
-    { once: true },
-  );
-  close.onclick = () => {
-    stop();
-    dialog.close();
+      panel.remove();
+    };
+    // The Scan tile fades back in underneath while this fades out.
+    onClose();
+    if (!fade || matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return remove();
+    panel.inert = true;
+    panel
+      .animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 250,
+        fill: "forwards",
+      })
+      .finished.then(remove, remove);
+  }
+  const pagehide = () => dismiss();
+  window.addEventListener("pagehide", pagehide);
+  close.onclick = () => dismiss(true);
+  panel.onkeydown = (event) => {
+    if (event.key === "Escape") dismiss(true);
   };
-  dialog.addEventListener("cancel", stop);
   open.onclick = () => {
     if (!invitation) return;
     const selected = invitation;
-    dialog.close();
+    dismiss();
     onInvite(selected);
   };
-  dialog.showModal();
+  camera.focus({ preventScroll: true });
+  return dismiss;
 }

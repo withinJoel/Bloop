@@ -91,14 +91,14 @@ form label, .session-invite label { display: block; font-weight: 750; margin: 0 
 .home-jane img { width: 100%; }
 .availability { margin: 1.5rem 0 1rem; color: var(--muted); }
 .actions { display: grid; grid-template-columns: 1.25fr 1fr; gap: .75rem; }
-.actions button { display: grid; grid-template-columns: auto 1fr; align-content: center; column-gap: 1.25rem; min-height: 7.5rem; padding: 1.25rem 1.5rem; text-align: left; background: var(--high); color: var(--text); border-radius: 2.5rem; animation: rise .5s var(--ease) backwards; }
-.actions button:nth-child(3) { animation-delay: .1s; }
-.actions button:nth-child(4) { animation-delay: .15s; }
+.actions > button, .scan-slot > button { display: grid; grid-template-columns: auto 1fr; align-content: center; column-gap: 1.25rem; min-height: 7.5rem; padding: 1.25rem 1.5rem; text-align: left; background: var(--high); color: var(--text); border-radius: 2.5rem; animation: rise .5s var(--ease) backwards; }
+.actions > button:nth-child(3) { animation-delay: .1s; }
+#scan { animation-delay: .15s; }
 .actions strong { font-size: 1.5rem; align-self: end; }
 .actions small { color: var(--muted); font-size: .95rem; }
 .action-icon { grid-row: span 2; display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 1.4rem; background: var(--container); color: var(--on-container); }
-.actions button:nth-child(3) .action-icon { background: var(--pink); color: var(--on-pink); border-radius: 50%; }
-.actions button:nth-child(4) .action-icon { background: var(--mint); color: var(--success); }
+.actions > button:nth-child(3) .action-icon { background: var(--pink); color: var(--on-pink); border-radius: 50%; }
+#scan .action-icon { background: var(--mint); color: var(--success); }
 .action-icon svg { width: 2rem; height: 2rem; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
 .actions #connect { grid-area: 1 / 1 / 4 / 2; display: flex; flex-direction: column; align-items: start; justify-content: end; padding: 2rem; background: var(--primary); color: var(--on-primary); border-radius: 5rem 2.5rem; isolation: isolate; }
 #connect strong { align-self: start; margin-top: auto; font-size: clamp(2.5rem, 5vw, 4rem); letter-spacing: -.04em; }
@@ -184,6 +184,11 @@ form label, .session-invite label { display: block; font-weight: 750; margin: 0 
 .option-wide { grid-column: 1 / -1; }
 .share-selection { min-width: 0; margin: 0; border: 2px dashed var(--line); border-radius: 1.5rem; padding: .75rem 1rem; }
 .share-selection[data-dragging] { border-color: var(--primary); background: var(--container); }
+/* The picker is centred; only the file rows below it read left to right. */
+#app .share-selection { text-align: center; }
+.share-selection legend { margin-inline: auto; padding-inline: .5rem; }
+.share-selection .connection-actions { justify-content: center; }
+.share-selection li { text-align: left; }
 .share-selection ul, .password-notices { max-height: 9rem; overflow: auto; overflow-wrap: anywhere; }
 .password-notices { text-align: left; color: var(--error); }
 /* Each picked file is a row: its name, then a round remove button. */
@@ -207,7 +212,23 @@ form label, .session-invite label { display: block; font-weight: 750; margin: 0 
 #app .shared-files li[data-download-requested] small::after { content: " · download requested"; color: var(--success); }
 #app .connection-list .shared-files li button { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; min-height: 0; padding: 0; border-radius: 50%; background: var(--primary); color: var(--on-primary); }
 #app .shared-files li svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-.invite-scanner video { display: block; width: 100%; border-radius: 1rem; margin-block: .75rem; background: var(--high); }
+/* The Scan tile and its scanner share one grid cell and cross-fade. */
+.scan-slot { display: grid; }
+.scan-slot > * { grid-area: 1 / 1; min-width: 0; }
+.scan-slot > button { transition: border-radius .4s var(--spring), transform .4s var(--spring), background-color .2s, opacity .25s, visibility 0s; }
+.scan-slot > button.is-scanning { opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
+.invite-scanner { display: flex; flex-direction: column; justify-content: center; padding: 1rem; border-radius: 2.5rem; background: var(--high); text-align: center; animation: fade .25s var(--ease); }
+.invite-scanner video { display: block; width: 100%; max-height: 30vh; object-fit: cover; border-radius: 1.5rem; margin-block: 0 1rem; background: var(--surface); }
+.invite-scanner .text-button { background: var(--surface); }
+@keyframes fade { from { opacity: 0; } }
+.invite-scanner .connection-actions { justify-content: center; gap: 1rem; }
+.invite-scanner .scan-icon { display: grid; place-items: center; width: 4rem; height: 4rem; padding: 0; border-radius: 50%; }
+.scan-icon svg { width: 1.6rem; height: 1.6rem; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+.scan-icon:disabled { opacity: .5; }
+/* "Open invitation" appears after a scan, on its own row under the icons. */
+.invite-scanner [data-open] { order: 1; flex-basis: 100%; }
+.invite-scanner p { margin: .75rem 0 0; }
+.invite-scanner p:empty { margin: 0; }
 .session-feedback:not(:empty) { width: fit-content; margin-inline: auto; padding: .6rem 1.2rem; border-radius: 2rem; background: var(--high); font-weight: 650; }
 .connection-list { display: grid; gap: .75rem; padding: 0; list-style: none; text-align: left; }
 .connection-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.5rem; border-radius: 2.5rem; background: var(--surface); animation: pop .5s var(--spring); }
@@ -304,7 +325,7 @@ legend { font-weight: 750; padding: 0 0 .5rem; }
   .home-jane { width: min(13rem, 26vh); }
   .availability { grid-area: note; align-self: start; }
   .actions { grid-area: actions; align-self: center; }
-  .actions button { min-height: clamp(5.75rem, 20vh, 9.5rem); padding-block: .75rem; }
+  .actions > button, .scan-slot > button { min-height: clamp(5.75rem, 20vh, 9.5rem); padding-block: .75rem; }
   .actions #connect { min-height: 0; }
   .home-footer { display: none; }
 
