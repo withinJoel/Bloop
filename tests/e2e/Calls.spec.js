@@ -357,13 +357,13 @@ test("repeated teardown closes WebRTC and clears fake capture and simulated loca
         ).toHaveCount(0);
       }
 
-      const location = page.getByRole("group", { name: "Share location" });
-      await location.getByLabel("Device").selectOption({ label: "Phone" });
-      await location.getByLabel("Share", { exact: true }).selectOption("live");
+      await page
+        .getByLabel("To", { exact: true })
+        .selectOption({ label: "Phone" });
       expect(await page.evaluate(() => window.fakeLocation.watches.size)).toBe(
         0,
       );
-      await location
+      await page
         .getByRole("button", { name: "Share location", exact: true })
         .click();
       await page.evaluate((cycle) => {

@@ -9,25 +9,26 @@
   overflow-wrap: anywhere;
 }
 
-.room-panel > h2 {
+.room-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.room-head h2 {
   color: var(--primary);
   font-size: 1rem;
   font-weight: 750;
 }
 
-.room-panel > h2:focus {
+.room-head h2:focus {
   outline: none;
 }
 
-.room-panel > [data-room-help] {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.8rem;
-  line-height: 1.4;
-}
-
 .room-panel p:empty,
-.room-history small:empty {
+.room-history small:empty,
+.room-panel [data-locations]:empty {
   display: none;
 }
 
@@ -38,6 +39,8 @@
 }
 
 .room-composer fieldset {
+  display: grid;
+  gap: 0.4rem;
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -59,17 +62,18 @@
   margin: 0;
 }
 
-.room-fields {
+/* To: Everyone (or one person), like a video call's chat */
+.room-to {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 750;
 }
 
-.room-fields > label {
-  flex: 1 1 7rem;
+.room-to .select-wrap {
+  flex: 1 1 auto;
   min-width: 0;
-  margin: 0;
-  font-size: 0.85rem;
 }
 
 .room-panel :is(select, textarea) {
@@ -85,22 +89,66 @@
   font: inherit;
 }
 
-.room-panel textarea {
-  resize: vertical;
+.room-panel .room-to select {
+  margin: 0;
+}
+
+.room-panel .room-input-row textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-height: 7rem;
+  margin: 0;
+  padding: 0.65rem 1rem;
+  border-radius: 1.5rem;
+  field-sizing: content;
+  resize: none;
+}
+
+.room-input-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.4rem;
 }
 
 .room-panel button {
   min-height: 44px;
 }
 
-.room-composer .connection-actions button {
-  min-height: 2.5rem;
-  padding: 0.35rem 1rem;
-  font-size: 0.85rem;
+/* Round icon buttons: send, location, export */
+.room-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--high);
+  color: var(--primary);
+}
+
+.room-icon svg {
+  display: block;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  fill: currentColor;
+}
+
+.room-icon.room-send,
+.room-icon[data-active] {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.room-head .room-icon {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  min-height: 0;
 }
 
 .room-history,
-.room-requests {
+.room-requests,
+[data-locations] {
   display: grid;
   gap: 0.45rem;
   align-content: start;
@@ -115,10 +163,44 @@
 }
 
 .room-history li,
-.room-requests li {
+.room-requests li,
+[data-locations] li {
   padding: 0.55rem 0.7rem;
   border-radius: 1rem;
   background: var(--high);
+}
+
+.room-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.room-meta bdi {
+  color: var(--text);
+  font-weight: 750;
+}
+
+.room-panel .room-copy {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  min-height: 0;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+}
+
+.room-copy svg {
+  display: block;
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  fill: currentColor;
 }
 
 .room-history :is(p, pre, a) {
@@ -139,19 +221,16 @@
   color: var(--muted);
 }
 
-.room-panel li button {
+.room-panel li > button {
   margin: 0.2rem 0.35rem 0 0;
   background: var(--surface);
 }
 
-.location-panel {
-  min-width: 0;
-  margin: 0.5rem 0;
-  padding: 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 1rem;
+[data-locations] p {
+  margin: 0 0 0.25rem;
 }
-.location-panel a {
+
+[data-locations] a {
   color: var(--primary);
   overflow-wrap: anywhere;
 }

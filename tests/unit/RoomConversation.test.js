@@ -335,7 +335,7 @@ test("location frames are scoped to the peer and removed on stop or detach", () 
   wire.access.guestLocation = true;
   assert.equal(host.sendLocation(GUEST, position), true);
   wire.toGuest();
-  assert.deepEqual(guest.locations.get(HOST), position);
+  assert.deepEqual(guest.locations.get(HOST), { ...position, peerId: HOST });
   assert.equal(guest.history.length, 0);
   host.stopLocation(GUEST);
   wire.toGuest();
@@ -350,4 +350,74 @@ test("location frames are scoped to the peer and removed on stop or detach", () 
   wire.toGuest();
   guest.detach(HOST);
   assert.equal(guest.locations.size, 0);
+});
+
+test("a group location reaches other guests only through the sender, only when allowed, and is never echoed back", () => {
+  const { host, guest, other } = fixture();
+  const first = connect(host, guest);
+  const second = connect(host, other, OTHER);
+  const position = {
+    latitude: 12,
+    longitude: 34,
+    accuracy: 10,
+    timestamp: Date.now(),
+    expiresAt: Date.now() + 300000,
+  };
+  for (const wire of [first, second]) {
+    wire.access.hostLocation = true;
+    wire.access.guestLocation = true;
+  }
+  assert.equal(guest.sendLocation("group", position), true);
+  first.toHost();
+  assert.equal(host.locations.get(GUEST).peerId, GUEST);
+  assert.equal(first.outbound.frames.length, 0);
+  second.toGuest();
+  assert.deepEqual(other.locations.get(GUEST), {
+    ...position,
+    peerId: HOST,
+    name: "Guest",
+  });
+  guest.stopLocation("group");
+  first.toHost();
+  second.toGuest();
+  assert.equal(host.locations.size, 0);
+  assert.equal(other.locations.size, 0);
+
+  second.access.hostLocation = false;
+  assert.equal(guest.sendLocation("group", position), true);
+  first.toHost();
+  assert.equal(second.outbound.frames.length, 0);
+
+  second.access.hostLocation = true;
+  assert.equal(host.sendLocation("group", position), true);
+  first.toGuest();
+  second.toGuest();
+  assert.equal(guest.locations.get(HOST).peerId, HOST);
+  assert.equal(other.locations.get(HOST).name, undefined);
+  other.detach(HOST);
+  assert.equal(other.locations.size, 0);
+});
+
+test("location frames accept an audience, and an author only on group frames", () => {
+  const location = {
+    latitude: 1,
+    longitude: 2,
+    accuracy: 3,
+    timestamp: 4,
+    expiresAt: null,
+  };
+  const author = { id: OTHER, name: "Other" };
+  const frame = (type, payload) =>
+    encodeRoomFrame(type, payload, GENERATION, operationId());
+  assert.ok(frame("location", { ...location, audience: "group" }));
+  assert.ok(frame("location", { ...location, audience: "group", author }));
+  assert.equal(frame("location", { ...location, author }), null);
+  assert.equal(
+    frame("location", { ...location, audience: "private", author }),
+    null,
+  );
+  assert.equal(frame("location", { ...location, audience: "all" }), null);
+  assert.ok(frame("location-stop", {}));
+  assert.ok(frame("location-stop", { audience: "group", author }));
+  assert.equal(frame("location-stop", { author }), null);
 });

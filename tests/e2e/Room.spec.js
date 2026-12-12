@@ -21,8 +21,7 @@ function observeCaptureRequests() {
   navigator.mediaDevices.getDisplayMedia = simulateDenial;
 }
 
-async function send(page, text, format = "text") {
-  await page.getByLabel("Format").selectOption(format);
+async function send(page, text) {
   await page.getByLabel("Message", { exact: true }).fill(text);
   await page.getByRole("button", { name: "Send message" }).click();
 }
@@ -75,21 +74,21 @@ test("authorized browsers exchange private and group messages, handle simulated 
       page.getByText("Messages and requests", { exact: true }),
     ).toBeVisible();
     for (const device of [page, guest, other])
-      await expect(device.locator(".location-panel")).toBeHidden();
+      await expect(
+        device.getByRole("button", { name: "Share location" }),
+      ).toBeHidden();
     await page
       .getByLabel("To", { exact: true })
       .selectOption({ label: "Phone" });
-    await send(page, "<b>literal text</b>", "code");
-    await expect(history(guest).locator("code")).toHaveText(
-      "<b>literal text</b>",
-    );
+    await send(page, "<b>literal text</b>");
+    await expect(
+      history(guest).getByText("<b>literal text</b>"),
+    ).toBeVisible();
     await expect(history(guest).locator("b")).toHaveCount(0);
     await expect(history(page).getByText("Phone: delivered")).toBeVisible();
-    await guest.getByRole("button", { name: "Send read receipt" }).click();
-    await expect(history(page).getByText("Phone: read")).toBeVisible();
 
     await guest.getByLabel("To", { exact: true }).selectOption("group");
-    await send(guest, "https://example.org/", "link");
+    await send(guest, "https://example.org/");
     await expect(
       history(other).getByRole("link", { name: "https://example.org/" }),
     ).toHaveAttribute("href", "https://example.org/");
@@ -100,12 +99,6 @@ test("authorized browsers exchange private and group messages, handle simulated 
       0,
     );
 
-    await guest
-      .getByRole("button", { name: "Read clipboard into draft" })
-      .click();
-    await expect(
-      guest.getByText("Use your device’s Paste command in the message field."),
-    ).toBeVisible();
     await guest
       .getByLabel("To", { exact: true })
       .selectOption({ label: "Sender" });

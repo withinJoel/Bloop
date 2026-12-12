@@ -28,6 +28,26 @@ export function safeRoomLink(text) {
   }
 }
 
+function validAuthor(payload) {
+  return (
+    !Object.hasOwn(payload, "author") ||
+    (payload.audience === "group" &&
+      fields(payload.author, ["id", "name"]) &&
+      typeof payload.author.id === "string" &&
+      ID.test(payload.author.id) &&
+      typeof payload.author.name === "string" &&
+      payload.author.name.length > 0 &&
+      payload.author.name.length <= 80)
+  );
+}
+
+function validOptionalAudience(payload) {
+  return (
+    !Object.hasOwn(payload, "audience") ||
+    ["private", "group"].includes(payload.audience)
+  );
+}
+
 function validPayload(type, payload) {
   switch (type) {
     case "message":
@@ -39,14 +59,7 @@ function validPayload(type, payload) {
           ["author"],
         ) &&
         ["private", "group"].includes(payload.audience) &&
-        (!Object.hasOwn(payload, "author") ||
-          (payload.audience === "group" &&
-            fields(payload.author, ["id", "name"]) &&
-            typeof payload.author.id === "string" &&
-            ID.test(payload.author.id) &&
-            typeof payload.author.name === "string" &&
-            payload.author.name.length > 0 &&
-            payload.author.name.length <= 80)) &&
+        validAuthor(payload) &&
         (type === "typing" ||
           (KINDS.includes(payload.kind) &&
             typeof payload.text === "string" &&
@@ -56,13 +69,13 @@ function validPayload(type, payload) {
       );
     case "location":
       return (
-        fields(payload, [
-          "latitude",
-          "longitude",
-          "accuracy",
-          "timestamp",
-          "expiresAt",
-        ]) &&
+        fields(
+          payload,
+          ["latitude", "longitude", "accuracy", "timestamp", "expiresAt"],
+          ["audience", "author"],
+        ) &&
+        validOptionalAudience(payload) &&
+        validAuthor(payload) &&
         [
           payload.latitude,
           payload.longitude,
@@ -76,7 +89,11 @@ function validPayload(type, payload) {
           (Number.isFinite(payload.expiresAt) && payload.expiresAt > 0))
       );
     case "location-stop":
-      return fields(payload, []);
+      return (
+        fields(payload, [], ["audience", "author"]) &&
+        validOptionalAudience(payload) &&
+        validAuthor(payload)
+      );
     case "receipt":
       return (
         fields(payload, ["messageId", "status"]) &&

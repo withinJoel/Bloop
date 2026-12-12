@@ -69,7 +69,8 @@ export class RoomConversation {
     const peer = this.#peers.get(peerId);
     if (!peer) return;
     this.#peers.delete(peerId);
-    this.locations.delete(peerId);
+    for (const [key, location] of this.locations)
+      if (location.peerId === peerId) this.locations.delete(key);
     this.#typingSent.delete(peerId);
     peer.channel.removeEventListener("message", peer.receive);
     for (const [id, typing] of this.#typing)
@@ -152,14 +153,42 @@ export class RoomConversation {
     return true;
   }
 
-  sendLocation(peerId, location) {
-    if (!this.#active(peerId)?.canLocate?.()) return false;
-    return this.#send(peerId, "location", location);
+  // "group" reaches every device allowed to see locations. The sender relays a
+  // guest's group location to the other guests, as it does for group messages.
+  sendLocation(target, location) {
+    const payload =
+      target === "group" ? { ...location, audience: "group" } : location;
+    let sent = false;
+    for (const peerId of this.#destinations(target))
+      if (
+        this.#active(peerId)?.canLocate?.() &&
+        this.#send(peerId, "location", payload)
+      )
+        sent = true;
+    return sent;
   }
 
-  stopLocation(peerId) {
-    if (!this.#active(peerId)?.canLocate?.()) return false;
-    return this.#send(peerId, "location-stop", {});
+  stopLocation(target) {
+    const payload = target === "group" ? { audience: "group" } : {};
+    let sent = false;
+    for (const peerId of this.#destinations(target))
+      if (
+        this.#active(peerId)?.canLocate?.() &&
+        this.#send(peerId, "location-stop", payload)
+      )
+        sent = true;
+    return sent;
+  }
+
+  #relayLocation(type, payload, peerId) {
+    if (!this.isOwner || payload.audience !== "group") return;
+    const relay = {
+      ...payload,
+      author: { id: peerId, name: this.peerName(peerId) },
+    };
+    const relayId = operationId();
+    for (const destination of this.locationPeers)
+      if (destination !== peerId) this.#send(destination, type, relay, relayId);
   }
 
   sendTyping(target) {
@@ -273,15 +302,23 @@ export class RoomConversation {
     if (type === "location") {
       if (!peer.canLocate?.()) return;
       if (payload.expiresAt !== null && payload.expiresAt <= Date.now()) return;
-      this.locations.set(peerId, {
-        ...payload,
+      const { latitude, longitude, accuracy, timestamp, author } = payload;
+      this.locations.set(author?.id ?? peerId, {
+        latitude,
+        longitude,
+        accuracy,
+        timestamp,
+        peerId,
+        ...(author && { name: author.name }),
         expiresAt:
           payload.expiresAt === null
             ? null
             : Math.min(payload.expiresAt, Date.now() + 3600000),
       });
+      this.#relayLocation(type, payload, peerId);
     } else if (type === "location-stop") {
-      this.locations.delete(peerId);
+      this.locations.delete(payload.author?.id ?? peerId);
+      this.#relayLocation(type, payload, peerId);
     } else if (type === "message" || type === "typing") {
       const author = payload.author ?? {
         id: peerId,
@@ -346,12 +383,12 @@ export class RoomConversation {
   expire() {
     const now = this.clock();
     let changed = false;
-    for (const [peerId, location] of this.locations) {
+    for (const [key, location] of this.locations) {
       if (
-        !this.#active(peerId)?.canLocate?.() ||
+        !this.#active(location.peerId)?.canLocate?.() ||
         (location.expiresAt !== null && location.expiresAt <= Date.now())
       ) {
-        this.locations.delete(peerId);
+        this.locations.delete(key);
         changed = true;
       }
     }

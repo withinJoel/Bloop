@@ -6,45 +6,48 @@ import {
 import { LocationShare } from "./LocationShare.js";
 import "./RoomPanel.css";
 
+// Material icons (Apache 2.0), filled, drawn with currentColor.
+const ICONS = {
+  send: "M2.01 21 23 12 2.01 3 2 10l15 2-15 2z",
+  pin: "M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z",
+  copy: "M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z",
+  download: "M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z",
+};
+const icon = (name) =>
+  `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${ICONS[name]}"/></svg>`;
+// One tap shares a live location. It stops by itself after this long.
+const LOCATION_DURATION = 900000;
+
 export function mountRoomPanel(
   root,
   { signal, isOwner, peerName, canCall, openCall },
 ) {
   root.innerHTML = `<section class="room-panel" hidden>
-    <h2 tabindex="-1">Messages and requests</h2>
-    <p data-room-help></p>
+    <div class="room-head">
+      <h2 tabindex="-1">Messages and requests</h2>
+      <button type="button" class="room-icon" data-export disabled aria-label="Export recent messages" title="Export recent messages">${icon("download")}</button>
+    </div>
     <ol class="room-history" role="log" aria-label="Recent messages" tabindex="0"></ol>
     <p role="status" data-typing></p>
     <form class="room-composer" autocomplete="off">
       <fieldset>
         <legend>Send a message</legend>
-        <div class="room-fields">
-          <label>To <select data-room-target></select></label>
-          <label>Format <select data-room-format>
-            <option value="text">Text</option><option value="link">Link</option>
-            <option value="code">Code</option><option value="clipboard">Clipboard text</option>
-          </select></label>
+        <div class="room-to">
+          <span aria-hidden="true">To</span>
+          <span class="select-wrap"><select data-room-target aria-label="To"></select></span>
         </div>
-        <label>Message <textarea rows="2" maxlength="${MAX_ROOM_TEXT}" required spellcheck="false"></textarea></label>
-        <div class="connection-actions">
-          <button type="submit" class="primary">Send message</button>
-          <button type="button" class="secondary" data-paste>Read clipboard into draft</button>
+        <div class="room-input-row">
+          <textarea rows="1" maxlength="${MAX_ROOM_TEXT}" spellcheck="false" aria-label="Message" placeholder="Message"></textarea>
+          <button type="button" class="room-icon" data-location-toggle hidden aria-label="Share location" title="Share location">${icon("pin")}</button>
+          <button type="submit" class="room-icon room-send" aria-label="Send message" title="Send message">${icon("send")}</button>
         </div>
       </fieldset>
     </form>
-    <fieldset class="location-panel"><legend>Share location</legend>
-      <p>Choose one connected device. Your browser will ask for location permission. Coordinates are shared with that device.</p>
-      <label>Device <select data-location-target></select></label>
-      <label>Share <select data-location-mode><option value="once">Once</option><option value="live">Live</option></select></label>
-      <label>Keep location for <select data-location-duration><option value="300000">5 minutes</option><option value="900000">15 minutes</option><option value="3600000">1 hour</option><option value="0">This session</option></select></label>
-      <button type="button" class="secondary" data-location-start>Share location</button>
-      <button type="button" class="text-button" data-location-stop disabled>Stop sharing location</button>
-      <p role="status" data-location-status></p><ul data-locations aria-label="Shared locations"></ul>
-    </fieldset>
+    <p role="status" data-location-status></p>
+    <ul data-locations aria-label="Shared locations"></ul>
     <div data-manual-copy hidden><label>Text to copy manually
       <textarea readonly rows="2"></textarea></label>
       <button type="button" class="text-button">Done</button></div>
-    <button type="button" class="text-button" data-export disabled>Export recent messages</button>
     ${
       isOwner
         ? ""
@@ -62,7 +65,6 @@ export function mountRoomPanel(
   const typing = root.querySelector("[data-typing]");
   const form = root.querySelector(".room-composer");
   const target = form.querySelector("[data-room-target]");
-  const format = form.querySelector("[data-room-format]");
   const draft = form.querySelector("textarea");
   const manualCopy = root.querySelector("[data-manual-copy]");
   const copyField = manualCopy.querySelector("textarea");
@@ -74,75 +76,83 @@ export function mountRoomPanel(
   const requestRows = new Map();
   let conversation;
   let targetOptions = "";
-  let draftRevision = 0;
   let manualEntry;
   const exportUrls = new Map();
-  let locationPeer;
-  let liveLocation = false;
-  const locationTarget = root.querySelector("[data-location-target]");
-  const locationStart = root.querySelector("[data-location-start]");
-  const locationStop = root.querySelector("[data-location-stop]");
+  // Where the live location goes: "group" or one device. Fixed when sharing
+  // starts, so changing the To list afterwards doesn't redirect it.
+  let locationTarget;
+  const locationButton = root.querySelector("[data-location-toggle]");
   const locationStatus = root.querySelector("[data-location-status]");
   const locationList = root.querySelector("[data-locations]");
-  const locationShare = new LocationShare({
-    geolocation: globalThis.isSecureContext ? navigator.geolocation : null,
-    onPosition(position) {
-      if (!conversation?.sendLocation(locationPeer, position)) {
-        locationShare.stop("Location could not be sent. Check the connection.");
-      }
-    },
-    onStatus(message, stillActive = false) {
-      if (stillActive) {
-        locationStatus.textContent = message;
-        return;
-      }
-      if (locationPeer) conversation?.stopLocation(locationPeer);
-      locationStatus.textContent = message;
-      locationStop.disabled = true;
-      locationStart.disabled = false;
-      locationTarget.disabled = false;
-      locationPeer = undefined;
-      liveLocation = false;
-    },
-  });
-  locationStart.onclick = () => {
-    if (!conversation?.locationPeers.includes(locationTarget.value)) {
-      locationStatus.textContent = "Choose a connected device.";
-      locationTarget.focus();
-      return;
-    }
-    locationPeer = locationTarget.value;
-    liveLocation = root.querySelector("[data-location-mode]").value === "live";
-    locationStatus.textContent = "Waiting for location permission…";
-    locationStart.disabled = true;
-    locationTarget.disabled = true;
-    locationStop.disabled = false;
-    if (
-      !locationShare.start({
-        live: liveLocation,
-        duration: Number(root.querySelector("[data-location-duration]").value),
-      })
-    ) {
-      locationStart.disabled = false;
-      locationTarget.disabled = false;
-      locationStop.disabled = true;
-    }
-  };
-  locationStop.onclick = () => locationShare.stop();
-
-  root.querySelector("[data-room-help]").textContent = isOwner
-    ? "Group messages go to connected devices with messaging permission. Private messages go to the selected device."
-    : "Private messages go to the sender. Group messages also go to other connected devices through the sender. Group delivery status shows the sender’s receipt.";
 
   function setText(element, text) {
     if (element.textContent !== text) element.textContent = text;
   }
 
-  function button(text, action) {
+  function targetLabel(id) {
+    return id === "group" ? "everyone" : peerName(id);
+  }
+
+  const locationShare = new LocationShare({
+    geolocation: globalThis.isSecureContext ? navigator.geolocation : null,
+    onPosition(position) {
+      if (!conversation?.sendLocation(locationTarget, position)) {
+        locationShare.stop("Location could not be sent. Check the connection.");
+        return;
+      }
+      setText(
+        locationStatus,
+        `Sharing your live location with ${targetLabel(locationTarget)}. Tap the pin to stop.`,
+      );
+    },
+    onStatus(message, stillActive = false) {
+      setText(locationStatus, message);
+      if (stillActive) return;
+      if (locationTarget) conversation?.stopLocation(locationTarget);
+      locationTarget = undefined;
+      syncLocationButton();
+    },
+  });
+
+  function canLocate(id) {
+    const peers = conversation?.locationPeers ?? [];
+    return id === "group" ? peers.length > 0 : peers.includes(id);
+  }
+
+  function syncLocationButton() {
+    const active = Boolean(locationShare.active);
+    const label = active ? "Stop sharing location" : "Share location";
+    locationButton.toggleAttribute("data-active", active);
+    locationButton.setAttribute("aria-label", label);
+    locationButton.title = label;
+    locationButton.disabled = !active && !canLocate(target.value);
+  }
+
+  locationButton.onclick = () => {
+    if (locationShare.active) {
+      locationShare.stop();
+      return;
+    }
+    if (!canLocate(target.value)) {
+      setText(locationStatus, "Choose someone who can receive locations.");
+      return;
+    }
+    locationTarget = target.value;
+    setText(locationStatus, "Waiting for location permission…");
+    if (!locationShare.start({ live: true, duration: LOCATION_DURATION }))
+      locationTarget = undefined;
+    syncLocationButton();
+  };
+
+  function button(label, action, name) {
     const element = document.createElement("button");
     element.type = "button";
-    element.className = "text-button";
-    element.textContent = text;
+    element.className = name ? "room-copy" : "text-button";
+    if (name) {
+      element.innerHTML = icon(name);
+      element.setAttribute("aria-label", label);
+      element.title = label;
+    } else element.textContent = label;
     element.onclick = action;
     return element;
   }
@@ -191,36 +201,31 @@ export function mountRoomPanel(
       let row = messages.get(entry);
       if (!row) {
         const item = document.createElement("li");
+        const meta = document.createElement("div");
+        meta.className = "room-meta";
         const author = document.createElement("bdi");
+        const audience = document.createElement("span");
         const delivery = document.createElement("small");
-        const read = button("Send read receipt", () => {
-          if (conversation.markRead(entry)) history.focus();
-          else status.textContent = "Couldn’t send a read receipt.";
-        });
-        const share = button("Copy text", () => void copy(entry));
         author.textContent = entry.name;
-        item.append(
+        audience.textContent =
+          entry.audience === "group" ? "· Everyone" : "· Private";
+        meta.append(
           author,
-          ` · ${entry.audience}${entry.kind === "clipboard" ? " · clipboard" : ""}`,
-          renderRoomContent(document, entry),
-          delivery,
-          share,
-          read,
+          audience,
+          button("Copy text", () => void copy(entry), "copy"),
         );
-        row = { item, delivery, read };
+        item.append(meta, renderRoomContent(document, entry), delivery);
+        row = { item, delivery };
         messages.set(entry, row);
         history.append(item);
       }
-      row.read.hidden = !entry.canReceipt;
       setText(
         row.delivery,
         entry.recipients
           ? Object.values(entry.recipients)
               .map(({ name, status }) => `${name}: ${status}`)
               .join(" · ")
-          : entry.read
-            ? "Read receipt sent"
-            : "",
+          : "",
       );
     }
     if (atEnd) history.scrollTop = history.scrollHeight;
@@ -315,42 +320,41 @@ export function mountRoomPanel(
     if (!conversation || signal.aborted) return;
     const peers = conversation.peers;
     details.hidden = !peers.length && !conversation.history.length;
-    const options = peers.map((id) => [id, peerName(id)]);
-    if (peers.length) options.push(["group", "Group"]);
+    const options = peers.length
+      ? [["group", "Everyone"], ...peers.map((id) => [id, peerName(id)])]
+      : [];
     const serialized = JSON.stringify(options);
     if (serialized !== targetOptions) {
       const selected = target.value;
       targetOptions = serialized;
       target.replaceChildren(
-        new Option("Choose a destination", ""),
         ...options.map(([id, label]) => new Option(label, id)),
       );
-      target.value = options.some(([id]) => id === selected) ? selected : "";
+      target.value = options.some(([id]) => id === selected)
+        ? selected
+        : options.length
+          ? "group"
+          : "";
     }
     const locationPeers = conversation.locationPeers;
-    if (locationPeer && !locationPeers.includes(locationPeer))
+    if (
+      locationTarget &&
+      (locationTarget === "group"
+        ? !locationPeers.length
+        : !locationPeers.includes(locationTarget))
+    )
       locationShare.stop(
         "Location sharing stopped because the device disconnected.",
       );
-    if (!locationTarget.disabled) {
-      const selectedLocation = locationTarget.value;
-      locationTarget.replaceChildren(
-        new Option("Choose a device", ""),
-        ...locationPeers.map((id) => new Option(peerName(id), id)),
-      );
-      locationTarget.value = locationPeers.includes(selectedLocation)
-        ? selectedLocation
-        : "";
-    }
-    locationStart.disabled = !locationPeers.length || locationShare.active;
-    root.querySelector(".location-panel").hidden = !locationPeers.length;
+    locationButton.hidden = !locationPeers.length && !locationShare.active;
+    syncLocationButton();
     locationList.replaceChildren();
-    for (const [peerId, position] of conversation.locations) {
+    for (const position of conversation.locations.values()) {
       const item = document.createElement("li");
       const text = document.createElement("p");
-      text.textContent = `${peerName(peerId)}: ${position.latitude.toFixed(6)}, ${position.longitude.toFixed(6)} · accuracy ${Math.round(position.accuracy)} m · ${new Date(position.timestamp).toLocaleString()}`;
+      text.textContent = `${position.name ?? peerName(position.peerId)}: ${position.latitude.toFixed(6)}, ${position.longitude.toFixed(6)} · accuracy ${Math.round(position.accuracy)} m · ${new Date(position.timestamp).toLocaleString()}`;
       const link = document.createElement("a");
-      link.textContent = "Open coordinates in OpenStreetMap";
+      link.textContent = "Open in OpenStreetMap";
       link.href = `https://www.openstreetmap.org/?mlat=${position.latitude}&mlon=${position.longitude}#map=16/${position.latitude}/${position.longitude}`;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
@@ -372,60 +376,35 @@ export function mountRoomPanel(
     renderRequests();
   }
 
+  target.onchange = syncLocationButton;
   draft.oninput = () => {
-    draftRevision++;
-    if (draft.value.trim() && format.value !== "clipboard")
-      conversation?.sendTyping(target.value);
+    if (draft.value.trim()) conversation?.sendTyping(target.value);
+  };
+  // Enter sends, Shift+Enter starts a new line.
+  draft.onkeydown = (event) => {
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+    event.preventDefault();
+    form.requestSubmit();
   };
   form.onsubmit = (event) => {
     event.preventDefault();
-    if (!target.value) {
-      status.textContent = "Choose a destination.";
-      return target.focus();
-    }
-    if (format.value === "link" && !safeRoomLink(draft.value)) {
-      status.textContent = "Enter a complete HTTP or HTTPS link.";
-      return draft.focus();
-    }
-    if (!conversation?.sendMessage(target.value, format.value, draft.value)) {
+    const text = draft.value;
+    if (!text.trim()) return;
+    // A message that is just a web address is sent as a link.
+    const link = safeRoomLink(text.trim());
+    if (
+      !conversation?.sendMessage(
+        target.value,
+        link ? "link" : "text",
+        link ? text.trim() : text,
+      )
+    ) {
       status.textContent =
         "Message couldn’t be sent. Check the connection and message length.";
       return;
     }
     draft.value = "";
-    draftRevision++;
     status.textContent = "";
-  };
-
-  form.querySelector("[data-paste]").onclick = async () => {
-    if (draft.value) {
-      status.textContent =
-        "Clear the draft first, or paste using your device’s Paste command.";
-      return;
-    }
-    const revision = draftRevision;
-    try {
-      const text = await navigator.clipboard.readText();
-      if (signal.aborted || revision !== draftRevision) return;
-      if (!text || text.length > MAX_ROOM_TEXT) {
-        status.textContent = text
-          ? "Clipboard text is too long. Paste up to 4,096 characters."
-          : "The clipboard has no text.";
-        return;
-      }
-      draft.value = text;
-      draftRevision++;
-      format.value = "clipboard";
-      status.textContent =
-        "Clipboard text is in your draft. Review it before sending.";
-      draft.focus();
-    } catch {
-      if (signal.aborted) return;
-      format.value = "clipboard";
-      status.textContent =
-        "Use your device’s Paste command in the message field.";
-      draft.focus();
-    }
   };
 
   if (requestForm)
