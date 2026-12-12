@@ -140,8 +140,8 @@ export function mountSessionPanel(
   </section>
   <section class="waiting-room" aria-labelledby="waiting-title" hidden>
     <div class="waiting-art" aria-hidden="true"><i></i><i></i><i></i><b></b><span></span><img src="${janeUrl}" width="240" height="240" alt="" /></div>
-    <h2 id="waiting-title" tabindex="-1"></h2>
-    <p>Your request is with the host. You’ll join as soon as they let you in.</p>
+    <h2 id="waiting-title" tabindex="-1" aria-describedby="waiting-note"></h2>
+    <p id="waiting-note">Your request is with the host. You’ll join as soon as they let you in.</p>
     <p class="waiting-status"><span class="waiting-dots" aria-hidden="true"><i></i><i></i><i></i></span><span role="status" data-waiting-status></span></p>
     <button class="text-button" type="button" data-leave>Leave session</button>
   </section>`;
@@ -213,6 +213,21 @@ export function mountSessionPanel(
   function hideWaitingRoom() {
     waitingRoom.hidden = true;
     sessionPanel.hidden = false;
+  }
+  // Same room, different ending: the host said no, or the request ran out.
+  function showDeclined() {
+    close();
+    room = undefined;
+    waitingRoom.dataset.state = "declined";
+    waitingRoom.querySelector(".waiting-status").hidden = true;
+    waitingRoom.querySelector("#waiting-note").textContent =
+      "This request ended or was declined. Ask the sender for a new invitation.";
+    leave.textContent = "Back to Bloop";
+    leave.className = "primary";
+    leave.disabled = false;
+    const title = waitingRoom.querySelector("h2");
+    title.textContent = `Not this time, ${name}`;
+    title.focus();
   }
   // While live, the logo and profile avatar leave the top bar and sit on the
   // video stage, which frees the vertical space the bar used.
@@ -796,13 +811,10 @@ export function mountSessionPanel(
       }
     } catch (failure) {
       if (closed) return;
-      if (failure.status === 403)
-        endUnavailable(
-          pending
-            ? "This request ended or was declined. Ask the sender for a new invitation."
-            : "This session has ended.",
-        );
-      else
+      if (failure.status === 403) {
+        if (pending) showDeclined();
+        else endUnavailable("This session has ended.");
+      } else
         feedback.textContent = waitingStatus.textContent =
           "Couldn’t refresh access. Retrying…";
     }
