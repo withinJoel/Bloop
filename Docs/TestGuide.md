@@ -2,7 +2,50 @@
 
 ## Current status
 
-The user confirmed Step 01 setup. Steps 02–14 are present. Step 15 automated and manual results await the user's run. Step 16 measurements and visual checks also await user results.
+The user confirmed Step 01 setup. Steps 02–16 are present. Automated, device, performance and visual verification remain pending wherever no user result was reported.
+
+## Step 17 security and regression checks
+
+See [findings and limitations](../SECURITY.md). Use Node 24.x and the Step 15 setup below if locked dependencies or Playwright engines are missing. Keep optional Redis and hosted tests disabled for this local run. The [npm advisory check](https://docs.npmjs.com/cli/v11/commands/npm-audit/) sends dependency metadata to the configured registry. Investigate each finding without applying automatic fixes. A failed registry request leaves the result unknown.
+
+```cmd
+cd /d D:\Projects\Bloop
+node --version
+set "BLOOP_TEST_ORIGIN="
+set "BLOOP_TEST_GUEST_ORIGIN="
+set "BLOOP_TEST_REDIS="
+git diff --check
+npm audit --package-lock-only --ignore-scripts
+npm run lint
+npm test
+npm run test:e2e -- --workers=1
+```
+
+For focused reruns, use the following commands. The live-origin and two-client Redis cases normally skip locally.
+
+```cmd
+node --test tests\integration\Sessions.test.js tests\integration\Signaling.test.js tests\unit\Invite.test.js tests\unit\FileFrame.test.js tests\unit\FileSelection.test.js tests\unit\FileSink.test.js tests\unit\TransferPair.test.js tests\unit\StreamingDownload.test.js tests\unit\RoomConversation.test.js tests\unit\LocationShare.test.js tests\unit\CallSession.test.js
+npm run test:e2e -- Calls.spec.js Room.spec.js Recovery.spec.js Sharing.spec.js --workers=1
+```
+
+If [Gitleaks v8.19 or newer](https://github.com/gitleaks/gitleaks) is already available, independently rescan reachable history and the staged patch after staging. Treat tool absence as a skipped check. Keep matches private and report only rule, path, line and commit.
+
+```cmd
+where gitleaks
+gitleaks git --redact=100 --log-opts="--all" .
+gitleaks git --redact=100 --staged .
+```
+
+### Manual checks
+
+Use disposable profiles and synthetic data. For a built loopback server, run `set "BLOOP_STORE=local"`, `set "TURN_ZERO_OVERAGE_APPROVED=false"`, `set "PORT=3000"` and `npm start` after building. Open `http://127.0.0.1:3000/` in two or three independent profiles. Stop the server with Ctrl+C.
+
+1. Try a wrong password, pending approval and a foreign QR. Check for a generic denial, no premature catalog or capture, no navigation to the foreign site and no fragment after opening a valid link. Confirm no invite, bearer, chat or coordinates in localStorage. Verify CSP, no-referrer and no-store on the built page.
+2. Approve a messages-only peer. Location controls should stay hidden and markup-like chat should display literally. In a new session enable location explicitly. Use simulated coordinates and check stop, denial and teardown. Test a call invitation after 45 seconds and confirm it cannot start capture.
+3. With two approved recipients, block one during sharing. Check that local media and transfers for that peer stop immediately, the other connection survives and the original invite fails after confirmation. The repeated teardown browser case simulates a failed revoke. For a manual repeat, block only `*/api/revoke` in the owner's DevTools, verify the local-disconnect warning and hidden link, unblock the request and retry. Do not leave request blocking enabled.
+4. Reuse an opted-in retained partial under a later session. Leave it paused through the first deadline and verify no handoff or receipt, then inspect the recovery store after cleanup. Repeat cancel and emergency stop, including with a pending screen picker. Check device indicators, workers and watches. A completed handoff has a one-minute cleanup grace period.
+
+Send only sanitized failures, command names and environment details. Keep live URLs with fragments, HAR files, headers, QR images, device identifiers, addresses and real content private.
 
 ## Step 16 performance and visual verification (pending)
 
@@ -573,7 +616,7 @@ npm run verify
 
 For targeted checks: `node --test tests/unit/LocationShare.test.js tests/unit/RoomConversation.test.js` and `npm run test:e2e -- Shell.spec.js`. These use simulated location and local browsers; they do not establish real permission or device behavior. All tests remain pending user results.
 
-Start `npm run dev` and use two separate local browser profiles, create a session with messages enabled, join and approve the other device. Under Messages and requests choose the other device in Share location. Permission is requested only after Share location. Try denial, then allow using browser settings; verify a single position shows coordinates, accuracy and timestamp. Try live mode and Stop, disconnect, revoke messaging permission and end the session; verify updates stop and displayed locations disappear. Repeat for 5 minutes, 15 minutes, 1 hour and session expiry, and after backgrounding the tab. Browser clock and background scheduling may affect expiry timing. Reopen the page and verify coordinates did not appear in chat export or local profile. Click the map link only if willing to disclose coordinates to OpenStreetMap. A recipient can copy or record coordinates before they disappear.
+Start `npm run dev` and use two separate local browser profiles, create a session with messages enabled, join, select **Allow location sharing in messages** and approve the other device. Under Messages and requests choose the other device in Share location. Permission is requested only after Share location. Try denial, then allow using browser settings; verify a single position shows coordinates, accuracy and timestamp. Try live mode and Stop, disconnect, block the device and end the session. Verify updates stop and displayed locations disappear. Repeat for 5 minutes, 15 minutes, 1 hour and session expiry, and after backgrounding the tab. Browser clock and background scheduling may affect expiry timing. Reopen the page and verify coordinates did not appear in chat export or local profile. Click the map link only if willing to disclose coordinates to OpenStreetMap. A recipient can copy or record coordinates before they disappear.
 
 - **320px phone:** inspect welcome, home, session, room controls and location fields for horizontal overflow; check touch targets and browser permission denial/retry. On real Android and iPhone repeat live sharing and stop with location services enabled, then background the browser.
 - **Tablet (about 768px):** check rotation, room and call controls, long labels, scrolling, focus and map link behavior. Repeat permission and stop with another device.

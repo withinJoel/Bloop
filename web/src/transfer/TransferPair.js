@@ -36,6 +36,8 @@ const readScheduler = new ReadScheduler();
 const directionKeys = ["send", "receive"];
 const HASH = /^[0-9a-f]{64}$/;
 const DOWNLOAD_HANDOFF_GRACE_MS = 60000;
+const FILE_CONTROL_BYTES = 4096;
+const encoder = new TextEncoder();
 const CONTROL_KEYS = {
   offer: "name size chunk",
   accept: "chunk credit",
@@ -263,7 +265,8 @@ export class TransferPair {
       payload: { transferId: id, ...fields },
     });
     requireValue(
-      new TextEncoder().encode(data).length <= this.maxMessageSize &&
+      encoder.encode(data).length <=
+        Math.min(FILE_CONTROL_BYTES, this.maxMessageSize) &&
         this.control.bufferedAmount < LOW_WATER,
       "Control channel is full.",
     );
@@ -426,6 +429,12 @@ export class TransferPair {
     }
     t.sink = sink;
     t.partialId = sink.id;
+    const remaining = sink.expiresAt - Date.now();
+    requireValue(remaining > 0, "File access expired.");
+    t.expiryTimer = setTimeout(
+      () => this.fail(t, new Error("File access expired.")),
+      remaining,
+    );
     t.cursor = t.written = t.durable = sink.offset;
     t.resumedFrom = sink.offset;
     t.state = "streaming";
@@ -444,6 +453,7 @@ export class TransferPair {
     requireValue(
       t.state === "identifying" &&
         HASH.test(t.identity) &&
+        typeof p.prefix === "string" &&
         HASH.test(p.prefix) &&
         Number.isSafeInteger(p.offset) &&
         p.offset >= 0 &&
@@ -478,12 +488,16 @@ export class TransferPair {
     if (isRoomFrame(raw) || isCallFrame(raw)) return;
     let t;
     try {
-      requireValue(typeof raw === "string" && raw.length <= 4096);
+      requireValue(typeof raw === "string" && raw.length <= FILE_CONTROL_BYTES);
       const now = performance.now();
       this.tokens = Math.min(40, this.tokens + (now - this.tokenTime) * 0.02);
       this.tokenTime = now;
       requireValue(this.tokens >= 1);
       this.tokens--;
+      requireValue(
+        encoder.encode(raw).length <=
+          Math.min(FILE_CONTROL_BYTES, this.maxMessageSize),
+      );
       const msg = JSON.parse(raw);
       const p = msg.payload;
       requireValue(
@@ -585,6 +599,7 @@ export class TransferPair {
           t.direction === "receive" &&
             t.state === "preparing" &&
             t.recoveryId &&
+            typeof p.sha256 === "string" &&
             HASH.test(p.sha256),
         );
         t.state = "checking";
@@ -623,6 +638,7 @@ export class TransferPair {
           t.direction === "receive" &&
             t.state === "streaming" &&
             t.written === t.size &&
+            (!t.size || t.resumedFrom === t.size || t.finalAck) &&
             p.size === t.size &&
             typeof p.sha256 === "string" &&
             HASH.test(p.sha256),
@@ -778,6 +794,7 @@ export class TransferPair {
             (t.written - t.durable >= 1024 * 1024 || t.written === t.size)
           ) {
             const prefix = await t.worker.run({ type: "prefix" });
+            if (!this.active(t)) return;
             await t.sink.checkpoint(t.written, prefix);
             if (!this.active(t)) return;
             t.durable = t.written;
@@ -856,6 +873,8 @@ export class TransferPair {
       const staged = await sink.finish();
       if (!this.active(t)) return;
       if (!t.directDownload) {
+        if (t.recoveryId)
+          requireValue(Date.now() < sink.expiresAt, "File access expired.");
         requireValue(staged.size === t.size, "Staged file size differs.");
         this.requestDownload(staged, t.name, () => {
           void sink.dispose().catch(() => {
@@ -931,6 +950,7 @@ export class TransferPair {
         this.retired.delete(this.retired.values().next().value);
     }
     clearTimeout(t.timer);
+    clearTimeout(t.expiryTimer);
     clearInterval(t.meter);
     clearTimeout(t.paceTimer);
     t.wake?.();

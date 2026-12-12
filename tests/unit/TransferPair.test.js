@@ -86,6 +86,7 @@ function setup(t, options = {}) {
         allowed: (direction) => options.allowed?.(i, direction) ?? true,
         createHash: () => ({ run: createHashTask(), close() {} }),
         openStreamingSink: options.openStreamingSink,
+        openRecovery: options.openRecovery,
         openStagingSink: async () => storage,
         requestDownload: (blob, name, release) => {
           options.beforeDownload?.();
@@ -399,6 +400,52 @@ test("a failed staging write close prevents a download request", async (t) => {
   assert.match(states[1].receive.message, /Disk full/);
   assert.equal(storage.disposed, true);
   assert.equal(downloads.length, 0);
+});
+
+test("original recovery expiry during final close prevents a download and receipt", async (t) => {
+  const { peers, states, offer, downloads, storage, queue } = setup(t, {
+    openRecovery: async ({ identity }) => ({
+      ...storage,
+      offset: 0,
+      prefix: identity,
+      expiresAt: Date.now() + 60000,
+      async finish() {
+        // Simulate crossing the retained checkpoint deadline during disk I/O.
+        this.expiresAt = Date.now();
+        return new Blob([]);
+      },
+      dispose: () => storage.dispose(),
+    }),
+  });
+  await offer(0);
+  await peers[1].accept(true);
+  await until(() => states[0].send.state === "failed");
+  assert.match(states[1].receive.message, /expired/);
+  assert.equal(downloads.length, 0);
+  await until(() => storage.disposed && queue.used === 0);
+});
+
+test("file control byte limits apply to multibyte input before dispatch", (t) => {
+  const { peers, catalogs } = setup(t, { limit: 1200 });
+  const folder = ("界".repeat(70) + "/").repeat(3);
+  const raw = JSON.stringify({
+    v: 1,
+    generation: 1,
+    type: "catalogPage",
+    operationId: "0".repeat(32),
+    payload: {
+      transferId: "1".repeat(32),
+      start: 0,
+      total: 2,
+      entries: ["x", "y"].map((name) => ({ path: folder + name, size: 1 })),
+    },
+  });
+  assert.ok(raw.length < 1200 && Buffer.byteLength(raw) > 1200);
+  peers[1].controlMessage(raw);
+  assert.deepEqual(catalogs[1], []);
+  const wide = setup(t);
+  wide.peers[1].controlMessage(raw);
+  assert.equal(wide.catalogs[1].length, 2);
 });
 
 test("an error while requesting the download fails the transfer and releases staging", async (t) => {

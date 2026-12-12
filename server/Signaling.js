@@ -7,6 +7,8 @@ export function attachSignaling(server, { sessions, allowed, source }) {
     noServer: true,
     perMessageDeflate: false,
     maxPayload: 32768,
+    maxFragments: 128,
+    maxBufferedChunks: 1024,
   });
   let pending = 0;
   server.on("upgrade", async (request, socket, head) => {

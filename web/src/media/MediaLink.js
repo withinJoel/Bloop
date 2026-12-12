@@ -6,6 +6,7 @@ const STUN = { urls: "stun:stun.l.google.com:19302" };
 const CONNECT_TIMEOUT = 30000;
 const DISCONNECT_TIMEOUT = 8000;
 const MAX_CANDIDATES = 48;
+const MAX_PENDING_OPERATIONS = 64;
 
 export function videoProfile(sample, peerCount, hasCamera, hasScreen) {
   const capacity = (sample?.available ?? 1500000) / Math.max(1, peerCount);
@@ -22,6 +23,7 @@ export class MediaLink {
   #candidates = [];
   #candidateCount = 0;
   #queue = Promise.resolve();
+  #pending = 0;
   #closed = false;
   #timer;
   #poll;
@@ -83,11 +85,15 @@ export class MediaLink {
   }
 
   #run(task) {
+    if (this.#closed) return;
+    if (this.#pending >= MAX_PENDING_OPERATIONS) return this.#fail();
+    this.#pending++;
     this.#queue = this.#queue
       .then(async () => {
         if (!this.#closed && this.live()) await task();
       })
-      .catch(() => this.#fail());
+      .catch(() => this.#fail())
+      .finally(() => this.#pending--);
   }
 
   #sendDescription() {

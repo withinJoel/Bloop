@@ -6,7 +6,7 @@ import {
   parseCallFrame,
 } from "../../web/src/media/CallProtocol.js";
 import { LocalMedia } from "../../web/src/media/LocalMedia.js";
-import { videoProfile } from "../../web/src/media/MediaLink.js";
+import { MediaLink, videoProfile } from "../../web/src/media/MediaLink.js";
 
 function fakeTrack(kind) {
   return {
@@ -163,6 +163,69 @@ function fakeMember(letter, isOwner, clock) {
 
 const flush = () => new Promise(setImmediate);
 
+test("stalled simulated media negotiation closes on queue overflow", async (t) => {
+  const original = Object.getOwnPropertyDescriptor(
+    globalThis,
+    "RTCPeerConnection",
+  );
+  let closed = 0;
+  let failed = 0;
+  const pending = Promise.withResolvers();
+  class FakeConnection {
+    close() {
+      closed++;
+    }
+  }
+  Object.defineProperty(globalThis, "RTCPeerConnection", {
+    configurable: true,
+    value: FakeConnection,
+  });
+  t.after(() => {
+    if (original)
+      Object.defineProperty(globalThis, "RTCPeerConnection", original);
+    else delete globalThis.RTCPeerConnection;
+  });
+  const link = new MediaLink({
+    initiator: false,
+    live: () => true,
+    getTurn: () => pending.promise,
+    failed: () => failed++,
+    change() {},
+  });
+  t.after(() => link.close());
+  await flush();
+  for (let i = 0; i < 70; i++) link.receive({ type: "state", slots: [] });
+  pending.resolve();
+  await flush();
+  assert.equal(closed, 1);
+  assert.equal(failed, 1);
+});
+
+test("a delayed timer cannot reopen an expired call or start fake capture", async (t) => {
+  let now = 0;
+  const caller = fakeMember("A", true, () => now);
+  const guest = fakeMember("B", false, () => now);
+  t.after(() => [caller, guest].forEach(({ session }) => session.close()));
+  wire(caller.session, guest.session);
+  caller.session.start([guest.session.peerId], "voice", { muted: true });
+  await flush();
+  assert.ok(guest.session.incoming);
+  now += 45000;
+  guest.session.accept();
+  await flush();
+  assert.equal(guest.captures(), 0);
+  assert.equal(guest.session.incoming, undefined);
+  assert.equal(caller.links.length, 0);
+
+  caller.session.start([guest.session.peerId], "voice");
+  await flush();
+  guest.session.accept({ muted: true });
+  now += 45000;
+  await flush();
+  assert.equal(caller.links.length, 0);
+  assert.equal(caller.microphone.readyState, "ended");
+});
+
 test("fake call media attaches after invitation consent and stops on rejection or authorization loss", async (t) => {
   let now = 1000;
   const caller = fakeMember("A", false, () => now);
@@ -241,6 +304,34 @@ test("fake mesh uses three links per device and forwards SDP-slot state only bet
   await flush();
   assert.equal(second.active, false);
   assert.equal(third.active, false);
+});
+
+test("a pending group invitation cannot keep screen capture alive alone", async (t) => {
+  const host = fakeMember("A", true);
+  const first = fakeMember("B", false);
+  const waiting = fakeMember("C", false);
+  t.after(() =>
+    [host, first, waiting].forEach(({ session }) => session.close()),
+  );
+  wire(host.session, first.session);
+  wire(host.session, waiting.session);
+  host.session.start([first.session.peerId, waiting.session.peerId], "voice", {
+    muted: true,
+  });
+  await flush();
+  first.session.accept({ muted: true });
+  await flush();
+  const screen = fakeTrack("video");
+  const audio = fakeTrack("audio");
+  host.session.local.mediaDevices.getDisplayMedia = async () =>
+    fakeStream(screen, audio);
+  await host.session.local.shareScreen(true);
+  assert.equal(screen.readyState, "live");
+  first.session.end();
+  await flush();
+  assert.deepEqual(host.session.waiting, [waiting.session.peerId]);
+  assert.equal(screen.readyState, "ended");
+  assert.equal(audio.readyState, "ended");
 });
 
 test("fake one-to-one consent cannot be expanded by a group introduction", async (t) => {

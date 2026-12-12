@@ -19,6 +19,7 @@ export class CallSession {
   #pending = new Set();
   #incoming;
   #timer;
+  #inviteDeadline;
   #id;
   #group = false;
   #lastStart = -Infinity;
@@ -151,6 +152,7 @@ export class CallSession {
   }
 
   accept(devices) {
+    this.#expireInvites();
     const invite = this.#incoming;
     if (!invite) return;
     if (!this.#send(invite.peerId, "accept")) {
@@ -194,20 +196,29 @@ export class CallSession {
 
   #schedule() {
     clearTimeout(this.#timer);
-    this.#timer = setTimeout(() => {
-      if (this.#incoming) {
-        this.#send(this.#incoming.peerId, "reject");
-        this.#reset("The call invitation expired.");
-        return;
-      }
-      for (const peerId of this.#pending.keys()) this.#send(peerId, "leave");
-      this.#pending.clear();
-      if (!this.participants.size) this.#reset("The call was unanswered.");
-      else {
-        this.message = "Unanswered invitations expired.";
-        this.onChange();
-      }
-    }, INVITE_TIMEOUT);
+    this.#inviteDeadline = this.clock() + INVITE_TIMEOUT;
+    this.#timer = setTimeout(() => this.#expireInvites(), INVITE_TIMEOUT);
+  }
+
+  #expireInvites() {
+    if (
+      (!this.#incoming && !this.#pending.size) ||
+      this.clock() < this.#inviteDeadline
+    )
+      return;
+    clearTimeout(this.#timer);
+    if (this.#incoming) {
+      this.#send(this.#incoming.peerId, "reject");
+      this.#reset("The call invitation expired.");
+      return;
+    }
+    for (const peerId of this.#pending) this.#send(peerId, "leave");
+    this.#pending.clear();
+    if (!this.participants.size) this.#reset("The call was unanswered.");
+    else {
+      this.message = "Unanswered invitations expired.";
+      this.onChange();
+    }
   }
 
   #receive(peerId, peer, raw) {
@@ -221,6 +232,7 @@ export class CallSession {
     peer.budget--;
     const frame = parseCallFrame(raw, peer.generation);
     if (!frame) return;
+    this.#expireInvites();
     const { callId, type, payload } = frame;
     if (type === "invite") {
       if (
@@ -395,6 +407,7 @@ export class CallSession {
     if (!participant) return;
     this.participants.delete(peerId);
     participant.link.close();
+    if (!this.participants.size) this.local.stop("screen");
     if (this.isOwner) {
       for (const memberId of this.participants.keys())
         this.#send(memberId, "unlink", { memberId: peerId });
@@ -452,6 +465,9 @@ export class CallSession {
   }
 
   expire() {
+    this.#expireInvites();
+    for (const peerId of this.#peers.keys())
+      if (!this.#peer(peerId)) this.detach(peerId);
     if (this.isOwner || !this.#group || !this.active) return;
     const now = this.clock();
     const host = [...this.participants].find(

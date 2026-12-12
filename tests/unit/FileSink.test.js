@@ -2,6 +2,26 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { BLOB_LIMIT, openSink } from "../../web/src/storage/FileSink.js";
 
+test("Blob fallback copies short frames across blocks before buffer reuse", async () => {
+  const sink = await openSink("sample.bin", 65539, { navigator: {} });
+  try {
+    const bytes = new Uint8Array(65535).fill(7);
+    await sink.write(bytes);
+    bytes.fill(0);
+    await sink.write(Uint8Array.of(8, 9));
+    await sink.write(Uint8Array.of(10));
+    await sink.write(Uint8Array.of(11));
+    const saved = await sink.finish();
+    assert.equal(saved.size, 65539);
+    assert.deepEqual(
+      new Uint8Array(await saved.slice(-5).arrayBuffer()),
+      Uint8Array.of(7, 8, 9, 10, 11),
+    );
+  } finally {
+    await sink.dispose();
+  }
+});
+
 test("quota preflight reserves concurrent OPFS staging and export space and removes partials", async () => {
   const removed = [];
   let aborted = false;

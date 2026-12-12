@@ -299,3 +299,26 @@ test("hosted configuration never falls back to in-memory authority", async () =>
   await request(app).get("/api/health").expect(503);
   await request(app).post("/api/create").send(options).expect(503);
 });
+
+test("invalid Redis configuration fails without exposing the supplied value", () => {
+  const marker = secret();
+  for (const endpoint of [
+    "invalid " + marker,
+    "https://user:" + marker + "@example.invalid",
+    "https://example.invalid/?key=" + marker,
+  ]) {
+    assert.throws(
+      () =>
+        localRuntime(3000, {
+          BLOOP_STORE: "redis",
+          UPSTASH_REDIS_REST_URL: endpoint,
+          UPSTASH_REDIS_REST_TOKEN: marker,
+        }),
+      (error) =>
+        error.status === 503 &&
+        !error.input &&
+        !error.cause &&
+        !error.stack.includes(marker),
+    );
+  }
+});

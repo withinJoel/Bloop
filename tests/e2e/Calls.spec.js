@@ -332,6 +332,12 @@ test("repeated teardown closes WebRTC and clears fake capture and simulated loca
         await onboard(guest, await invitation.inputValue(), "Phone");
       else await guest.goto(await invitation.inputValue());
       await guest.getByRole("button", { name: "Join session" }).click();
+      const permission = page
+        .locator(".connection-list")
+        .getByLabel("Allow location sharing in messages");
+      await expect(permission).toBeVisible({ timeout: 20000 });
+      await expect(permission).not.toBeChecked();
+      await permission.check();
       await page
         .getByRole("button", { name: "Approve", exact: true })
         .click({ timeout: 20000 });
@@ -387,7 +393,33 @@ test("repeated teardown closes WebRTC and clears fake capture and simulated loca
       await verifyVideo(remote(guest, "Sender", "screen"));
 
       if (cycle === 2) {
+        // Simulate unavailable revocation while the peer connection is healthy.
+        await page.route(
+          "**/api/revoke",
+          (route) => route.fulfill({ status: 503 }),
+          { times: 1 },
+        );
         await page.getByRole("button", { name: "Block device" }).click();
+        await expect(page.getByRole("alert")).toContainText(
+          "Disconnected locally",
+        );
+        await expect(invitation).toBeHidden();
+        await expect
+          .poll(() =>
+            page.evaluate(
+              () =>
+                window.fakeLocation.watches.size === 0 &&
+                window.fakeCallMedia.tracks.every(
+                  (track) => track.readyState === "ended",
+                ) &&
+                window.fakeCallMedia.connections.every(
+                  (connection) => connection.connectionState === "closed",
+                ),
+            ),
+          )
+          .toBe(true);
+        await page.getByRole("button", { name: "Block device" }).click();
+        await expect(invitation).toBeVisible();
         await expect(guest.getByRole("alert")).toContainText(
           /ended|removed|expired/,
           { timeout: 25000 },

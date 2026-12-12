@@ -1,5 +1,9 @@
 # Architecture
 
+## Step 17 security boundaries
+
+The owner's local connection manager disconnects a blocked peer before HTTP revocation. It suppresses that peer across signalling updates until revocation succeeds or a subsequent owner roster confirms removal, then holds the suppression for the remaining maximum grant lifetime of 30 seconds. Invite rotation alone cannot confirm peer removal. Location uses the room channel and requires a separate location grant in addition to messaging. Recovery staging enforces the earlier of its original deadline and the current room deadline through the final download request. See the [security review](../SECURITY.md) for residual risks and pending checks.
+
 ## Step 13 calls and screen sharing
 
 The room grants call access separately from messaging and files. One-to-one calls and owner-coordinated groups of up to four use separate WebRTC media connections. In a group, the owner forwards bounded negotiation frames over existing room control channels. Each accepted participant sends media directly to each other accepted participant over DTLS-SRTP, with the existing optional budget-approved TURN configuration when available. The owner must stay in the room and call. Restrictive routes can prevent individual mesh links from connecting. File pacing incorporates outgoing media samples when available, and video senders cap bitrate and frame rate using observed capacity, latency and mesh size. Browsers can fall back to their own congestion control if sender parameters or statistics are unavailable. [WebRTC sender parameters](https://developer.mozilla.org/en-US/docs/Web/API/RTCRtpSender/setParameters)

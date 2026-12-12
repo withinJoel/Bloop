@@ -18,6 +18,7 @@ const PEER_STATES = {
   rebuilding: "Opening a fresh browser connection…",
   closed: "Connection closed.",
   expired: "Connection paused because permission could not be renewed.",
+  blocked: "Disconnected locally. Waiting for the server to confirm the block.",
   failed: "Couldn’t connect the browsers. Try another network or retry.",
 };
 const ROUTES = {
@@ -65,6 +66,7 @@ export function mountSessionPanel(
         <option value="15m">15 minutes</option><option value="1h">1 hour</option><option value="24h">24 hours</option></select></div>
         <label class="approval-choice"><input id="require-approval" type="checkbox" checked> Approve each recipient</label>
         <label class="approval-choice"><input id="allow-messages" type="checkbox" checked> Allow messages and requests</label>
+        <label class="approval-choice"><input id="allow-location" type="checkbox"> Allow location sharing in messages</label>
         <label class="approval-choice"><input id="allow-media" type="checkbox" ${sending ? "" : "checked"}> Allow calls and screen sharing</label>
         ${sending ? "" : '<label class="approval-choice"><input id="allow-file-offers" type="checkbox"> Allow me to send files</label>'}`
       }
@@ -94,6 +96,19 @@ export function mountSessionPanel(
   </section>`;
 
   const form = root.querySelector("form");
+  function bindLocationPermission(messages, locationChoice) {
+    const update = () => {
+      locationChoice.disabled = !messages.checked;
+      if (!messages.checked) locationChoice.checked = false;
+    };
+    messages.onchange = update;
+    update();
+  }
+  if (!joining)
+    bindLocationPermission(
+      form.querySelector("#allow-messages"),
+      form.querySelector("#allow-location"),
+    );
   const intro = root.querySelector(".session-intro");
   const feedback = root.querySelector(".session-feedback");
   const error = root.querySelector(".session-error");
@@ -135,6 +150,7 @@ export function mountSessionPanel(
   let closed = false;
   let rotating = false;
   let refreshInvite = false;
+  const pendingBlocks = new Set();
   root.querySelector("[data-forget]").onclick = async () => {
     try {
       const removed = await sweepRecovery(true);
@@ -162,6 +178,7 @@ export function mountSessionPanel(
       element.innerHTML = `<div class="connection-peer"><img class="connection-jane" src="${janeUrl}" alt="" width="40" height="40" hidden><strong><bdi></bdi>${joining ? "" : " (self-declared)"}</strong><p role="status"></p></div>
         <fieldset hidden><legend>Device permissions</legend>
           <label><input type="checkbox" value="messages" ${form.querySelector("#allow-messages")?.checked ? "checked" : ""}> Allow messages and requests</label>
+          <label><input type="checkbox" value="location" ${form.querySelector("#allow-location")?.checked ? "checked" : ""}> Allow location sharing in messages</label>
           <label><input type="checkbox" value="media" ${form.querySelector("#allow-media")?.checked ? "checked" : ""}> Allow calls and screen sharing</label>
           <label><input type="checkbox" value="sendFiles" ${sending || form.querySelector("#allow-file-offers")?.checked ? "checked" : ""}> Send files to this device</label>
           <label><input type="checkbox" value="receiveFiles"> Receive files from this device</label></fieldset>
@@ -180,6 +197,10 @@ export function mountSessionPanel(
       row.retry = element.querySelector("[data-retry]");
       row.block = element.querySelector("[data-block]");
       row.permissions = element.querySelector("fieldset");
+      bindLocationPermission(
+        row.permissions.querySelector('[value="messages"]'),
+        row.permissions.querySelector('[value="location"]'),
+      );
       row.transfers = mountTransfers(
         element.querySelector(".file-transfers"),
         () => connections?.transfers(peerId),
@@ -336,7 +357,7 @@ export function mountSessionPanel(
   }
 
   async function rotateAfterUnknownResult() {
-    if (!refreshInvite || rotating || closed) return;
+    if (!refreshInvite || rotating || closed || pendingBlocks.size) return;
     setRotating(true);
     try {
       const result = await sessionRequest(
@@ -363,6 +384,12 @@ export function mountSessionPanel(
   async function block(peerId) {
     if (rotating || closed) return;
     setRotating(true);
+    pendingBlocks.add(peerId);
+    connections?.disconnect(peerId);
+    updateRow(peerId, { state: "blocked", canSend: false, pending: false });
+    resetQr();
+    link.value = "";
+    invitation.hidden = true;
     error.textContent = "";
     try {
       const result = await sessionRequest(
@@ -372,25 +399,23 @@ export function mountSessionPanel(
         controller,
       );
       if (closed) return;
-      refreshInvite = false;
-      connections?.disconnect(peerId);
+      pendingBlocks.delete(peerId);
+      connections?.confirmRemoval(peerId);
       removeRow(peerId);
       count.textContent = `${rows.size} of 10 recipient slots in use`;
+      if (pendingBlocks.size) {
+        error.textContent = "Other blocks still need server confirmation.";
+        return;
+      }
+      refreshInvite = false;
       updateLink(inviteUrl(location.origin, room.roomId, result.inviteToken));
       feedback.textContent =
         "Device blocked. Share the new link with future recipients.";
-    } catch (failure) {
+    } catch {
       if (closed) return;
-      if (!failure.status || failure.status >= 500) {
-        resetQr();
-        link.value = "";
-        invitation.hidden = true;
-        refreshInvite = true;
-      }
+      refreshInvite = true;
       error.textContent =
-        failure.status === 403
-          ? "This recipient’s access may have ended. Refreshing the recipient list."
-          : "The block couldn’t be confirmed. Check the recipient list.";
+        "Disconnected locally. The old link may still work. Retry Block device or use Emergency stop session.";
     } finally {
       setRotating(false);
     }
@@ -435,6 +460,7 @@ export function mountSessionPanel(
 
   async function renew() {
     const pending = joining && room.status === "pending";
+    const awaitingConfirmation = [...pendingBlocks];
     try {
       const state = await sessionRequest(
         "renew",
@@ -448,6 +474,10 @@ export function mountSessionPanel(
         startConnections();
       } else if (!joining) {
         const ids = new Set(state.peers.map((peer) => peer.peerId));
+        for (const id of awaitingConfirmation) {
+          if (!ids.has(id) && pendingBlocks.delete(id))
+            connections?.confirmRemoval(id);
+        }
         for (const id of rows.keys()) if (!ids.has(id)) removeRow(id);
         for (const peer of state.peers)
           updateRow(peer.peerId, {
@@ -493,6 +523,9 @@ export function mountSessionPanel(
     closed = true;
     window.removeEventListener("pagehide", onPageHide);
     controller.abort();
+    invite = null;
+    form.querySelector("#join-password").value = "";
+    pendingBlocks.clear();
     clearTimeout(renewTimer);
     picker.hidden = true;
     connections?.close(retain);
@@ -611,9 +644,10 @@ export function mountSessionPanel(
     const selectionFieldset = form.querySelector(".share-selection");
     if (selectionFieldset) selectionFieldset.disabled = true;
     submit.disabled = true;
+    form.inert = true;
     error.textContent = "";
     try {
-      room = joining
+      const admitted = joining
         ? await sessionRequest(
             "join",
             { ...invite, name, ...(password && { password }) },
@@ -634,6 +668,9 @@ export function mountSessionPanel(
                 ...(form.querySelector("#allow-messages").checked
                   ? ["messages"]
                   : []),
+                ...(form.querySelector("#allow-location").checked
+                  ? ["location"]
+                  : []),
                 ...(form.querySelector("#allow-media").checked
                   ? ["media"]
                   : []),
@@ -644,6 +681,8 @@ export function mountSessionPanel(
             controller,
           );
       if (closed) return;
+      invite = null;
+      room = admitted;
       form.hidden = true;
       form.after(picker);
       picker.hidden = joining;
@@ -660,6 +699,8 @@ export function mountSessionPanel(
       root.querySelector("h1").focus();
       if (!joining) {
         updateLink(room.inviteUrl);
+        delete room.inviteUrl;
+        delete room.inviteToken;
         root.querySelector(".invite-expiry").textContent =
           expiry === "session"
             ? "Valid while this session is open, for up to 24 hours."
@@ -676,6 +717,7 @@ export function mountSessionPanel(
       if (!closed) error.textContent = requestError(failure, joining);
     } finally {
       busy = false;
+      form.inert = false;
       submit.disabled = false;
       if (selectionFieldset) selectionFieldset.disabled = false;
     }

@@ -153,6 +153,7 @@ export class ConnectionSession {
       channel,
       generation,
       allowed,
+      canLocate: () => allowed() && pair.scopes.includes("location"),
       maxMessageSize: connection.maxMessageSize,
       canOfferFile: () =>
         Boolean(pair.transfers && this.#fileAccess(pair, "send")),
@@ -237,9 +238,15 @@ export class ConnectionSession {
   }
 
   disconnect(peerId) {
-    this.#blockedUntil.set(peerId, sessionClock() + 30000);
+    this.#blockedUntil.set(peerId, Infinity);
     const pair = this.#pairs.get(peerId);
     if (pair) this.#remove(peerId, pair);
+  }
+
+  confirmRemoval(peerId) {
+    // A state frame issued before confirmation can live for at most 30s.
+    if (this.#blockedUntil.has(peerId))
+      this.#blockedUntil.set(peerId, sessionClock() + 30000);
   }
 
   retry(peerId) {

@@ -120,8 +120,7 @@ function openSession(invitation, entry = "connect") {
     calling: entry === "call",
     onExit: () => {
       sessionPanelOpen = false;
-      if (invitation || location.pathname === "/join")
-        history.replaceState(null, "", "/");
+      if (location.pathname === "/join") history.replaceState(null, "", "/");
       invite = null;
       render();
       app.querySelector("#" + entry).focus();

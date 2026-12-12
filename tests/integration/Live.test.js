@@ -97,7 +97,9 @@ test(
           generation: 1,
           operationId,
           toPeerId: guest.peerId,
-          payload: { sdp: "v=0\r\ns=-\r\n" },
+          payload: {
+            sdp: "v=0\r\ns=-\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\n",
+          },
         }),
       );
       const signal = AbortSignal.timeout(13000);

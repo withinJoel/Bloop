@@ -35,6 +35,10 @@ export class RoomConversation {
     return [...this.#typing.values()].map(({ name }) => name);
   }
 
+  get locationPeers() {
+    return this.peers.filter((id) => this.#peers.get(id).canLocate?.());
+  }
+
   get requests() {
     return [...this.#peers]
       .filter(([peerId]) => this.#active(peerId))
@@ -149,10 +153,12 @@ export class RoomConversation {
   }
 
   sendLocation(peerId, location) {
+    if (!this.#active(peerId)?.canLocate?.()) return false;
     return this.#send(peerId, "location", location);
   }
 
   stopLocation(peerId) {
+    if (!this.#active(peerId)?.canLocate?.()) return false;
     return this.#send(peerId, "location-stop", {});
   }
 
@@ -265,6 +271,7 @@ export class RoomConversation {
     if (this.isOwner && payload.author) return;
 
     if (type === "location") {
+      if (!peer.canLocate?.()) return;
       if (payload.expiresAt !== null && payload.expiresAt <= Date.now()) return;
       this.locations.set(peerId, {
         ...payload,
@@ -340,7 +347,10 @@ export class RoomConversation {
     const now = this.clock();
     let changed = false;
     for (const [peerId, location] of this.locations) {
-      if (location.expiresAt !== null && location.expiresAt <= Date.now()) {
+      if (
+        !this.#active(peerId)?.canLocate?.() ||
+        (location.expiresAt !== null && location.expiresAt <= Date.now())
+      ) {
         this.locations.delete(peerId);
         changed = true;
       }

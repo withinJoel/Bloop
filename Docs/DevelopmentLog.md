@@ -90,3 +90,8 @@
 
 - Codex (GPT-6 family); user selected GPT-6.1 Terra / Medium. Exact runtime variant and effort were not exposed. Prepared production bundle, page experience, transfer, memory, queue, cleanup and visual/accessibility measurement instructions; reviewed the current design source and recorded measurement limits. No speculative optimization.
 - Automated tests, benchmarks and visual/device checks remain pending user results.
+
+## 2026-12-12 — Step 17
+
+- Codex (GPT-6 family). The user selected GPT-6.2 Astra / Extra High. The runtime did not expose the exact variant or effort. Reviewed authorization, transfers, signalling, media, dependencies and reachable Git history. Fixed local blocking, recovery expiry, location consent, call lifecycle, input and queue limits, and Redis error disclosure. Added regression cases and documented findings in `SECURITY.md`.
+- JavaScript syntax and diff whitespace checked. Tests, registry audit and device checks await user results. GitHub showed a private repository with no open PR to review.

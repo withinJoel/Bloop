@@ -75,15 +75,20 @@ const signal = { v, operationId, toPeerId: id, generation };
 const sdp = z
   .string()
   .startsWith("v=0")
-  .refine(
-    (value) =>
-      Buffer.byteLength(value) <= 24576 &&
-      /^v=0\r?\n/.test(value) &&
-      value
-        .trimEnd()
-        .split(/\r?\n/)
-        .every((line) => /^[a-z]=[^\p{Cc}]+$/u.test(line)),
-  );
+  .refine((value) => {
+    if (Buffer.byteLength(value) > 24576) return false;
+    const lines = value.replace(/\r?\n$/, "").split(/\r?\n/);
+    const media = lines.filter((line) => line.startsWith("m="));
+    // Calls negotiate separately, after consent, over the room channel.
+    return (
+      lines[0] === "v=0" &&
+      lines.every((line) => /^[a-z]=[^\p{Cc}]+$/u.test(line)) &&
+      media.length === 1 &&
+      /^m=application \d{1,5} (?:UDP\/|TCP\/)?DTLS\/SCTP (?:webrtc-datachannel|\d{1,5})$/.test(
+        media[0],
+      )
+    );
+  });
 export const frame = z.discriminatedUnion("type", [
   object({ v, type: z.literal("heartbeat") }),
   object({ v, type: z.literal("ack"), sequence: cursor }),
@@ -97,14 +102,21 @@ export const frame = z.discriminatedUnion("type", [
     type: z.literal("ice"),
     payload: object({
       candidate: z.string().regex(/^candidate:[^\p{Cc}]+$/u),
-      sdpMid: z.string().max(64).nullable(),
-      sdpMLineIndex: z.int().min(0).max(65535).nullable(),
+      sdpMid: z
+        .string()
+        .regex(/^[^\s\p{Cc}]{1,64}$/u)
+        .nullable(),
+      sdpMLineIndex: z.literal(0).nullable(),
       usernameFragment: z
         .string()
         .regex(/^[a-zA-Z0-9+/]{4,256}$/)
         .nullable()
         .optional(),
-    }).refine((value) => Buffer.byteLength(JSON.stringify(value)) <= 2048),
+    }).refine(
+      (value) =>
+        (value.sdpMid !== null || value.sdpMLineIndex !== null) &&
+        Buffer.byteLength(JSON.stringify(value)) <= 2048,
+    ),
   }),
   object({ ...signal, type: z.enum(["end", "restart"]), payload: z.null() }),
 ]);

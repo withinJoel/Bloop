@@ -9,6 +9,7 @@ import { LocalStore, RedisStore } from "../../server/SessionStore.js";
 import { runtime } from "../../server/Runtime.js";
 import { Sessions } from "../../server/Sessions.js";
 import { attachSignaling } from "../../server/Signaling.js";
+import { frame } from "../../server/Schemas.js";
 
 const origin = "http://127.0.0.1:3000";
 const create = {
@@ -29,11 +30,40 @@ const offer = (toPeerId) => ({
   generation: 1,
   toPeerId,
   operationId: id(),
-  payload: { sdp: "v=0\r\ns=-\r\n" },
+  payload: {
+    sdp: "v=0\r\ns=-\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\n",
+  },
 });
 const connect = async (api, token) =>
   api.connect({ ticket: (await renew(api, token)).ticket, lastAck: 0 });
 const denied = { status: 403 };
+
+test("signalling permits one data section and requires an ICE destination", () => {
+  const message = offer(id());
+  assert.ok(frame.safeParse(message).success);
+  for (const sdp of [
+    "v=0\r\ns=-\r\n",
+    message.payload.sdp + "m=audio 9 UDP/TLS/RTP/SAVPF 111\r\n",
+    message.payload.sdp.repeat(2),
+    message.payload.sdp + "a=x\u0000\r\n",
+  ]) {
+    assert.equal(
+      frame.safeParse({ ...message, payload: { sdp } }).success,
+      false,
+    );
+  }
+  const ice = (sdpMid, sdpMLineIndex) =>
+    frame.safeParse({
+      ...message,
+      type: "ice",
+      payload: { candidate: "candidate:1", sdpMid, sdpMLineIndex },
+    }).success;
+  assert.ok(ice(null, 0));
+  assert.ok(ice("data", null));
+  assert.equal(ice(null, null), false);
+  assert.equal(ice("0", 1), false);
+  assert.equal(ice("data\n", 0), false);
+});
 
 async function distributed(a, b) {
   const room = await a.create(create);

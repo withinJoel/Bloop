@@ -71,6 +71,8 @@ test("authorized browsers exchange private and group messages, handle simulated 
         .click({ timeout: 35000 });
     }
     await page.getByText("Messages and requests", { exact: true }).click();
+    for (const device of [page, guest, other])
+      await expect(device.locator(".location-panel")).toBeHidden();
     await page
       .getByLabel("To", { exact: true })
       .selectOption({ label: "Phone" });

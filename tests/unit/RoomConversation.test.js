@@ -53,11 +53,19 @@ class Channel extends EventTarget {
 function connect(host, guest, guestId = GUEST) {
   const outbound = new Channel();
   const inbound = new Channel();
-  const access = { host: true, guest: true, files: false, offered: [] };
+  const access = {
+    host: true,
+    guest: true,
+    files: false,
+    offered: [],
+    hostLocation: false,
+    guestLocation: false,
+  };
   host.attach(guestId, {
     channel: outbound,
     generation: GENERATION,
     allowed: () => access.host,
+    canLocate: () => access.hostLocation,
     canOfferFile: () => access.files,
     offerFile: (file) => access.offered.push(file),
   });
@@ -65,6 +73,7 @@ function connect(host, guest, guestId = GUEST) {
     channel: inbound,
     generation: GENERATION,
     allowed: () => access.guest,
+    canLocate: () => access.guestLocation,
   });
   return {
     outbound,
@@ -316,6 +325,14 @@ test("location frames are scoped to the peer and removed on stop or detach", () 
     timestamp: Date.now(),
     expiresAt: Date.now() + 300000,
   };
+  assert.deepEqual(host.locationPeers, []);
+  assert.equal(host.sendLocation(GUEST, position), false);
+  wire.access.hostLocation = true;
+  assert.deepEqual(host.locationPeers, [GUEST]);
+  assert.equal(host.sendLocation(GUEST, position), true);
+  wire.toGuest();
+  assert.equal(guest.locations.size, 0);
+  wire.access.guestLocation = true;
   assert.equal(host.sendLocation(GUEST, position), true);
   wire.toGuest();
   assert.deepEqual(guest.locations.get(HOST), position);
@@ -323,6 +340,12 @@ test("location frames are scoped to the peer and removed on stop or detach", () 
   host.stopLocation(GUEST);
   wire.toGuest();
   assert.equal(guest.locations.size, 0);
+  host.sendLocation(GUEST, position);
+  wire.toGuest();
+  wire.access.guestLocation = false;
+  guest.expire();
+  assert.equal(guest.locations.size, 0);
+  wire.access.guestLocation = true;
   host.sendLocation(GUEST, position);
   wire.toGuest();
   guest.detach(HOST);

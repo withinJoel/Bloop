@@ -48,16 +48,32 @@ function blobSink(size) {
     "This browser can stage at most 32 MiB in memory. Larger downloads need temporary browser file storage.",
   );
   const release = blobBudget.reserve(size);
+  // A peer may negotiate tiny frames. Bound retained objects as well as bytes.
+  const blockSize = 64 * 1024;
   const parts = [];
+  let block;
+  let used = 0;
   let remaining = size;
   return {
     async write(bytes) {
       requireValue(
-        bytes.byteLength <= remaining,
+        bytes.byteLength > 0 && bytes.byteLength <= remaining,
         "Download exceeds the offered size.",
       );
-      parts.push(new Blob([bytes]));
-      remaining -= bytes.byteLength;
+      let start = 0;
+      while (start < bytes.byteLength) {
+        block ??= new Uint8Array(Math.min(blockSize, remaining));
+        const count = Math.min(block.length - used, bytes.byteLength - start);
+        block.set(bytes.subarray(start, start + count), used);
+        start += count;
+        used += count;
+        remaining -= count;
+        if (used === block.length) {
+          parts.push(new Blob([block]));
+          block = undefined;
+          used = 0;
+        }
+      }
     },
     async finish() {
       requireValue(remaining === 0, "Incomplete download.");
@@ -68,6 +84,7 @@ function blobSink(size) {
     },
     async dispose() {
       remaining = -1;
+      block = undefined;
       parts.length = 0;
       release();
     },

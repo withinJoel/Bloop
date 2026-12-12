@@ -227,6 +227,12 @@ export async function openRecoveryFile({
   let writer;
   let releaseSpace;
   let closed = false;
+  function requireLive() {
+    requireValue(
+      !closed && active() && Date.now() < expiresAt,
+      "File access expired.",
+    );
+  }
   async function release(keep) {
     if (closed) return;
     closed = true;
@@ -249,11 +255,13 @@ export async function openRecoveryFile({
     verifyCheckpoint(row, id, identity, size);
     row.expiresAt = Math.min(row.expiresAt, expiresAt);
     expiresAt = row.expiresAt;
+    requireLive();
     releaseSpace = await reserveDiskSpace(
       navigator.storage,
       2 * size - row.offset,
     );
     // Record ownership before creating bytes so a crash can be swept.
+    requireLive();
     await transaction("readwrite", (store) => store.put(row));
     const handle = await (
       await directory()
@@ -268,27 +276,32 @@ export async function openRecoveryFile({
         })) === row.prefix,
       "The saved bytes failed their prefix check. Request the file again to restart.",
     );
-    requireValue(active(), "File access ended.");
+    requireLive();
     writer = await syncWriter(handle, row.offset);
+    requireLive();
     return {
       id,
+      expiresAt,
       offset: row.offset,
       prefix: row.prefix,
-      write: (bytes) => writer.write(bytes),
+      write(bytes) {
+        requireLive();
+        return writer.write(bytes);
+      },
       async checkpoint(offset, prefix) {
         await writer.flush();
-        requireValue(
-          active() && Date.now() < row.expiresAt,
-          "File access expired.",
-        );
+        requireLive();
         await transaction("readwrite", (store) =>
           store.put({ ...row, offset, prefix }),
         );
       },
       async finish() {
+        requireLive();
         await writer.close();
         writer = undefined;
-        return handle.getFile();
+        const file = await handle.getFile();
+        requireLive();
+        return file;
       },
       suspend: () => release(true),
       dispose: () => release(false),

@@ -1,5 +1,11 @@
 # Protocol
 
+## Step 17 enforcement details
+
+- Room signalling accepts a single SCTP data-channel media section. ICE must identify a nonempty mid or media index zero, and any supplied index must be zero. Audio and video negotiate only on the consented call path. WebSocket input is capped at 128 fragments and 1,024 buffered chunks in addition to the 32 KiB payload limit.
+- Calls recheck the 45-second invitation deadline before either side accepts. Each media link allows up to 64 queued or running operations and closes on overflow. Losing the last accepted link stops screen capture even if other invitations are pending.
+- File control frames are limited to the smaller of 4,096 UTF-8 bytes and the negotiated SCTP limit. A receiver that took new bytes requires its final write ACK before accepting finish. Empty transfers and fully verified retained files need no new write ACK. Reusing a partial cannot extend its original deadline. Check expiry during preparation, writing and final handoff. The 32 MiB Blob fallback packs short frames into blocks of up to 64 KiB.
+
 ## Step 13 calls and screen sharing
 
 Call frames use the ordered room control channel with the `bloop-call:` prefix and the v1 envelope `{v,generation,callId,type,payload}`. The receiving browser checks the bilateral `media` scope, live pair generation and lease. Frames are capped at 32 KiB and the negotiated SCTP limit. Each pair has a 160-frame allowance per ten-second window and a 128 KiB outgoing control queue threshold. New invitations from the same peer are spaced at least three seconds apart and expire after 45 seconds.
@@ -158,4 +164,4 @@ Use Blob.slice(), transferable buffers and incremental SHA-256 workers. Round-ro
 
 ## Location sharing (Step 14)
 
-Location is sent to one selected connected peer over the existing messaging permission. A user gesture starts one-time or live browser geolocation; coordinates, accuracy and device timestamp are displayed in memory. Choose 5 minutes, 15 minutes, 1 hour or the session, and stop at any time. Stopping, expiry, peer disconnect or session teardown removes the app's current display and clears a live watch. Coordinates are excluded from message history and export. A recipient can retain what they saw; expiry cannot erase a copy. Device clocks and background timer throttling can affect expiry display. The external OpenStreetMap link is opened only by the user's click and discloses coordinates to that service. No maps API is used. Tests and real-device results are pending.
+Location is sent to one selected connected peer. Step 17 requires both the `messages` and `location` grants. The owner must opt in to location sharing for the link or for that device at approval. A user gesture starts one-time or live browser geolocation; coordinates, accuracy and device timestamp are displayed in memory. Choose 5 minutes, 15 minutes, 1 hour or the session, and stop at any time. Stopping, expiry, peer disconnect or session teardown removes the app's current display and clears a live watch. Coordinates are excluded from message history and export. A recipient can retain what they saw; expiry cannot erase a copy. Device clocks and background timer throttling can affect expiry display. The external OpenStreetMap link is opened only by the user's click and discloses coordinates to that service. No maps API is used. Tests and real-device results are pending.

@@ -32,15 +32,31 @@ return n
 `;
 export class RedisStore {
   constructor(url, token) {
-    requireAccess(new URL(url).protocol === "https:" && token, 503);
-    this.client = new Redis({
-      url,
-      token,
-      retry: false,
-      automaticDeserialization: false,
-      enableAutoPipelining: false,
-      signal: () => AbortSignal.timeout(4000),
-    });
+    try {
+      const endpoint = new URL(url);
+      requireAccess(
+        endpoint.protocol === "https:" &&
+          !endpoint.username &&
+          !endpoint.password &&
+          endpoint.pathname === "/" &&
+          !endpoint.search &&
+          !endpoint.hash &&
+          typeof token === "string" &&
+          token.trim(),
+        503,
+      );
+      this.client = new Redis({
+        url: endpoint.origin,
+        token,
+        retry: false,
+        automaticDeserialization: false,
+        enableAutoPipelining: false,
+        signal: () => AbortSignal.timeout(4000),
+      });
+    } catch {
+      // URL and SDK exceptions can include the supplied configuration.
+      throw new Denial(503);
+    }
   }
   async health() {
     requireAccess((await this.client.ping()) === "PONG", 503);

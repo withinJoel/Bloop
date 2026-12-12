@@ -106,7 +106,7 @@ export function mountRoomPanel(
     },
   });
   locationStart.onclick = () => {
-    if (!locationTarget.value) {
+    if (!conversation?.locationPeers.includes(locationTarget.value)) {
       locationStatus.textContent = "Choose a connected device.";
       locationTarget.focus();
       return;
@@ -327,7 +327,8 @@ export function mountRoomPanel(
       );
       target.value = options.some(([id]) => id === selected) ? selected : "";
     }
-    if (locationPeer && !peers.includes(locationPeer))
+    const locationPeers = conversation.locationPeers;
+    if (locationPeer && !locationPeers.includes(locationPeer))
       locationShare.stop(
         "Location sharing stopped because the device disconnected.",
       );
@@ -335,13 +336,14 @@ export function mountRoomPanel(
       const selectedLocation = locationTarget.value;
       locationTarget.replaceChildren(
         new Option("Choose a device", ""),
-        ...peers.map((id) => new Option(peerName(id), id)),
+        ...locationPeers.map((id) => new Option(peerName(id), id)),
       );
-      locationTarget.value = peers.includes(selectedLocation)
+      locationTarget.value = locationPeers.includes(selectedLocation)
         ? selectedLocation
         : "";
     }
-    locationStart.disabled = !peers.length || locationShare.active;
+    locationStart.disabled = !locationPeers.length || locationShare.active;
+    root.querySelector(".location-panel").hidden = !locationPeers.length;
     locationList.replaceChildren();
     for (const [peerId, position] of conversation.locations) {
       const item = document.createElement("li");
