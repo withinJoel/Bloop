@@ -358,4 +358,3 @@ input[role="switch"]:checked::before { translate: 1.4rem; background: var(--on-p
   button:focus-visible, a:focus-visible, summary:focus-visible { outline-width: 4px; outline-offset: 4px; }
 }
 
-.connection-jane:not([hidden]) { float: right; width: 2.5rem; height: 2.5rem; object-fit: contain; animation: pop .3s ease-out; }

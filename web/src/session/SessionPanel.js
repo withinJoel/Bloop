@@ -292,17 +292,17 @@ export function mountSessionPanel(
     let row = rows.get(peerId);
     if (!row) {
       const element = document.createElement("li");
-      element.innerHTML = `<div class="connection-peer"><img class="connection-jane" src="${janeUrl}" alt="" width="40" height="40" hidden><strong><bdi></bdi>${joining ? "" : " (self-declared)"}</strong><p role="status"></p></div>
+      element.innerHTML = `<div class="connection-peer"><strong><bdi></bdi>${joining ? "" : " (self-declared)"}</strong><p role="status"></p></div>
         <fieldset hidden><legend>Device permissions</legend>
           <label><input type="checkbox" value="messages" ${form.querySelector("#allow-messages")?.checked ? "checked" : ""}> Allow messages and requests</label>
           <label><input type="checkbox" value="location" ${form.querySelector("#allow-location")?.checked ? "checked" : ""}> Allow location sharing in messages</label>
           <label><input type="checkbox" value="media" ${form.querySelector("#allow-media")?.checked ? "checked" : ""}> Allow calls and screen sharing</label>
           <label><input type="checkbox" value="sendFiles" ${sending || form.querySelector("#allow-file-offers")?.checked ? "checked" : ""}> Send files to this device</label>
           <label><input type="checkbox" value="receiveFiles"> Receive files from this device</label></fieldset>
-        <div class="connection-actions"><button class="connection-info" type="button" data-info hidden aria-label="Connection details" title="Connection details" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg></button>
+        <div class="connection-actions"><button class="connection-info" type="button" data-info hidden aria-label="Connection details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg></button>
+        <p class="connection-details" role="tooltip" data-inspector></p>
         <button class="secondary" type="button" data-retry hidden>Retry connection</button>
         <button class="text-button" type="button" data-block hidden>Block device</button></div>
-        <p class="connection-details" data-inspector hidden></p>
         <div class="file-transfers"></div>`;
       row = {
         element,
@@ -313,10 +313,8 @@ export function mountSessionPanel(
       row.block = element.querySelector("[data-block]");
       row.info = element.querySelector("[data-info]");
       row.inspector = element.querySelector("[data-inspector]");
-      row.info.onclick = () => {
-        row.inspector.hidden = !row.inspector.hidden;
-        row.info.setAttribute("aria-expanded", String(!row.inspector.hidden));
-      };
+      row.inspector.id = `connection-details-${peerId}`;
+      row.info.setAttribute("aria-describedby", row.inspector.id);
       row.permissions = element.querySelector("fieldset");
       bindLocationPermission(
         row.permissions.querySelector('[value="messages"]'),
@@ -336,8 +334,6 @@ export function mountSessionPanel(
     }
     Object.assign(row, details);
     row.element.querySelector("bdi").textContent = row.name;
-    row.element.querySelector(".connection-jane").hidden =
-      row.state !== "connected";
     const description = row.pending
       ? "Waiting for approval"
       : (PEER_STATES[row.state] ?? "Waiting for signalling…");
@@ -363,10 +359,6 @@ export function mountSessionPanel(
       .filter(Boolean)
       .join(" · ");
     row.info.hidden = row.state !== "connected" || Boolean(row.pending);
-    if (row.info.hidden) {
-      row.inspector.hidden = true;
-      row.info.setAttribute("aria-expanded", "false");
-    }
     row.transfers.access(
       row.canSend && !row.pending,
       row.fileError,
