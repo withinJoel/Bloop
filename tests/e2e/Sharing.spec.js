@@ -216,10 +216,8 @@ for (const sizeMiB of [100, 256]) {
       await onboard(guest, "Streaming recipient", await link.inputValue());
       await guest.getByRole("button", { name: "Join session" }).click();
       await page
-        .getByRole("button", { name: "More options" })
+        .getByRole("button", { name: "Admit", exact: true })
         .click({ timeout: 20000 });
-      await page.getByLabel("Send files to this device").check();
-      await page.getByRole("button", { name: "Admit", exact: true }).click();
       const chooser = page.getByRole("button", { name: "Choose file to send" });
       await expect(chooser).toBeVisible({ timeout: 40000 });
       await page.locator("[data-source]").setInputFiles(source);

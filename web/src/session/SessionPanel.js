@@ -86,9 +86,8 @@ export function mountSessionPanel(
           fixedScopes
             ? ""
             : `<label class="approval-choice"><input id="allow-messages" type="checkbox" checked> Allow messages</label>
-        <label class="approval-choice"><input id="allow-location" type="checkbox"> Allow location sharing in messages</label>
-        <label class="approval-choice"><input id="allow-media" type="checkbox" checked> Allow calls and screen sharing</label>
-        <label class="approval-choice"><input id="allow-file-offers" type="checkbox" checked> Allow me to send files</label>`
+        <label class="approval-choice"><input id="allow-location" type="checkbox"> Allow location sharing</label>
+        <label class="approval-choice"><input id="allow-media" type="checkbox" checked> Allow calls</label>`
         }
         <label class="approval-choice"><input id="use-password" type="checkbox"> Set a password</label>
         <div class="slide option-wide" data-password inert><div><div class="password-field"><label for="join-password">Password</label>
@@ -292,10 +291,9 @@ export function mountSessionPanel(
       element.innerHTML = `<div class="connection-peer"><strong><bdi></bdi></strong><p role="status"></p></div>
         <fieldset hidden><legend>Device permissions</legend>
           <label><input type="checkbox" value="messages" ${form.querySelector("#allow-messages")?.checked ? "checked" : ""}> Allow messages</label>
-          <label><input type="checkbox" value="location" ${form.querySelector("#allow-location")?.checked ? "checked" : ""}> Allow location sharing in messages</label>
-          <label><input type="checkbox" value="media" ${form.querySelector("#allow-media")?.checked ? "checked" : ""}> Allow calls and screen sharing</label>
-          <label><input type="checkbox" value="sendFiles" ${sending || form.querySelector("#allow-file-offers")?.checked ? "checked" : ""}> Send files to this device</label>
-          <label><input type="checkbox" value="receiveFiles"> Receive files from this device</label></fieldset>
+          <label><input type="checkbox" value="location" ${form.querySelector("#allow-location")?.checked ? "checked" : ""}> Allow location sharing</label>
+          <label><input type="checkbox" value="media" ${form.querySelector("#allow-media")?.checked ? "checked" : ""}> Allow calls</label>
+          <label><input type="checkbox" value="receiveFiles"> Let them send me files</label></fieldset>
         <div class="connection-actions"><button class="connection-info" type="button" data-info hidden aria-label="Connection details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg></button>
         <p class="connection-details" role="tooltip" data-inspector></p>
         <button class="secondary" type="button" data-retry hidden>Retry connection</button>
@@ -686,6 +684,7 @@ export function mountSessionPanel(
           ...(decision === "approve" && {
             scopes: fixedScopes ?? [
               "connect",
+              "sendFiles",
               ...Array.from(
                 row.permissions.querySelectorAll(":checked"),
                 (input) => input.value,
@@ -920,9 +919,7 @@ export function mountSessionPanel(
               requireApproval,
               scopes: fixedScopes ?? [
                 "connect",
-                ...(form.querySelector("#allow-file-offers").checked
-                  ? ["sendFiles"]
-                  : []),
+                "sendFiles",
                 ...(form.querySelector("#allow-messages").checked
                   ? ["messages"]
                   : []),

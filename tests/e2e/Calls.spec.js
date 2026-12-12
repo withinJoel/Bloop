@@ -122,10 +122,6 @@ async function openRoom(host, { files = false } = {}) {
       name: files ? "Connect Start a live link" : "Call Talk face to face",
     })
     .click();
-  if (files) {
-    await host.getByText("More options").click();
-    await host.getByLabel("Allow me to send files").check();
-  }
   await host.getByRole("button", { name: "Create live link" }).click();
   return host.getByLabel("Invitation link").inputValue();
 }
@@ -351,7 +347,7 @@ test("repeated teardown closes WebRTC and clears fake capture and simulated loca
         .click({ timeout: 20000 });
       const permission = page
         .getByRole("group", { name: /wants to join/ })
-        .getByLabel("Allow location sharing in messages");
+        .getByLabel("Allow location sharing");
       await expect(permission).toBeVisible();
       await expect(permission).not.toBeChecked();
       await permission.check();
