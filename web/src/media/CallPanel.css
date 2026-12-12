@@ -151,22 +151,8 @@
   font-weight: 750;
 }
 
-.call-devices select,
-.local-preview :is(input, img, video, audio) {
+.call-devices select {
   max-inline-size: 100%;
-}
-
-.local-preview {
-  margin-block-start: 0.75rem;
-}
-
-.local-preview :is(img, video) {
-  display: block;
-  inline-size: 100%;
-  max-block-size: 12rem;
-  border-radius: 0.75rem;
-  background: #171219;
-  object-fit: contain;
 }
 
 /* While a call is on, its controls and tiles become direct children of the stage grid */

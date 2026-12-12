@@ -1,5 +1,4 @@
 import { MAX_CALL_GUESTS } from "./CallProtocol.js";
-import { mountLocalPreview } from "./LocalPreview.js";
 import "./CallPanel.css";
 
 function setText(element, value) {
@@ -14,13 +13,12 @@ export function mountCallPanel(root, { isOwner, peerName, signal }) {
       <p role="status" data-media-message></p>
     </div>
     <details class="call-settings">
-      <summary>Devices and preview</summary>
+      <summary>Devices</summary>
       <div class="call-settings-body">
         <div class="call-devices">
           <label>Microphone <select data-mic-device><option value="">Default microphone</option></select></label>
           <label>Camera <select data-camera-device><option value="">Default camera</option></select></label>
         </div>
-        <details class="local-preview"></details>
       </div>
     </details>
     <div class="call-lobby">
@@ -75,7 +73,6 @@ export function mountCallPanel(root, { isOwner, peerName, signal }) {
   const summary = details.querySelector("[data-call-title]");
   const lobby = get(".call-lobby");
   const mediaDevices = navigator.mediaDevices;
-  const localPreview = mountLocalPreview(get(".local-preview"));
   const rows = new Map();
   const targetRows = new Map();
   const blockedPlayback = new Set();
@@ -377,7 +374,6 @@ export function mountCallPanel(root, { isOwner, peerName, signal }) {
       rows.get(id).render(participant);
     }
     if (wasActive && !call.active) {
-      localPreview();
       screenAudio.checked = false;
     }
     wasActive = call.active;
@@ -427,7 +423,6 @@ export function mountCallPanel(root, { isOwner, peerName, signal }) {
   signal.addEventListener(
     "abort",
     () => {
-      localPreview();
       selfCamera.update([]);
       selfScreen.update([]);
       for (const row of rows.values()) row.dispose();
