@@ -85,3 +85,8 @@
 
 - Codex running in the GPT-6 family. The user selected GPT-6.2 Sol / High. The runtime did not expose the exact variant or effort. Reviewed the committed Step 01–14 work and prepared functional and failure coverage for exact expiry, repeated teardown, isolated slow and paused recipients, and staged and streamed downloads. Added generated file fixtures, isolated local browser servers, and the CMD and real-device checklist in `Docs/TestGuide.md`.
 - Changed JavaScript passed syntax, lint and formatting checks. Playwright listed 26 cases. Unit, integration, browser execution and manual results await the user.
+
+## 2026-12-12 — Step 16
+
+- Codex (GPT-6 family); user selected GPT-6.1 Terra / Medium. Exact runtime variant and effort were not exposed. Prepared production bundle, page experience, transfer, memory, queue, cleanup and visual/accessibility measurement instructions; reviewed the current design source and recorded measurement limits. No speculative optimization.
+- Automated tests, benchmarks and visual/device checks remain pending user results.

@@ -2,7 +2,63 @@
 
 ## Current status
 
-The user confirmed Step 01 setup. Steps 02–14 are present. Step 15 automated and manual results await the user's run.
+The user confirmed Step 01 setup. Steps 02–14 are present. Step 15 automated and manual results await the user's run. Step 16 measurements and visual checks also await user results.
+
+## Step 16 performance and visual verification (pending)
+
+Use Node 24 and the existing locked dependencies; no new package is needed. Run the commands below in Windows CMD from the project root. The build output is production code, but `npm run dev` serves development code: use an already authorized production HTTPS deployment for browser timings and real-device tests. Record the exact build/commit and URL privately; do not publish invite fragments, credentials, IP addresses or personal content. If a production deployment is unavailable, report that limitation rather than treating dev-server timings as production.
+
+```cmd
+cd /d D:\Projects\Bloop
+node --version
+npm run build
+git diff --check
+npm run lint
+npm test
+npm run test:e2e -- --workers=1
+```
+
+Use the existing Step 15 setup if dependencies or browser engines are missing. The commands and manual tests are pending until the user reports their results.
+
+### Initial JavaScript and page experience
+
+1. On the production build, open Chrome or Edge DevTools Network, enable Disable cache, open a fresh profile at the home URL, and reload without interacting. Filter JS and record every script actually requested through initial load, including static imports and any preloaded module; exclude scripts first requested only after an optional feature is opened. Inspect initiators and the generated `dist/index.html` to identify them. Report filenames and whether a feature was already activated. Vite's individual gzip output is useful for comparison, but its whole-build total includes lazy chunks.
+2. For each initial JS asset identified above, substitute its path under `dist` in this CMD command and add the printed gzip bytes. Use the same Node version for repeatability. Compare the sum of individually gzipped assets with **102400 bytes** (100 KiB); report exact bytes and each asset. This is a reproducible gzip estimate, not the server's actual transfer encoding or a concatenated gzip stream. Record actual Network transferred sizes and encoding separately if available.
+
+   ```cmd
+   node -e "const fs=require('node:fs'),z=require('node:zlib');const p=process.argv[1];console.log(p,fs.statSync(p).size,'raw bytes',z.gzipSync(fs.readFileSync(p)).length,'gzip bytes')" "dist\assets\REPLACE_WITH_INITIAL_FILE.js"
+   ```
+
+3. Run Lighthouse Performance in DevTools against the production welcome page with the same mobile preset, throttling, viewport and clean profile on each run. Make three separate navigation runs and retain the reports; record each LCP and CLS, median and spread. Targets are LCP ≤2.5 s and CLS ≤0.1. These are lab observations, not proof of field performance. Note if the page changes from first visit to returning user and run both separately. Capture a Performance trace for a slow case and its LCP element and layout shifts.
+4. In DevTools Performance, record an interaction trace while using onboarding, profile, opening the session and controlling an active transfer; inspect long tasks and interaction latency. Report individual lab observations, device and throttling. Field INP ≤200 ms is a 75th-percentile target across real page visits, segmented mobile/desktop where sufficient data exists; only report it if an actual privacy-respecting field dataset supplies a representative p75 and sample/window. A single interaction, Lighthouse run or local trace is not field INP. If no such data exists, mark field INP unavailable; do not add telemetry for this step.
+
+### Transfers, throughput, memory and queues
+
+Create synthetic fixtures in a new temporary directory with the following command; it prints the location. Files may be sparse or compressible and are not representative of every disk workload. Ensure adequate free space on both devices, including staging and downloaded copies. A 10 GB file means 10,000,000,000 bytes; 1 GiB means 1,073,741,824 bytes. Delete the printed temporary directory and received fixtures manually after recording results.
+
+```cmd
+node -e "const f=require('node:fs'),o=require('node:os'),p=require('node:path'),d=f.mkdtempSync(p.join(o.tmpdir(),'bloop-step16-'));for(const [n,s] of [['1GiB.bin',1073741824],['10GB.bin',10000000000]]){const h=f.openSync(p.join(d,n),'wx');try{f.ftruncateSync(h,s)}finally{f.closeSync(h)}}console.log(d)"
+certutil -hashfile "PATH_TO_SOURCE_FILE" SHA256
+certutil -hashfile "PATH_TO_DOWNLOADED_FILE" SHA256
+```
+
+1. On two desktops with the same reachable authorized HTTPS build, approve the recipient and transfer each fixture separately with sender and recipient in the foreground. Note direct browser streaming versus staging or recovery, free disk space, start and completion times, observed progress and errors. Compute average payload throughput as verified file bytes divided by elapsed seconds; record units (MiB/s or Mbit/s), not just the progress display. Compare actual saved size and `certutil` SHA-256 on both sides; a download request alone is not verified delivery. Record a failure or incomplete test if streaming falls back, storage fills or the download cannot be verified. Repeat three times when practical, reporting each result and median.
+2. Use ten independently approved recipients with sufficient storage and choose a non-sensitive file suited to the available network. Record per-recipient bytes, completion time and throughput, aggregate payload bytes/time, sender upload capacity and route; try an eleventh and record the outcome. Pause or block one while others continue. Do not infer ten-device performance from simulated tests or ten tabs sharing one machine: label the actual setup.
+3. During an opted-in disk-recovery transfer, record **Last verified disk offset**, interrupt the network or switch between Wi-Fi and cellular, then record interruption duration, route, reconnect state, **Resumed from** offset and final hash. An intact connection may continue without a rebuild; a direct-only route may fail. Test a separate direct-stream interruption and record browser download cleanup; do not claim it resumed without evidence. Avoid exposing candidates or link tokens.
+4. In Chrome/Edge Task Manager (Shift+Esc) record the Bloop tab's memory footprint at idle, peak during each transfer, after cancel/complete, and after five start/stop sessions with one minute idle after each. Note browser-wide processes, OS memory, any retained tabs, download manager activity and GC uncertainty. Optionally take DevTools heap snapshots at idle and after the fifth session after using the same garbage-collection procedure; JS heap excludes native, browser and OS buffers. Record trends and screenshots, not a leak conclusion from one sample.
+5. Use `chrome://webrtc-internals` or `edge://webrtc-internals` to inspect the active peer connection and available data-channel statistics; sample sent/received bytes at known timestamps. If the browser exposes buffered amount, record its peak and sampling interval. Internal read queue length, shared byte reservations and all native buffers are not displayed by Bloop and may be unavailable in browser diagnostics: mark them unavailable, not zero. Code limits are configuration, not observed peaks. Capture sanitized diagnostics without candidate addresses, device IDs or session secrets.
+6. Repeat on a real constrained device or a documented CPU/network-throttled desktop, including a transfer while using controls. Record actual device or emulation, browser, power mode, throttling, route, memory if available, dropped/stalled interactions and completion/hash. Browser network throttling may not constrain WebRTC; verify actual throughput or use a controlled network and describe the method.
+7. After five repeated sessions exercise cancel, block and emergency stop, plus scan, call and location if supported. Confirm capture indicators turn off, no stale progress reappears, and a fresh session works. Check DevTools Application storage for inactive recovery checkpoints/OPFS data after cleanup; intentional retained partials and the reusable download service-worker registration are not by themselves leaks. Allow at least one minute for download handoff cleanup. Record observable workers, storage and memory before/after; unavailable counts remain unavailable.
+
+### Visual and accessibility review
+
+Static source review found violet tokens, expressive rounded shapes, Jane imagery, focus-visible styling and a reduced-motion rule in `Shell.css`; this does not establish rendered contrast, usability or conformance. `Docs/Design.md` describes a generated SVG avatar, while the current app uses local PNG avatars; evaluate the actual interface. Inspect welcome, home, invite, pending/approved, transfer, error, room and dialogs in light and dark at 320, 768 and 1440 CSS px and at 200% zoom. Capture sanitized screenshots, note overflow, clipped labels, 44–48 px targets, visual hierarchy, state clarity and whether Jane obscures warnings. Compare with Material 3 Expressive principles in `Docs/Design.md`.
+
+Use DevTools color picker/contrast inspection on rendered text and its actual adjacent background in both themes, including buttons, status and focus indicators. Record ratios and affected states: WCAG AA normally requires 4.5:1 for normal text, 3:1 for large text and applicable non-text UI boundaries/focus indicators. Check gradients and transparency against the rendered background. Keyboard-only Tab/Shift+Tab, Enter, Space and Escape through onboarding, profile, session, transfer and dialogs; check visible focus, order, no trap, focus return and scroll/zoom. Enable OS reduced motion, reload and check decorative motion and transitions stop while all information and controls remain usable. Report actual findings and screenshots; source inspection is not a full accessibility audit.
+
+### Results to send back
+
+For every run provide date, commit/build, OS and device model/CPU/RAM, browser version, sender/recipient roles, connection and network conditions, viewport/throttling, storage mode and free space as actually observed. Include build gzip asset list, Lighthouse reports and traces, transfer sizes/hashes/times, queue availability, memory samples, screenshots and failures. Sanitize secrets and private information. Do not fill in hardware, browser, network or results before measuring. Proven bottlenecks can be investigated after these results arrive.
 
 ## Step 15 functional and failure tests
 
