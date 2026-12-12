@@ -100,7 +100,6 @@ form label, .session-invite label { display: block; font-weight: 750; margin: 0 
 .actions button:nth-child(3) .action-icon { background: var(--pink); color: var(--on-pink); border-radius: 50%; }
 .actions button:nth-child(4) .action-icon { background: var(--mint); color: var(--success); }
 .action-icon svg { width: 2rem; height: 2rem; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
-.actions button:disabled::after { content: "Soon"; position: absolute; top: 50%; right: 1.25rem; translate: 0 -50%; padding: .25rem .75rem; border-radius: 1rem; background: var(--background); color: var(--muted); font-size: .75rem; }
 .actions #connect { grid-area: 1 / 1 / 4 / 2; display: flex; flex-direction: column; align-items: start; justify-content: end; padding: 2rem; background: var(--primary); color: var(--on-primary); border-radius: 5rem 2.5rem; isolation: isolate; }
 #connect strong { align-self: start; margin-top: auto; font-size: clamp(2.5rem, 5vw, 4rem); letter-spacing: -.04em; }
 #connect small { color: inherit; font-size: 1.15rem; }
@@ -300,7 +299,6 @@ input[role="switch"]:checked::before { translate: 1.4rem; background: var(--on-p
   .actions { grid-area: actions; align-self: center; }
   .actions button { min-height: clamp(5.75rem, 20vh, 9.5rem); padding-block: .75rem; }
   .actions #connect { min-height: 0; }
-  .actions button:disabled::after { top: .75rem; translate: none; }
   .home-footer { display: none; }
 
   .session-panel { max-width: none; width: 100%; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 4rem; }

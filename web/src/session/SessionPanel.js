@@ -17,7 +17,7 @@ import "./LiveLayout.css";
 const MODE_ABOUT = {
   connect: [
     "Share files, chat and call from one link.",
-    "Use it when you need more than one of these.",
+    "Use it to chat or call while you share files.",
   ],
   send: [
     "Send files and folders from this device.",
@@ -87,6 +87,7 @@ export function mountSessionPanel(
     <div class="link-art" aria-hidden="true"><b></b><i></i><b></b></div>
     <p class="session-intro">${joining ? "Join with your display name and the password, if the sender set one." : "Create a live link and keep this page open while other devices connect."}</p>
     </div></div><div class="session-main"><div class="stage-profile" data-stage-profile></div><p class="signal-status" role="status" tabindex="0" data-signal hidden><span class="signal-dot" aria-hidden="true"></span><span class="signal-text"></span></p><form class="session-form">
+      ${joining ? "" : `<p class="session-about"><strong>${MODE_ABOUT[mode][0]}</strong><span>${MODE_ABOUT[mode][1]}</span></p>`}
       <div data-selection ${sending ? "" : "hidden"}></div>
       ${
         joining
@@ -109,7 +110,6 @@ export function mountSessionPanel(
         <input id="join-password" type="password" autocomplete="off" maxlength="256" /></div></div></div>
         </div></details>`
       }
-      ${joining ? "" : `<p class="session-about"><strong>${MODE_ABOUT[mode][0]}</strong><span>${MODE_ABOUT[mode][1]}</span></p>`}
       <button class="primary" type="submit">${joining ? "Join session" : "Create live link"}</button>
     </form>
     <section class="session-invite" hidden>
