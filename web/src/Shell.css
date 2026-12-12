@@ -1336,8 +1336,9 @@ dialog::backdrop {
   gap: 0.5rem;
 }
 .avatar-options {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 3.75rem));
+  justify-content: space-evenly;
   gap: 0.5rem;
   padding: 0.5rem;
   border-radius: 2rem;
@@ -1346,8 +1347,7 @@ dialog::backdrop {
 .avatar-options label {
   position: relative;
   display: block;
-  width: 3.75rem;
-  height: 3.75rem;
+  aspect-ratio: 1;
   margin: 0;
   border-radius: 40%;
   overflow: hidden;

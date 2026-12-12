@@ -58,9 +58,9 @@ test("a visitor can change their avatar and it persists", async ({ page }) => {
   // The first avatar is random, and checking the one already chosen fires no
   // change event, so always pick a different one.
   const current = await page.evaluate(
-    () => JSON.parse(localStorage.getItem("bloop.profile")).avatarSeed % 5,
+    () => JSON.parse(localStorage.getItem("bloop.profile")).avatarSeed % 8,
   );
-  const index = (current + 1) % 5;
+  const index = (current + 1) % 8;
   await page
     .getByLabel(`Avatar ${index + 1}`, { exact: true })
     .check({ force: true });

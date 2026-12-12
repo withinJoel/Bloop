@@ -11,7 +11,17 @@
   <body>
     <header class="topbar">
       <a class="brand" href="/" aria-label="Bloop home"
-        ><img src="/src/Bloop.png" alt="" width="132" height="60" /></a
+        ><img
+          src="/src/BloopLogo2x.png"
+          srcset="
+            /src/BloopLogo1x.png 132w,
+            /src/BloopLogo2x.png 264w,
+            /src/BloopLogo3x.png 396w
+          "
+          sizes="(min-width: 900px) 7rem, 8.25rem"
+          alt=""
+          width="132"
+          height="60" /></a
       ><button
         class="avatar-button"
         id="profile-button"

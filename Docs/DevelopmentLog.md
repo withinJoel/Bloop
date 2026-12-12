@@ -254,3 +254,17 @@
 - Spacing: the gap between the label and the chevron went from 0.15rem to 0.4rem, and the Continue button's side padding from 1.5rem to 2rem on the left and 1.75rem on the right.
 - Changed `Main.js` and `Shell.css`.
 - Verification: nothing run. A visual check is pending user run.
+
+## 2026-12-12 — Three new avatars
+
+- Added `Avatars/6.png`, `7.png` and `8.png` to the picker, for eight in total. The picker is now a four-column grid (two rows of four) that shrinks on narrow screens. The avatar e2e test now counts eight.
+- A saved avatar chosen from the picker is unchanged. A profile that never chose one may show a different avatar, because the random seed is now divided by eight.
+- Changed `Main.js`, `Shell.css` and `Shell.spec.js`.
+- Verification: nothing run. `npm run test:e2e` and a visual check of the picker are pending user run.
+
+## 2026-12-12 — Sharper header logo
+
+- Model: Claude Sonnet 5.5.
+- The header logo looked soft, most likely because the browser was shrinking the 3012×3413 `Bloop.png` to about 132 px wide. It now uses pre-resized `BloopLogo1x.png`, `BloopLogo2x.png` and `BloopLogo3x.png` through `srcset`. `Bloop.png` remains the favicon.
+- Changed `index.html`; added the three logo files (user saves them into `web/src`).
+- Verification: nothing run. A visual check is pending user run.

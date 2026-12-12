@@ -4,6 +4,9 @@ import avatarTwo from "./Avatars/2.png";
 import avatarThree from "./Avatars/3.png";
 import avatarFour from "./Avatars/4.png";
 import avatarFive from "./Avatars/5.png";
+import avatarSix from "./Avatars/6.png";
+import avatarSeven from "./Avatars/7.png";
+import avatarEight from "./Avatars/8.png";
 import { mountSessionPanel } from "./session/SessionPanel.js";
 import { sweepRecovery } from "./storage/RecoveryFile.js";
 import { parseInvite } from "./session/Invite.js";
@@ -12,7 +15,16 @@ import { version } from "./Version.json";
 
 const STORAGE_KEY = "bloop.profile";
 void sweepRecovery().catch(() => {});
-const AVATAR_URLS = [avatarOne, avatarTwo, avatarThree, avatarFour, avatarFive];
+const AVATAR_URLS = [
+  avatarOne,
+  avatarTwo,
+  avatarThree,
+  avatarFour,
+  avatarFive,
+  avatarSix,
+  avatarSeven,
+  avatarEight,
+];
 const app = document.querySelector("#app");
 const profileButton = document.querySelector("#profile-button");
 const dialog = document.querySelector("#profile-dialog");
