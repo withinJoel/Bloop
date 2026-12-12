@@ -203,3 +203,15 @@
 - Disk recovery moved from the Accept prompt to a collapsed **Options** under the list, off by default.
 - Changed `TransferPanel.js`, `TransferPair.js`, `Shell.css`, `Sharing.spec.js` and `Recovery.spec.js`.
 - Verification: nothing run. Unit and e2e tests and a two-device check are pending user run.
+
+## 2026-12-12 — E2E selector fix after first run
+
+- First user-run `npm run test:e2e`: 16 passed, 10 failed. Two Sharing streaming cases and the Firefox branch of the Connection spec used `page.locator("[data-source]")`, which also matches the hidden local `camera` and `screen` video figures in the call panel (strict-mode violation). Both now use `input[data-source]`, as `Calls.spec.js` already did. Test-only change; no application code changed.
+- The Calls specs' `openRoom` read the invitation link before the page had filled it, so the guest navigated to `/` with an empty link and never saw **Join session** (proven from the Playwright trace). It now waits for the link first, as the other specs do. Test-only change.
+- The Connection WebKit guest shows the app's "can’t open a WebRTC connection" message, so the form is hidden; the app is behaving as designed and this Playwright WebKit build has no usable WebRTC (trace DOM). The case now skips when the guest lacks WebRTC.
+- Second user run (2 workers): 22 passed, 3 failed, 1 skipped (WebKit). Recovery "two rebuilds" and the Sharing streaming cases now pass.
+- Calls teardown cycle 2 reused a guest still on `/join` and navigated to a link differing only by fragment, which is a same-document navigation, so the page never reloaded and showed no **Join session**. The test now reloads after `goto`. Test-only.
+- Sharing QR: the wrong-password join alert was still empty after the 5 s default (join runs a scrypt check on the server); the assertion now waits 15 s like the next one. Connection Firefox timed out at 95 s but had already reached the transfer receipt and passes in 44 s with one worker; its timeout is now 150 s. Both are timing changes under load, not proven causes.
+- Third user run (2 workers): 24 passed, 1 failed, 1 skipped. All Calls, Connection (Firefox), Recovery, Room and Sharing cases passed; WebKit skipped.
+- Shell "change their avatar" failed about 1 run in 5: the first avatar is random, and when it already was Avatar 3 the test's `check()` fired no change event (seed 146253632 mod 5 = 2). The test now picks an avatar different from the current one. Test-only.
+- Not rerun; results pending user run.

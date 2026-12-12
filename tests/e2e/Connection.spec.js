@@ -50,7 +50,7 @@ for (const [engine, guestBrowser] of [
   test(`Chromium and ${engine} connect, exchange data on both channels and recover signalling`, async ({
     page,
   }) => {
-    test.setTimeout(95000);
+    test.setTimeout(150000);
     const browser = await guestBrowser.launch();
     const guest = await browser.newPage();
     try {
@@ -60,6 +60,16 @@ for (const [engine, guestBrowser] of [
       const link = page.getByLabel("Invitation link");
       await expect(link).toHaveValue(/^http:\/\/127\.0\.0\.1:\d+\/join#/);
       await onboard(guest, await link.inputValue(), "Test guest");
+      // The app hides Join when the browser has no WebRTC. Some WebKit builds,
+      // such as Playwright's on Windows, have none.
+      test.skip(
+        !(await guest.evaluate(
+          () =>
+            globalThis.isSecureContext &&
+            typeof globalThis.RTCPeerConnection === "function",
+        )),
+        `${engine} in this Playwright build has no WebRTC`,
+      );
       await guest.getByRole("button", { name: "Join session" }).click();
       await expect(
         guest.getByText("Waiting for the sender to approve this device…"),
@@ -118,7 +128,7 @@ for (const [engine, guestBrowser] of [
         await expect(
           guest.getByRole("button", { name: "Choose file to send" }),
         ).toBeHidden();
-        await page.locator("[data-source]").setInputFiles({
+        await page.locator("input[data-source]").setInputFiles({
           name: "stream.bin",
           mimeType: "application/octet-stream",
           buffer: Buffer.alloc(300000, 27),

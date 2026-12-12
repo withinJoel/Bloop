@@ -120,7 +120,9 @@ test("scan the sender QR, gate file requests, and download automatically after a
     const joinButton = guest.getByRole("button", { name: "Join session" });
     await password.fill("wrong");
     await joinButton.click();
-    await expect(guest.getByRole("alert")).toContainText("Couldn’t join");
+    await expect(guest.getByRole("alert")).toContainText("Couldn’t join", {
+      timeout: 15000,
+    });
     await expect(page.getByText("Wrong password from Recipient.")).toBeVisible({
       timeout: 15000,
     });
@@ -218,7 +220,7 @@ for (const sizeMiB of [100, 256]) {
         .click({ timeout: 20000 });
       const chooser = page.getByRole("button", { name: "Choose file to send" });
       await expect(chooser).toBeVisible({ timeout: 40000 });
-      await page.locator("[data-source]").setInputFiles(source);
+      await page.locator("input[data-source]").setInputFiles(source);
       const download = guest.waitForEvent("download", { timeout: 30000 });
       await guest.getByRole("button", { name: "Accept for download" }).click();
       const saved = await download;

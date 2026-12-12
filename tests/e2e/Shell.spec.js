@@ -55,16 +55,24 @@ test("a visitor can change their avatar and it persists", async ({ page }) => {
   await onboard(page);
   await page.getByRole("button", { name: "Open profile" }).click();
   await page.getByRole("button", { name: "Change avatar" }).click();
-  await page.getByLabel("Avatar 3", { exact: true }).check({ force: true });
+  // The first avatar is random, and checking the one already chosen fires no
+  // change event, so always pick a different one.
+  const current = await page.evaluate(
+    () => JSON.parse(localStorage.getItem("bloop.profile")).avatarSeed % 5,
+  );
+  const index = (current + 1) % 5;
+  await page
+    .getByLabel(`Avatar ${index + 1}`, { exact: true })
+    .check({ force: true });
   const header = await page.locator("#profile-button img").getAttribute("src");
   const choice = await page
-    .locator(".avatar-options label:nth-child(3) img")
+    .locator(`.avatar-options label:nth-child(${index + 1}) img`)
     .getAttribute("src");
   expect(header).toBe(choice);
   const profile = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("bloop.profile")),
   );
-  expect(profile.avatarSeed).toBe(2);
+  expect(profile.avatarSeed).toBe(index);
   await page.reload();
   expect(await page.locator("#profile-button img").getAttribute("src")).toBe(
     choice,

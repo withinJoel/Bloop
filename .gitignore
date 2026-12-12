@@ -9,6 +9,10 @@ dist/
 coverage/
 playwright-report/
 test-results/
+# Extra Playwright output, such as --output=trace-calls
+trace-*/
+blob-report/
+playwright/.cache/
 .vercel/
 
 # Local editor and operating system files

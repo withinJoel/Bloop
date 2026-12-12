@@ -123,7 +123,9 @@ async function openRoom(host, { files = false } = {}) {
     })
     .click();
   await host.getByRole("button", { name: "Create live link" }).click();
-  return host.getByLabel("Invitation link").inputValue();
+  const invitation = host.getByLabel("Invitation link");
+  await expect(invitation).toHaveValue(/\/join#/);
+  return invitation.inputValue();
 }
 
 async function addGuest(host, guest, invite, name) {
@@ -338,7 +340,12 @@ test("repeated teardown closes WebRTC and clears fake capture and simulated loca
       await expect(invitation).toHaveValue(/\/join#/);
       if (cycle === 1)
         await onboard(guest, await invitation.inputValue(), "Phone");
-      else await guest.goto(await invitation.inputValue());
+      else {
+        // The guest is still on /join, so a link that differs only by fragment
+        // would not reload the page. Reload to load the new invitation.
+        await guest.goto(await invitation.inputValue());
+        await guest.reload();
+      }
       await guest.getByRole("button", { name: "Join session" }).click();
       await page
         .getByRole("button", { name: "More options" })
