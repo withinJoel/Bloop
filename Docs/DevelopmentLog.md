@@ -105,3 +105,8 @@
 
 - Codex (GPT-6 family). The user selected GPT-6.2 Sol / Medium. The runtime did not independently expose the exact variant or effort. Confirmed Steps 01–18 in Git, made Fluid Compute and the lockfile-based build explicit, excluded local env files from CLI uploads, and documented deployment and budget checks. Added regression cases for exact HTTPS origin and missing Redis configuration.
 - Reviewed provider documentation. Changed JS passed syntax, lint and formatting checks. The user reports an existing deployment. The previously recorded domain could not be reached from this environment. Local tests, hosted checks, current account settings and publication authorization await the user.
+
+## 2026-12-12 — Step 20
+
+- GPT-6 Luna / Low (user-selected). Added push and pull-request GitHub Actions CI for npm ci, lint, unit/integration tests, build and configured Chromium Playwright; added the `verify-bloop` repository skill and updated verification, README and evidence guidance. No production secrets or paid automation.
+- Verification: tests and actual workflow result pending user run/push. Workflow and skill links are repository-relative until the maintainer supplies the resulting commit and Actions run links.

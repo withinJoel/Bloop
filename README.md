@@ -47,6 +47,10 @@ npm run verify
 
 `verify` runs lint, formatting, unit and integration tests, the production build and Playwright. Optional Redis and hosted cases skip in the local run. See the [verification checklist](Docs/TestGuide.md#step-18-documentation-and-evidence-checks) for manual checks and how to report results.
 
+The GitHub Actions [CI workflow](.github/workflows/ci.yml) runs on pushes and pull requests. It runs `npm ci`, lint, unit/integration tests, the production build and the configured Chromium Playwright suite. It does not use production secrets. After pushing a branch or opening a PR, view its result in the repository's **Actions** tab, or in the PR's **Checks** section. The Actions result is pending until the workflow runs.
+
+For repeatable local verification with Codex, use the repository skill at `.agents/skills/verify-bloop/SKILL.md`. Codex discovers repository skills from `.agents/skills/`; invoke it with `@verify-bloop` (or `/skills` and select **verify-bloop** where the skills picker is available). The skill follows the existing scripts and reports results without changing dependencies.
+
 ## Browser support and practical limits
 
 - Start with desktop Chrome or Edge on a recent release. The Playwright suite primarily uses Chromium and includes Firefox and WebKit peer-connection cases. Full feature coverage on desktop Firefox, Safari, Android Chrome and iPhone Safari awaits real-device results. Playwright WebKit coverage is scoped to its test cases and engine.

@@ -27,6 +27,26 @@ npm run verify
 
 User-run checks remain pending.
 
+## Step 20 CI and reusable Codex skill
+
+CI is defined in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml). It runs only on pushes and pull requests, with `contents: read`; it installs locked dependencies, runs lint, unit/integration tests and build, then installs Chromium and runs the configured Playwright suite. No production secrets are configured. Check the repository **Actions** tab for a push run or the PR's **Checks** section for a pull-request run. Workflow results have not yet been reported.
+
+The repository skill is [`.agents/skills/verify-bloop/SKILL.md`](../.agents/skills/verify-bloop/SKILL.md). Codex discovers it from the project `.agents/skills/` directory; invoke `@verify-bloop` or select it in the skills picker. Its commands, in Windows CMD from the project root, are:
+
+```cmd
+cd /d D:\Projects\Bloop
+node --version
+git diff --check
+npm ci
+npx --no-install playwright install chromium
+npm run lint
+npm test
+npm run build
+npx playwright test
+```
+
+Manual checks: push the branch and confirm a run appears under GitHub **Actions**; open a pull request and confirm its **Checks** section reports this workflow. Review the logs for each named job step. User-run checks and the first actual CI result remain pending.
+
 ## Step 17 security and regression checks
 
 See [findings and limitations](../SECURITY.md). Use Node 24.x and the Step 15 setup below if locked dependencies or Playwright engines are missing. Keep optional Redis and hosted tests disabled for this local run. The [npm advisory check](https://docs.npmjs.com/cli/v11/commands/npm-audit/) sends dependency metadata to the configured registry. Investigate each finding without applying automatic fixes. A failed registry request leaves the result unknown.
