@@ -131,11 +131,13 @@ test("scan the sender QR, gate file requests, and download automatically after a
     await expect(
       guest.getByText("Waiting for the sender to approve this device…"),
     ).toBeVisible();
-    await expect(guest.getByLabel("Shared files")).toBeHidden();
+    await expect(
+      guest.getByRole("list", { name: "Shared files" }),
+    ).toBeHidden();
     await page
       .getByRole("button", { name: "Admit", exact: true })
       .click({ timeout: 15000 });
-    const shared = guest.getByLabel("Shared files");
+    const shared = guest.getByRole("list", { name: "Shared files" });
     await expect(shared).toBeVisible({ timeout: 35000 });
     const fixtures = [
       {
@@ -146,10 +148,10 @@ test("scan the sender QR, gate file requests, and download automatically after a
       { path: "empty.bin", name: "empty.bin", bytes: Buffer.alloc(0) },
     ];
     for (const [index, { path, name, bytes }] of fixtures.entries()) {
-      await shared.selectOption({ label: `${path} (${bytes.length} B)` });
-      await guest.getByRole("button", { name: "Request file" }).click();
       const download = guest.waitForEvent("download");
-      await guest.getByRole("button", { name: "Accept for download" }).click();
+      await guest
+        .getByRole("button", { name: `Download ${path}`, exact: true })
+        .click();
       const saved = await download;
       expect(saved.suggestedFilename()).toBe(name);
       expect(await readFile(await saved.path())).toEqual(bytes);
@@ -165,7 +167,7 @@ test("scan the sender QR, gate file requests, and download automatically after a
         exact: true,
       })
       .click();
-    await expect(shared.locator("option")).toHaveCount(1);
+    await expect(shared.locator("li")).toHaveCount(1);
     await page
       .locator(".share-selection input")
       .first()
@@ -174,10 +176,7 @@ test("scan the sender QR, gate file requests, and download automatically after a
         mimeType: "text/plain",
         buffer: Buffer.from("new"),
       });
-    await expect(shared.locator("option")).toHaveText([
-      "empty.bin (0 B)",
-      "new.txt (3 B)",
-    ]);
+    await expect(shared.locator("bdi")).toHaveText(["empty.bin", "new.txt"]);
     await expect(link).toHaveValue(original);
     await page.getByRole("button", { name: "Clear selection" }).click();
     await expect(shared).toBeHidden();

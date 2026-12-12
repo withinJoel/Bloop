@@ -76,13 +76,12 @@ for (const scenario of ["two rebuilds", "corrupt prefix", "revoked peer"]) {
         .getByRole("button", { name: "Admit", exact: true })
         .click({ timeout: 20000 });
       await guest
-        .getByRole("button", { name: "Request file" })
-        .click({ timeout: 40000 });
-      await guest
-        .getByRole("button", { name: "More options" })
+        .getByText("Options", { exact: true })
         .click({ timeout: 40000 });
       await guest.getByLabel(/Allow disk recovery/).check();
-      await guest.getByRole("button", { name: "Accept for download" }).click();
+      await guest
+        .getByRole("button", { name: "Download recovery.bin" })
+        .click();
       await expect
         .poll(() => guest.evaluate(() => window.recoveryTrace.offset), {
           timeout: 30000,

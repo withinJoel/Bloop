@@ -179,8 +179,18 @@ form label, .session-invite label { display: block; font-weight: 750; margin: 0 
 .share-selection li svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
 .invite-qr { width: min(100%, 264px); height: auto; margin-inline: auto; border-radius: .8rem; }
 .invite-expiry { margin: 0; }
-.shared-files { display: grid; gap: .6rem; justify-items: start; }
-.shared-files label { min-width: 0; width: 100%; }
+.shared-files { display: grid; gap: .5rem; margin-top: .5rem; }
+.shared-files ul { display: grid; gap: .4rem; max-height: 18rem; margin: 0; padding: 0; overflow: auto; list-style: none; }
+.shared-files summary { width: fit-content; color: var(--muted); font-size: .85rem; font-weight: 700; }
+.shared-files label { display: flex; align-items: center; gap: .6rem; min-height: 44px; font-size: .85rem; }
+/* These rows sit inside a device row, so they need to outrank its styles. */
+#app .connection-list .shared-files li { display: flex; flex-wrap: nowrap; align-items: center; gap: .6rem; padding: .35rem .35rem .35rem .9rem; border-radius: 1.5rem; background: var(--surface); animation: none; }
+#app .shared-files li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#app .shared-files li bdi { display: block; font-size: .9rem; line-height: 1.35; }
+#app .shared-files li small { color: var(--muted); }
+#app .shared-files li[data-download-requested] small::after { content: " · download requested"; color: var(--success); }
+#app .connection-list .shared-files li button { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; min-height: 0; padding: 0; border-radius: 50%; background: var(--primary); color: var(--on-primary); }
+#app .shared-files li svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .invite-scanner video { display: block; width: 100%; border-radius: 1rem; margin-block: .75rem; background: var(--high); }
 .session-feedback:not(:empty) { width: fit-content; margin-inline: auto; padding: .6rem 1.2rem; border-radius: 2rem; background: var(--high); font-weight: 650; }
 .connection-list { display: grid; gap: .75rem; padding: 0; list-style: none; text-align: left; }

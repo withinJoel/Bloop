@@ -28,42 +28,77 @@ export function mountTransfers(
   container.innerHTML = `<button type="button" class="secondary" data-share hidden>Choose file to send</button>
     <input type="file" data-source hidden><p role="status" data-error></p>
     <div class="shared-files" hidden>
-      <label>Shared files <select></select></label>
-      <button type="button" class="secondary" data-request>Request file</button>
+      <ul aria-label="Shared files"></ul>
+      <details><summary>Options</summary>
+        <label><input type="checkbox" data-recover> Allow disk recovery and reuse matching saved bytes until link expiry</label></details>
     </div><p data-completed role="status" hidden></p>
     <details hidden data-receipt><summary>Transfer receipts</summary><ul></ul></details>`;
   const share = container.querySelector("[data-share]");
   const source = container.querySelector("[data-source]");
   const error = container.querySelector("[data-error]");
   const catalog = container.querySelector(".shared-files");
-  const select = catalog.querySelector("select");
-  const request = catalog.querySelector("button");
+  const list = catalog.querySelector("ul");
+  const recover = catalog.querySelector("[data-recover]");
+  const requested = new Set();
   const completed = container.querySelector("[data-completed]");
   const sent = new Set();
   const receipts = container.querySelector("[data-receipt]");
   let pending;
   let receiveBusy = false;
+  // One file downloads at a time, so every button waits for the active one.
+  const syncButtons = () => {
+    for (const button of list.querySelectorAll("button"))
+      button.disabled = receiveBusy || pending !== undefined;
+  };
   const enableRequest = () => {
     clearTimeout(pending);
     pending = undefined;
-    request.disabled = receiveBusy;
+    syncButtons();
   };
-  request.onclick = () => {
+  function download(index) {
     try {
       const pair = getPair();
       if (!pair) throw new Error("Wait for the sender to reconnect.");
-      pair.requestFile(select.selectedIndex);
+      pair.requestFile(index);
       error.textContent = "";
-      request.disabled = true;
       pending = setTimeout(() => {
         pair.clearFileRequest();
         enableRequest();
         error.textContent = "The sender hasn’t responded. Try again.";
       }, 12000);
+      syncButtons();
     } catch (failure) {
       error.textContent = failure.message;
     }
-  };
+  }
+  const fileKey = (path, size) => JSON.stringify([path, size]);
+  function markRequested() {
+    for (const item of list.children)
+      item.toggleAttribute(
+        "data-download-requested",
+        requested.has(item.dataset.key),
+      );
+  }
+  function fileRow({ path, size }, index) {
+    const item = document.createElement("li");
+    item.dataset.key = fileKey(path, size);
+    const details = document.createElement("span");
+    const name = document.createElement("bdi");
+    name.textContent = path;
+    const meta = document.createElement("small");
+    meta.textContent = bytes(size);
+    details.append(name, meta);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "shared-download";
+    button.innerHTML =
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>';
+    button.setAttribute("aria-label", "Download " + path);
+    button.title = "Download";
+    button.onclick = () => download(index);
+    item.append(details, button);
+    return item;
+  }
   share.onclick = () => source.click();
   source.onchange = () => {
     const file = source.files[0];
@@ -77,7 +112,6 @@ export function mountTransfers(
     }
   };
   const rows = {};
-  let catalogEntries = [];
   for (const direction of ["send", "receive"]) {
     const section = document.createElement("section");
     section.hidden = true;
@@ -126,13 +160,9 @@ export function mountTransfers(
       if (fileError) error.textContent = fileError;
     },
     files(entries) {
-      catalogEntries = entries;
       catalog.hidden = !entries.length;
-      select.replaceChildren(
-        ...entries.map(
-          ({ path, size }) => new Option(`${path} (${bytes(size)})`),
-        ),
-      );
+      list.replaceChildren(...entries.map(fileRow));
+      markRequested();
       enableRequest();
     },
     dispose() {
@@ -159,14 +189,8 @@ export function mountTransfers(
         receiveBusy = !done;
         enableRequest();
         if (t.state === "downloadRequested" && t.catalogIndex !== undefined) {
-          const index = catalogEntries.findIndex(
-            (entry) => entry.path === t.path && entry.size === t.size,
-          );
-          const option = select.options[index];
-          if (option && !option.hasAttribute("data-download-requested")) {
-            option.textContent += " · download requested";
-            option.setAttribute("data-download-requested", "");
-          }
+          requested.add(fileKey(t.path, t.size));
+          markRequested();
         }
       } else if (
         t.state === "downloadRequested" &&
@@ -245,12 +269,18 @@ export function mountTransfers(
           ? ` · Last verified disk offset: ${t.durable} bytes`
           : "") +
         (t.resumedFrom ? ` · Resumed from ${t.resumedFrom} bytes` : "");
-      if (direction === "receive")
+      if (direction === "receive") {
+        const offered = t.state === "offered";
+        // Tapping Download already said yes. Other offers still ask.
+        const chosen = t.catalogIndex !== undefined;
+        if (offered && chosen)
+          queueMicrotask(() => void getPair()?.accept(recover.checked));
         onOffer(
-          t.state === "offered"
+          offered && !chosen
             ? { name: t.path ?? t.name, size: bytes(t.size) }
             : null,
         );
+      }
       r.retain.hidden =
         direction !== "receive" || t.state !== "streaming" || !t.durable;
       r.pause.hidden =

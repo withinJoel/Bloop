@@ -196,3 +196,10 @@
 - Each picked file is now a row with its name and a round × button, in place of a bullet and a large Remove button. The button keeps the accessible name "Remove <path>".
 - Changed `FileSelectionPanel.js`, `Shell.css` and `LiveLayout.css`.
 - Verification: nothing run. A visual check with one file, many files and a long name is pending user run.
+
+## 2026-12-12 — One-tap download of shared files
+
+- The receiver now sees every shared file in a list, each with a download button, in place of the dropdown and **Request file**. Tapping it starts the download with no second Accept prompt. Files the receiver did not ask for still prompt.
+- Disk recovery moved from the Accept prompt to a collapsed **Options** under the list, off by default.
+- Changed `TransferPanel.js`, `TransferPair.js`, `Shell.css`, `Sharing.spec.js` and `Recovery.spec.js`.
+- Verification: nothing run. Unit and e2e tests and a two-device check are pending user run.

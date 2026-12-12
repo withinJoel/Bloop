@@ -178,7 +178,7 @@ export class TransferPair {
     return t && this.tasks[t.direction] === t && this.allowed(t.direction);
   }
 
-  make(direction, id, name, size, chunk) {
+  make(direction, id, name, size, chunk, details) {
     requireValue(
       !this.events.signal.aborted &&
         !this.tasks[direction] &&
@@ -204,6 +204,7 @@ export class TransferPair {
       remotePaused: false,
       chain: Promise.resolve(),
       speed: 0,
+      ...details,
     };
     this.tasks[direction] = t;
     if (direction === "receive") warmDownloadWorker(size);
@@ -570,14 +571,13 @@ export class TransferPair {
               ? p.chunk
               : 0,
           ),
+          // Known from the first update, so a requested file is never prompted.
+          { path, catalogIndex: index },
         );
-        t.path = path;
-        t.catalogIndex = index;
         if (msg.type === "reoffer") {
           Object.assign(t, saved);
           void this.accept(true);
         }
-        if (path) this.publish(t);
         return;
       }
       t = Object.values(this.tasks).find((item) => item.id === p.transferId);
