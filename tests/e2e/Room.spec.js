@@ -176,7 +176,7 @@ test("authorized browsers exchange private and group messages, handle simulated 
       "https://example.org/",
       "Manual paste",
     ]);
-    await page.getByRole("button", { name: "Emergency stop session" }).click();
+    await page.getByRole("button", { name: "Stop session" }).click();
     await expect(history(guest)).toBeHidden();
     await expect(history(guest).locator("li")).toHaveCount(0);
   } finally {

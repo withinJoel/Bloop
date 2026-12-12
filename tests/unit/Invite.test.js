@@ -51,3 +51,16 @@ test("only a canonical invite on the current Bloop origin is accepted", () => {
     inviteToken,
   });
 });
+
+test("the password hint is optional and only the exact marker is accepted", () => {
+  const protectedUrl = inviteUrl(origin, roomId, inviteToken, true);
+  assert.equal(protectedUrl, url + ".p");
+  assert.deepEqual(parseInvite(protectedUrl, origin), {
+    roomId,
+    inviteToken,
+    passwordRequired: true,
+  });
+  assert.deepEqual(parseInvite(url, origin), { roomId, inviteToken });
+  for (const input of [url + ".q", url + ".P", url + ".p.p", url + "."])
+    assert.equal(parseInvite(input, origin), null, input);
+});

@@ -118,7 +118,7 @@ test("scan the sender QR, gate file requests, and download automatically after a
     await expect(guest).toHaveURL(/\/$/);
     await guest.getByRole("button", { name: "Open invitation" }).click();
     await expect(guest).toHaveURL(/\/join$/);
-    const password = guest.getByLabel("Password (if the sender gave you one)");
+    const password = guest.getByLabel("Password", { exact: true });
     const joinButton = guest.getByRole("button", { name: "Join session" });
     await password.fill("wrong");
     await joinButton.click();
@@ -187,7 +187,7 @@ test("scan the sender QR, gate file requests, and download automatically after a
       /ended|removed|expired/,
       { timeout: 25000 },
     );
-    await page.getByRole("button", { name: "Emergency stop session" }).click();
+    await page.getByRole("button", { name: "Stop session" }).click();
   } finally {
     await guest.close();
   }
@@ -257,9 +257,7 @@ for (const sizeMiB of [100, 256]) {
       await expect(
         page.getByText("Download requested", { exact: true }),
       ).toBeVisible();
-      await page
-        .getByRole("button", { name: "Emergency stop session" })
-        .click();
+      await page.getByRole("button", { name: "Stop session" }).click();
     } finally {
       try {
         await Promise.all([guest.close(), page.close()]);

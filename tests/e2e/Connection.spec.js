@@ -139,9 +139,7 @@ for (const [engine, guestBrowser] of [
         ).toBeVisible();
       }
 
-      await page
-        .getByRole("button", { name: "Emergency stop session" })
-        .click();
+      await page.getByRole("button", { name: "Stop session" }).click();
       await expect(guest.getByRole("alert")).toContainText(
         /ended|removed|expired/,
         { timeout: 25000 },

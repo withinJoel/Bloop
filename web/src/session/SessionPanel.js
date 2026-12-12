@@ -61,7 +61,7 @@ export function mountSessionPanel(
       <div data-selection ${sending ? "" : "hidden"}></div>
       ${
         joining
-          ? `<div><label for="join-password">Password (if the sender gave you one)</label>
+          ? `<div data-join-password ${invite.passwordRequired ? "" : "hidden"}><label for="join-password">Password</label>
       <input id="join-password" type="password" autocomplete="off" maxlength="256" /></div>`
           : `<details class="more-options"><summary>More options</summary><div class="option-grid">
         <div class="option-wide"><label for="link-expiry">Link expiry</label>
@@ -213,6 +213,7 @@ export function mountSessionPanel(
     openCall: callPanel.openFor,
   });
   let room;
+  let passwordProtected = false;
   let connections;
   let renewTimer;
   let rosterReady = false;
@@ -512,7 +513,14 @@ export function mountSessionPanel(
       if (closed) return;
       refreshInvite = false;
       error.textContent = "";
-      updateLink(inviteUrl(location.origin, room.roomId, result.inviteToken));
+      updateLink(
+        inviteUrl(
+          location.origin,
+          room.roomId,
+          result.inviteToken,
+          passwordProtected,
+        ),
+      );
       feedback.textContent =
         "New link created. Share it with future recipients.";
     } catch {
@@ -551,14 +559,21 @@ export function mountSessionPanel(
         return;
       }
       refreshInvite = false;
-      updateLink(inviteUrl(location.origin, room.roomId, result.inviteToken));
+      updateLink(
+        inviteUrl(
+          location.origin,
+          room.roomId,
+          result.inviteToken,
+          passwordProtected,
+        ),
+      );
       feedback.textContent =
         "Device blocked. Share the new link with future recipients.";
     } catch {
       if (closed) return;
       refreshInvite = true;
       error.textContent =
-        "Disconnected locally. The old link may still work. Retry Block device or use Emergency stop session.";
+        "Disconnected locally. The old link may still work. Retry Block device or use Stop session.";
     } finally {
       setRotating(false);
     }
@@ -777,6 +792,7 @@ export function mountSessionPanel(
     }
     const field = form.querySelector("#join-password");
     const password = field.value;
+    passwordProtected = !joining && password.length > 0;
     if (new TextEncoder().encode(password).length > 256) {
       error.textContent = "Use a password of up to 256 bytes.";
       field.focus();
@@ -796,7 +812,12 @@ export function mountSessionPanel(
       const admitted = joining
         ? await sessionRequest(
             "join",
-            { ...invite, name, ...(password && { password }) },
+            {
+              roomId: invite.roomId,
+              inviteToken: invite.inviteToken,
+              name,
+              ...(password && { password }),
+            },
             null,
             controller,
           )
@@ -862,13 +883,20 @@ export function mountSessionPanel(
         : sending
           ? "Keep Bloop open. Your upload is shared across connected recipients."
           : "Keep this page open while recipients connect.";
-      exit.textContent = joining ? "Leave session" : "Emergency stop session";
+      exit.textContent = joining ? "Leave session" : "Stop session";
       intro.after(exit);
       exit.className = joining ? "text-button" : "secondary";
       exit.dataset.danger = "";
       root.querySelector("h1").focus();
       if (!joining) {
-        updateLink(room.inviteUrl);
+        updateLink(
+          inviteUrl(
+            location.origin,
+            room.roomId,
+            room.inviteToken,
+            passwordProtected,
+          ),
+        );
         delete room.inviteUrl;
         delete room.inviteToken;
         root.querySelector(".invite-expiry").textContent =
@@ -884,7 +912,13 @@ export function mountSessionPanel(
         void renew();
       }
     } catch (failure) {
-      if (!closed) error.textContent = requestError(failure, joining);
+      if (!closed) {
+        error.textContent = requestError(failure, joining);
+        // A link without the password hint can still open a protected session.
+        const passwordRow = form.querySelector("[data-join-password]");
+        if (joining && failure.status === 403 && passwordRow?.hidden)
+          passwordRow.hidden = false;
+      }
     } finally {
       busy = false;
       form.inert = false;

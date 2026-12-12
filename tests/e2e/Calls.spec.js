@@ -305,7 +305,7 @@ test("fake permission denial keeps the other approved devices in a four-particip
     await denied.getByRole("button", { name: "End call" }).click();
     await expect(tablet.getByText("Phone · Microphone off")).toBeHidden();
     await expect(remote(tablet, "Laptop", "camera")).toBeVisible();
-    await page.getByRole("button", { name: "Emergency stop session" }).click();
+    await page.getByRole("button", { name: "Stop session" }).click();
     for (const guest of guests)
       await expect(callPanel(guest)).toBeHidden({ timeout: 35000 });
   } finally {
@@ -433,9 +433,7 @@ test("repeated teardown closes WebRTC and clears fake capture and simulated loca
           .poll(() => page.evaluate(() => window.fakeLocation.watches.size))
           .toBe(0);
       }
-      await page
-        .getByRole("button", { name: "Emergency stop session" })
-        .click();
+      await page.getByRole("button", { name: "Stop session" }).click();
       await expect(
         page.getByRole("heading", { name: "Hi, Desktop." }),
       ).toBeVisible();
