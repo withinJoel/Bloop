@@ -142,9 +142,6 @@ export class LocalMedia {
       }
       for (const track of stream.getTracks())
         if (!slots.some((slot) => selected[slot] === track)) track.stop();
-      if (display && constraints.audio && !this.tracks.screenAudio)
-        this.message =
-          "Screen sharing started. The selected source has no shared audio.";
       if (!display) void this.enumerate();
     } catch (error) {
       stopStream(stream);

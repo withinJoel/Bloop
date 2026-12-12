@@ -199,7 +199,7 @@ test("fake camera, mic and screen move over WebRTC while chat and files remain a
       true,
     );
     expect(await page.evaluate(() => window.fakeCallMedia.displayAudio)).toBe(
-      false,
+      true,
     );
     await expect(remote(guest, "Sender", "camera")).toBeVisible();
 

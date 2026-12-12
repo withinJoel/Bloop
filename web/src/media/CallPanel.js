@@ -5,6 +5,31 @@ function setText(element, value) {
   if (element.textContent !== value) element.textContent = value;
 }
 
+// Icon-only call controls, drawn like the invitation actions. The label stays
+// on the button for screen readers and as the hover title.
+const ICONS = {
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  micOff:
+    '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M4 4l16 16"/>',
+  camera: '<path d="M3 7h12v10H3zM15 11l6-4v10l-6-4"/>',
+  cameraOff: '<path d="M3 7h12v10H3zM15 11l6-4v10l-6-4M4 4l16 16"/>',
+  screen: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  screenStop:
+    '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M9.5 7.5l5 5M14.5 7.5l-5 5"/>',
+};
+
+function setAction(button, label, icon, off = false) {
+  if (button.getAttribute("aria-label") !== label) {
+    button.setAttribute("aria-label", label);
+    button.title = label;
+  }
+  if (button.dataset.icon !== icon) {
+    button.dataset.icon = icon;
+    button.innerHTML = `<span aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS[icon]}</svg></span>`;
+  }
+  button.toggleAttribute("data-off", off);
+}
+
 export function mountCallPanel(root, { isOwner, peerName, signal }) {
   root.innerHTML = `<section class="call-panel" hidden>
     <h2 class="visually-hidden" tabindex="-1" data-call-title>Calls and screen sharing</h2>
@@ -41,10 +66,9 @@ export function mountCallPanel(root, { isOwner, peerName, signal }) {
     </div>
     <div data-call-controls hidden>
       <div class="connection-actions call-bar">
-        <button type="button" class="text-button" data-mic>Turn microphone on</button>
-        <button type="button" class="text-button" data-camera>Turn camera on</button>
-        <button type="button" class="secondary" data-screen>Share screen</button>
-        <label class="approval-choice" data-share-audio><input type="checkbox"> Include screen audio where available</label>
+        <button type="button" class="text-button call-icon" data-mic aria-label="Turn microphone on"></button>
+        <button type="button" class="text-button call-icon" data-camera aria-label="Turn camera on"></button>
+        <button type="button" class="secondary call-icon" data-screen aria-label="Share screen"></button>
         <button type="button" class="call-stop" data-end>End call</button>
         <button type="button" class="secondary" data-play hidden>Play call media</button>
       </div>
@@ -66,7 +90,6 @@ export function mountCallPanel(root, { isOwner, peerName, signal }) {
   const camera = get("[data-camera]");
   const micSelect = get("[data-mic-device]");
   const cameraSelect = get("[data-camera-device]");
-  const screenAudio = get("[data-share-audio] input");
   const joinMuted = get("[data-join-muted] input");
   const participants = get(".call-participants");
   const callStatus = get("[data-call-message]");
@@ -79,7 +102,6 @@ export function mountCallPanel(root, { isOwner, peerName, signal }) {
   const tracksByElement = new WeakMap();
   let labelIndex = 0;
   let call;
-  let wasActive = false;
 
   function playMedia(element) {
     const stream = element.srcObject;
@@ -340,28 +362,36 @@ export function mountCallPanel(root, { isOwner, peerName, signal }) {
     camera.disabled = !mediaDevices?.getUserMedia || pending.has("camera");
     micSelect.disabled = mic.disabled;
     cameraSelect.disabled = camera.disabled;
-    setText(
+    const micLive = Boolean(tracks.mic?.enabled);
+    setAction(
       mic,
       tracks.mic
         ? tracks.mic.enabled
           ? "Mute microphone"
           : "Unmute microphone"
         : "Turn microphone on",
+      micLive ? "mic" : "micOff",
+      !micLive,
     );
-    setText(camera, tracks.camera ? "Turn camera off" : "Turn camera on");
+    setAction(
+      camera,
+      tracks.camera ? "Turn camera off" : "Turn camera on",
+      tracks.camera ? "camera" : "cameraOff",
+      !tracks.camera,
+    );
     screen.disabled = !mediaDevices?.getDisplayMedia || !call.participants.size;
-    screenAudio.disabled =
-      screen.disabled || Boolean(tracks.screen || pending.has("screen"));
-    setText(
+    const sharing = Boolean(tracks.screen || pending.has("screen"));
+    setAction(
       screen,
-      tracks.screen
-        ? "Stop sharing screen"
-        : pending.has("screen")
-          ? "Cancel screen share"
-          : "Share screen",
+      !mediaDevices?.getDisplayMedia
+        ? "Screen capture unavailable"
+        : tracks.screen
+          ? "Stop sharing screen"
+          : pending.has("screen")
+            ? "Cancel screen share"
+            : "Share screen",
+      sharing ? "screenStop" : "screen",
     );
-    if (!mediaDevices?.getDisplayMedia)
-      setText(screen, "Screen capture unavailable");
     selfCamera.update(tracks.camera ? [tracks.camera] : []);
     selfScreen.update(tracks.screen ? [tracks.screen] : []);
     for (const [id, row] of rows) {
@@ -373,10 +403,6 @@ export function mountCallPanel(root, { isOwner, peerName, signal }) {
       if (!rows.has(id)) rows.set(id, participantRow());
       rows.get(id).render(participant);
     }
-    if (wasActive && !call.active) {
-      screenAudio.checked = false;
-    }
-    wasActive = call.active;
   }
 
   const devices = () => ({
@@ -410,7 +436,8 @@ export function mountCallPanel(root, { isOwner, peerName, signal }) {
     if (!call.active || !call.participants.size) return;
     if (call.local.tracks.screen || call.local.pending.has("screen"))
       call.local.stop("screen");
-    else void call.local.shareScreen(screenAudio.checked);
+    // Like other video calls, the browser's own picker offers the audio choice.
+    else void call.local.shareScreen(true);
   };
   play.onclick = () => [...blockedPlayback].forEach(playMedia);
   mediaDevices?.addEventListener?.(

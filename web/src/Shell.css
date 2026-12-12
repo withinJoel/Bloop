@@ -129,7 +129,8 @@ form label, .session-invite label { display: block; font-weight: 750; margin: 0 
 .session-link input { flex: 1 1 14rem; }
 .session-main { min-width: 0; }
 /* Replace the browser's tiny native arrow with a chevron that follows the theme. */
-#app select { appearance: none; padding-inline-end: 2.75rem; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 1.4rem) 50%, calc(100% - 1rem) 50%; background-size: .4rem .4rem, .4rem .4rem; background-repeat: no-repeat; cursor: pointer; }
+/* Same chevron as the collapsibles (summary::after), drawn with two diagonal strokes because a select can't have a pseudo-element. */
+#app select { appearance: none; padding-inline-end: 2.75rem; background-image: linear-gradient(to bottom left, transparent calc(50% - .075rem), currentColor calc(50% - .075rem), currentColor calc(50% + .075rem), transparent calc(50% + .075rem)), linear-gradient(to bottom right, transparent calc(50% - .075rem), currentColor calc(50% - .075rem), currentColor calc(50% + .075rem), transparent calc(50% + .075rem)); background-position: calc(100% - 1.6rem) 50%, calc(100% - 1.1rem) 50%; background-size: .5rem .5rem, .5rem .5rem; background-repeat: no-repeat; cursor: pointer; }
 .session-form select, .shared-files select, .call-panel select {
   display: block;
   width: 100%;
@@ -142,6 +143,11 @@ form label, .session-invite label { display: block; font-weight: 750; margin: 0 
   font: inherit;
 }
 .session-main .approval-choice { display: flex; align-items: center; gap: .6rem; min-height: 44px; margin: 0 0 0 .5rem; }
+/* Link expiry uses the exact chevron of the collapsibles (summary::after): a real pseudo-element, turning up while the list has focus. */
+.select-wrap { position: relative; }
+#app .select-wrap select { appearance: none; -webkit-appearance: none; padding-inline-end: 2.75rem; background-image: none; }
+.select-wrap::after { content: ""; position: absolute; inset-inline-end: 1.25rem; top: 50%; width: .45rem; height: .45rem; border: solid currentColor; border-width: 0 .15rem .15rem 0; rotate: 45deg; translate: 0 calc(-50% - .2rem); pointer-events: none; transition: rotate .4s var(--spring), translate .4s var(--spring); }
+.select-wrap:focus-within::after { rotate: 225deg; translate: 0 calc(-50% + .05rem); }
 .call-panel { text-align: left; }
 .session-main .call-panel { margin-block: .75rem; padding: .75rem clamp(.75rem, 3vw, 1.5rem); border-radius: 1.75rem; }
 .call-panel > summary { align-content: center; color: var(--primary); font-weight: 750; }

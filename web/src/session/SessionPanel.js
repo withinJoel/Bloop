@@ -65,8 +65,8 @@ export function mountSessionPanel(
       <input id="join-password" type="password" autocomplete="off" maxlength="256" /></div>`
           : `<details class="more-options"><summary>More options</summary><div class="option-grid">
         <div class="option-wide"><label for="link-expiry">Link expiry</label>
-        <select id="link-expiry"><option value="session">This session</option><option value="5m">5 minutes</option>
-        <option value="15m">15 minutes</option><option value="1h">1 hour</option><option value="24h">24 hours</option></select></div>
+        <div class="select-wrap"><select id="link-expiry"><option value="session">This session</option><option value="5m">5 minutes</option>
+        <option value="15m">15 minutes</option><option value="1h">1 hour</option><option value="24h">24 hours</option></select></div></div>
         <label class="approval-choice"><input id="require-approval" type="checkbox" checked> Approve each recipient</label>
         <label class="approval-choice"><input id="allow-messages" type="checkbox" checked> Allow messages and requests</label>
         <label class="approval-choice"><input id="allow-location" type="checkbox"> Allow location sharing in messages</label>

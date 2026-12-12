@@ -176,13 +176,27 @@
   color: #fff;
 }
 
-.call-bar .approval-choice {
-  max-inline-size: 11rem;
-  min-block-size: 2.75rem;
-  margin: 0;
-  color: #fff;
-  font-size: 0.75rem;
-  line-height: 1.2;
+.call-bar .call-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 3rem;
+  padding: 0.5rem;
+}
+
+.call-bar .call-icon svg {
+  display: block;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Muted or off controls read as off, like other video calls. */
+.call-bar .call-icon[data-off]:not(:disabled) {
+  background: color-mix(in srgb, #c62828 55%, transparent);
 }
 
 .call-stop,

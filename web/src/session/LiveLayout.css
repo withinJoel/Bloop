@@ -78,10 +78,6 @@
   pointer-events: auto;
 }
 
-#app .is-live .call-bar .approval-choice {
-  margin: 0;
-}
-
 /* Left rail: header */
 #app .is-live .session-head {
   order: -2;
