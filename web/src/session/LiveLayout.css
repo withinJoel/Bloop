@@ -269,10 +269,7 @@
 }
 
 #app .is-live .share-selection ul {
-  max-block-size: 7rem;
-  margin: 0.6rem 0 0;
-  padding-inline-start: 1.1rem;
-  font-size: 0.85rem;
+  max-block-size: 10rem;
 }
 
 /* Left rail: people, approvals and file transfers */

@@ -186,8 +186,13 @@
 
 ## 2026-12-12 — Send, Call and Connect do different things
 
-- Model: Claude Sonnet 5.5 (effort level not reported).
 - Send is files only (no call stage, chat or location). Call is calls and screen sharing only (no files, chat or location). Connect keeps every option.
 - Send and Call sessions use a fixed permission list, so their options and join prompt no longer offer permission checkboxes. Their invite links end in `.s` or `.c` so the joining device shows the same layout.
 - Changed `SessionPanel.js`, `Invite.js`, `LiveLayout.css`, `Invite.test.js` and `Calls.spec.js` (steps that need chat or files now start from Connect).
 - Verification: nothing run. Lint, format check, unit and e2e tests and a visual check of all three modes on both devices are pending user run.
+
+## 2026-12-12 — Styled list of picked files
+
+- Each picked file is now a row with its name and a round × button, in place of a bullet and a large Remove button. The button keeps the accessible name "Remove <path>".
+- Changed `FileSelectionPanel.js`, `Shell.css` and `LiveLayout.css`.
+- Verification: nothing run. A visual check with one file, many files and a long name is pending user run.

@@ -170,6 +170,12 @@ form label, .session-invite label { display: block; font-weight: 750; margin: 0 
 .share-selection[data-dragging] { border-color: var(--primary); background: var(--container); }
 .share-selection ul, .password-notices { max-height: 9rem; overflow: auto; overflow-wrap: anywhere; }
 .password-notices { text-align: left; color: var(--error); }
+/* Each picked file is a row: its name, then a round remove button. */
+.share-selection ul { display: grid; gap: .4rem; margin: .6rem 0 0; padding: 0; list-style: none; }
+.share-selection li { display: flex; align-items: center; gap: .6rem; padding: .35rem .35rem .35rem .9rem; border-radius: 1.5rem; background: var(--high); }
+.share-selection li span { flex: 1; min-width: 0; font-size: .9rem; line-height: 1.35; overflow-wrap: anywhere; }
+.share-selection li button { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; min-height: 0; padding: 0; border-radius: 50%; background: var(--surface); color: var(--text); }
+.share-selection li svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
 .invite-qr { width: min(100%, 264px); height: auto; margin-inline: auto; border-radius: .8rem; }
 .invite-expiry { margin: 0; }
 .shared-files { display: grid; gap: .6rem; justify-items: start; }

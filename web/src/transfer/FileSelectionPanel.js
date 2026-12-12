@@ -28,18 +28,21 @@ export function mountFileSelection(root, signal, onChange = () => {}) {
     list.replaceChildren(
       ...files.map(({ path }) => {
         const item = document.createElement("li");
-        item.textContent = path;
+        const label = document.createElement("span");
+        label.textContent = path;
         const remove = document.createElement("button");
         remove.type = "button";
         remove.className = "text-button";
-        remove.textContent = "Remove";
+        remove.innerHTML =
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
         remove.setAttribute("aria-label", "Remove " + path);
+        remove.title = "Remove";
         remove.onclick = () => {
           files = files.filter((entry) => entry.path !== path);
           render();
           root.querySelector("[data-files]").focus();
         };
-        item.append(" ", remove);
+        item.append(label, remove);
         return item;
       }),
     );
