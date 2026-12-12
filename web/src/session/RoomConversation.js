@@ -14,6 +14,7 @@ const TYPING_INTERVAL = 1500;
 
 export class RoomConversation {
   history = [];
+  locations = new Map();
   #peers = new Map();
   #typing = new Map();
   #typingSent = new Map();
@@ -64,6 +65,7 @@ export class RoomConversation {
     const peer = this.#peers.get(peerId);
     if (!peer) return;
     this.#peers.delete(peerId);
+    this.locations.delete(peerId);
     this.#typingSent.delete(peerId);
     peer.channel.removeEventListener("message", peer.receive);
     for (const [id, typing] of this.#typing)
@@ -78,6 +80,7 @@ export class RoomConversation {
 
   clear() {
     this.history.length = 0;
+    this.locations.clear();
     for (const peerId of this.#peers.keys()) this.detach(peerId);
     this.#typingSent.clear();
     this.#onChange();
@@ -143,6 +146,14 @@ export class RoomConversation {
     });
     this.#onChange();
     return true;
+  }
+
+  sendLocation(peerId, location) {
+    return this.#send(peerId, "location", location);
+  }
+
+  stopLocation(peerId) {
+    return this.#send(peerId, "location-stop", {});
   }
 
   sendTyping(target) {
@@ -253,7 +264,18 @@ export class RoomConversation {
     const { type, payload, operationId: id } = frame;
     if (this.isOwner && payload.author) return;
 
-    if (type === "message" || type === "typing") {
+    if (type === "location") {
+      if (payload.expiresAt !== null && payload.expiresAt <= Date.now()) return;
+      this.locations.set(peerId, {
+        ...payload,
+        expiresAt:
+          payload.expiresAt === null
+            ? null
+            : Math.min(payload.expiresAt, Date.now() + 3600000),
+      });
+    } else if (type === "location-stop") {
+      this.locations.delete(peerId);
+    } else if (type === "message" || type === "typing") {
       const author = payload.author ?? {
         id: peerId,
         name: this.peerName(peerId),
@@ -317,6 +339,12 @@ export class RoomConversation {
   expire() {
     const now = this.clock();
     let changed = false;
+    for (const [peerId, location] of this.locations) {
+      if (location.expiresAt !== null && location.expiresAt <= Date.now()) {
+        this.locations.delete(peerId);
+        changed = true;
+      }
+    }
     for (const [id, typing] of this.#typing) {
       if (typing.deadline > now) continue;
       this.#typing.delete(id);

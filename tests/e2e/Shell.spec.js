@@ -181,3 +181,21 @@ test("health endpoint remains available", async ({ page }) => {
   expect(health.status()).toBe(200);
   expect(await health.json()).toEqual({ status: "ok" });
 });
+
+for (const width of [320, 768, 1440, 1920]) {
+  test(`home fits a ${width}px viewport and profile returns focus`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await onboard(page);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    const profile = page.getByRole("button", { name: "Open profile" });
+    await profile.click();
+    await page.keyboard.press("Escape");
+    await expect(profile).toBeFocused();
+  });
+}

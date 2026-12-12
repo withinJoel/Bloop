@@ -54,6 +54,29 @@ function validPayload(type, payload) {
             payload.text.trim().length > 0 &&
             (payload.kind !== "link" || safeRoomLink(payload.text))))
       );
+    case "location":
+      return (
+        fields(payload, [
+          "latitude",
+          "longitude",
+          "accuracy",
+          "timestamp",
+          "expiresAt",
+        ]) &&
+        [
+          payload.latitude,
+          payload.longitude,
+          payload.accuracy,
+          payload.timestamp,
+        ].every(Number.isFinite) &&
+        Math.abs(payload.latitude) <= 90 &&
+        Math.abs(payload.longitude) <= 180 &&
+        payload.accuracy >= 0 &&
+        (payload.expiresAt === null ||
+          (Number.isFinite(payload.expiresAt) && payload.expiresAt > 0))
+      );
+    case "location-stop":
+      return fields(payload, []);
     case "receipt":
       return (
         fields(payload, ["messageId", "status"]) &&

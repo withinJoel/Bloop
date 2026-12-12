@@ -439,3 +439,30 @@ npm run verify
 ```
 
 The browser suite covers onboarding, return visits, direct invitations, name editing, theme and sound preferences, blocked storage, and the health endpoint. All results remain pending until reported. For manual checks run `npm run dev`, open `http://127.0.0.1:5173/`, and use a fresh browser profile. Check welcome and name validation, return visits and stable avatar, keyboard focus and Escape, editing save/cancel, all themes and sound, 320 px/mobile sheet, dark system preference, reduced motion, and browser storage blocked. Open `http://127.0.0.1:5173/join#example-invite` in a fresh profile and confirm the compact prompt, fragment removal, and invalid invitation notice after naming. Reloading loses the in-memory invite.
+
+## Step 14 location and responsive checks (pending user results)
+
+Use Node 24 and existing dependencies. In Windows CMD, from the project root:
+
+```cmd
+cd /d D:\Projects\Bloop
+node --version
+npm ci
+npx --no-install playwright install chromium firefox webkit
+set "BLOOP_TEST_ORIGIN="
+set "BLOOP_TEST_GUEST_ORIGIN="
+set "BLOOP_TEST_REDIS="
+set "BLOOP_STORE=local"
+set "TURN_ZERO_OVERAGE_APPROVED=false"
+npm run verify
+```
+
+For targeted checks: `node --test tests/unit/LocationShare.test.js tests/unit/RoomConversation.test.js` and `npm run test:e2e -- Shell.spec.js`. These use simulated location and local browsers; they do not establish real permission or device behavior. All tests remain pending user results.
+
+Start `npm run dev` and use two separate local browser profiles, create a session with messages enabled, join and approve the other device. Under Messages and requests choose the other device in Share location. Permission is requested only after Share location. Try denial, then allow using browser settings; verify a single position shows coordinates, accuracy and timestamp. Try live mode and Stop, disconnect, revoke messaging permission and end the session; verify updates stop and displayed locations disappear. Repeat for 5 minutes, 15 minutes, 1 hour and session expiry, and after backgrounding the tab. Browser clock and background scheduling may affect expiry timing. Reopen the page and verify coordinates did not appear in chat export or local profile. Click the map link only if willing to disclose coordinates to OpenStreetMap. A recipient can copy or record coordinates before they disappear.
+
+- **320px phone:** inspect welcome, home, session, room controls and location fields for horizontal overflow; check touch targets and browser permission denial/retry. On real Android and iPhone repeat live sharing and stop with location services enabled, then background the browser.
+- **Tablet (about 768px):** check rotation, room and call controls, long labels, scrolling, focus and map link behavior. Repeat permission and stop with another device.
+- **Desktop (about 1440px):** use keyboard only for onboarding, profile dialog, Escape and focus return, destination and location controls. Inspect light/dark themes, 200% zoom, reduced motion, meaningful status announcements, sound enable/mute and connection/failure tones. Confirm a download request is not called verified delivery.
+- **Compatible TV presentation browser (about 1920px):** inspect readable text, focus ring and remote/keyboard navigation, long session screens and video fullscreen. If features are unsupported, check the explanation and use a phone or computer for interaction; do not assume TV browser support.
+- **Cleanup:** repeatedly start and stop a scan, call and location watch, disconnect and exit. Check browser camera/microphone/location indicators turn off, stale results do not reappear, and a new session works. Browser developer tools can help inspect active workers and retained memory. Record browser/OS and actual outcomes without sharing coordinates or invite secrets.

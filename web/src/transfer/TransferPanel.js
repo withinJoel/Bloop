@@ -80,7 +80,7 @@ export function mountTransfers(
   for (const direction of ["send", "receive"]) {
     const section = document.createElement("section");
     section.hidden = true;
-    section.innerHTML = `<strong></strong><p role="status"></p><progress max="1"></progress><p data-stats></p>
+    section.innerHTML = `<strong></strong><p role="status"></p><progress max="1"></progress><p data-stats></p><p class="visually-hidden" role="status" data-progress-announcement></p>
       <div class="connection-actions"><button type="button" class="primary" data-accept>Accept for download</button>
       <label data-recovery><input type="checkbox"> Allow disk recovery and reuse matching saved bytes until link expiry</label>
       <button type="button" class="secondary" data-pause>Pause</button>
@@ -93,6 +93,9 @@ export function mountTransfers(
       title: el("strong"),
       status: el("p"),
       stats: el("[data-stats]"),
+      announcement: el("[data-progress-announcement]"),
+      announcedAt: 0,
+      announcedPercent: -10,
       progress: el("progress"),
       accept: el("[data-accept]"),
       recovery: el("[data-recovery]"),
@@ -209,6 +212,21 @@ export function mountTransfers(
       r.progress.value = t.size
         ? t.written / t.size
         : Number(t.state === "downloadRequested");
+      const percent = t.size ? Math.floor((t.written / t.size) * 100) : 0;
+      const now = Date.now();
+      if (
+        t.state === "streaming" &&
+        percent >= r.announcedPercent + 10 &&
+        now - r.announcedAt >= 5000
+      ) {
+        r.announcement.textContent = `${direction === "send" ? "Sending" : "Receiving"}: ${percent}%`;
+        r.announcedPercent = percent;
+        r.announcedAt = now;
+      }
+      if (done) {
+        r.announcedPercent = -10;
+        r.announcedAt = 0;
+      }
       const measuring =
         t.state === "streaming" && !t.paused && !t.remotePaused && t.speed > 0;
       r.stats.textContent =

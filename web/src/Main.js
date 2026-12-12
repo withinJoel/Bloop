@@ -323,23 +323,59 @@ document.querySelectorAll('input[name="theme"]').forEach((input) => {
     saveProfile();
   });
 });
+let audioContext;
+let audioUnlocked = false;
+function unlockAudio() {
+  if (!profile.sound || audioUnlocked) return;
+  const AudioContextClass =
+    globalThis.AudioContext || globalThis.webkitAudioContext;
+  if (!AudioContextClass) return;
+  try {
+    audioContext = new AudioContextClass();
+    audioUnlocked = true;
+    void audioContext.resume().catch(() => {});
+  } catch {
+    audioContext = undefined;
+  }
+}
+document.addEventListener("pointerdown", unlockAudio);
+document.addEventListener("keydown", unlockAudio);
+document.addEventListener("bloop-feedback", (event) => {
+  if (!profile.sound || !audioContext || audioContext.state !== "running")
+    return;
+  const start = audioContext.currentTime;
+  const oscillator = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+  oscillator.type = "sine";
+  oscillator.frequency.setValueAtTime(
+    event.detail === "success" ? 660 : 330,
+    start,
+  );
+  oscillator.frequency.linearRampToValueAtTime(
+    event.detail === "success" ? 880 : 220,
+    start + 0.12,
+  );
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(0.06, start + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.2);
+  oscillator.connect(gain).connect(audioContext.destination);
+  oscillator.onended = () => {
+    oscillator.disconnect();
+    gain.disconnect();
+  };
+  oscillator.start(start);
+  oscillator.stop(start + 0.21);
+});
+window.addEventListener("pagehide", () => {
+  if (audioContext) void audioContext.close();
+  audioContext = undefined;
+  audioUnlocked = false;
+});
 document.querySelector("#sound").addEventListener("change", (event) => {
   profile.sound = event.target.checked;
+  if (profile.sound) unlockAudio();
   saveProfile();
 });
 document.querySelector("#build-version").textContent = `Version: ${version}`;
 applyTheme();
 render();
-
-// Block saving images and copying page text. Typing in form fields still works.
-const isField = (target) =>
-  target instanceof Element && target.closest("input, textarea");
-document.addEventListener("contextmenu", (event) => {
-  if (event.target instanceof Element && event.target.closest("img, svg"))
-    event.preventDefault();
-});
-document.addEventListener("dragstart", (event) => event.preventDefault());
-for (const type of ["copy", "cut"])
-  document.addEventListener(type, (event) => {
-    if (!isField(event.target)) event.preventDefault();
-  });

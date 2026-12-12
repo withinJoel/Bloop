@@ -74,3 +74,9 @@
 
 - Codex (GPT-6 family). The user selected GPT-6.2 Sol / High. The runtime did not expose the exact variant or effort. Confirmed the committed Step 01–12 work. Added consent-based voice and video calls, owner-coordinated four-person mesh, device controls, adaptive video, native screen sharing and local previews in the existing room.
 - Lint and the production build passed on Node 26.13.0. Added clearly labeled fake-media unit and browser tests and a two-device checklist. Node 24 tests and real-device checks await user results.
+
+## 2026-12-12 — Step 14 (in progress)
+
+- Codex (GPT-6 family); user selected GPT-6.1 Terra / Medium. Exact runtime variant and effort were not exposed. Added peer-scoped location controls and expiry, responsive and keyboard refinements, opt-in audio, restrained connection feedback, progress announcements and export URL cleanup. Added simulated location and viewport checks and a device checklist.
+- Automated tests and manual device checks remain pending user results. Full cross-device accessibility and repeated teardown coverage remain to be verified; no compatibility or test success is claimed.
+- Syntax checks (`node --check` on changed application JavaScript) and `git diff --check` completed; these are not test-suite or device results.

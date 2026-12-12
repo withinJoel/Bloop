@@ -305,3 +305,26 @@ test("rejecting a request is final and approving a new file still requires a sep
   assert.equal(host.offerFile(next, file), false);
   assert.deepEqual(pair.access.offered, [file]);
 });
+
+test("location frames are scoped to the peer and removed on stop or detach", () => {
+  const { host, guest } = fixture();
+  const wire = connect(host, guest);
+  const position = {
+    latitude: 12,
+    longitude: 34,
+    accuracy: 10,
+    timestamp: Date.now(),
+    expiresAt: Date.now() + 300000,
+  };
+  assert.equal(host.sendLocation(GUEST, position), true);
+  wire.toGuest();
+  assert.deepEqual(guest.locations.get(HOST), position);
+  assert.equal(guest.history.length, 0);
+  host.stopLocation(GUEST);
+  wire.toGuest();
+  assert.equal(guest.locations.size, 0);
+  host.sendLocation(GUEST, position);
+  wire.toGuest();
+  guest.detach(HOST);
+  assert.equal(guest.locations.size, 0);
+});

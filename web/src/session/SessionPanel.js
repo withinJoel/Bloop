@@ -1,3 +1,4 @@
+import janeUrl from "../Mascot.png";
 import { ConnectionSession } from "./ConnectionSession.js";
 import { operationId, sessionRequest } from "./SessionApi.js";
 import { mountTransfers } from "../transfer/TransferPanel.js";
@@ -158,7 +159,7 @@ export function mountSessionPanel(
     let row = rows.get(peerId);
     if (!row) {
       const element = document.createElement("li");
-      element.innerHTML = `<div class="connection-peer"><strong><bdi></bdi>${joining ? "" : " (self-declared)"}</strong><p role="status"></p></div>
+      element.innerHTML = `<div class="connection-peer"><img class="connection-jane" src="${janeUrl}" alt="" width="40" height="40" hidden><strong><bdi></bdi>${joining ? "" : " (self-declared)"}</strong><p role="status"></p></div>
         <fieldset hidden><legend>Device permissions</legend>
           <label><input type="checkbox" value="messages" ${form.querySelector("#allow-messages")?.checked ? "checked" : ""}> Allow messages and requests</label>
           <label><input type="checkbox" value="media" ${form.querySelector("#allow-media")?.checked ? "checked" : ""}> Allow calls and screen sharing</label>
@@ -195,6 +196,8 @@ export function mountSessionPanel(
     }
     Object.assign(row, details);
     row.element.querySelector("bdi").textContent = row.name;
+    row.element.querySelector(".connection-jane").hidden =
+      row.state !== "connected";
     const description = row.pending
       ? "Waiting for approval"
       : (PEER_STATES[row.state] ?? "Waiting for signalling…");
@@ -282,6 +285,9 @@ export function mountSessionPanel(
         online = status === "online";
         for (const row of rows.values()) row.retry.disabled = !online;
         if (status === "denied" || status === "unavailable") {
+          document.dispatchEvent(
+            new CustomEvent("bloop-feedback", { detail: "failure" }),
+          );
           endUnavailable(
             status === "denied"
               ? "This session ended or your access was removed."
@@ -294,6 +300,13 @@ export function mountSessionPanel(
       },
       onPeer: (peerId, status) => {
         if (closed) return;
+        if (
+          status?.state === "connected" &&
+          rows.get(peerId)?.state !== "connected"
+        )
+          document.dispatchEvent(
+            new CustomEvent("bloop-feedback", { detail: "success" }),
+          );
         if (status) updateRow(peerId, { ...status, pending: false });
         else if (joining)
           endUnavailable("The sender ended this connection or access expired.");
@@ -621,7 +634,9 @@ export function mountSessionPanel(
                 ...(form.querySelector("#allow-messages").checked
                   ? ["messages"]
                   : []),
-                ...(form.querySelector("#allow-media").checked ? ["media"] : []),
+                ...(form.querySelector("#allow-media").checked
+                  ? ["media"]
+                  : []),
               ],
               ...(password && { password }),
             },

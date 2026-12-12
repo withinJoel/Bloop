@@ -3,6 +3,7 @@ import {
   renderRoomContent,
   safeRoomLink,
 } from "./RoomProtocol.js";
+import { LocationShare } from "./LocationShare.js";
 import "./RoomPanel.css";
 
 export function mountRoomPanel(
@@ -31,6 +32,15 @@ export function mountRoomPanel(
         </div>
       </fieldset>
     </form>
+    <fieldset class="location-panel"><legend>Share location</legend>
+      <p>Choose one connected device. Your browser will ask for location permission. Coordinates are shared with that device.</p>
+      <label>Device <select data-location-target></select></label>
+      <label>Share <select data-location-mode><option value="once">Once</option><option value="live">Live</option></select></label>
+      <label>Keep location for <select data-location-duration><option value="300000">5 minutes</option><option value="900000">15 minutes</option><option value="3600000">1 hour</option><option value="0">This session</option></select></label>
+      <button type="button" class="secondary" data-location-start>Share location</button>
+      <button type="button" class="text-button" data-location-stop disabled>Stop sharing location</button>
+      <p role="status" data-location-status></p><ul data-locations aria-label="Shared locations"></ul>
+    </fieldset>
     <div data-manual-copy hidden><label>Text to copy manually
       <textarea readonly rows="2"></textarea></label>
       <button type="button" class="text-button">Done</button></div>
@@ -66,6 +76,59 @@ export function mountRoomPanel(
   let targetOptions = "";
   let draftRevision = 0;
   let manualEntry;
+  const exportUrls = new Map();
+  let locationPeer;
+  let liveLocation = false;
+  const locationTarget = root.querySelector("[data-location-target]");
+  const locationStart = root.querySelector("[data-location-start]");
+  const locationStop = root.querySelector("[data-location-stop]");
+  const locationStatus = root.querySelector("[data-location-status]");
+  const locationList = root.querySelector("[data-locations]");
+  const locationShare = new LocationShare({
+    geolocation: globalThis.isSecureContext ? navigator.geolocation : null,
+    onPosition(position) {
+      if (!conversation?.sendLocation(locationPeer, position)) {
+        locationShare.stop("Location could not be sent. Check the connection.");
+      }
+    },
+    onStatus(message, stillActive = false) {
+      if (stillActive) {
+        locationStatus.textContent = message;
+        return;
+      }
+      if (locationPeer) conversation?.stopLocation(locationPeer);
+      locationStatus.textContent = message;
+      locationStop.disabled = true;
+      locationStart.disabled = false;
+      locationTarget.disabled = false;
+      locationPeer = undefined;
+      liveLocation = false;
+    },
+  });
+  locationStart.onclick = () => {
+    if (!locationTarget.value) {
+      locationStatus.textContent = "Choose a connected device.";
+      locationTarget.focus();
+      return;
+    }
+    locationPeer = locationTarget.value;
+    liveLocation = root.querySelector("[data-location-mode]").value === "live";
+    locationStatus.textContent = "Waiting for location permission…";
+    locationStart.disabled = true;
+    locationTarget.disabled = true;
+    locationStop.disabled = false;
+    if (
+      !locationShare.start({
+        live: liveLocation,
+        duration: Number(root.querySelector("[data-location-duration]").value),
+      })
+    ) {
+      locationStart.disabled = false;
+      locationTarget.disabled = false;
+      locationStop.disabled = true;
+    }
+  };
+  locationStop.onclick = () => locationShare.stop();
 
   root.querySelector("[data-room-help]").textContent = isOwner
     ? "Group messages go to connected devices with messaging permission. Private messages go to the selected device."
@@ -264,6 +327,34 @@ export function mountRoomPanel(
       );
       target.value = options.some(([id]) => id === selected) ? selected : "";
     }
+    if (locationPeer && !peers.includes(locationPeer))
+      locationShare.stop(
+        "Location sharing stopped because the device disconnected.",
+      );
+    if (!locationTarget.disabled) {
+      const selectedLocation = locationTarget.value;
+      locationTarget.replaceChildren(
+        new Option("Choose a device", ""),
+        ...peers.map((id) => new Option(peerName(id), id)),
+      );
+      locationTarget.value = peers.includes(selectedLocation)
+        ? selectedLocation
+        : "";
+    }
+    locationStart.disabled = !peers.length || locationShare.active;
+    locationList.replaceChildren();
+    for (const [peerId, position] of conversation.locations) {
+      const item = document.createElement("li");
+      const text = document.createElement("p");
+      text.textContent = `${peerName(peerId)}: ${position.latitude.toFixed(6)}, ${position.longitude.toFixed(6)} · accuracy ${Math.round(position.accuracy)} m · ${new Date(position.timestamp).toLocaleString()}`;
+      const link = document.createElement("a");
+      link.textContent = "Open coordinates in OpenStreetMap";
+      link.href = `https://www.openstreetmap.org/?mlat=${position.latitude}&mlon=${position.longitude}#map=16/${position.latitude}/${position.longitude}`;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      item.append(text, link);
+      locationList.append(item);
+    }
     form.querySelector("fieldset").disabled = !peers.length;
     setText(
       typing,
@@ -364,12 +455,23 @@ export function mountRoomPanel(
     link.href = url;
     link.download = "Bloop-Messages.json";
     link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const timer = setTimeout(() => {
+      URL.revokeObjectURL(url);
+      exportUrls.delete(url);
+    }, 1000);
+    exportUrls.set(url, timer);
   };
 
   signal.addEventListener(
     "abort",
     () => {
+      locationShare.stop();
+      for (const [url, timer] of exportUrls) {
+        clearTimeout(timer);
+        URL.revokeObjectURL(url);
+      }
+      exportUrls.clear();
+      locationList.replaceChildren();
       details.hidden = true;
       draft.value = "";
       clearManualCopy();
