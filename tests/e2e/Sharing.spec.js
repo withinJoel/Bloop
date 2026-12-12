@@ -98,7 +98,7 @@ test("scan the sender QR, gate file requests, and download automatically after a
     await expect(page.getByText("2 selected")).toBeVisible();
     await page.getByText("More options").click();
     await page.getByLabel("Link expiry").selectOption("5m");
-    await page.getByRole("switch", { name: "Set a password" }).check();
+    await page.getByRole("checkbox", { name: "Set a password" }).check();
     await page
       .getByLabel("Password", { exact: true })
       .fill("sharing password");

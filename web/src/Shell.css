@@ -55,7 +55,7 @@ input:not([type="radio"]):not([type="checkbox"]) { width: 100%; min-width: 0; mi
 input:not([type="radio"]):not([type="checkbox"]):focus { border-color: var(--primary); border-radius: 2rem; outline: none; }
 input[type="checkbox"] { width: 1.35rem; height: 1.35rem; accent-color: var(--primary); }
 input[type="checkbox"]:not([role="switch"]) { appearance: none; position: relative; flex: none; width: 1.75rem; height: 1.75rem; margin: 0; border: 2px solid currentColor; border-radius: 40%; background: transparent; cursor: pointer; transition: border-radius .4s var(--spring), background-color .2s, border-color .2s, transform .4s var(--spring); }
-input[type="checkbox"]:not([role="switch"])::before { content: ""; position: absolute; inset: 15%; background: var(--on-primary); scale: 0; transition: scale .4s var(--spring); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat; }
+input[type="checkbox"]:not([role="switch"])::before { content: ""; position: absolute; top: calc(50% - .55rem); left: calc(50% - .25rem); width: .5rem; height: .9rem; border: solid var(--on-primary); border-width: 0 3px 3px 0; rotate: 45deg; scale: 0; transition: scale .4s var(--spring); }
 input[type="checkbox"]:not([role="switch"]):hover { border-radius: 50%; }
 input[type="checkbox"]:not([role="switch"]):active { transform: scale(.85); }
 input[type="checkbox"]:not([role="switch"]):checked { background: var(--primary); border-color: var(--primary); border-radius: 50%; }
@@ -136,7 +136,7 @@ form label, .session-invite label { display: block; font-weight: 750; margin: 0 
 }
 .session-form .approval-choice { display: flex; align-items: center; gap: .6rem; min-height: 44px; margin: 0 0 0 .5rem; }
 .password-field { padding: .5rem .25rem .25rem; }
-.more-options summary { width: fit-content; margin-inline: auto; padding: .65rem 1.25rem; border-radius: 2rem; background: var(--high); font-weight: 750; cursor: pointer; transition: border-radius .4s var(--spring); }
+.more-options summary { width: fit-content; margin: .25rem 0 0 .5rem; padding: .65rem 1.25rem; border-radius: 2rem; background: var(--high); font-weight: 750; cursor: pointer; transition: border-radius .4s var(--spring); }
 .more-options[open] summary { border-radius: .9rem; }
 .option-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .25rem 1rem; margin-top: .75rem; animation: rise .35s var(--ease); }
 .option-wide { grid-column: 1 / -1; }

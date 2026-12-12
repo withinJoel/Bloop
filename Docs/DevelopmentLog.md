@@ -118,5 +118,5 @@
 
 ## 2026-12-12 — Live link form cleanup
 
-- Claude Sonnet 5.5 (user-requested). Moved expiry and permissions under More options, put the password behind a Set a password switch, showed Local recovery data only when a checkpoint exists, and updated the affected e2e steps.
+- Moved expiry and permissions under More options, put the password behind a Set a password checkbox, showed Local recovery data only when a checkpoint exists, and updated the affected e2e steps.
 - Verification: tests and visual checks pending user run.

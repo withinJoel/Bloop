@@ -62,7 +62,7 @@ export function mountSessionPanel(
         joining
           ? `<div><label for="join-password">Password (if the sender gave you one)</label>
       <input id="join-password" type="password" autocomplete="off" maxlength="256" /></div>`
-          : `<div><label class="approval-choice"><input id="use-password" type="checkbox" role="switch"> Set a password</label>
+          : `<div><label class="approval-choice"><input id="use-password" type="checkbox"> Set a password</label>
         <div class="slide" data-password inert><div><div class="password-field"><label for="join-password">Password</label>
         <input id="join-password" type="password" autocomplete="off" maxlength="256" /></div></div></div></div>
         <details class="more-options"><summary>More options</summary><div class="option-grid">
