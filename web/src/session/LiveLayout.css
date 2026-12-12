@@ -355,4 +355,97 @@
   #app .is-live .call-devices {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  /* The top bar is gone while live, so the stage starts near the top edge. */
+  main:has(> .session-panel.is-live) {
+    padding-block-start: clamp(0.5rem, 1.5vh, 0.75rem);
+  }
+}
+
+/* Live stage chrome: the logo sits bottom-left and the profile avatar sits to the
+   right of the Devices and preview menu, both on the video stage. */
+.stage-brand,
+.stage-profile {
+  display: none;
+}
+
+#app .is-live .stage-brand,
+#app .is-live .stage-profile {
+  position: absolute;
+  z-index: 9;
+  display: block;
+}
+
+#app .is-live .stage-brand {
+  inset-block-end: 0.75rem;
+  inset-inline-start: 0.75rem;
+  line-height: 0;
+}
+
+#app .stage-brand .brand img {
+  width: 4.5rem;
+  filter: drop-shadow(0 0.25rem 0.5rem #0006);
+}
+
+#app .is-live .stage-profile {
+  inset-block-start: 0.75rem;
+  inset-inline-end: 0.75rem;
+}
+
+#app .stage-profile .avatar-button {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  min-block-size: 0;
+  box-shadow: 0 0 0 2px #fff3;
+}
+
+/* Make room beside the Devices menu, the toasts and the logo. */
+#app .is-live .call-settings {
+  inset-inline-end: 4.25rem;
+  inline-size: min(20rem, calc(100% - 5rem));
+}
+
+#app .is-live .call-settings:not([open]) {
+  inline-size: auto;
+}
+
+#app .is-live .call-settings > summary {
+  min-block-size: 2.5rem;
+  align-content: center;
+}
+
+#app .is-live .call-notices {
+  inline-size: min(36rem, calc(100% - 17rem));
+}
+
+#app .is-live .call-bar {
+  padding-inline-start: 5.25rem;
+}
+
+body.stage-chrome .topbar {
+  display: none;
+}
+
+@media (min-width: 701px) {
+  body.stage-chrome dialog {
+    top: 4rem;
+  }
+}
+
+@media (min-width: 900px) {
+  #app .stage-brand .brand img {
+    width: 6rem;
+  }
+
+  /* Symmetric, so the controls stay centred beside the logo. */
+  #app .is-live .call-bar {
+    padding-inline: 7rem;
+  }
+}
+
+@media (max-width: 599px) {
+  #app .is-live .call-notices {
+    inline-size: calc(100% - 1.5rem);
+    margin-block-start: 3.25rem;
+  }
 }

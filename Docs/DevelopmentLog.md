@@ -128,3 +128,10 @@
 - The call and message panels are no longer collapsible accordions. "Allow me to send files" is now checked by default for Connect and Call so dropped files are offered to everyone on the call. Recipients still approve and request each file.
 - Changed `SessionPanel.js`, `CallPanel.js`, `RoomPanel.js`, their CSS and a new `LiveLayout.css`. Updated the Room and Calls e2e steps that clicked the old panel summaries.
 - Verification: nothing run. Lint, format check, unit, integration and e2e tests and visual checks at several widths are pending user run.
+
+## 2026-12-12 — Logo and avatar on the live stage
+
+- While a session is live, the Bloop logo moves to the bottom-left of the video stage and the profile avatar sits to the right of the Devices and preview menu, so the top bar is hidden and the stage gets more vertical space. The real logo link and avatar button are moved (not copied), so the profile dialog keeps working, and they return to the top bar when the session closes.
+- Added fades: the top bar fades out as the live view opens, the logo and avatar fade in on the stage, and the top bar fades back in on exit. All are skipped under reduced motion.
+- Changed `SessionPanel.js` and `LiveLayout.css`. The control bar and toasts gain side padding so they don't sit under the logo or avatar.
+- Verification: nothing run. Visual checks at desktop and mobile widths, plus lint and e2e tests, are pending user run.

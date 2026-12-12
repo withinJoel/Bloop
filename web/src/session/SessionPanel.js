@@ -57,7 +57,7 @@ export function mountSessionPanel(
     <div class="session-side"><div class="session-head"><h1 id="session-title" tabindex="-1">${joining ? "Your invitation" : sending ? "Send" : calling ? "Call" : "Connect"}</h1>
     <div class="link-art" aria-hidden="true"><b></b><i></i><b></b></div>
     <p class="session-intro">${joining ? "Join with your display name and the password, if the sender set one." : "Create a live link and keep this page open while other devices connect."}</p>
-    </div></div><div class="session-main"><form class="session-form">
+    </div></div><div class="session-main"><div class="stage-brand" data-stage-brand></div><div class="stage-profile" data-stage-profile></div><form class="session-form">
       <div data-selection ${sending ? "" : "hidden"}></div>
       ${
         joining
@@ -141,6 +141,45 @@ export function mountSessionPanel(
   const feedback = root.querySelector(".session-feedback");
   const error = root.querySelector(".session-error");
   const exit = root.querySelector("[data-exit]");
+  // While live, the logo and profile avatar leave the top bar and sit on the
+  // video stage, which frees the vertical space the bar used.
+  const topbar = document.querySelector(".topbar");
+  const brandLink = topbar?.querySelector(".brand");
+  const profileButton = topbar?.querySelector("#profile-button");
+  const reducedMotion = () =>
+    matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let chromeOnStage = false;
+  function adoptChrome() {
+    if (chromeOnStage || !brandLink || !profileButton) return;
+    chromeOnStage = true;
+    root.querySelector("[data-stage-brand]").append(brandLink);
+    root.querySelector("[data-stage-profile]").append(profileButton);
+    document.body.classList.add("stage-chrome");
+    for (const animation of topbar.getAnimations()) animation.cancel();
+    if (reducedMotion()) return;
+    for (const element of [brandLink, profileButton])
+      element.animate(
+        [
+          { opacity: 0, scale: 0.85 },
+          { opacity: 1, scale: 1 },
+        ],
+        { duration: 450, delay: 80, easing: "cubic-bezier(.2, 0, 0, 1)", fill: "backwards" },
+      );
+  }
+  function restoreChrome() {
+    if (!topbar) return;
+    for (const animation of topbar.getAnimations()) animation.cancel();
+    if (!chromeOnStage) return;
+    chromeOnStage = false;
+    topbar.prepend(brandLink);
+    topbar.append(profileButton);
+    document.body.classList.remove("stage-chrome");
+    if (!reducedMotion())
+      topbar.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 350,
+        easing: "cubic-bezier(.2, 0, 0, 1)",
+      });
+  }
   const invitation = root.querySelector(".session-invite");
   const link = root.querySelector("#session-link");
   const qr = root.querySelector(".invite-qr");
@@ -622,6 +661,7 @@ export function mountSessionPanel(
     closed = true;
     window.removeEventListener("pagehide", onPageHide);
     controller.abort();
+    restoreChrome();
     invite = null;
     form.querySelector("#join-password").value = "";
     pendingBlocks.clear();
@@ -803,12 +843,14 @@ export function mountSessionPanel(
             duration: 350,
             fill: "forwards",
           });
+        topbar?.animate([{ opacity: 0 }], { duration: 350, fill: "forwards" });
         // A timer, so a background tab can't stall the connection.
         await new Promise((resolve) => setTimeout(resolve, 350));
         if (closed) return;
       }
       art.hidden = true;
       form.hidden = true;
+      adoptChrome();
       // Video-call layout: invitation, files and chat in a left rail, the call
       // stage taking the wide side.
       root.querySelector(".session-panel").classList.add("is-live");
