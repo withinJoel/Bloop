@@ -10,7 +10,7 @@ export function mountRoomPanel(
   root,
   { signal, isOwner, peerName, canCall, openCall },
 ) {
-  root.innerHTML = `<details class="room-panel" hidden>
+  root.innerHTML = `<details class="room-panel" name="session-panels" hidden>
     <summary>Messages and requests</summary>
     <p data-room-help></p>
     <ol class="room-history" role="log" aria-label="Recent messages" tabindex="0"></ol>

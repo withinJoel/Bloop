@@ -119,4 +119,5 @@
 ## 2026-12-12 — Live link form cleanup
 
 - Moved expiry and permissions under More options, put the password behind a Set a password checkbox, showed Local recovery data only when a checkpoint exists, and updated the affected e2e steps.
+- Live session view: files and invitation moved to the left column, call and message panels open one at a time (a live call stays open), and call controls styled.
 - Verification: tests and visual checks pending user run.

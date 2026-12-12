@@ -109,6 +109,8 @@ export function mountSessionPanel(
     update();
   }
   if (!joining) {
+    // More options sits below the Create button, in both visual and tab order.
+    form.append(form.querySelector(".more-options"));
     bindLocationPermission(
       form.querySelector("#allow-messages"),
       form.querySelector("#allow-location"),
@@ -715,7 +717,10 @@ export function mountSessionPanel(
       invite = null;
       room = admitted;
       form.hidden = true;
-      form.after(picker);
+      // Owners get files and the link beside the live panels, using the width.
+      root.querySelector(".session-panel").classList.add("is-live");
+      if (joining) form.after(picker);
+      else root.querySelector(".session-side").append(picker, invitation);
       picker.hidden = joining;
       intro.textContent = joining
         ? "Keep this page open to connect to the sender."

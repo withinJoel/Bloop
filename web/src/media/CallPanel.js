@@ -7,7 +7,7 @@ function setText(element, value) {
 }
 
 export function mountCallPanel(root, { isOwner, peerName, signal, open }) {
-  root.innerHTML = `<details class="call-panel" ${open ? "open" : ""} hidden>
+  root.innerHTML = `<details class="call-panel" name="session-panels" ${open ? "open" : ""} hidden>
     <summary>Calls and screen sharing</summary>
     <div data-call-invite hidden>
       <p role="status" data-caller></p>
@@ -276,6 +276,10 @@ export function mountCallPanel(root, { isOwner, peerName, signal, open }) {
 
   function update() {
     if (!call || signal.aborted) return;
+    // One panel open at a time, except that a live call stays on screen.
+    if (call.active) details.removeAttribute("name");
+    else if (!details.hasAttribute("name"))
+      details.setAttribute("name", "session-panels");
     const incoming = call.incoming;
     if (incoming && invite.hidden) details.open = true;
     invite.hidden = !incoming;

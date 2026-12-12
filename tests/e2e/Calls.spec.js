@@ -387,6 +387,7 @@ test("repeated teardown closes WebRTC and clears fake capture and simulated loca
         guest.getByRole("log").getByText(`Test session ${cycle}`),
       ).toBeVisible();
 
+      await page.locator(".call-panel summary").click();
       await page.getByRole("button", { name: "Start video call" }).click();
       await guest.getByRole("button", { name: "Accept call" }).click();
       await verifyVideo(remote(guest, "Sender", "camera"));
