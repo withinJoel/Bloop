@@ -83,9 +83,9 @@ export function mountSessionPanel(
       <h2>Invite people</h2>
       <label class="visually-hidden" for="session-link">Invitation link</label>
       <div class="session-link"><input id="session-link" readonly /></div>
-      <div class="connection-actions"><button class="secondary" type="button" data-copy>Copy link</button>
-        <button class="secondary" type="button" data-share-link>Share link</button>
-        <button class="secondary" type="button" data-qr aria-expanded="false" aria-controls="invite-qr-pop">Show QR code</button></div>
+      <div class="connection-actions"><button class="secondary" type="button" data-copy aria-label="Copy link" title="Copy link"><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg></span></button>
+        <button class="secondary" type="button" data-share-link aria-label="Share link" title="Share link"><span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8 15.8 6.7M8.2 13.2l7.6 4.1"/></svg></span></button>
+        <button class="secondary" type="button" data-qr aria-label="Show QR code" title="Show QR code" aria-expanded="false" aria-controls="invite-qr-pop"><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><path d="M14 14h2v2h-2zM19 14h1M14 19h1M18 18h2v2h-2z"/></svg></span></button></div>
       <div class="invite-qr-pop" id="invite-qr-pop" popover="manual">
         <canvas class="invite-qr" role="img" aria-label="Live invitation QR code"></canvas>
         <p>Scan to join</p>
@@ -152,13 +152,15 @@ export function mountSessionPanel(
   function adoptChrome() {
     if (chromeOnStage || !brandLink || !profileButton) return;
     chromeOnStage = true;
+    // On the stage the logo is a plain picture: no link, no hover, no animation.
+    brandLink.removeAttribute("href");
+    brandLink.setAttribute("role", "img");
     root.querySelector("[data-stage-brand]").append(brandLink);
     root.querySelector("[data-stage-profile]").append(profileButton);
     document.body.classList.add("stage-chrome");
     for (const animation of topbar.getAnimations()) animation.cancel();
     if (reducedMotion()) return;
-    for (const element of [brandLink, profileButton])
-      element.animate(
+    profileButton.animate(
         [
           { opacity: 0, scale: 0.85 },
           { opacity: 1, scale: 1 },
@@ -171,6 +173,8 @@ export function mountSessionPanel(
     for (const animation of topbar.getAnimations()) animation.cancel();
     if (!chromeOnStage) return;
     chromeOnStage = false;
+    brandLink.setAttribute("href", "/");
+    brandLink.removeAttribute("role");
     topbar.prepend(brandLink);
     topbar.append(profileButton);
     document.body.classList.remove("stage-chrome");
@@ -416,9 +420,8 @@ export function mountSessionPanel(
     connections.start();
   }
 
-  // The QR code floats over the call as a popover: hover previews it, a click pins it.
+  // The QR code floats over the call as a popover: a click opens it, another click closes it.
   let qrPinned = false;
-  let qrHover = false;
   let qrFor = "";
   const popoverSupported = typeof qrPop.showPopover === "function";
   if (!popoverSupported) qrPop.hidden = true;
@@ -442,12 +445,14 @@ export function mountSessionPanel(
       else if (!open && qrPop.matches(":popover-open")) qrPop.hidePopover();
     } else qrPop.hidden = !open;
     if (open) placeQr();
-    qrButton.textContent = qrPinned ? "Hide QR code" : "Show QR code";
+    const label = qrPinned ? "Hide QR code" : "Show QR code";
+    qrButton.setAttribute("aria-label", label);
+    qrButton.title = label;
     qrButton.setAttribute("aria-expanded", String(open));
   }
 
   function resetQr() {
-    qrPinned = qrHover = false;
+    qrPinned = false;
     qrFor = "";
     qr.width = qr.height = 0;
     setQrOpen(false);
@@ -475,12 +480,12 @@ export function mountSessionPanel(
   }
 
   async function syncQr() {
-    if (!(qrPinned || qrHover)) return setQrOpen(false);
+    if (!qrPinned) return setQrOpen(false);
     if (!(await ensureQr())) {
-      qrPinned = qrHover = false;
+      qrPinned = false;
       return setQrOpen(false);
     }
-    if (!closed) setQrOpen(qrPinned || qrHover);
+    if (!closed) setQrOpen(qrPinned);
   }
 
   function updateLink(value) {
@@ -740,17 +745,6 @@ export function mountSessionPanel(
   };
   qrButton.onclick = () => {
     qrPinned = !qrPinned;
-    if (!qrPinned) qrHover = false;
-    void syncQr();
-  };
-  qrButton.onpointerenter = (event) => {
-    if (event.pointerType !== "mouse" || qrPinned) return;
-    qrHover = true;
-    void syncQr();
-  };
-  qrButton.onpointerleave = () => {
-    if (!qrHover) return;
-    qrHover = false;
     void syncQr();
   };
   document.addEventListener(
@@ -758,7 +752,7 @@ export function mountSessionPanel(
     (event) => {
       if (!qrPinned || qrPop.contains(event.target)) return;
       if (qrButton.contains(event.target)) return;
-      qrPinned = qrHover = false;
+      qrPinned = false;
       void syncQr();
     },
     { signal: controller.signal },
@@ -766,8 +760,8 @@ export function mountSessionPanel(
   document.addEventListener(
     "keydown",
     (event) => {
-      if (event.key !== "Escape" || !(qrPinned || qrHover)) return;
-      qrPinned = qrHover = false;
+      if (event.key !== "Escape" || !qrPinned) return;
+      qrPinned = false;
       void syncQr();
     },
     { signal: controller.signal },
