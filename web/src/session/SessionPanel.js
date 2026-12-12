@@ -13,6 +13,21 @@ import { CallSession } from "../media/CallSession.js";
 import { mountCallPanel } from "../media/CallPanel.js";
 import "./LiveLayout.css";
 
+// What each mode does and when to pick it, shown above the Create button.
+const MODE_ABOUT = {
+  connect: [
+    "Share files, chat and call from one link.",
+    "Use it when you need more than one of these.",
+  ],
+  send: [
+    "Send files and folders from this device.",
+    "Use it when you only need to hand something over.",
+  ],
+  call: [
+    "Voice or video calls with screen sharing.",
+    "Use it to talk with up to three others.",
+  ],
+};
 const PEER_STATES = {
   connecting: "Connecting…",
   connected: "Connected",
@@ -94,6 +109,7 @@ export function mountSessionPanel(
         <input id="join-password" type="password" autocomplete="off" maxlength="256" /></div></div></div>
         </div></details>`
       }
+      ${joining ? "" : `<p class="session-about"><strong>${MODE_ABOUT[mode][0]}</strong><span>${MODE_ABOUT[mode][1]}</span></p>`}
       <button class="primary" type="submit">${joining ? "Join session" : "Create live link"}</button>
     </form>
     <section class="session-invite" hidden>
