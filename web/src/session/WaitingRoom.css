@@ -1,0 +1,151 @@
+/* Waiting room: shown to a guest until the host lets them in. */
+.waiting-room {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: clamp(0.6rem, 2vh, 1.1rem);
+  min-block-size: 0;
+  padding: 1rem;
+  overflow: auto;
+  text-align: center;
+  animation: rise 0.5s var(--ease);
+}
+
+.waiting-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: min(19rem, 70vw, 38vh);
+  aspect-ratio: 1;
+  margin-block-end: 0.5rem;
+}
+
+/* Rings ripple outwards, as if knocking on the door. */
+.waiting-art i {
+  position: absolute;
+  inset: 12%;
+  border: 3px solid var(--primary);
+  border-radius: 50%;
+  opacity: 0;
+  animation: waiting-ring 3s ease-out infinite;
+}
+
+.waiting-art i:nth-child(2) {
+  animation-delay: 1s;
+}
+
+.waiting-art i:nth-child(3) {
+  animation-delay: 2s;
+}
+
+.waiting-art b {
+  position: absolute;
+  inset: 14%;
+  background: var(--container);
+  border-radius: 58% 42% 47% 53% / 50% 55% 45% 50%;
+  animation: morph 8s ease-in-out infinite alternate;
+}
+
+.waiting-art img {
+  position: relative;
+  inline-size: 68%;
+  block-size: auto;
+  filter: drop-shadow(0 1rem 1.25rem #21005d55);
+  animation: float 4s ease-in-out infinite;
+}
+
+/* Two small blobs circle Jane. */
+.waiting-art span {
+  position: absolute;
+  inset: 4%;
+  animation: spin 12s linear infinite;
+}
+
+.waiting-art span::before,
+.waiting-art span::after {
+  content: "";
+  position: absolute;
+}
+
+.waiting-art span::before {
+  inset-block-start: 0;
+  inset-inline-start: 42%;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  background: var(--pink);
+  border-radius: 50%;
+}
+
+.waiting-art span::after {
+  inset-block-end: 2%;
+  inset-inline-end: 24%;
+  inline-size: 1.6rem;
+  block-size: 1.6rem;
+  background: var(--mint);
+  border-radius: 0.55rem;
+}
+
+.waiting-room h2 {
+  font-size: clamp(1.75rem, 5vh, 2.75rem);
+  font-weight: 850;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.waiting-room h2:focus {
+  outline: none;
+}
+
+.waiting-room > p {
+  max-inline-size: 28rem;
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.waiting-room > .waiting-status {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 2rem;
+  background: var(--high);
+  color: var(--text);
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.waiting-dots {
+  display: flex;
+  flex: none;
+  gap: 0.3rem;
+}
+
+.waiting-dots i {
+  inline-size: 0.55rem;
+  block-size: 0.55rem;
+  border-radius: 50%;
+  background: var(--primary);
+  animation: bounce 1.2s var(--ease) infinite;
+}
+
+.waiting-dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.waiting-dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes waiting-ring {
+  0% {
+    scale: 0.8;
+    opacity: 0.55;
+  }
+  100% {
+    scale: 1.3;
+    opacity: 0;
+  }
+}

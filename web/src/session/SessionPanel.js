@@ -12,6 +12,7 @@ import { mountApprovalPrompts } from "./ApprovalPrompts.js";
 import { CallSession } from "../media/CallSession.js";
 import { mountCallPanel } from "../media/CallPanel.js";
 import "./LiveLayout.css";
+import "./WaitingRoom.css";
 
 // What each mode does and when to pick it, shown above the Create button.
 const MODE_ABOUT = {
@@ -136,6 +137,13 @@ export function mountSessionPanel(
     <div data-room></div>
     <ul class="connection-list" role="list" aria-label="Browser connections" hidden></ul>
     <button class="text-button" type="button" data-exit>${joining ? "Back to Bloop" : "Back"}</button></div>
+  </section>
+  <section class="waiting-room" aria-labelledby="waiting-title" hidden>
+    <div class="waiting-art" aria-hidden="true"><i></i><i></i><i></i><b></b><span></span><img src="${janeUrl}" width="240" height="240" alt="" /></div>
+    <h2 id="waiting-title" tabindex="-1"></h2>
+    <p>Your request is with the host. You’ll join as soon as they let you in.</p>
+    <p class="waiting-status"><span class="waiting-dots" aria-hidden="true"><i></i><i></i><i></i></span><span role="status" data-waiting-status></span></p>
+    <button class="text-button" type="button" data-leave>Leave session</button>
   </section>`;
 
   const form = root.querySelector("form");
@@ -184,6 +192,28 @@ export function mountSessionPanel(
   }
   const error = root.querySelector(".session-error");
   const exit = root.querySelector("[data-exit]");
+  // The waiting room stands in for the whole session until the host admits us.
+  const sessionPanel = root.querySelector(".session-panel");
+  const waitingRoom = root.querySelector(".waiting-room");
+  const waitingStatus = waitingRoom.querySelector("[data-waiting-status]");
+  const leave = waitingRoom.querySelector("[data-leave]");
+  leave.onclick = () => {
+    leave.disabled = true;
+    exit.click();
+  };
+  function showWaitingRoom() {
+    const title = waitingRoom.querySelector("h2");
+    title.textContent = `Hang tight, ${name}`;
+    sessionPanel.hidden = true;
+    waitingRoom.hidden = false;
+    waitingStatus.textContent =
+      "Waiting for the sender to approve this device…";
+    title.focus();
+  }
+  function hideWaitingRoom() {
+    waitingRoom.hidden = true;
+    sessionPanel.hidden = false;
+  }
   // While live, the logo and profile avatar leave the top bar and sit on the
   // video stage, which frees the vertical space the bar used.
   const topbar = document.querySelector(".topbar");
@@ -726,8 +756,15 @@ export function mountSessionPanel(
         controller,
       );
       if (closed) return;
+      // Clears any earlier retry message.
+      if (pending)
+        waitingStatus.textContent =
+          "Waiting for the sender to approve this device…";
       if (pending && state.status === "active") {
         room.status = "active";
+        hideWaitingRoom();
+        if (mode !== "send") adoptChrome();
+        root.querySelector("h1").focus();
         startConnections();
       } else if (!joining) {
         const ids = new Set(state.peers.map((peer) => peer.peerId));
@@ -765,7 +802,9 @@ export function mountSessionPanel(
             ? "This request ended or was declined. Ask the sender for a new invitation."
             : "This session has ended.",
         );
-      else feedback.textContent = "Couldn’t refresh access. Retrying…";
+      else
+        feedback.textContent = waitingStatus.textContent =
+          "Couldn’t refresh access. Retrying…";
     }
     if (!closed && (!joining || room.status === "pending"))
       renewTimer = setTimeout(renew, pending ? 3000 : 10000);
@@ -797,6 +836,7 @@ export function mountSessionPanel(
   function endUnavailable(message) {
     if (closed) return;
     close();
+    hideWaitingRoom();
     room = undefined;
     exit.textContent = "Back to Bloop";
     error.textContent = message;
@@ -816,6 +856,7 @@ export function mountSessionPanel(
   }
 
   function onPageHide() {
+    hideWaitingRoom();
     form.hidden = true;
     exit.textContent = "Back to Bloop";
     error.textContent =
@@ -830,6 +871,7 @@ export function mountSessionPanel(
       await stop();
       onExit();
     } catch {
+      hideWaitingRoom();
       exit.disabled = false;
       exit.textContent = "Back to Bloop";
       error.textContent =
@@ -944,6 +986,8 @@ export function mountSessionPanel(
       if (closed) return;
       invite = null;
       room = admitted;
+      // A guest still needing approval keeps the top bar until they get in.
+      const waiting = joining && room.status !== "active";
       // Fade the connect dots and form away before the live view fades in.
       const art = root.querySelector(".link-art");
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -953,7 +997,7 @@ export function mountSessionPanel(
             fill: "forwards",
           });
         // Send has no video stage, so its top bar stays.
-        if (mode !== "send")
+        if (mode !== "send" && !waiting)
           topbar?.animate([{ opacity: 0 }], {
             duration: 350,
             fill: "forwards",
@@ -964,7 +1008,7 @@ export function mountSessionPanel(
       }
       art.hidden = true;
       form.hidden = true;
-      if (mode !== "send") adoptChrome();
+      if (mode !== "send" && !waiting) adoptChrome();
       // Video-call layout: invitation, files and chat in a left rail, the call
       // stage taking the wide side. Send is files only, in one column.
       const panel = root.querySelector(".session-panel");
@@ -1005,9 +1049,7 @@ export function mountSessionPanel(
       }
       if (joining && room.status === "active") startConnections();
       else {
-        if (joining)
-          feedback.textContent =
-            "Waiting for the sender to approve this device…";
+        if (waiting) showWaitingRoom();
         void renew();
       }
     } catch (failure) {
