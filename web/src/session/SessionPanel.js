@@ -976,6 +976,8 @@ export function mountSessionPanel(
       root.querySelector("[data-call]").hidden = mode === "send";
       root.querySelector("[data-room]").hidden = Boolean(fixedScopes);
       const side = root.querySelector(".session-side");
+      // With no stage in Send, the signalling dot goes right after the title.
+      if (mode === "send") side.querySelector("h1").after(signalStatus);
       const people = document.createElement("section");
       people.className = "session-people";
       const peopleTitle = document.createElement("h2");

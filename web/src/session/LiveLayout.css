@@ -532,12 +532,49 @@ main:has(> .session-panel.is-files-only) {
   order: 1;
 }
 
-/* With no stage to float over, the dot and messages sit in the page. */
-#app .is-live.is-files-only .signal-status,
+/* With no stage to float over, messages sit in the page. */
 #app .is-live.is-files-only .session-main :is(.session-feedback, .session-error) {
   position: static;
   align-self: center;
   max-inline-size: 100%;
+}
+
+/* The dot sits right after the title. Its words drop below, so nothing shifts. */
+#app .is-files-only .session-head {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+#app .is-live.is-files-only .signal-status {
+  position: relative;
+  inset: auto;
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: start;
+}
+
+#app .is-live.is-files-only .session-head h1 {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+#app .is-live.is-files-only .session-head .session-intro {
+  grid-column: 1 / 3;
+  grid-row: 2;
+}
+
+#app .is-live.is-files-only .session-head [data-exit] {
+  grid-column: 3;
+}
+
+#app .is-files-only .signal-status:is(:hover, :focus) .signal-text {
+  position: absolute;
+  inset-block-start: calc(100% + 0.35rem);
+  inset-inline-start: 0;
+  z-index: 9;
+  margin: 0;
+  padding: 0.35rem 0.75rem;
+  border-radius: 1rem;
+  background: #000d;
 }
 
 #app .session-invite .connection-actions svg {
