@@ -1,5 +1,5 @@
 import janeUrl from "./Mascot.png";
-import { createHelpGuide } from "./HelpGuide.js";
+import { attachScene, scenes } from "./HelpScenes.js";
 import { version } from "./Version.json";
 import "./InfoDialogs.css";
 
@@ -19,22 +19,27 @@ const HELP_GROUPS = [
       [
         "Send",
         "Share files and folders from this device. Pick what to share, create a live link, then pass on the link or QR code. Each person joins, you let them in, and they download straight from your browser. Keep Bloop open while they do.",
+        scenes.send,
       ],
       [
         "Connect",
         "A two-way room on one link. Share files in both directions, chat, share your location or start a call. You choose what each device is allowed to do.",
+        scenes.connect,
       ],
       [
         "Call",
         "Voice or video calls with screen sharing, for up to four people including you.",
+        scenes.call,
       ],
       [
         "Scan",
         "Use the camera or choose a saved QR image. Select Open invitation to continue. If scanning doesn’t work, ask for the link instead.",
+        scenes.scan,
       ],
       [
         "Your profile (top right)",
         "Change your display name and avatar, and switch between light, dark or system appearance.",
+        scenes.profile,
       ],
     ],
   },
@@ -44,22 +49,27 @@ const HELP_GROUPS = [
       [
         "Link expiry",
         "Choose how long the link works: this session, 5 minutes, 15 minutes, 1 hour or 24 hours.",
+        scenes.expiry,
       ],
       [
         "Approve each recipient",
         "When on, nobody gets in until you admit them. Keep it on if it matters who joins.",
+        scenes.approval,
       ],
       [
         "Messages, location and calls",
         "In Connect you decide whether people can chat, share their location or call. Location sharing is off until you allow it.",
+        scenes.permissions,
       ],
       [
         "Set a password",
         "Adds a password that guests must enter to join. Tell them the password separately from the link.",
+        scenes.password,
       ],
       [
         "Tampering protection",
         "An optional four-emoji check on every connection. It’s off to keep things simple. If you turn it on, guests see it too. See the Tampering protection section below for how it works.",
+        scenes.protection,
       ],
     ],
   },
@@ -69,34 +79,42 @@ const HELP_GROUPS = [
       [
         "How do I join someone’s session?",
         "Open their link or tap Scan and read their QR code. Enter your display name, add the password if there is one, then wait for the sender to let you in.",
+        scenes.join,
       ],
       [
         "Do I need an account?",
         "No. Your name and avatar are saved only in this browser.",
+        scenes.account,
       ],
       [
         "Do my files go through a server?",
         "No. Files travel directly between the browsers over an encrypted connection. The server only helps the browsers find each other.",
+        scenes.direct,
       ],
       [
         "What happens if I close or refresh the page?",
         "The session ends for you. The sender needs to keep Bloop open while others download, and can create a fresh link any time.",
+        scenes.close,
       ],
       [
         "It won’t connect. What can I try?",
         "Use a current browser over HTTPS, try Retry connection, or switch networks. Some strict networks block direct connections.",
+        scenes.retry,
       ],
       [
         "How many people can join?",
         "Send allows up to ten recipients. Calls allow up to four people, including the host.",
+        scenes.capacity,
       ],
       [
         "Is there a file size limit?",
         "It depends on your network, free disk space and browser. Desktop Chrome or Edge is the best place to start for large files.",
+        scenes.size,
       ],
       [
         "Someone joined who shouldn’t have.",
         "As the sender, choose Block device. Bloop disconnects them and makes a new link. Treat invitation links and QR codes like passwords.",
+        scenes.block,
       ],
     ],
   },
@@ -108,26 +126,32 @@ const TAMPERING_POINTS = [
   [
     "What it does",
     "When it is on, every connection shows a code of four emojis. Both devices work it out on their own from the secret keys protecting that connection, so nothing extra is sent. If the two screens show the same four, nobody is sitting in the middle.",
+    scenes.code,
   ],
   [
     "How to check it",
     "Look at the four emojis here and on the other person’s screen. Compare them by eye, or read them out in person or over a call.",
+    scenes.compare,
   ],
   [
     "Same four?",
     "Then your connection runs straight to that device, and nobody is sitting in the middle changing things.",
+    scenes.same,
   ],
   [
     "Different?",
     "Something may be tampering with the connection. Stop the session, switch to a network you trust and start again.",
+    scenes.different,
   ],
   [
     "What it can’t do",
     "It can’t tell you who the person is, only that this connection really is between these two devices. It’s a quick human check, so for sensitive files also set a password and approve each person.",
+    scenes.identity,
   ],
   [
     "Why it changes",
     "A fresh connection makes a fresh code. If you see a new one later, for example after the connection is rebuilt, check it again.",
+    scenes.fresh,
   ],
 ];
 
@@ -164,9 +188,10 @@ function createDialog(id, title, closeLabel) {
 
 function accordion(items) {
   const list = make("div", "help-list");
-  for (const [question, answer] of items) {
+  for (const [question, answer, scene] of items) {
     const details = make("details");
     details.append(make("summary", "", question), make("p", "", answer));
+    attachScene(details, scene);
     list.append(details);
   }
   return list;
@@ -174,7 +199,7 @@ function accordion(items) {
 
 function buildHelp() {
   const { dialog, body } = createDialog("help-dialog", "Help", "Close help");
-  body.append(createHelpGuide(), make("p", "info-intro", HELP_INTRO));
+  body.append(make("p", "info-intro", HELP_INTRO));
   for (const group of HELP_GROUPS) {
     body.append(make("h3", "", group.title), accordion(group.items));
   }

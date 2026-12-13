@@ -421,3 +421,4 @@
 ## 2026-12-13 — In-app Help
 
 - Codex (GPT-6, effort unavailable) added illustrated Jane walkthroughs for the four home actions, corrected Scan instructions and added Playwright coverage. Automated and manual results pending maintainer testing.
+- 2026-12-13 — Codex (GPT-6, effort unavailable) replaced the standalone guide with 24 individual FAQ animations, replay controls and still illustrations for reduced motion. Updated Playwright coverage. Automated and visual checks pending maintainer testing.

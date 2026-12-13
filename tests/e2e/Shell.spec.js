@@ -395,44 +395,48 @@ for (const width of [320, 768, 1440, 1920]) {
   });
 }
 
-test("Help walks through the home actions without leaving home", async ({
-  page,
-}) => {
+test("each Help answer has its own replayable Jane scene", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await onboard(page);
   const help = page.getByRole("button", { name: "Help", exact: true });
   await help.click();
   const dialog = page.getByRole("dialog", { name: "Help" });
-  const guide = dialog.getByRole("region", { name: "Learn with Jane" });
-  const button = (name) => guide.getByRole("button", { name, exact: true });
-  const caption = guide.getByRole("status");
-  await expect(caption).toContainText("Pick a file");
-  await expect(button("Back")).toBeDisabled();
-  await button("Next").click();
-  await expect(caption).toContainText("Create live link");
-  await button("Back").press("Enter");
-  await expect(button("Next")).toBeFocused();
-  for (const [topic, lastStep] of [
-    ["Send", "download the file"],
-    ["Connect", "share files"],
-    ["Call", "Accept call"],
-    ["Scan", "Join session"],
-  ]) {
-    await button(topic).click();
-    await expect(button(topic)).toHaveAttribute("aria-pressed", "true");
-    await expect(caption).toContainText(topic + " · 1 of 3");
-    await button("Next").click();
-    await button("Next").click();
-    await expect(caption).toContainText(lastStep);
-    await button("Replay").click();
-    await expect(button("Back")).toBeDisabled();
+  const answers = dialog.locator("details");
+  await expect(answers).toHaveCount(24);
+  const captions = new Set();
+  for (const answer of await answers.all()) {
+    const summary = answer.locator("summary");
+    await summary.click();
+    const scene = answer.locator("figure");
+    await expect(scene).toBeVisible();
+    await expect(scene.locator("image").first()).toBeAttached();
+    captions.add(await scene.locator("figcaption").innerText());
+    await expect(
+      answer.getByRole("button", { name: "Replay animation" }),
+    ).toBeVisible();
+    await summary.click();
+    await expect(scene).toHaveCount(0);
   }
+  expect(captions.size).toBe(24);
   await dialog.getByText("Do I need an account?").click();
   await expect(dialog.getByText(/saved only in this browser/)).toBeVisible();
+  await dialog.getByRole("button", { name: "Replay animation" }).press("Enter");
+  await expect
+    .poll(() =>
+      dialog
+        .locator("figure")
+        .evaluate((node) =>
+          node
+            .getAnimations({ subtree: true })
+            .some((animation) => animation.playState === "running"),
+        ),
+    )
+    .toBe(true);
   await page.keyboard.press("Escape");
   await expect(help).toBeFocused();
 });
 
-test("Help keeps Scan readable with reduced motion on a narrow screen", async ({
+test("Help shows a still illustration on narrow screens with reduced motion", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
@@ -440,17 +444,15 @@ test("Help keeps Scan readable with reduced motion on a narrow screen", async ({
   await onboard(page);
   await page.locator("#help").click();
   const dialog = page.locator("#help-dialog");
-  await dialog.getByRole("button", { name: "Scan" }).click();
-  await dialog.getByRole("button", { name: "Next" }).click();
-  await expect(dialog.getByRole("status")).toContainText("Open invitation");
-  await expect(dialog.locator(".guide-scene img")).toHaveCSS(
-    "animation-name",
-    "none",
-  );
-  await expect(dialog.locator(".guide-route svg")).toHaveCSS(
-    "animation-name",
-    "none",
-  );
+  await dialog.getByText("Different?", { exact: true }).click();
+  const scene = dialog.locator("figure");
+  await expect(scene.locator("figcaption")).toContainText("banana");
+  await expect(scene.locator("button")).toBeHidden();
+  expect(
+    await scene.evaluate(
+      (node) => node.getAnimations({ subtree: true }).length,
+    ),
+  ).toBe(0);
   expect(
     await dialog.evaluate((node) => node.scrollWidth <= node.clientWidth),
   ).toBe(true);
