@@ -82,28 +82,44 @@ test("a visitor can change their avatar and it persists", async ({ page }) => {
   await onboard(page);
   await page.getByRole("button", { name: "Open profile" }).click();
   await page.getByRole("button", { name: "Change avatar" }).click();
-  // The first avatar is random, and checking the one already chosen fires no
-  // change event, so always pick a different one.
+  // Exercise the second row even when the random starting avatar is Avatar 6.
   const current = await page.evaluate(
     () => JSON.parse(localStorage.getItem("bloop.profile")).avatarSeed % 8,
   );
-  const index = (current + 1) % 8;
-  await page
-    .getByLabel(`Avatar ${index + 1}`, { exact: true })
-    .check({ force: true });
-  const header = await page.locator("#profile-button img").getAttribute("src");
-  const choice = await page
-    .locator(`.avatar-options label:nth-child(${index + 1}) img`)
+  const index = current === 5 ? 6 : 5;
+  const picker = page.locator("#avatar-picker");
+  const radios = picker.getByRole("radio");
+  await expect(radios).toHaveCount(8);
+  await expect(radios.nth(current)).toBeChecked();
+  const target = picker.getByRole("radio", {
+    name: `Avatar ${index + 1}`,
+    exact: true,
+  });
+  const choice = await picker
+    .locator("label img")
+    .nth(index)
     .getAttribute("src");
-  expect(header).toBe(choice);
+  expect(choice).toBeTruthy();
+  const header = page.locator("#profile-button img");
+  const preview = page.locator("#profile-avatar img");
+  await expect(header).not.toHaveAttribute("src", choice);
+  // Let Playwright wait until the expanding panel accepts pointer events.
+  await target.check();
+  await expect(target).toBeChecked();
+  await expect(preview).toHaveAttribute("src", choice);
+  await expect(header).toHaveAttribute("src", choice);
   const profile = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("bloop.profile")),
   );
   expect(profile.avatarSeed).toBe(index);
+  await page.getByRole("button", { name: "Close profile" }).click();
+  await expect(page.locator("#profile-dialog")).toBeHidden();
   await page.reload();
-  expect(await page.locator("#profile-button img").getAttribute("src")).toBe(
-    choice,
-  );
+  await expect(header).toHaveAttribute("src", choice);
+  await page.getByRole("button", { name: "Open profile" }).click();
+  await expect(preview).toHaveAttribute("src", choice);
+  await page.getByRole("button", { name: "Change avatar" }).click();
+  await expect(target).toBeChecked();
 });
 
 test("first-time invite keeps its destination in memory and removes the fragment", async ({

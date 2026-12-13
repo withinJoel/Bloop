@@ -3,7 +3,8 @@ import { PreviewAssembler, previewFrames } from "./PreviewFrame.js";
 export const MAX_THUMBNAILS = 48;
 // Slow enough to leave room on the control channel for transfer messages.
 const FRAME_INTERVAL = 150;
-const PREVIEWABLE = /\.(jpe?g|png|webp|gif|bmp|avif|mp4|webm|mov|m4v|ogv|pdf)$/i;
+const PREVIEWABLE =
+  /\.(jpe?g|png|webp|gif|bmp|avif|mp4|webm|mov|m4v|ogv|pdf)$/i;
 
 /**
  * Small pictures for a shared file list. The receiver asks for one file at a

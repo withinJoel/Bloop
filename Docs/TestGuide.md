@@ -50,23 +50,9 @@ User-run checks remain pending.
 
 ## Step 20 CI and reusable Codex skill
 
-CI is defined in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml). It runs only on pushes and pull requests, with `contents: read`; it installs locked dependencies, runs lint, unit/integration tests and build, then installs Chromium and runs the configured Playwright suite. No production secrets are configured. Check the repository **Actions** tab for a push run or the PR's **Checks** section for a pull-request run. Workflow results have not yet been reported.
+[CI](../.github/workflows/ci.yml) runs on pushes and pull requests with read-only contents access and no production secrets. The [verification skill](../.agents/skills/verify-bloop/SKILL.md) and [release checklist](FinalRelease.md#2-verify-the-release-candidate) cover the local commands. CI adds Linux system dependencies for Chromium, Firefox and WebKit. The default page uses Chromium and Connection.spec.js launches the other two engines directly.
 
-The repository skill is [`.agents/skills/verify-bloop/SKILL.md`](../.agents/skills/verify-bloop/SKILL.md). Codex discovers it from the project `.agents/skills/` directory; invoke `@verify-bloop` or select it in the skills picker. Its commands, in Windows CMD from the project root, are:
-
-```cmd
-cd /d D:\Projects\Bloop
-node --version
-git diff --check
-npm ci
-npx --no-install playwright install chromium
-npm run lint
-npm test
-npm run build
-npx playwright test
-```
-
-Manual checks: push the branch and confirm a run appears under GitHub **Actions**; open a pull request and confirm its **Checks** section reports this workflow. Review the logs for each named job step. User-run checks and the first actual CI result remain pending.
+[Run 50](https://github.com/withinJoel/Bloop/actions/runs/49105882945) stopped at checkout. On the next push, confirm checkout initializes SHA-256 and checks out the event commit. Review lint, formatting, Node tests, build, browser installation and Playwright results, including skips. Record the run URL and distinguish the tested revision from any later version bump.
 
 ## Step 17 security and regression checks
 

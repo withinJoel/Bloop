@@ -2,7 +2,17 @@
 
 ## Receiver preview
 
-A sender that pushes a file with an individual offer (Connect's **Choose file to send**) can follow the `offer` with a small preview, so the receiver sees what they are accepting. A file the receiver chose from a shared list is never previewed, because that choice was already made.
+After an authorized recipient receives a shared list, the client automatically requests thumbnails for up to the first 48 matching image, video or PDF entries, one at a time. This happens before any download request. The limit describes the receiving client's queue. The sender checks the current list, entry index and send permission, and pauses thumbnail parts during a transfer. See [ShareCatalog](../web/src/transfer/ShareCatalog.js) and [ShareThumbnails](../web/src/transfer/ShareThumbnails.js).
+
+| Shared list message | Fields beyond the list ID | Purpose |
+| --- | --- | --- |
+| thumbRequest | index | Request a picture for this entry. |
+| thumbPart | index and the preview fields below | Return one part of the JPEG. |
+| thumbNone | index | Move to the next entry when no picture is available. |
+
+### Individual offers
+
+Connect's **Choose file to send** can follow an individual `offer` with a preview while the receiver decides. A file selected from a shared list skips this additional offer preview.
 
 | Type | Additional fields | Effect |
 | --- | --- | --- |

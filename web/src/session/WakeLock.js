@@ -25,10 +25,8 @@ export function keepScreenAwake(
     }
   }
   page.addEventListener("visibilitychange", acquire, { signal });
-  signal.addEventListener(
-    "abort",
-    () => void lock?.release().catch(() => {}),
-    { once: true },
-  );
+  signal.addEventListener("abort", () => void lock?.release().catch(() => {}), {
+    once: true,
+  });
   void acquire();
 }

@@ -391,3 +391,15 @@
 - Restyled Clear selection, which matched its card's background.
 - Added a unit case to `TransferPair.test.js`.
 - Verification: a copy of the thumbnail exchange logic passed one Node case outside the repository, with a stand-in for the frame module. Lint, format check, repository tests, build, browser tests and a two-device visual check are pending user run.
+
+## 2026-12-13 — Release preparation
+
+- Codex (GPT-6, effort unavailable). Added the [release checklist](FinalRelease.md) and updated the evidence, README, protocol and audit notes. The maintainer plans to publish on submission day.
+- User transcript on Node 26.13.0 showed no lint errors, a successful build, 123 unit/integration passes and two skips, and zero npm audit findings. Prettier flagged WakeLock.js and ShareThumbnails.js. Playwright had 31 passes, one avatar selection failure and one WebKit skip.
+- [CI run 50](https://github.com/withinJoel/Bloop/actions/runs/49105882945) failed at checkout. Node 24 and hosted verification remain pending. No app tests rerun for this documentation change.
+
+## 2026-12-13 — Step 29
+
+- Codex (GPT-6, effort unavailable). Formatted WakeLock.js and ShareThumbnails.js. Saved the original Playwright report. A forced click during panel expansion likely missed Avatar 6. The test now uses normal actionability checks and verifies the saved choice in the header and reopened profile.
+- [CI 50](https://github.com/withinJoel/Bloop/actions/runs/49105882945) used checkout v4 and failed three fetches of the 64-character SHA. The [version job](https://github.com/withinJoel/Bloop/actions/runs/49105882990) used v7 with SHA-256 and succeeded on the same push. Switched CI to v7, kept the event revision, added formatting and aligned CI and the skill on all three browsers. Version workflow unchanged.
+- Node 24 checks, repeated avatar test, manual checks and a fresh CI run await maintainer results.

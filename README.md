@@ -5,7 +5,7 @@ Bloop turns a file handoff into a live browser session. Share one link or QR cod
 ## Try a local session
 
 1. Open **Send**, select files or a folder, and create a live link. You can set an expiry, require a password and approve each recipient. Share the link or have the recipient use **Scan** with a camera or QR image.
-2. Open the link in a separate browser profile, enter a display name and join. Approve the device from the sender, then request a file and choose **Accept for download** on the receiver. The browser uses its own download preferences. Folder paths appear in the shared list and files download individually.
+2. Open the link in a separate browser profile, enter a display name and join. Approve the device from the sender, then request a file and choose **Accept for download** on the receiver. The browser uses its own download preferences. Folder paths appear in the shared list and files download individually. Authorized recipients can see thumbnails of supported images, videos and PDFs before requesting the files.
 3. Use **Connect** for a two-way room with device permissions, messages, manual clipboard sharing and file, screen or camera requests. Use **Call** for voice or video and share a screen through the browser's picker. A room can also allow one-time or time-limited location sharing with explicit consent.
 
 ## Judge quick start
@@ -54,7 +54,7 @@ npm run verify
 
 `verify` runs lint, formatting, unit and integration tests, the production build and Playwright. Optional Redis and hosted cases skip in the local run. See the [verification checklist](Docs/TestGuide.md#step-18-documentation-and-evidence-checks) for manual checks and how to report results.
 
-The GitHub Actions [CI workflow](.github/workflows/ci.yml) runs on pushes and pull requests. It runs `npm ci`, lint, unit/integration tests, the production build and the configured Chromium Playwright suite. It does not use production secrets. After pushing a branch or opening a PR, view its result in the repository's **Actions** tab, or in the PR's **Checks** section. The Actions result is pending until the workflow runs.
+The [CI workflow](.github/workflows/ci.yml) runs on pushes and pull requests without production secrets. It runs lint, formatting, unit and integration tests, the build and Playwright. CI installs Chromium, Firefox and WebKit with their Linux dependencies for the connection tests. Check the [Actions runs](https://github.com/withinJoel/Bloop/actions/workflows/ci.yml) for the commit being reviewed.
 
 For repeatable local verification with Codex, use the repository skill at `.agents/skills/verify-bloop/SKILL.md`. Codex discovers repository skills from `.agents/skills/`; invoke it with `@verify-bloop` (or `/skills` and select **verify-bloop** where the skills picker is available). The skill follows the existing scripts and reports results without changing dependencies.
 
@@ -77,4 +77,4 @@ The browser saves the local profile and preferences. Chat stays in memory unless
 
 ## Project records
 
-[Blueprint](Blueprint.html) · [Requirements](Docs/Requirements.md) · [Design](Docs/Design.md) · [Changelog](CHANGELOG.md) · [Contest evidence](Docs/EvidencePack.md) · [Development log](Docs/DevelopmentLog.md)
+[Blueprint](Blueprint.html) · [Requirements](Docs/Requirements.md) · [Design](Docs/Design.md) · [Changelog](CHANGELOG.md) · [Contest evidence](Docs/EvidencePack.md) · [Development log](Docs/DevelopmentLog.md) · [Release checklist](Docs/FinalRelease.md)

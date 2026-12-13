@@ -1,18 +1,34 @@
 ---
 name: verify-bloop
-description: Run Bloop's existing lint, unit and integration, build, and Playwright verification commands.
+description: Guide Bloop's lint, formatting, unit, integration, build and Playwright checks.
 ---
 
 # Verify Bloop
 
-Run from the repository root with Node.js 24.x. Do not install or update packages; use the committed lockfile.
+Use Windows CMD at the repository root. Follow AGENTS.md and give the maintainer the commands to run. Keep results pending until reported. Preserve any failing Playwright error context outside test-results before another run.
 
-1. Check the working tree and patch with `git status --short` and `git diff --check`.
-2. Install locked dependencies with `npm ci` when needed.
-3. Install the configured Playwright browser once if it is missing: `npx --no-install playwright install chromium`.
-4. Run `npm run lint`.
-5. Run `npm test` for unit and integration tests.
-6. Run `npm run build`.
-7. Run the configured browser suite with `npx playwright test`.
+```cmd
+git status -sb
+git rev-parse HEAD
+git diff --check
+node -v
+```
 
-Report the exact command and first failure. Do not describe verification as passing until its output is available. Hosted, Redis, real-device and production checks are separate; do not imply this local suite covers them. The GitHub Actions CI workflow runs these same checks for pushes and pull requests without production secrets.
+Confirm Node 24.x. Use `npm ci` for a clean locked install, without changing package versions or the lockfile. Install all three browsers for the locked Playwright version. Connection.spec.js launches Firefox and WebKit alongside Chromium.
+
+```cmd
+set "BLOOP_TEST_ORIGIN="
+set "BLOOP_TEST_GUEST_ORIGIN="
+set "BLOOP_TEST_REDIS="
+npm ci
+npx --no-install playwright install chromium firefox webkit
+npm run lint
+npm run format:check
+npm test
+npm run build
+npx --no-install playwright test
+```
+
+Build before running the browser tests because they serve dist. CI installs Linux dependencies with `npx --no-install playwright install --with-deps chromium firefox webkit`. Check the Actions job for the triggering commit separately from the automatic version bump.
+
+Record the revision, exact failing command, sanitized error and skipped cases. Hosted, Redis, real-device and production checks require separate evidence.
