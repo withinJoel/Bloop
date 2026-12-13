@@ -411,3 +411,8 @@ For current verification use the [recorded runs](EvidencePack.md#recorded-runs).
 
 - GPT-6.3 Astra / Medium (Codex thread setting). Linked three engineering decisions to code and tests, refreshed the README and prepared a device results sheet and Codex walkthrough.
 - Verified PR #3 merged and read GitHub Actions logs for runs 70 and 71. Each recorded 158 unit and integration passes, two service skips and 41 browser passes. The hosted main asset matched version 2026.1213.13. Home, join and health returned HTTP 200. Interactive browser access was unavailable. Fresh local tests, hosted transfers and physical-device results remain pending.
+
+## 2026-12-13 — Workflow and publication security
+
+- GPT-6.3 Astra / Medium (Codex thread setting). Replaced the resolved findings table with a link to the fixes. Pinned checkout and setup-node to upstream commits used by run 71, scoped write access to versioning and disabled credential persistence in CI.
+- Verified the local Git author and committer use GitHub noreply for future commits. Historical metadata remains unchanged and needs a publication decision. New workflow runs and local tests are pending.
