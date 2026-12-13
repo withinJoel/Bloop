@@ -12,9 +12,7 @@ const BASE64_PART_CHARS = Math.ceil(PREVIEW_PART_BYTES / 3) * 4;
 const NON_FRAME_MARKERS = new Set([0xc4, 0xc8, 0xcc]);
 
 function validEdge(value) {
-  return (
-    Number.isSafeInteger(value) && value >= 1 && value <= MAX_PREVIEW_EDGE
-  );
+  return Number.isSafeInteger(value) && value >= 1 && value <= MAX_PREVIEW_EDGE;
 }
 
 function toBase64(bytes) {
@@ -96,7 +94,10 @@ export function previewFrames({ kind, width, height, bytes }) {
     part,
     parts,
     data: toBase64(
-      bytes.subarray(part * PREVIEW_PART_BYTES, (part + 1) * PREVIEW_PART_BYTES),
+      bytes.subarray(
+        part * PREVIEW_PART_BYTES,
+        (part + 1) * PREVIEW_PART_BYTES,
+      ),
     ),
   }));
 }
@@ -140,7 +141,9 @@ export class PreviewAssembler {
     const bytes = fromBase64(data);
     requireValue(
       bytes.length ===
-        (part < parts - 1 ? PREVIEW_PART_BYTES : size - part * PREVIEW_PART_BYTES),
+        (part < parts - 1
+          ? PREVIEW_PART_BYTES
+          : size - part * PREVIEW_PART_BYTES),
     );
     this.#chunks.push(bytes);
     if (this.#chunks.length < parts) return undefined;

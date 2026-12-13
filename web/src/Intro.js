@@ -88,7 +88,11 @@ export function mountIntro(root, { janeUrl, onDone }) {
           { opacity: 0, translate: "0 1rem" },
           { opacity: 1, translate: "0 0" },
         ],
-        { duration: 450, easing: "cubic-bezier(.2, 0, 0, 1)", fill: "backwards" },
+        {
+          duration: 450,
+          easing: "cubic-bezier(.2, 0, 0, 1)",
+          fill: "backwards",
+        },
       );
     find(".mascot .jane").animate(
       [{ scale: 1 }, { scale: 1.12, rotate: "-5deg" }, { scale: 1 }],

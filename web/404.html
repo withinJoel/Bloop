@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Page not found · Bloop</title>
+    <link rel="icon" type="image/png" href="/src/Bloop.png" />
+    <link rel="stylesheet" href="/src/Shell.css" />
+    <link rel="stylesheet" href="/src/NotFound.css" />
+    <script type="module" src="/src/NotFound.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Bloop home"
+        ><img src="/src/BloopLogo2x.png" alt="" width="132" height="60"
+      /></a>
+    </header>
+    <main class="lost">
+      <section class="lost-card" aria-labelledby="lost-title">
+        <div class="lost-scene">
+          <span class="lost-digit" aria-hidden="true">4</span>
+          <div class="lost-jane">
+            <button type="button" aria-label="Say hi to Jane">
+              <img src="/src/Mascot.png" alt="" width="220" height="220" />
+            </button>
+          </div>
+          <span class="lost-digit" aria-hidden="true">4</span>
+        </div>
+        <p class="lost-speech" role="status">Psst… tap me!</p>
+        <h1 id="lost-title">This page floated away</h1>
+        <p class="lost-text">
+          Jane checked every cloud and couldn’t find it. The link may be
+          mistyped, or the page has moved.
+        </p>
+        <a class="lost-home" href="/">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 11 12 4l8 7M6 10v10h12V10M10 20v-6h4v6" />
+          </svg>
+          Take me home
+        </a>
+        <p class="lost-score" role="status">
+          Pop a bubble while you’re here.
+        </p>
+      </section>
+      <div class="bubbles"></div>
+    </main>
+  </body>
+</html>

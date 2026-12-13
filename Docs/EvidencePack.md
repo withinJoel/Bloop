@@ -43,6 +43,7 @@ The recorded choices used lower effort for initial setup, medium effort for requ
 - On 11 December, the user reported HTTP 503 when creating a live link on the hosted preview. A separate read-only health request also returned 503 at the time. The device walkthrough ended before any transfer, and a successful hosted retest of link creation has yet to be reported.
 - On 12 December at 15:19 GMT, the user ran `curl.exe -i https://bloop-flame.vercel.app/api/health`: HTTP 200, `{"status":"ok"}`. This shows the server started and Redis answered. It does not cover link creation, joining or transfer.
 - The browser's default download location was confirmed as intended behavior. This was a product decision. Node 24 suite results, real-device and separate-network results, browser and accessibility measurements, and registry audit results remain pending. Earlier Codex-side tooling checks are recorded separately in the [development log](DevelopmentLog.md).
+- On 13 December, the user ran the local checks in Windows PowerShell. Lint passed, the unit and integration run had 120 passes, 0 failures and 2 skips, and the production build passed. The format check failed on six files. Browser tests had 20 passes and 12 failures. After a test-helper fix, the user's rerun of the browser tests had 29 passes, 2 failures and 1 skip. Each of the two failed cases then passed three of three runs alone with one worker. Why they failed in the full run is unconfirmed. [Dated log](DevelopmentLog.md)
 
 ## Publication status
 

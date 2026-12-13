@@ -16,6 +16,7 @@ Changes to Bloop are recorded here. The blueprint describes planned work and is 
 - Added optional tampering protection (off by default, under More options): each connection shows a four-emoji code that both browsers work out from their connection fingerprints, explained in Help.
 - Fixed the tampering-protection code not appearing on the receiving device, and removed the info button beside its title.
 - Rearranged the live session's side column: files and their transfer progress share one card, then chat, then people. Each person's tampering-protection emojis sit under their name.
+- Added a page for missing addresses, with Jane, soap bubbles to pop and a button home.
 - Added private and group chat, manual clipboard sharing, file and media requests, voice and video calls, screen sharing and optional location sharing.
 - Tightened revocation, recovery deadlines, location permissions, media teardown and transfer buffering. Added regression coverage with user results pending.
 - Documented local setup, browser support, limits and privacy. Added the contest evidence pack and screenshot placeholders.

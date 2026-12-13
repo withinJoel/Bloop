@@ -42,6 +42,9 @@ async function onboard(page, url, name) {
   await skipIntro(page);
   await page.getByRole("textbox", { name: "Display name" }).fill(name);
   await page.getByRole("button", { name: "Continue" }).click();
+  // A first visit that is not an invitation shows a celebration first.
+  if (new URL(page.url()).pathname !== "/join")
+    await page.getByRole("button", { name: "Let’s go" }).click();
 }
 
 for (const [engine, guestBrowser] of [

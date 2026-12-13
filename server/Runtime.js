@@ -42,8 +42,6 @@ export function localRuntime(port, env = process.env) {
       : mode === "local"
         ? new LocalStore()
         : null;
-  if (mode === "local")
-    console.info("Bloop uses temporary local-only session storage.");
   if (!store) throw new Error("Select BLOOP_STORE=local or redis");
   return runtime("http://127.0.0.1:" + port, store, env);
 }

@@ -9,10 +9,30 @@ import {
 
 function jpegBytes(width, height, padding = 0) {
   return Uint8Array.from([
-    0xff, 0xd8, 0xff, 0xc0, 0x00, 0x11, 8, height >> 8, height & 255,
-    width >> 8, width & 255, 3, 1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1,
+    0xff,
+    0xd8,
+    0xff,
+    0xc0,
+    0x00,
+    0x11,
+    8,
+    height >> 8,
+    height & 255,
+    width >> 8,
+    width & 255,
+    3,
+    1,
+    0x22,
+    0,
+    2,
+    0x11,
+    1,
+    3,
+    0x11,
+    1,
     ...new Array(padding).fill(0),
-    0xff, 0xd9,
+    0xff,
+    0xd9,
   ]);
 }
 
@@ -25,7 +45,12 @@ function assemble(frames) {
 
 test("a preview survives splitting and reassembly", async () => {
   const bytes = jpegBytes(120, 80, 5000);
-  const frames = previewFrames({ kind: "video", width: 120, height: 80, bytes });
+  const frames = previewFrames({
+    kind: "video",
+    width: 120,
+    height: 80,
+    bytes,
+  });
   assert.equal(frames.length, 3);
   const preview = assemble(frames);
   assert.equal(preview.kind, "video");

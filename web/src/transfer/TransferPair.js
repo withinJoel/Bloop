@@ -326,16 +326,11 @@ export class TransferPair {
 
   // A preview is optional and follows the offer. Any failure just skips it.
   async sendPreview(t) {
-    if (
-      Math.min(FILE_CONTROL_BYTES, this.maxMessageSize) < PREVIEW_FRAME_BYTES
-    )
+    if (Math.min(FILE_CONTROL_BYTES, this.maxMessageSize) < PREVIEW_FRAME_BYTES)
       return;
     t.previewAbort = new AbortController();
     try {
-      const preview = await this.createPreview(
-        t.source,
-        t.previewAbort.signal,
-      );
+      const preview = await this.createPreview(t.source, t.previewAbort.signal);
       if (!preview || !this.active(t) || t.state !== "offered") return;
       for (const fields of previewFrames(preview))
         this.sendControl(t, "preview", fields);

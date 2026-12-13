@@ -523,10 +523,30 @@ test("authorized recipients request independently from a paged file catalog", as
 
 function jpegBytes(width, height, padding = 0) {
   return Uint8Array.from([
-    0xff, 0xd8, 0xff, 0xc0, 0x00, 0x11, 8, height >> 8, height & 255,
-    width >> 8, width & 255, 3, 1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1,
+    0xff,
+    0xd8,
+    0xff,
+    0xc0,
+    0x00,
+    0x11,
+    8,
+    height >> 8,
+    height & 255,
+    width >> 8,
+    width & 255,
+    3,
+    1,
+    0x22,
+    0,
+    2,
+    0x11,
+    1,
+    3,
+    0x11,
+    1,
     ...new Array(padding).fill(0),
-    0xff, 0xd9,
+    0xff,
+    0xd9,
   ]);
 }
 

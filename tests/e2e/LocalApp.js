@@ -12,6 +12,10 @@ const INDEX_PAGE = fileURLToPath(
   new URL("../../dist/index.html", import.meta.url),
 );
 
+const NOT_FOUND_PAGE = fileURLToPath(
+  new URL("../../dist/404.html", import.meta.url),
+);
+
 export { expect } from "@playwright/test";
 
 // First-time visitors see a short intro before the name step. Most tests only
@@ -43,6 +47,9 @@ export const test = base.extend({
       app.use(createApp(runtime));
       app.use(express.static(BUILD_DIRECTORY));
       app.get("/join", (_request, response) => response.sendFile(INDEX_PAGE));
+      app.use((_request, response) =>
+        response.status(404).sendFile(NOT_FOUND_PAGE),
+      );
       attachSignaling(server, runtime);
       await use(runtime.origin);
     } finally {

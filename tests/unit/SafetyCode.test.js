@@ -37,10 +37,7 @@ test("both browsers work out the same four emojis", async () => {
 
 test("a changed fingerprint on the way gives the two screens different codes", async () => {
   const honest = await safetyCode(description(ALICE), description(BOB));
-  const aliceSide = await safetyCode(
-    description(ALICE),
-    description(MALLORY),
-  );
+  const aliceSide = await safetyCode(description(ALICE), description(MALLORY));
   const bobSide = await safetyCode(
     description(BOB),
     description(MALLORY_TOWARD_BOB),
@@ -55,9 +52,9 @@ test("there is no code until both sides have a fingerprint", async () => {
 });
 
 test("fingerprints are normalised, de-duplicated and ordered", () => {
-  assert.deepEqual(
-    fingerprintsOf(description("EF:01", "AB:CD", "ab:cd")),
-    ["sha-256 ab:cd", "sha-256 ef:01"],
-  );
+  assert.deepEqual(fingerprintsOf(description("EF:01", "AB:CD", "ab:cd")), [
+    "sha-256 ab:cd",
+    "sha-256 ef:01",
+  ]);
   assert.deepEqual(fingerprintsOf("a=setup:active\r\n"), []);
 });

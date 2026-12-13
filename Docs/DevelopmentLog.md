@@ -352,3 +352,25 @@
 - A person's row shows the name, their four emojis, then Block device. The emoji box, its title and its note were removed.
 - Changed `SessionPanel.js`, `LiveLayout.css`, `Shell.css`, `SafetyCheck.css` and `CHANGELOG.md`.
 - Verification: nothing run. Lint, format check, unit tests, build, browser tests and a visual check on desktop and phone widths are pending user run.
+
+## 2026-12-13 — User test run and browser test fix
+
+- User-reported results from Windows PowerShell (Node version not reported):
+  - `npm run lint`: passed.
+  - `npm run format:check`: failed on six files (`PreviewFrame.test.js`, `SafetyCode.test.js`, `TransferPair.test.js`, `Intro.js`, `PreviewFrame.js`, `TransferPair.js`).
+  - `npm test`: 122 tests, 120 passed, 0 failed, 2 skipped (live fragment exchange and two-client Redis).
+  - `npm run test:e2e`: build passed (main script 59.17 kB gzip, CSS 13.73 kB gzip). Browser tests: 32 run, 20 passed, 12 failed.
+- Cause found by reading the code: the two-device tests did not click **Let’s go** on the screen shown after a first visit, so they timed out waiting for the home buttons. Added that step to the onboarding helper in `Calls.spec.js`, `Connection.spec.js`, `Recovery.spec.js`, `Room.spec.js` and `Sharing.spec.js`.
+- Verification: the fix has not been run. Formatting, the browser test rerun and the manual checks are pending.
+- User rerun of the browser tests (13 December): 32 tests, 29 passed, 2 failed, 1 skipped (Chromium with WebKit). The Chromium with Firefox case passed, including matching emojis on both devices.
+- Failed: the call test (the other device still showed **Microphone off** after unmuting) and disk recovery with a corrupt prefix (no bytes received within 30 seconds; the sender still showed **Checking source identity…**). The cause of each is not yet known.
+- User ran each failed case alone with one worker, three times: the call test passed 3 of 3 and the corrupt-prefix recovery test passed 3 of 3. The earlier failures may be timing under parallel load; that has not been proven. Format check and lint have not been reported since the test-helper change.
+- Moved the local-storage startup notice from `Runtime.js` to `Start.js` and `Dev.js`, so it prints when the app is started and not for every test server. Not run.
+- Set Playwright to one worker in `playwright.config.js`, to reduce timeouts from parallel load. Not run.
+
+## 2026-12-13 — Missing-page screen
+
+- Model: Claude Sonnet 5.5.
+- Added `web/404.html`, `NotFound.js` and `NotFound.css`, built as a second Vite page. Vercel serves it for unknown addresses; `Start.js` and the test server return it with status 404, and the Vite dev server rewrites unknown page visits to it.
+- Added a browser case in `Shell.spec.js`.
+- Verification: nothing run. Build, lint, format check, the browser case, a hosted check and a visual check are pending user run.

@@ -5,6 +5,8 @@ import { localRuntime } from "../server/Runtime.js";
 import { attachSignaling } from "../server/Signaling.js";
 
 const config = localRuntime(5173);
+if ((process.env.BLOOP_STORE ?? "local") === "local")
+  console.info("Bloop uses temporary local-only session storage.");
 const apiServer = attachSignaling(
   createApp(config).listen(0, "127.0.0.1"),
   config,

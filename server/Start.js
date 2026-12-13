@@ -27,10 +27,18 @@ try {
   const localApp = express();
   localApp.disable("x-powered-by");
   const config = localRuntime(port);
+  if ((process.env.BLOOP_STORE ?? "local") === "local")
+    console.info("Bloop uses temporary local-only session storage.");
   localApp.use(createApp(config));
   localApp.use(express.static(fileURLToPath(buildDirectory)));
   localApp.get("/join", (_request, response) => {
     response.sendFile(fileURLToPath(new URL("index.html", buildDirectory)));
+  });
+  // Anything else is a missing page. Vercel serves 404.html by itself.
+  localApp.use((_request, response) => {
+    response
+      .status(404)
+      .sendFile(fileURLToPath(new URL("404.html", buildDirectory)));
   });
 
   const server = attachSignaling(localApp.listen(port, HOST), config);
