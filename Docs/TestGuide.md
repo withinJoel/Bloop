@@ -96,6 +96,17 @@ npm run verify
 
 [Run 50](https://github.com/withinJoel/Bloop/actions/runs/49105882945) stopped at checkout. On the next push, confirm checkout initializes SHA-256 and checks out the event commit. Review lint, formatting, Node tests, build, browser installation and Playwright results, including skips. Record the run URL and distinguish the tested revision from any later version bump.
 
+### Workflow security checks
+
+Run in Windows CMD. Every action reference should end in a 40-character commit ID before its version comment.
+
+```cmd
+git diff --check
+git grep -n "uses: actions/" -- .github/workflows
+```
+
+Compare the IDs with the upstream [checkout](https://github.com/actions/checkout/commit/3d3c42e5aac5ba805825da76410c181273ba90b1) and [setup-node](https://github.com/actions/setup-node/commit/49933ea5288caeca8642d1e84afbd3f7d6820020) commits. Check the PR job log for those revisions, read-only contents access and a successful checkout with credential persistence disabled. After the next merge to main, verify that only the bump job has contents write access and that its commit changes only `web/src/Version.json`.
+
 ## Step 17 security and regression checks
 
 See [findings and limitations](../SECURITY.md). Use Node 24.x and the Step 15 setup below if locked dependencies or Playwright engines are missing. Keep optional Redis and hosted tests disabled for this local run. The [npm advisory check](https://docs.npmjs.com/cli/v11/commands/npm-audit/) sends dependency metadata to the configured registry. Investigate each finding without applying automatic fixes. A failed registry request leaves the result unknown.
