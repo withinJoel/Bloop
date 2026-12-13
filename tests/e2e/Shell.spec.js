@@ -337,6 +337,23 @@ test("Help follows the sharing steps and searches across topics", async ({
   await expect(
     dialog.getByRole("heading", { name: "Fix a problem" }),
   ).toBeVisible();
+  await search.fill("local media preview");
+  await expect(dialog.locator("summary:visible")).toHaveText([
+    "Who sees my local media previews and PDF thumbnails?",
+    "Where can I preview my camera and shared screen?",
+  ]);
+  for (const term of [
+    "Let them send me files",
+    "Clear inactive partial downloads",
+    "Transfer receipts",
+    "Export recent messages",
+    "OpenStreetMap",
+    "Play call media",
+    "Connection details",
+  ]) {
+    await search.fill(term);
+    await expect(dialog.locator("summary:visible").first()).toBeVisible();
+  }
   await search.fill("zzzzzz");
   await expect(dialog.getByRole("status")).toContainText("No answers found");
   await dialog.getByRole("button", { name: "Clear search" }).click();
@@ -434,7 +451,7 @@ test("each Help answer has its own replayable Jane scene", async ({ page }) => {
   const dialog = page.getByRole("dialog", { name: "Help" });
   const answers = dialog.locator("details:visible");
   const topics = dialog.getByRole("navigation").getByRole("button");
-  await expect(topics).toHaveCount(7);
+  await expect(topics).toHaveCount(9);
   const captions = new Set();
   for (const topic of await topics.all()) {
     await topic.click();
@@ -452,7 +469,7 @@ test("each Help answer has its own replayable Jane scene", async ({ page }) => {
       await expect(scene).toHaveCount(0);
     }
   }
-  expect(captions.size).toBe(32);
+  expect(captions.size).toBe(49);
   await topics.first().click();
   await dialog.getByText("Do I need an account?").click();
   await expect(dialog.getByText(/saved only in this browser/)).toBeVisible();

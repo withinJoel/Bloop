@@ -13,17 +13,22 @@ export const helpTopics = [
       ],
       [
         "Do I need an account?",
-        "No. Pick a display name on your first visit. Your name and avatar are saved only in this browser. Other people see your chosen name when you join.",
+        "No. Follow Jane’s welcome or choose Skip intro, then enter a display name of 1–40 characters. Guests following an invitation go straight to name setup. Your name and avatar are saved only in this browser. If storage is unavailable, settings last just for this visit.",
         scenes.account,
       ],
       [
         "How do I change my profile or theme?",
-        "Open your avatar at the top right. Edit your display name, pick another avatar or choose light, dark or system appearance. System follows your device.",
+        "Open your avatar at the top right. Use Edit name, then Save or Cancel. Choose Change avatar to pick a picture. For appearance, choose Light, Dark or System to follow your device.",
         scenes.profile,
       ],
       [
+        "Where can I find Jane and the app version?",
+        "On the home screen, tap Jane to say hi. Open About below the main actions for the developer credit and version. You can also check the version in your profile.",
+        scenes.about,
+      ],
+      [
         "Do my files go through a server?",
-        "The Bloop server helps the browsers find each other. Files travel over an encrypted connection between browsers. Bloop doesn’t keep a cloud copy. Anyone who saves a file can keep it after the session ends.",
+        "Bloop’s app server helps browsers connect without handling your files. Content travels over an encrypted connection, directly or through a TURN relay if one is configured. Bloop doesn’t keep a cloud copy. Anyone who saves a file can keep it after the session ends.",
         scenes.direct,
       ],
     ],
@@ -35,12 +40,22 @@ export const helpTopics = [
     items: [
       [
         "When should I use Send?",
-        "Choose Send for a one-way handoff. Use Choose files or Choose folder, or drop files onto the page. Review the list and remove anything private before you create the link.",
+        "Choose Send for a one-way handoff. Use Choose files or, where available, Choose folder. Dropping files or folders on the home screen also opens Send. Review the list before creating your link.",
         scenes.send,
       ],
       [
+        "How do I change my file selection?",
+        "Check the paths, file count and total size under Files to share. Use Remove beside a file or Clear selection to start again. This leaves your originals alone. Choose up to 1,000 files. If a folder is too deeply nested or its paths are too long, try smaller batches.",
+        scenes.selection,
+      ],
+      [
+        "Who sees my local media previews and PDF thumbnails?",
+        "Bloop makes small thumbnails on your device for supported images, video frames and the first page of a PDF. Guests with access can see previews in a shared list or offer before downloading. Check the selection for private content. A missing thumbnail doesn’t prevent a download.",
+        scenes.preview,
+      ],
+      [
         "What makes Connect different?",
-        "Choose Connect when both sides need to send files. You can also message each other, share a location or start a call if the host allows it.",
+        "Choose Connect to combine files, messages, location and calls. To let a guest send files back, keep approval on and enable Let them send me files when admitting them.",
         scenes.connect,
       ],
       [
@@ -62,7 +77,7 @@ export const helpTopics = [
     items: [
       [
         "How long should my link last?",
-        "Under Link expiry, choose This session, 5 minutes, 15 minutes, 1 hour or 24 hours. Give your guests enough time to join and finish. Even a 24-hour link needs the host to stay online.",
+        "Under Link expiry, choose This session, 5 minutes, 15 minutes, 1 hour or 24 hours. This session lasts up to 24 hours. All links end when the host stops the session. Check the expiry shown with your invitation and stay online until everyone finishes.",
         scenes.expiry,
       ],
       [
@@ -72,12 +87,12 @@ export const helpTopics = [
       ],
       [
         "Can I limit messages, location and calls?",
-        "In Connect, turn off anything you don’t need. Location sharing starts disabled. Allowing it makes the control available. Each person still chooses whether to share.",
+        "In Connect, Allow messages and Allow calls start on. Allow location sharing starts off and requires messages. Turning messages off also turns location off. Each person still decides whether to share. Send and Call have fixed permissions.",
         scenes.permissions,
       ],
       [
         "How do I set a password?",
-        "Turn on Set a password and enter one before creating the link. Tell your guest separately, for example by phone. Keep the password out of the message containing the invitation.",
+        "Turn on Set a password and enter one before creating the link. The limit is 256 bytes. Some characters take several bytes. Use the eye button to show or hide the password. Tell your guest separately, for example by phone.",
         scenes.password,
       ],
       [
@@ -94,12 +109,12 @@ export const helpTopics = [
     items: [
       [
         "How do I share my invitation?",
-        "Select Create live link. Under Invite people, use Copy link or Share link for a private message. For a device nearby, choose Show QR code. Keep the code out of public photos and screen shares.",
+        "Select Create live link. Under Invite people, use Share link or Copy link. If copying fails, select the link and copy it manually. For a nearby device, choose Show QR code. Press Escape or tap outside to hide it. Keep invitations out of public photos and screen shares.",
         scenes.invite,
       ],
       [
         "How do I scan a QR code?",
-        "On the receiving device, select Scan and then Start camera. For a screenshot, use Choose QR image instead. Select Open invitation if you trust the sender. If scanning fails, ask for the link.",
+        "Select Scan, then Start camera. Use Stop camera to end the preview. For a screenshot, use Choose QR image with a PNG, JPEG or WebP up to 12 MiB. Select Open invitation if you trust the sender. If scanning fails, ask for the link.",
         scenes.scan,
       ],
       [
@@ -109,15 +124,20 @@ export const helpTopics = [
       ],
       [
         "Why am I waiting for approval?",
-        "The host needs to review your request. Tell them which display name you used. If the link has expired or the host has stopped the session, ask for a fresh invitation.",
+        "The host needs to review your request. Tell them which display name you used. Choose Leave session to stop waiting. If the request ends or is declined, use Back to Bloop and ask the host for a fresh invitation.",
         scenes.wait,
+      ],
+      [
+        "How do I admit a guest or change their permissions?",
+        "Check the name on the join request. In Connect, open More options before selecting Admit. Review Device permissions for messages, location and calls. Check Let them send me files if needed. Choose Deny for an unexpected request.",
+        scenes.admit,
       ],
     ],
   },
   {
     title: "Tampering protection",
     intro:
-      "If the host enabled this optional check, compare the codes before sharing. Otherwise, you can go straight to sharing files and talking.",
+      "If the host enabled this optional check, compare the codes before sharing. Otherwise, go straight to the topic you need.",
     items: [
       [
         "Why do I see four emojis?",
@@ -152,13 +172,18 @@ export const helpTopics = [
     ],
   },
   {
-    title: "Share and talk",
+    title: "Transfer files",
     intro:
-      "Once connected, choose what to send or accept. Keep both pages open until the transfer or call is finished.",
+      "Keep both pages open. A shared list lets guests pick files. A direct offer asks one person to accept or decline.",
     items: [
       [
+        "How do I send a file to one person?",
+        "When Choose file to send appears under a person’s name in Files, use it to make an individual offer. Dropping files into a session adds them to the shared list instead. In Connect, guests need permission to send. Call sessions don’t carry files.",
+        scenes.offer,
+      ],
+      [
         "How do I download a file?",
-        "In a shared list, choose Download beside the file you want. For an incoming offer, check the name and size, then select Accept or Decline. Download requested means the browser was asked to save it. Check your browser’s downloads for the result.",
+        "Choose Download beside a shared file. Other downloads in that list wait until the current one finishes. For an incoming offer, check the name and size, then select Accept or Decline. The browser may stream the download or prepare it locally first.",
         scenes.download,
       ],
       [
@@ -167,18 +192,82 @@ export const helpTopics = [
         scenes.pause,
       ],
       [
-        "How do I send a message or location?",
-        "In Connect, check the To field before sending a message. If location is enabled, use Share location and approve the browser prompt. Live sharing lasts up to 15 minutes. Choose Stop sharing location to finish early.",
+        "Can I recover an interrupted download?",
+        "Before downloading, open Options under the shared list or More options on a file offer. Enable Allow disk recovery to keep temporary data on this device. With compatible storage and valid access, Bloop can reuse matching bytes until link expiry. After a refresh, rejoin and ask the sender to select the same file again.",
+        scenes.recovery,
+      ],
+      [
+        "How do I keep or clear a partial download?",
+        "When Stop and keep partial appears, use it to stop without discarding saved progress. Accept the matching file again with disk recovery enabled to continue. To remove unused copies, open Local recovery data under People when available and select Clear inactive partial downloads.",
+        scenes.cleanup,
+      ],
+      [
+        "What do progress and transfer receipts mean?",
+        "Progress shows bytes received, speed and estimated time when available. Disk recovery can show the last verified position. Transfer receipts list the file, byte count and SHA-256 checksum. Download requested means the browser was asked to save the file. Check browser downloads for the final result.",
+        scenes.receipt,
+      ],
+    ],
+  },
+  {
+    title: "Messages and location",
+    intro:
+      "In Connect, the host decides which devices can use Messages. Check the audience before sending text or sharing your location.",
+    items: [
+      [
+        "How do I send a private or group message?",
+        "Under To, choose Everyone or a listed person for a private message. Use Send message or Enter. Shift+Enter adds a line. Send a full web address on its own to make it a link. The host’s browser forwards group messages to other connected guests.",
+        scenes.message,
+      ],
+      [
+        "What do typing and delivery updates mean?",
+        "Typing means someone is composing a message. Sent means it left your browser. Delivered means the listed device acknowledged it. Unconfirmed means no confirmation arrived. For group messages, a receipt from the host doesn’t tell you whether every guest saw the message.",
+        scenes.delivery,
+      ],
+      [
+        "Can I copy or export messages?",
+        "Choose Copy text beside a message. If clipboard access fails, copy the selected text manually and choose Done. Export recent messages downloads up to 200 recent entries as Bloop-Messages.json. This file can include private messages and remains on your device after the session.",
+        scenes.export,
+      ],
+      [
+        "How do I share or stop my live location?",
+        "Select the audience under To, choose Share location and approve the browser prompt. Live sharing lasts up to 15 minutes. Choose Stop sharing location to finish early. To switch audiences, stop first, then select the new audience and share again.",
         scenes.location,
       ],
       [
-        "How do I start a call or share my screen?",
-        "Choose Start voice call or Start video call and allow the devices you need. Your guest selects Accept call. For screen sharing, choose only the window or tab you want others to see. Use Stop sharing screen when done.",
+        "How do I view a location on a map?",
+        "Check the coordinates, estimated accuracy and time of the update. Open in OpenStreetMap sends those coordinates to an external map in a new tab. You can read the details inside Bloop without opening the map.",
+        scenes.map,
+      ],
+    ],
+  },
+  {
+    title: "Calls and screens",
+    intro:
+      "Use Call or a Connect session with calls allowed. Joining the session and accepting a call are separate steps.",
+    items: [
+      [
+        "How do I start or answer a call?",
+        "Once connected, the host can select up to three devices. Guests can call the host. Choose Start voice call or Start video call. On an incoming invitation, check the caller and group details, then choose Accept call or Decline call.",
+        scenes.ring,
+      ],
+      [
+        "Can I join muted or switch devices?",
+        "Open Devices using the gear to choose a microphone and camera. Select Start with microphone and camera off before starting or accepting a call. During the call, use the microphone control to turn it on, mute or unmute. Toggle the camera separately.",
+        scenes.devices,
+      ],
+      [
+        "Where can I preview my camera and shared screen?",
+        "Look at the bottom right of the call for your local media previews. You · camera shows a mirrored view of your camera. You · screen shows your shared screen. These sources are live in the call. Use Turn camera off or Stop sharing screen to stop each one.",
+        scenes.selfView,
+      ],
+      [
+        "How do I share my screen or go fullscreen?",
+        "With someone in the call, choose Share screen if available. Select a tab, window or screen. Check the browser’s audio option if offered. Use Cancel screen share while pending or Stop sharing screen once live. Fullscreen enlarges the call on supported devices. Exit fullscreen restores the layout.",
         scenes.screen,
       ],
       [
         "How do I end a session?",
-        "Guests choose Leave session. The host chooses Stop session to end it for everyone. Closing or refreshing the page disconnects you and can interrupt downloads. Check that everyone has saved their files first.",
+        "End call stops your call. To leave Bloop, guests choose Leave session. The host chooses Stop session to end it for everyone. Closing or refreshing the page disconnects you and can interrupt downloads. Check that everyone has saved their files first.",
         scenes.close,
       ],
     ],
@@ -189,9 +278,19 @@ export const helpTopics = [
       "Start with the symptom you see. Before refreshing, check whether anyone is still downloading.",
     items: [
       [
+        "Why can’t I join with my link or password?",
+        "Open the full, latest invitation and check the password separately with the host. A wrong password can trigger a notice showing the name you entered. After too many attempts, wait a few minutes. If the session is full, ask the host when a spot will open.",
+        scenes.lock,
+      ],
+      [
         "It won’t connect. What can I try?",
-        "Check that the host still has Bloop open and that you have the latest link. Try Retry connection if available. Use a current browser over HTTPS or try another network. Some networks block direct connections.",
+        "Check that the host still has Bloop open and that you have the latest link. Try Retry connection if available. Use a current browser over HTTPS. Some networks block direct connections. Try moving one device to another network, such as a phone hotspot.",
         scenes.retry,
+      ],
+      [
+        "Where do I find connection details?",
+        "Under People, hover over or focus the Connection details icon beside a connected device. It shows the route, such as Direct or TURN relay. Your browser may also report round-trip time, estimated outgoing capacity and outgoing media use. These estimates can change.",
+        scenes.route,
       ],
       [
         "Is there a file size limit?",
@@ -200,7 +299,7 @@ export const helpTopics = [
       ],
       [
         "Why can’t I use my camera or microphone?",
-        "Check the site permissions in your browser and the device’s privacy settings. Close other apps using the camera and try again. For Scan, you can use a saved QR image or an invitation link instead.",
+        "Check the site permissions in your browser and the device’s privacy settings. Close other apps using the camera and try again. If the browser blocks incoming playback, select Play call media when it appears. For Scan, try a saved QR image or an invitation link.",
         scenes.camera,
       ],
       [
