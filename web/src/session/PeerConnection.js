@@ -30,6 +30,7 @@ export function selectedRoute(stats) {
 export class PeerConnection {
   #pc;
   #channels = new Map();
+  #earlyControl = [];
   #operations = Promise.resolve();
   #candidates = new Map();
   #candidateKeys = new Set();
@@ -229,10 +230,11 @@ export class PeerConnection {
     pc.onnegotiationneeded = pc.onicecandidate = pc.ondatachannel = null;
     pc.onconnectionstatechange = pc.oniceconnectionstatechange = null;
     for (const channel of this.#channels.values()) {
-      channel.onopen = channel.onclose = null;
+      channel.onopen = channel.onclose = channel.onmessage = null;
       channel.close();
     }
     this.#channels.clear();
+    this.#earlyControl.length = 0;
     this.#candidates.clear();
     this.#candidateKeys.clear();
     this.#lastDescription = undefined;
@@ -349,6 +351,22 @@ export class PeerConnection {
     }
     channel.binaryType = "arraybuffer";
     this.#channels.set(channel.label, channel);
+    // A remote catalog or recovery offer can arrive before the file channel
+    // opens. Hold a bounded startup burst until onStatus attaches listeners.
+    if (channel.label === "control") {
+      channel.onmessage = ({ data }) => {
+        if (!this.#live()) return;
+        if (
+          typeof data !== "string" ||
+          data.length > 16384 ||
+          this.#earlyControl.length >= 16
+        ) {
+          this.#rebuild();
+          return;
+        }
+        this.#earlyControl.push(data);
+      };
+    }
     channel.onopen = () => this.#connectionChanged();
     channel.onclose = () => this.#rebuild();
     this.#connectionChanged();
@@ -366,7 +384,16 @@ export class PeerConnection {
       clearTimeout(this.#timer);
       this.#phase = "connected";
       this.allowInitialRestart = true;
-      if (this.#status.state !== "connected") this.#publish("connected");
+      if (this.#status.state !== "connected") {
+        const control = this.#channels.get("control");
+        control.onmessage = null;
+        this.#publish("connected");
+        for (const data of this.#earlyControl.splice(0)) {
+          if (!this.#live()) return;
+          control.dispatchEvent(new MessageEvent("message", { data }));
+        }
+        if (!this.#live()) return;
+      }
       this.#routeTimer ??= setInterval(() => this.#inspectRoute(), 3000);
       void this.#inspectRoute();
       return;

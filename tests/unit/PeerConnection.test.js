@@ -168,6 +168,28 @@ test("a recovered signalling socket permits one ICE restart before rebuilding", 
   assert.equal(peer.connectionState, "closed");
 });
 
+test("early control messages reach connected listeners once in order", (t) => {
+  const received = [];
+  const { peer } = harness(t, {
+    onStatus({ state }) {
+      if (state === "connected")
+        peer.channels[0].dispatchEvent = ({ data }) => received.push(data);
+    },
+  });
+  const [control, file] = peer.channels;
+  peer.connectionState = "connected";
+  control.readyState = "open";
+  control.onopen();
+  control.onmessage({ data: "reoffer" });
+  control.onmessage({ data: "catalogPage" });
+  assert.deepEqual(received, []);
+  file.readyState = "open";
+  file.onopen();
+  peer.onconnectionstatechange();
+  assert.equal(control.onmessage, null);
+  assert.deepEqual(received, ["reoffer", "catalogPage"]);
+});
+
 test("both reliable channels must open, and lease expiry closes them", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout", "setInterval"] });
   const { manager, peer, states } = harness(t);

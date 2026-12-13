@@ -1,5 +1,21 @@
 # Test Guide
 
+See [recorded runs](EvidencePack.md#recorded-runs) for completed Windows and CI checks. The procedures below do not reset previous results.
+
+## Recovery after channel startup
+
+On 13 December the maintainer reported 37 unit passes across both files, a successful production build and three recovery browser passes. The [run record](EvidencePack.md#recorded-runs) includes timings. These Windows CMD commands reproduce the checks. The filtered command repeats only the two new regressions.
+
+```cmd
+cd /d D:\Projects\Bloop
+node --test tests\unit\PeerConnection.test.js tests\unit\TransferPair.test.js
+node --test --test-name-pattern="early control messages|closing control before an ACK" tests\unit\PeerConnection.test.js tests\unit\TransferPair.test.js
+npm run build
+npx --no-install playwright test tests/e2e/Recovery.spec.js --workers=1 --output=trace-recovery-startup
+```
+
+The two-rebuild case checks fresh IDs, durable offsets, saved SHA-256 and a receipt. The other cases reject a damaged prefix and remove checkpoints after revocation.
+
 ## Calls, location, chat and browser recovery
 
 With Node 24.x, locked dependencies and Playwright browsers installed, run these focused checks from Windows CMD. Use a fresh output directory for each browser run so earlier failure reports stay available.
@@ -28,7 +44,7 @@ The scheduler tests hold reads open to check concurrency, queue overflow and rec
 
 For a browser check, join one room from two separate browser profiles using the same display name. Have one guest leave. Confirm the other can still download a small synthetic file and compare the source and saved copies with `fc /b "source.bin" "saved.bin"`. With approval enabled, confirm the returning guest needs approval again.
 
-## Step 21 final submission verification (pending user results)
+## Step 21 final submission verification
 
 From Windows CMD, run from the repository root with Node 24.x. This performs the project's configured local verification; it does not prove hosted, separate-network, media-device or public-access behavior.
 
@@ -51,7 +67,7 @@ Review [the Step 21 checklist and demo script](EvidencePack.md#step-21-final-sub
 
 ## Current status
 
-The user confirmed Step 01 setup and reported a hosted create-link 503 on 11 December 2026. Steps 02–17 are present. Automated, device, performance and visual verification remain pending wherever no user result was reported. See the [evidence pack](EvidencePack.md).
+The user confirmed Step 01 setup and reported a hosted create-link 503 on 11 December 2026. Steps 02–17 are present. The local suite does not measure physical-device performance or hosted availability. See the [evidence pack](EvidencePack.md).
 
 ## Step 18 documentation and evidence checks
 
@@ -73,8 +89,6 @@ npm run verify
 2. Follow the README's local quick start in two browser profiles. Use sample display names and a generated file. Check that approval, download and stop-sharing instructions match the app.
 3. Replace each screenshot placeholder with an approved image and descriptive alt text when available. Check each capture for live invite links, readable QR codes, credentials, private names and personal content.
 4. Report the first failing command or manual check, along with Node and browser versions and a sanitized error. Include skipped cases and any known limits when reporting a successful run.
-
-User-run checks remain pending.
 
 ## Step 20 CI and reusable Codex skill
 
@@ -125,7 +139,7 @@ Use disposable profiles and synthetic data. For a built loopback server, run `se
 
 Send only sanitized failures, command names and environment details. Keep live URLs with fragments, HAR files, headers, QR images, device identifiers, addresses and real content private.
 
-## Step 16 performance and visual verification (pending)
+## Step 16 performance and visual verification
 
 Use Node 24 and the existing locked dependencies; no new package is needed. Run the commands below in Windows CMD from the project root. The build output is production code, but `npm run dev` serves development code: use an already authorized production HTTPS deployment for browser timings and real-device tests. Record the exact build/commit and URL privately; do not publish invite fragments, credentials, IP addresses or personal content. If a production deployment is unavailable, report that limitation rather than treating dev-server timings as production.
 
@@ -139,7 +153,7 @@ npm test
 npm run test:e2e -- --workers=1
 ```
 
-Use the existing Step 15 setup if dependencies or browser engines are missing. The commands and manual tests are pending until the user reports their results.
+Use the existing Step 15 setup if dependencies or browser engines are missing.
 
 ### Initial JavaScript and page experience
 
@@ -675,9 +689,9 @@ cd /d D:\Projects\Bloop
 npm run verify
 ```
 
-The browser suite covers onboarding, return visits, direct invitations, name editing, theme and sound preferences, blocked storage, and the health endpoint. All results remain pending until reported. For manual checks run `npm run dev`, open `http://127.0.0.1:5173/`, and use a fresh browser profile. Check welcome and name validation, return visits and stable avatar, keyboard focus and Escape, editing save/cancel, all themes and sound, 320 px/mobile sheet, dark system preference, reduced motion, and browser storage blocked. Open `http://127.0.0.1:5173/join#example-invite` in a fresh profile and confirm the compact prompt, fragment removal, and invalid invitation notice after naming. Reloading loses the in-memory invite.
+The browser suite covers onboarding, return visits, direct invitations, name editing, theme and sound preferences, blocked storage, and the health endpoint. For manual checks run `npm run dev`, open `http://127.0.0.1:5173/`, and use a fresh browser profile. Check welcome and name validation, return visits and stable avatar, keyboard focus and Escape, editing save/cancel, all themes and sound, 320 px/mobile sheet, dark system preference, reduced motion, and browser storage blocked. Open `http://127.0.0.1:5173/join#example-invite` in a fresh profile and confirm the compact prompt, fragment removal, and invalid invitation notice after naming. Reloading loses the in-memory invite.
 
-## Step 14 location and responsive checks (pending user results)
+## Step 14 location and responsive checks
 
 Use Node 24 and existing dependencies. In Windows CMD, from the project root:
 
@@ -694,7 +708,7 @@ set "TURN_ZERO_OVERAGE_APPROVED=false"
 npm run verify
 ```
 
-For targeted checks: `node --test tests/unit/LocationShare.test.js tests/unit/RoomConversation.test.js` and `npm run test:e2e -- Shell.spec.js`. These use simulated location and local browsers; they do not establish real permission or device behavior. All tests remain pending user results.
+For targeted checks: `node --test tests/unit/LocationShare.test.js tests/unit/RoomConversation.test.js` and `npm run test:e2e -- Shell.spec.js`. These use simulated location and local browsers; they do not establish real permission or device behavior.
 
 Start `npm run dev` and use two separate local browser profiles, create a session with messages enabled, join, select **Allow location sharing in messages** and approve the other device. Under Messages and requests choose the other device in Share location. Permission is requested only after Share location. Try denial, then allow using browser settings; verify a single position shows coordinates, accuracy and timestamp. Try live mode and Stop, disconnect, block the device and end the session. Verify updates stop and displayed locations disappear. Repeat for 5 minutes, 15 minutes, 1 hour and session expiry, and after backgrounding the tab. Browser clock and background scheduling may affect expiry timing. Reopen the page and verify coordinates did not appear in chat export or local profile. Click the map link only if willing to disclose coordinates to OpenStreetMap. A recipient can copy or record coordinates before they disappear.
 
@@ -704,7 +718,7 @@ Start `npm run dev` and use two separate local browser profiles, create a sessio
 - **Compatible TV presentation browser (about 1920px):** inspect readable text, focus ring and remote/keyboard navigation, long session screens and video fullscreen. If features are unsupported, check the explanation and use a phone or computer for interaction; do not assume TV browser support.
 - **Cleanup:** repeatedly start and stop a scan, call and location watch, disconnect and exit. Check browser camera/microphone/location indicators turn off, stale results do not reappear, and a new session works. Browser developer tools can help inspect active workers and retained memory. Record browser/OS and actual outcomes without sharing coordinates or invite secrets.
 
-## Failed-connection message checks (pending user results)
+## Failed-connection message checks
 
 In Windows CMD from the project root:
 
@@ -714,7 +728,7 @@ node --test tests/unit/ConnectionHelp.test.js
 npm run verify
 ```
 
-The unit test covers the wording and the relay line only. It does not open a real connection. All results remain pending until reported.
+The unit test covers the wording and the relay line only. It does not open a real connection.
 
 Manual check, since a real blocked network cannot be simulated reliably here:
 
