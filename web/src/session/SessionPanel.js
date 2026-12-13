@@ -541,7 +541,11 @@ export function mountSessionPanel(
       row.offerPrompt = undefined;
       return;
     }
-    if (row.offerPrompt) return;
+    if (row.offerPrompt) {
+      // The sender's preview can arrive just after the offer itself.
+      row.offerPrompt.update({ preview: offer.preview });
+      return;
+    }
     const recovery = document.createElement("div");
     recovery.className = "prompt-option-list";
     recovery.innerHTML = `<label><input type="checkbox"> Allow disk recovery and reuse matching saved bytes until link expiry</label>`;
@@ -551,6 +555,7 @@ export function mountSessionPanel(
       name: peerName(peerId),
       message: "wants to send you a file",
       detail: `${offer.name} · ${offer.size}`,
+      preview: offer.preview,
       options: recovery,
       allowLabel: "Accept",
       allowAriaLabel: "Accept for download",

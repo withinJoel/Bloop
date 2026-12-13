@@ -100,6 +100,7 @@ function setup(t, options = {}) {
           catalogs[i] = files;
         },
         queue,
+        createPreview: options.createPreview,
       }),
   );
   t.after(() => {
@@ -518,4 +519,114 @@ test("authorized recipients request independently from a paged file catalog", as
   assert.equal(second.file[0].bytes, 2);
   assert.equal(first.downloads.length, 0);
   assert.equal(second.downloads[0].name, sources[18].source.name);
+});
+
+function jpegBytes(width, height, padding = 0) {
+  return Uint8Array.from([
+    0xff, 0xd8, 0xff, 0xc0, 0x00, 0x11, 8, height >> 8, height & 255,
+    width >> 8, width & 255, 3, 1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1,
+    ...new Array(padding).fill(0),
+    0xff, 0xd9,
+  ]);
+}
+
+test("a sender preview reaches the receiver before it accepts", async (t) => {
+  const bytes = jpegBytes(120, 80, 5000);
+  let asked;
+  const { peers, states, control, offer } = setup(t, {
+    createPreview: async (source) => {
+      asked = source;
+      return { kind: "image", width: 120, height: 80, bytes };
+    },
+  });
+  await offer(10);
+  await until(() => states[1].receive.preview);
+  const { preview } = states[1].receive;
+  assert.equal(asked.name, "sample.bin");
+  assert.equal(preview.kind, "image");
+  assert.equal(preview.blob.type, "image/jpeg");
+  assert.deepEqual(new Uint8Array(await preview.blob.arrayBuffer()), bytes);
+  // The offer plus three preview parts.
+  assert.equal(control[0].count, 4);
+  assert.equal(states[1].receive.state, "offered");
+  await peers[1].accept();
+  assert.equal(states[1].receive.preview, undefined);
+});
+
+test("no preview is sent when none can be made", async (t) => {
+  const { control, states, offer } = setup(t, {
+    createPreview: async () => null,
+  });
+  await offer(1);
+  await sleep(20);
+  assert.equal(control[0].count, 1);
+  assert.equal(states[1].receive.preview, undefined);
+});
+
+test("a preview that is not a JPEG of the declared size is dropped", async (t) => {
+  const { control, states, offer } = setup(t, {
+    createPreview: async () => ({
+      kind: "pdf",
+      width: 50,
+      height: 50,
+      bytes: new Uint8Array(100).fill(1),
+    }),
+  });
+  await offer(1);
+  await until(() => control[0].count === 2);
+  await sleep(20);
+  assert.equal(states[1].receive.state, "offered");
+  assert.equal(states[1].receive.preview, undefined);
+});
+
+test("a malformed preview frame fails the offered transfer", async (t) => {
+  let transferId;
+  const { control, states, offer } = setup(t);
+  control[0].map = (data) => {
+    const message = JSON.parse(data);
+    if (message.type === "offer") transferId = message.payload.transferId;
+    return [data];
+  };
+  await offer(1);
+  control[1].dispatchEvent(
+    new MessageEvent("message", {
+      data: JSON.stringify({
+        v: 1,
+        type: "preview",
+        operationId: "a".repeat(32),
+        generation: 1,
+        payload: {
+          transferId,
+          kind: "image",
+          width: 500,
+          height: 10,
+          size: 100,
+          part: 0,
+          parts: 1,
+          data: "AAAA",
+        },
+      }),
+    }),
+  );
+  await until(() => states[1].receive.state === "failed");
+});
+
+test("a file the receiver requested from the catalog gets no preview", async (t) => {
+  let made = 0;
+  const { peers, states, catalogs } = setup(t, {
+    createPreview: async () => {
+      made++;
+      return null;
+    },
+  });
+  peers[0].publishFiles([
+    {
+      source: new File([new Uint8Array(2)], "a.png", { type: "image/png" }),
+      path: "a.png",
+    },
+  ]);
+  await until(() => catalogs[1].length === 1);
+  peers[1].requestFile(0);
+  await until(() => states[1].receive?.state === "offered");
+  assert.equal(made, 0);
 });

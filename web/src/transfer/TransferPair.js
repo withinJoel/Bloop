@@ -23,6 +23,12 @@ import {
 import { relativePath } from "./FileSelection.js";
 import { CATALOG_FIELDS, ShareCatalog } from "./ShareCatalog.js";
 import { ReadScheduler } from "./ReadScheduler.js";
+import { createFilePreview } from "./FilePreview.js";
+import {
+  PREVIEW_FRAME_BYTES,
+  PreviewAssembler,
+  previewFrames,
+} from "./PreviewFrame.js";
 import { isRoomFrame } from "../session/RoomProtocol.js";
 import { isCallFrame } from "../media/CallProtocol.js";
 import {
@@ -53,6 +59,7 @@ const CONTROL_KEYS = {
   cancel: "",
   failure: "",
   pause: "paused",
+  preview: "kind width height size part parts data",
 };
 
 function windowSize(chunk) {
@@ -123,6 +130,7 @@ export class TransferPair {
     expiresAt,
     openRecovery = openRecoveryFile,
     pacing = () => 0,
+    createPreview = createFilePreview,
   }) {
     Object.assign(this, {
       control,
@@ -140,6 +148,7 @@ export class TransferPair {
       expiresAt,
       openRecovery,
       pacing,
+      createPreview,
     });
     this.chunk = chunkLimit(maxMessageSize);
     this.tasks = {};
@@ -227,6 +236,8 @@ export class TransferPair {
       digest: t.state === "downloadRequested" ? t.digest : undefined,
       durable: t.durable,
       resumedFrom: t.resumedFrom,
+      // Only an unanswered offer needs its picture.
+      preview: t.state === "offered" ? t.preview : undefined,
       message,
     });
   }
@@ -304,10 +315,32 @@ export class TransferPair {
         chunk: t.chunk,
         ...(path && { path }),
       });
+      // A requested catalog file was already chosen, so only a push needs a preview.
+      if (catalogIndex === undefined) void this.sendPreview(t);
       return true;
     } catch (error) {
       this.end(t, "failed", error.message);
       return false;
+    }
+  }
+
+  // A preview is optional and follows the offer. Any failure just skips it.
+  async sendPreview(t) {
+    if (
+      Math.min(FILE_CONTROL_BYTES, this.maxMessageSize) < PREVIEW_FRAME_BYTES
+    )
+      return;
+    t.previewAbort = new AbortController();
+    try {
+      const preview = await this.createPreview(
+        t.source,
+        t.previewAbort.signal,
+      );
+      if (!preview || !this.active(t) || t.state !== "offered") return;
+      for (const fields of previewFrames(preview))
+        this.sendControl(t, "preview", fields);
+    } catch {
+      /* The receiver can still decide from the name and size. */
     }
   }
 
@@ -583,6 +616,18 @@ export class TransferPair {
       t = Object.values(this.tasks).find((item) => item.id === p.transferId);
       if (!t) return; // In flight when a local cancel crossed the other channel.
       requireValue(this.active(t));
+      if (msg.type === "preview") {
+        requireValue(t.direction === "receive");
+        // Late previews and previews for a file the receiver chose are ignored.
+        if (t.state !== "offered" || t.catalogIndex !== undefined) return;
+        t.previewAssembler ??= new PreviewAssembler();
+        const preview = t.previewAssembler.add(p);
+        if (preview) {
+          t.preview = preview;
+          this.publish(t);
+        }
+        return;
+      }
       if (msg.type === "identify") {
         requireValue(t.direction === "send" && t.state === "offered");
         t.release = this.queue.reserve(
@@ -980,6 +1025,7 @@ export class TransferPair {
       };
     } else delete this.recovery[t.direction];
     t.preparing?.abort();
+    t.previewAbort?.abort();
     t.worker?.close();
     t.frame = t.source = null;
     t.state = state;

@@ -1,5 +1,17 @@
 # Protocol
 
+## Receiver preview
+
+A sender that pushes a file with an individual offer (Connect's **Choose file to send**) can follow the `offer` with a small preview, so the receiver sees what they are accepting. A file the receiver chose from a shared list is never previewed, because that choice was already made.
+
+| Type | Additional fields | Effect |
+| --- | --- | --- |
+| preview | kind, width, height, size, part, parts, data | One part of a JPEG preview. `kind` is `image`, `video` or `pdf`. `size` is the JPEG's byte length, at most 16 KiB. Parts are 2,048 bytes each except the last, sent in order from `part` 0 as base64 in `data`. Every part repeats `kind`, `width`, `height` and `size`. |
+
+The sender draws the preview from the file it just offered: an image scaled to fit 192 px, a video frame about a tenth of the way in (at most one second), or the first page of a PDF. It gives up after six seconds, skips images over 32 MiB, PDFs over 64 MiB and control limits below 3,600 bytes, and sends nothing when it cannot draw one. The receiver still has the name and size.
+
+The receiver treats the frames as hostile. It accepts them only while that offer is unanswered. A frame with the wrong keys, order, count, size, base64 or repeated metadata fails the transfer, like any malformed control frame. A complete preview is then dropped, without failing the transfer, unless it starts with the JPEG signature, ends with its end marker and carries a frame header whose width and height equal the declared values. The browser shows only a Blob URL of type `image/jpeg` and releases it when the prompt closes. The picture is the sender's claim, so the prompt says it may not match the file. A late preview, or one that arrives after Accept, is ignored.
+
 ## Step 17 enforcement details
 
 - Room signalling accepts a single SCTP data-channel media section. ICE must identify a nonempty mid or media index zero, and any supplied index must be zero. Audio and video negotiate only on the consented call path. WebSocket input is capped at 128 fragments and 1,024 buffered chunks in addition to the 32 KiB payload limit.

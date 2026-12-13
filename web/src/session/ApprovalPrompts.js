@@ -7,6 +7,13 @@ const ICONS = {
     "M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z",
 };
 
+// The sender chooses the picture, so its description stays generic.
+const PREVIEW_ALT = {
+  image: "Image preview from the sender",
+  video: "Video frame preview from the sender",
+  pdf: "First page preview from the sender",
+};
+
 let promptCount = 0;
 
 function setText(element, text) {
@@ -71,6 +78,10 @@ export function mountApprovalPrompts(
         <p class="prompt-detail" id="${id}-detail"></p>
       </div>
     </div>
+    <figure class="prompt-preview" hidden>
+      <img alt="" decoding="async">
+      <figcaption>Preview from the sender. It may not match the file.</figcaption>
+    </figure>
     <div class="prompt-actions">
       <button type="button" class="prompt-more" aria-expanded="false" aria-controls="${id}-options" hidden>More options<span class="prompt-chevron" aria-hidden="true"></span></button>
       <button type="button" class="prompt-deny"></button>
@@ -94,6 +105,10 @@ export function mountApprovalPrompts(
     const deny = pill.querySelector(".prompt-deny");
     const allow = pill.querySelector(".prompt-allow");
     const options = pill.querySelector(".prompt-options");
+    const previewBox = pill.querySelector(".prompt-preview");
+    const previewImage = previewBox.querySelector("img");
+    let previewShown;
+    let previewUrl;
 
     // Names and file names come from other devices, so they are only ever text.
     setText(name, config.name);
@@ -120,9 +135,29 @@ export function mountApprovalPrompts(
     allow.onclick = () => config.onAllow?.();
     deny.onclick = () => config.onDeny?.();
 
+    // The picture comes from the other device, so it is only ever an image
+    // from a Blob URL. The URL is released when the prompt goes away.
+    function revokePreview() {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = undefined;
+    }
+    function showPreview(preview) {
+      if (!preview?.blob || preview === previewShown) return;
+      revokePreview();
+      previewShown = preview;
+      previewUrl = URL.createObjectURL(preview.blob);
+      previewImage.src = previewUrl;
+      previewImage.width = preview.width;
+      previewImage.height = preview.height;
+      previewImage.alt = PREVIEW_ALT[preview.kind] ?? "Preview from the sender";
+      previewBox.hidden = false;
+    }
+    showPreview(config.preview);
+
     const handle = {
       update(next) {
         if (next.name !== undefined) setText(name, next.name);
+        if (next.preview !== undefined) showPreview(next.preview);
         if (next.detail !== undefined) {
           setText(detail, next.detail);
           detail.title = next.detail;
@@ -131,8 +166,10 @@ export function mountApprovalPrompts(
       setBusy(busy) {
         allow.disabled = deny.disabled = busy;
       },
+      revoke: revokePreview,
       remove() {
         if (!prompts.delete(handle)) return;
+        revokePreview();
         const hadFocus = pill.contains(document.activeElement);
         pill.remove();
         sync();
@@ -151,6 +188,7 @@ export function mountApprovalPrompts(
   signal.addEventListener(
     "abort",
     () => {
+      for (const handle of prompts) handle.revoke();
       prompts.clear();
       if (popoverSupported && stack.matches(":popover-open"))
         stack.hidePopover();

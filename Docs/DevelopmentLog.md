@@ -313,3 +313,11 @@
 - The drop handling moved from the file picker's box to the window, so there is one path for dropped files.
 - Added `web/src/drop/` (`DropZone.js`, `DropZone.css`, `JaneFace.js`, `Motion.js`), `Motion.test.js` and `Drop.spec.js`; changed `Main.js`, `SessionPanel.js`, `FileSelectionPanel.js`, `Shell.css` and `Design.md`.
 - Verification: the drop zone alone was checked in a headless Chromium harness with synthetic drags. `npm run verify` and a real drag from the desktop are pending user run.
+
+## 2026-12-13 — Receiver preview before accept
+
+- The incoming file prompt now shows a small picture of what is being offered: an image, a video frame or a PDF's first page. It is labelled as the sender's picture, which may not match the file.
+- The sender draws a JPEG of at most 192 px and 16 KiB when it pushes a file, and sends it as ordered `preview` control frames after the `offer`. The receiver validates every frame, accepts only a JPEG whose header size matches, and shows it from a Blob URL that is released with the prompt. Files a receiver requested from a shared list are not previewed. Nothing is drawn, and nothing is sent, when the file is unsupported, too large, slow to draw or the control limit is too small.
+- PDF first pages use `pdfjs-dist` through a dynamic import. The package is **not installed yet** and `package.json` and the lockfile are unchanged, so the build fails until the user installs a pinned version. Registry search results showed 6.5.438 as latest, Apache-2.0, published about six weeks before this entry. Its Node engine range and the exact Vite worker behaviour were not checked.
+- Added `PreviewFrame.js` and `FilePreview.js`; changed `TransferPair.js`, `TransferPanel.js`, `SessionPanel.js`, `ApprovalPrompts.js`, `ApprovalPrompts.css`, `Protocol.md`, `ThreatModel.md` and `CHANGELOG.md`. Added `PreviewFrame.test.js` and five cases in `TransferPair.test.js`. No browser test covers the preview, and the canvas, video and PDF drawing code has not run anywhere.
+- Verification: nothing run. Install, lint, format check, unit tests, build and the manual checks listed in the reply are pending user run. Prettier formatting of the new code is unchecked.

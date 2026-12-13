@@ -277,7 +277,11 @@ export function mountTransfers(
           queueMicrotask(() => void getPair()?.accept(recover.checked));
         onOffer(
           offered && !chosen
-            ? { name: t.path ?? t.name, size: bytes(t.size) }
+            ? {
+                name: t.path ?? t.name,
+                size: bytes(t.size),
+                preview: t.preview,
+              }
             : null,
         );
       }

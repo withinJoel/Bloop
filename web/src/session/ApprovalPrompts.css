@@ -106,6 +106,34 @@
   display: none;
 }
 
+/* The sender's picture of the file, shown above the Accept and Decline buttons. */
+.prompt-preview {
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  margin: 0.75rem 0 0;
+}
+
+.prompt-preview[hidden] {
+  display: none;
+}
+
+.prompt-preview img {
+  display: block;
+  max-inline-size: 100%;
+  max-block-size: 12rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--container);
+  object-fit: contain;
+}
+
+.prompt-preview figcaption {
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
 .prompt-actions {
   display: flex;
   flex-wrap: wrap;
