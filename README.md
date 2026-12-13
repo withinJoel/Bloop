@@ -2,9 +2,9 @@
 
 **Share a file. Show how it works. Stay in control.**
 
-A designer wants to hand over a cover image and walk a client through the changes. With Bloop, both people can join a temporary browser room, exchange files and share a screen without installing an app or creating an account. The sender stays online and chooses what to share. Bloop keeps no permanent cloud copy of the files.
+A designer needs to send a draft to a client and decide when access ends. **Send** lets the designer approve each recipient, see download requests and retire the invitation. For a two-way walkthrough with files and screen sharing, start with **Connect**. Both people stay online in their browsers. No account or installation is required, and Bloop keeps no permanent cloud copy of the files.
 
-[Run locally](#install-and-run) · [Hosted preview](https://bloop-flame.vercel.app/) · [Codex evidence](Docs/EvidencePack.md) · [CI run 52](https://github.com/withinJoel/Bloop/actions/runs/49113938412)
+[Run locally](#install-and-run) · [Hosted preview](https://bloop-flame.vercel.app/) · [Codex evidence](Docs/EvidencePack.md) · [Merged CI run 71](https://github.com/withinJoel/Bloop/actions/runs/49125882432/job/151117411925)
 
 ![Bloop home with Jane and the Connect, Send, Call and Scan actions](Docs/screenshots/Home.png)
 
@@ -33,9 +33,9 @@ Captured locally in Chromium using sample files. The narrow view is a resized br
 
 ## What the tests establish
 
-On 13 December the Windows production build succeeded and **all three recovery browser tests passed** after the patch. The tests covered two connection rebuilds, a corrupted checkpoint and a revoked recipient. The [run history](Docs/EvidencePack.md#recorded-runs) separates this focused rerun from earlier full Windows and CI results.
+[CI run 71](https://github.com/withinJoel/Bloop/actions/runs/49125882432/job/151117411925) passed on the merge of [PR #3](https://github.com/withinJoel/Bloop/pull/3) on 13 December 2026. **158 unit and integration tests passed, 2 service tests were skipped and all 41 browser tests passed.** The skipped tests require live WebSocket delivery and independent Redis clients.
 
-[CI run 52](https://github.com/withinJoel/Bloop/actions/runs/49113938412/job/151079809285) recorded **156 unit and integration passes, 2 skips and 38 browser passes**. The [streaming tests](tests/e2e/Sharing.spec.js) compared sizes and SHA-256 hashes for 100 MiB and 256 MiB downloads. The [recovery tests](tests/e2e/Recovery.spec.js) exercised interruptions, a corrupt checkpoint prefix and revocation. See the [evidence pack](Docs/EvidencePack.md) for the tested revision, skipped services and device limits.
+The [streaming tests](tests/e2e/Sharing.spec.js) compare the size and SHA-256 of 100 MiB and 256 MiB downloads with their sources. The [recovery tests](tests/e2e/Recovery.spec.js) cover two connection rebuilds, a corrupt checkpoint and a revoked recipient. See the [evidence pack](Docs/EvidencePack.md#recorded-runs) for the original failures, Windows reruns and hosted checks.
 
 ## Install and run
 
