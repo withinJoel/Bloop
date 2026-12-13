@@ -15,6 +15,7 @@ import { version } from "./Version.json";
 import { greetingFor } from "./Greeting.js";
 import { attachJane } from "./Jane.js";
 import { openAbout, openHelp } from "./InfoDialogs.js";
+import { mountDropZone } from "./drop/DropZone.js";
 
 const STORAGE_KEY = "bloop.profile";
 void sweepRecovery().catch(() => {});
@@ -37,6 +38,7 @@ const avatarPicker = document.querySelector("#avatar-picker");
 const changeAvatarButton = document.querySelector("#change-avatar");
 let storageAvailable = true;
 let sessionPanelOpen = false;
+let session;
 // Set while the scanner is open, so leaving the home screen turns the camera off.
 let closeScanner;
 function takeInvite() {
@@ -129,7 +131,7 @@ function updateProfile() {
 function openSession(invitation, entry = "connect") {
   sessionPanelOpen = true;
   closeScanner?.();
-  mountSessionPanel(app, {
+  session = mountSessionPanel(app, {
     invite: invitation,
     name: profile.name,
     sending: entry === "send",
@@ -142,6 +144,23 @@ function openSession(invitation, entry = "connect") {
       app.querySelector("#" + entry).focus();
     },
   });
+}
+
+// What files dropped anywhere on the window would do on the current screen.
+function dropTarget() {
+  if (!profile.onboarded) return { refusal: "Tell Jane your name first." };
+  if (document.querySelector("dialog[open]"))
+    return { refusal: "Close this window first." };
+  if (sessionPanelOpen) return session.dropTarget();
+  return {
+    title: "Drop to send",
+    detail: "Jane will open Send with your files.",
+    accept(data) {
+      openSession(null, "send");
+      // Still inside the drop event, so the new panel can read the items.
+      session.dropTarget().accept?.(data);
+    },
+  };
 }
 
 // The intro is for first-time visitors. Skipping or finishing it is remembered
@@ -421,3 +440,4 @@ document.querySelectorAll('input[name="theme"]').forEach((input) => {
 document.querySelector("#build-version").textContent = `Version: ${version}`;
 applyTheme();
 render();
+mountDropZone({ janeUrl, getTarget: dropTarget });

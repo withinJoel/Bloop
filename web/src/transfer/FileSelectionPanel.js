@@ -3,7 +3,7 @@ import { droppedFiles, pickedFiles, selectFiles } from "./FileSelection.js";
 export function mountFileSelection(root, signal, onChange = () => {}) {
   root.innerHTML = `<fieldset class="share-selection">
     <legend>Files to share</legend>
-    <p>Drop files or folders here, or choose them below.</p>
+    <p>Drop files or folders anywhere, or choose them below.</p>
     <div class="connection-actions">
       <button class="secondary" type="button" data-files>Choose files</button>
       <button class="secondary" type="button" data-folder hidden>Choose folder</button>
@@ -22,7 +22,6 @@ export function mountFileSelection(root, signal, onChange = () => {}) {
   const list = root.querySelector("ul");
   let files = [];
   let selecting = false;
-  let dragDepth = 0;
 
   function render() {
     list.replaceChildren(
@@ -84,31 +83,6 @@ export function mountFileSelection(root, signal, onChange = () => {}) {
       input.value = "";
     };
   }
-  function carriesFiles(event) {
-    return Array.from(event.dataTransfer.types).includes("Files");
-  }
-  zone.ondragenter = (event) => {
-    if (!carriesFiles(event)) return;
-    event.preventDefault();
-    dragDepth++;
-    zone.dataset.dragging = "";
-  };
-  zone.ondragover = (event) => {
-    if (!carriesFiles(event)) return;
-    event.preventDefault();
-    event.dataTransfer.dropEffect = "copy";
-  };
-  zone.ondragleave = () => {
-    dragDepth = Math.max(0, dragDepth - 1);
-    if (!dragDepth) delete zone.dataset.dragging;
-  };
-  zone.ondrop = (event) => {
-    if (!carriesFiles(event)) return;
-    event.preventDefault();
-    dragDepth = 0;
-    delete zone.dataset.dragging;
-    void add(() => droppedFiles(event.dataTransfer, signal));
-  };
   signal.addEventListener(
     "abort",
     () => {
@@ -123,6 +97,10 @@ export function mountFileSelection(root, signal, onChange = () => {}) {
     },
     get selecting() {
       return selecting;
+    },
+    // Call inside the drop event: dropped items can only be read then.
+    addDrop(data) {
+      void add(() => droppedFiles(data, signal));
     },
   };
 }

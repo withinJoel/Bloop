@@ -946,6 +946,28 @@ export function mountSessionPanel(
   }
 
   window.addEventListener("pagehide", onPageHide);
+  // What files dropped anywhere on the window would do right now.
+  function dropTarget() {
+    if (closed) return { refusal: "This session has ended." };
+    if (!supported) return { refusal: "This browser can’t share files here." };
+    if (mode === "call") return { refusal: "Calls don’t carry files." };
+    if (
+      joining &&
+      ![...rows.values()].some((row) => row.canSend && !row.pending)
+    )
+      return { refusal: "The sender hasn’t let you send files." };
+    if (busy || selection.selecting)
+      return { refusal: "Hang on, Bloop is still busy." };
+    return {
+      title: "Drop it!",
+      detail: "Files and folders both work.",
+      accept(data) {
+        // Connect hides the picker until there is something to show in it.
+        picker.hidden = false;
+        selection.addDrop(data);
+      },
+    };
+  }
   exit.onclick = async () => {
     exit.disabled = true;
     try {
@@ -1148,4 +1170,5 @@ export function mountSessionPanel(
       if (selectionFieldset) selectionFieldset.disabled = false;
     }
   };
+  return { dropTarget };
 }

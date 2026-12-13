@@ -305,3 +305,11 @@
 - Tests: `LocalApp.js` exports `skipIntro`, used by every spec's `onboard` helper. `Shell.spec.js` walks the intro and the celebration in the first-visit test, and its helper clicks **Let’s go**.
 - Added `Intro.js` and `Intro.css`; changed `Main.js`, `Shell.css`, `LocalApp.js` and the six e2e specs.
 - Verification: nothing run. `npm run verify`, a visual check of the intro and celebration at desktop and phone widths in light and dark, and a reduced-motion check are pending user run.
+
+## 2026-12-13 — Drop anywhere
+
+- Dragging files anywhere over the window now shows a drop zone with Jane. Her eyes follow the pointer (an SVG laid over `Mascot.png`), springs drive the pop-in, lean and squish, and a drop gives her closed happy eyes and a squish. Reduced motion keeps only the pointer-following eyes.
+- On home a drop opens Send with the files selected. In Send or Connect it adds to the shared files. Calls, guests without send permission, an unfinished profile and open dialogs show a short reason instead.
+- The drop handling moved from the file picker's box to the window, so there is one path for dropped files.
+- Added `web/src/drop/` (`DropZone.js`, `DropZone.css`, `JaneFace.js`, `Motion.js`), `Motion.test.js` and `Drop.spec.js`; changed `Main.js`, `SessionPanel.js`, `FileSelectionPanel.js`, `Shell.css` and `Design.md`.
+- Verification: the drop zone alone was checked in a headless Chromium harness with synthetic drags. `npm run verify` and a real drag from the desktop are pending user run.

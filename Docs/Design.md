@@ -21,6 +21,8 @@ Material 3 Expressive uses a calm violet canvas, generous space, rounded contain
 
 Tactile state changes last 100–180 ms and transitions 200–350 ms. Respect reduced motion and avoid essential information in animation. Sound is optional and muted until an explicit user gesture. Use neutral feedback for browser download requests.
 
+**Drop anywhere.** Dragging files over the window shows Jane in a full-window drop zone (`web/src/drop/`). Her eyes follow the pointer, spring physics drive her lean and squish, and a drop gets a happy squish. On home a drop opens Send; in a session it adds to the shared files; where files can’t go (calls, a guest without permission) the zone says why. Reduced motion keeps only the eyes following the pointer.
+
 ## Expressive components and motion
 
 Implemented in `web/src/Shell.css` (rewritten around morphing blob shapes, a hero Connect tile and a two-device link graphic). Buttons are pills that morph to squircles on press with a spring curve. Added tokens: high surface `#DCCFFA` / `#2B2933`, tertiary `#9C2A56` / `#EFB8C8`, tertiary container `#FFC1DA` / `#633B48`. Styled states: segmented theme picker, Material switch, unavailable actions ("Soon"), connection status dots and transfer progress. Progress stripes move only while streaming. Jane floats and does a jelly squish on hover. Reduced motion removes all animation.

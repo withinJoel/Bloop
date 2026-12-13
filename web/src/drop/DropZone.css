@@ -1,0 +1,116 @@
+/* Full-window drop zone. It never takes pointer events, so drags pass through to
+   the window listeners. */
+.drop-zone {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 1.5rem;
+  border: 0;
+  overflow: hidden;
+  place-items: center;
+  color: var(--text);
+  background: color-mix(in srgb, var(--background) 84%, transparent);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+
+.drop-zone:popover-open,
+.drop-zone:not([popover]) {
+  display: grid;
+  z-index: 100;
+  animation: fade 0.2s var(--ease);
+}
+
+.drop-zone::before {
+  content: "";
+  position: absolute;
+  inset: 0.75rem;
+  border: 3px dashed var(--primary);
+  border-radius: 2.5rem;
+}
+
+.drop-card {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  text-align: center;
+}
+
+.drop-face {
+  display: grid;
+  place-items: center;
+  inline-size: min(19rem, 70vw, 48vh);
+  aspect-ratio: 1;
+  background: var(--container);
+  border-radius: 58% 42% 47% 53% / 50% 55% 45% 50%;
+  transform-origin: 50% 85%;
+  animation: morph 6s ease-in-out infinite alternate;
+}
+
+.jane-face {
+  position: relative;
+  inline-size: 90%;
+  filter: drop-shadow(0 1rem 1.25rem #21005d33);
+}
+
+.jane-face img,
+.jane-face svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.jane-face svg {
+  position: absolute;
+  inset: 0;
+  block-size: 100%;
+}
+
+.jane-smile {
+  display: none;
+  fill: none;
+  stroke: #460962;
+  stroke-width: 30;
+  stroke-linecap: round;
+}
+
+.jane-face.is-happy .jane-eye {
+  display: none;
+}
+
+.jane-face.is-happy .jane-smile {
+  display: inline;
+}
+
+.drop-words {
+  margin: 0;
+}
+
+.drop-words strong {
+  display: block;
+  font-size: clamp(1.75rem, 5vw, 2.75rem);
+  font-weight: 850;
+  letter-spacing: -0.03em;
+}
+
+.drop-words span {
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+.drop-zone[data-state="refused"]::before {
+  border-color: var(--line);
+}
+
+.drop-zone[data-state="refused"] .drop-face {
+  background: var(--high);
+}
+
+.drop-zone[data-state="done"] .drop-face {
+  background: var(--mint);
+}
