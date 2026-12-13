@@ -1,10 +1,37 @@
-# Bloop contest evidence
+# Bloop · Build with Codex
 
-Updated 13 December 2026. This pack covers the eight [challenge stages](Requirements.md). The repository is intentionally private until submission day. GitHub links require access until then. See the [release checklist](FinalRelease.md) and [development log](DevelopmentLog.md).
+**Can a designer send a draft, check who gets access and close the invitation after the handoff?** Bloop gives the sender those controls in a temporary browser session. A recipient keeps copies already saved. The [competitive comparison](Requirements.md#existing-products) explains the overlap with existing tools. Whether this flow is faster remains an [open usability question](FinalRelease.md#optional-comparison-with-weblink).
 
-[Try the handoff](../README.md#try-a-protected-handoff) · [Eight stages](#lifecycle) · [Model choices](#model-and-effort-record) · [Engineering decisions](#engineering-decisions) · [Demo plan](#90-second-demo-story)
+[Try the handoff](../README.md#try-a-protected-handoff) · [Hosted preview](https://bloop-flame.vercel.app/) · [Merged CI](https://github.com/withinJoel/Bloop/actions/runs/49125882432/job/151117411925) · [Eight stages](#lifecycle) · [Model choices](#model-and-effort-record) · [Original exchanges](#original-exchanges) · [Demo plan](#90-second-demo-story)
+
+**13 December 2026** · The repository remains private during preparation. [Release checklist](FinalRelease.md) · [Development log](DevelopmentLog.md)
+
+## Three decisions to inspect
+
+| Decision | What the developer and Codex did | Where to verify it |
+| --- | --- | --- |
+| [Stream large files](#how-much-file-data-should-the-browser-hold) | The maintainer questioned the cost of staging a full copy. Codex added browser-managed streaming with a fallback and tested a slow receiver. | [Change](https://github.com/withinJoel/Bloop/commit/e8a3ca4) · [Byte and hash checks](../tests/e2e/Sharing.spec.js#L219) |
+| [Recover after interruption](#when-is-a-partial-download-safe-to-resume) | The maintainer supplied a failing Windows run. Codex traced a startup race, buffered early messages and protected the checkpoint during teardown. | [Failing CI](https://github.com/withinJoel/Bloop/actions/runs/49120658443/job/151101063958) · [Patch](https://github.com/withinJoel/Bloop/commit/801f6d3) · [Passing CI](https://github.com/withinJoel/Bloop/actions/runs/49125882432/job/151117411925) |
+| [Block a participant during an outage](#what-can-still-happen-after-a-user-blocks-someone) | Codex reviewed how long local sharing could continue while waiting for the server. The browser now disconnects locally and tells the sender when server revocation fails. | [Review findings](../SECURITY.md#step-17-review--12-december-2026) · [Simulated 503 and media checks](../tests/e2e/Calls.spec.js#L426) |
 
 ## Recorded runs
+
+### Merged recovery fix
+
+| GitHub Actions on 13 December | Unit and integration | Browser suite |
+| --- | --- | --- |
+| [PR #3 run 70](https://github.com/withinJoel/Bloop/actions/runs/49125602637/job/151116615743) on `6576bc4` | 158 passed, 2 skipped | 41 passed in 10.4 min |
+| [Main run 71](https://github.com/withinJoel/Bloop/actions/runs/49125882432/job/151117411925) on [1a2ef11](https://github.com/withinJoel/Bloop/commit/1a2ef11) | 158 passed, 2 skipped | 41 passed in 9.4 min |
+
+Both jobs passed lint, formatting and build. The live WebSocket delivery and two-client Redis cases were skipped in both. Main used Node 24.22.3. The browser suite served the local build. Its elapsed time measures the suite as a whole.
+
+### Hosted preview
+
+The [version workflow](https://github.com/withinJoel/Bloop/actions/runs/49125882453) followed the merge. [f3d373a](https://github.com/withinJoel/Bloop/commit/f3d373a) changed only `web/src/Version.json` to `2026.1213.13`. GitHub reported Vercel success for both commits. Run 71 covers the merge before that bump.
+
+On 13 December Codex read the [home page](https://bloop-flame.vercel.app/), [join page](https://bloop-flame.vercel.app/join) and [health endpoint](https://bloop-flame.vercel.app/api/health). All returned HTTP 200 with `Cache-Control: no-store`. The main asset `main-DXbcuupb.js` contained the matching version and health reported `ok`. These checks establish shell availability and Redis health. The earlier hosted creation error still needs a fresh invitation, admission and download on real devices.
+
+### Focused Windows checks
 
 **13 December 2026 · Recovery verified on Windows.** The maintainer built the patched app with Vite 8.4.2 (110 modules in 7.08 seconds). All three [recovery scenarios](../tests/e2e/Recovery.spec.js) passed with one worker in 1.9 minutes. Two rebuilds took 43.7 seconds, corrupt prefix took 27.4 seconds and revoked peer took 24.0 seconds.
 
@@ -47,7 +74,7 @@ The [regression additions](https://github.com/withinJoel/Bloop/commit/05f865da93
 | Test | Steps 15–16 prepared unit, integration and browser cases, synthetic file fixtures, and a manual plan for real browsers, restrictive networks, recovery, performance and accessibility. Fake media and simulated location are identified in the guide. See the [reported results](#earlier-maintainer-reports) for failures and skips. [Test guide](TestGuide.md) · [Functional test commit](https://github.com/withinJoel/Bloop/commit/0c33b49fb4674b2900439566d1cb30a8413180a6316f9d833655900da71243b9) · [Performance verification commit](https://github.com/withinJoel/Bloop/commit/24a0bb057012818b3f218ee6c6903ae9d982e5481f28787c8b04613f4ab5c317) |
 | Review | Step 17 reviewed source, dependency metadata and reachable Git history. Fixes include immediate local isolation when blocking, enforced recovery deadlines, a separate location grant, media teardown and bounded input and queues. See the [PR history](#pull-request-history) for subsequent work. [Security review](../SECURITY.md#step-17-review--12-december-2026) · [Review commit](https://github.com/withinJoel/Bloop/commit/0e7f4842ff32e60c98399d961f4e16a22759a5d4dd61249ec347d27575434b89) |
 | Document | Step 18 updated setup, testing, browser limits, security, the changelog and this pack. The [README walkthrough](../README.md#try-a-protected-handoff) now includes local Chromium captures with sample data. [Step 18 commit](https://github.com/withinJoel/Bloop/commit/38cbaed84f370873e2f780afd697dc5579b62636e75c95198665bf319f5462c5) · [README](../README.md) · [Changelog](../CHANGELOG.md) · [Dated log](DevelopmentLog.md#2026-12-12--step-18) |
-| Ship | The maintainer reports an existing Vercel deployment. The previously recorded domain was [bloop-flame.vercel.app](https://bloop-flame.vercel.app/). An earlier create attempt returned 503, and Step 19 could not reach the domain to retest it. On 12 December the user's health check returned HTTP 200 with `{"status":"ok"}`; link creation has not been retested. Step 19 prepared the repository settings and hosted smoke checks. Hosted end-to-end results and demo footage remain pending. [Deployment configuration commit](https://github.com/withinJoel/Bloop/commit/40f4a3b7b177e9e08a7a36786845d2136697024d37a908350f3afd69eda98e95) · [Deployment runbook](Deployment.md) |
+| Ship | Step 19 prepared [deployment settings](https://github.com/withinJoel/Bloop/commit/40f4a3b7b177e9e08a7a36786845d2136697024d37a908350f3afd69eda98e95) and [hosted smoke checks](Deployment.md). The [preview checks](#hosted-preview) tie the served version to the Git change. Hosted transfers and demo footage remain pending. |
 | Automate | [Step 20](https://github.com/withinJoel/Bloop/commit/444ab3b0e0c68bace490f761d0a3ecfbec150ef367bc57e03c4fb2eeaf071338) added [CI](../.github/workflows/ci.yml) and the [verification skill](../.agents/skills/verify-bloop/SKILL.md). [CI run 50](https://github.com/withinJoel/Bloop/actions/runs/49105882945) failed during checkout of `98086e4` with a missing remote ref. All project checks were skipped. The separate [version workflow](../.github/workflows/Version.yml) succeeded for that push. [Run 52](#what-ran-on-13-december) completed all CI steps after the checkout change. |
 
 ## Model and effort record
@@ -93,7 +120,7 @@ Short verbatim excerpts from Codex desktop conversations, selected on 13 Decembe
 
 ### Pull request history
 
-On 13 December the maintainer merged [PR #1](https://github.com/withinJoel/Bloop/pull/1) for the handoff and evidence (`10486c4`) and [PR #2](https://github.com/withinJoel/Bloop/pull/2) for Help (`d0b764d`) into main. GitHub confirms both merges. The review records contain no submitted reviews or inline review threads. Codex performed the Step 17 review in the workspace.
+On 13 December the maintainer merged [PR #1](https://github.com/withinJoel/Bloop/pull/1) for the handoff and evidence (`10486c4`) and [PR #2](https://github.com/withinJoel/Bloop/pull/2) for Help (`d0b764d`) into main. GitHub confirms both merges. The review records contain no submitted reviews or inline review threads. Codex performed the Step 17 review in the workspace. [PR #3](https://github.com/withinJoel/Bloop/pull/3) merged the recovery patch as `1a2ef11`. GitHub listed no submitted reviews for this PR. The [two CI jobs](#merged-recovery-fix) provide automated verification.
 
 ## Codex work
 
@@ -112,6 +139,8 @@ Step 09 used Astra / High for the interaction between reading, sending and savin
 ### When is a partial download safe to resume?
 
 Step 11 used Astra / High to reason about retained bytes, a changing connection and expiring access together. A saved offset alone cannot establish that the retained bytes match or that the recipient still has access. Inspect the [recovery implementation](../web/src/storage/RecoveryFile.js) alongside [three browser scenarios](../tests/e2e/Recovery.spec.js). They exercise two connection rebuilds, a corrupt prefix and a revoked peer. These controlled failures leave a real Wi-Fi-to-cellular transition as a separate check.
+
+The failure surfaced when Windows observed only one of two expected resumes and CI timed out in three scenarios. With those logs available, the follow-up used Astra / Medium. Codex changed [channel startup](../web/src/session/PeerConnection.js) and [acknowledgement handling](../web/src/transfer/TransferPair.js). The [focused Windows checks](#focused-windows-checks) isolated the fixes before the full suite passed on the merge.
 
 ### What can still happen after a user blocks someone?
 
@@ -156,6 +185,6 @@ Record two visible browser views with sample names and a harmless cover image. I
 | 25–42 s | Open the invitation in the other browser. Try the wrong password, then the correct one. Show the empty waiting view and the sender’s approval request side by side. |
 | 42–62 s | Choose **Admit**. Have the recipient request and accept the file, then open the saved image. Explain why the sender sees **Download requested**. |
 | 62–75 s | Stop the session and retry the old invitation. Show that the recipient still has the saved file. |
-| 75–90 s | Show the [streaming assertions](../tests/e2e/Sharing.spec.js) and [CI job](https://github.com/withinJoel/Bloop/actions/runs/49113938412/job/151079809285). “For larger files I used Codex to build a test that slows the transfer and checks the saved bytes against the source.” |
+| 75–90 s | Show the [streaming assertions](../tests/e2e/Sharing.spec.js) and [CI job](https://github.com/withinJoel/Bloop/actions/runs/49125882432/job/151117411925). “For larger files I used Codex to build a test that slows the transfer and checks the saved bytes against the source.” |
 
 If the handoff fails, record the failure for debugging and repeat after fixing it. Keep any two-way **Connect** walkthrough separate so the footage never implies that a new room used the previous invitation.

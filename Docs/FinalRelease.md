@@ -9,7 +9,9 @@ To resume with Codex, ask “Read Docs/FinalRelease.md, check each item against 
 - [x] Recorded the maintainer’s Windows lint, formatting, unit, integration and browser results alongside [CI on d30aa8d](EvidencePack.md#recorded-runs). The avatar and Help cases passed.
 - [x] The maintainer built the patched app and passed all three [recovery browser tests](EvidencePack.md#recorded-runs) on Windows in 1.9 minutes.
 - [x] All 37 peer connection and transfer unit tests passed on Windows. Both [recovery regressions](EvidencePack.md#recorded-runs) also passed in isolation.
-- [x] Confirmed the maintainer merged [PR #1 and PR #2](EvidencePack.md#pull-request-history) into main.
+- [x] Confirmed the maintainer merged PRs #1, #2 and [#3](https://github.com/withinJoel/Bloop/pull/3) into main.
+- [x] Checked [runs 70 and 71](EvidencePack.md#merged-recovery-fix) and compared the merge with the version bump. Both jobs passed with two service skips each.
+- [x] Matched the [hosted asset](EvidencePack.md#hosted-preview) to version `2026.1213.13` and received HTTP 200 from home, join and health. The device checks below remain open.
 
 ## 1. Prepare privately
 
@@ -61,6 +63,26 @@ npx --no-install playwright test tests/e2e/Shell.spec.js -g "a visitor can chang
 - [ ] Try a wrong password, then the correct one. Confirm the recipient cannot see the list before approval. After approval check thumbnails, accept a sample file, open it and compare the saved content. Stop sharing and confirm the old invite no longer works.
 - [ ] Test each additional claim used in the demo, including screen capture and stop, multiple recipients or interrupted transfer recovery. Record browser, device, network, file size and outcome. Mark untested cases explicitly. See the [test guide](TestGuide.md).
 - [ ] Review the [README captures](../README.md#try-a-protected-handoff) and confirm the preview URL matches the intended deployment. If recording a demo, follow the [90-second outline](EvidencePack.md#90-second-demo-story). Hide live invites, QR codes, personal details and credentials.
+
+### Device results sheet
+
+Use sample data. Record the version shown in the profile, both OS and browser versions and the date. Keep one row per attempt, including failures. Begin with a small image. Use a larger fixture on unmetered networks only when both devices have enough storage. Keep timing and memory fields blank when unavailable.
+
+| Setup | File size | Create / join | Hidden pending approval | Saved copy opens | Old link denied | First failure or limitation |
+| --- | --- | --- | --- | --- | --- | --- |
+| Laptop and phone on shared Wi-Fi | | Pending | | | | |
+| Laptop on Wi-Fi and phone on mobile data | | Pending | | | | |
+| Larger file on unmetered networks | | Pending | | | | |
+
+Time link creation from pressing **Create live link** to seeing the invite. Time the transfer from acceptance to browser download completion. Report the file size in bytes and elapsed seconds. Compare SHA-256 on both devices when available. Opening an image establishes readability only. For recovery, record the interruption, elapsed time to resumed progress and whether the transfer restarted from zero. For memory readings, record the tool, process and sampling period.
+
+### Two-minute Codex walkthrough
+
+1. **0–20 seconds** — Show the [problem](Requirements.md#problem), the sender’s approval decision and the [working rules](../AGENTS.md). Explain which decisions the maintainer kept.
+2. **20–45 seconds** — Pair the [streaming request](EvidencePack.md#original-exchanges) with the [100 MiB test](../tests/e2e/Sharing.spec.js#L219). Explain why the slow receiver matters.
+3. **45–85 seconds** — Show the [earlier failures](EvidencePack.md#full-suites-before-the-recovery-patch), the [recovery diff](https://github.com/withinJoel/Bloop/pull/3/files) and the two focused regression cases. Explain how the logs narrowed the work.
+4. **85–105 seconds** — Compare [effort decisions](EvidencePack.md#effort-and-outcomes) for the test harness and CI setup. Acknowledge where the selection record is uncertain.
+5. **105–120 seconds** — Show [merged CI](https://github.com/withinJoel/Bloop/actions/runs/49125882432/job/151117411925), name the two skipped checks and finish with the strongest verified device result available. Preview the edited recording for secrets and identifying details.
 
 ### Optional comparison with Weblink
 
