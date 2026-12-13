@@ -870,6 +870,9 @@ export class TransferPair {
     t.timer = setTimeout(() => {
       t.timer = null;
       if (!this.active(t) || t.paused) return;
+      // A queued acknowledgement can run between close() and the close
+      // event. Let connection teardown retain the checkpoint for recovery.
+      if (t.recoveryId && this.control.readyState !== "open") return;
       try {
         t.credit = Math.min(t.size, t.written + windowSize(t.chunk));
         this.sendControl(t, "ack", {

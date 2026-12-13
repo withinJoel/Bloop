@@ -439,6 +439,30 @@ test("nine simulated recipients finish while a tenth is slow and paused", async 
   }
 });
 
+test("closing control before an ACK keeps recovery for teardown", async (t) => {
+  const { peers, control, storage, states, offer } = setup(t, {
+    openRecovery: async () => ({
+      ...storage,
+      offset: 0,
+      prefix: createHash("sha256").digest("hex"),
+      expiresAt: Date.now() + 60000,
+      async checkpoint() {
+        control[1].readyState = "closing";
+      },
+      async suspend() {},
+    }),
+  });
+  await offer(5);
+  await peers[1].accept(true);
+  await until(() => control[1].readyState === "closing");
+  await until(() => !peers[1].tasks.receive?.timer);
+  peers[1].close(true);
+  assert.equal(states[1].receive.state, "interrupted");
+  assert.equal(peers[1].recovery.receive.name, "sample.bin");
+  await peers[1].recovery.ready;
+  assert.equal(storage.disposed, false);
+});
+
 test("recovery refuses a prefix that differs from the selected source before sending bytes", async (t) => {
   const { peers, control, states, offer, file } = setup(t);
   await offer(1024);

@@ -4,6 +4,8 @@ Changes to Bloop are recorded here. The blueprint describes planned work and is 
 
 ## Unreleased
 
+- Queued early control messages until both WebRTC channels open and preserved recovery state when a queued acknowledgement encounters a closing channel. Added startup and teardown regression cases.
+
 - Set up repository guidance and initial product, architecture, design, protocol and test documentation.
 - Added the Bloop welcome screen, health endpoint, local development commands and automated smoke checks.
 - Added name-only onboarding, saved local preferences, theme switching and a responsive profile.
@@ -21,7 +23,7 @@ Changes to Bloop are recorded here. The blueprint describes planned work and is 
 - The file selection now shows its total size.
 - Images, videos and PDFs now have thumbnails in the sender's selection and in the recipient's shared list (the first 48 such files). Clear selection now looks like a button.
 - Added private and group chat, manual clipboard sharing, file and media requests, voice and video calls, screen sharing and optional location sharing.
-- Tightened revocation, recovery deadlines, location permissions, media teardown and transfer buffering. Added regression coverage with user results pending.
+- Tightened revocation, recovery deadlines, location permissions, media teardown and transfer buffering. See [regression results](Docs/EvidencePack.md#recorded-runs).
 - Documented local setup, browser support, limits and privacy. Added the contest evidence pack and screenshot placeholders.
 - Reworked the live session into a video-call layout: the call stage takes the wide side with remote tiles (two on top, the rest centred beneath) and a small self view, while the invitation link, files, chat and people sit in a left rail. The QR code now appears as a popover on hover or click.
 - Added a sender-supplied preview to the incoming file prompt: a small picture of an image, a video frame or a PDF's first page, labelled as possibly not matching the file. Files a receiver requested from a shared list are not prompted for again. PDF previews need the `pdfjs-dist` package.

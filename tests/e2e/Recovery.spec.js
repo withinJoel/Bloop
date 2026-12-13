@@ -105,7 +105,11 @@ for (const scenario of ["two rebuilds", "corrupt prefix", "revoked peer"]) {
           guest.getByText(/saved bytes failed their prefix check/),
         ).toBeVisible({ timeout: 40000 });
       } else {
-        const downloaded = guest.waitForEvent("download", { timeout: 145000 });
+        // Observe early completion without leaving a rejecting promise on teardown.
+        let saved;
+        guest.once("download", (download) => {
+          saved = download;
+        });
         for (let generation = 1; generation <= 2; generation++) {
           const before = await guest.evaluate(() => {
             const trace = window.recoveryTrace;
@@ -129,7 +133,7 @@ for (const scenario of ["two rebuilds", "corrupt prefix", "revoked peer"]) {
             })
             .toBeGreaterThan(before);
         }
-        const saved = await downloaded;
+        await expect.poll(() => Boolean(saved), { timeout: 60000 }).toBe(true);
         const sha256 = (data) =>
           createHash("sha256").update(data).digest("hex");
         expect(sha256(await readFile(await saved.path()))).toBe(
