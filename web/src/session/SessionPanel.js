@@ -14,6 +14,8 @@ import { mountCallPanel } from "../media/CallPanel.js";
 import "./LiveLayout.css";
 import "./WaitingRoom.css";
 import "./SafetyCheck.css";
+import "./ConnectionHelp.css";
+import { FAILED_TITLE, failureHelp } from "./ConnectionHelp.js";
 import { openTamperingInfo } from "../InfoDialogs.js";
 import { mountPasswordToggle } from "./PasswordToggle.js";
 
@@ -52,7 +54,7 @@ const PEER_STATES = {
   closed: "Connection closed.",
   expired: "Connection paused because permission could not be renewed.",
   blocked: "Disconnected locally. Waiting for the server to confirm the block.",
-  failed: "Couldn’t connect the browsers. Try another network or retry.",
+  failed: FAILED_TITLE,
 };
 const ROUTES = {
   direct: "Direct",
@@ -401,6 +403,7 @@ export function mountSessionPanel(
         <p class="connection-details" role="tooltip" data-inspector></p>
         <button class="secondary" type="button" data-retry hidden>Retry connection</button>
         <button class="text-button" type="button" data-block hidden>Block device</button></div>
+        <p class="connection-help" role="status" data-help></p>
         <div class="safety-check" data-safety hidden>
           <div class="safety-head"><strong>Tampering protection</strong>
           <button class="connection-info" type="button" data-safety-info aria-label="What is tampering protection?"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg></button></div>
@@ -413,6 +416,7 @@ export function mountSessionPanel(
         pending: false,
       };
       row.retry = element.querySelector("[data-retry]");
+      row.help = element.querySelector("[data-help]");
       row.block = element.querySelector("[data-block]");
       row.info = element.querySelector("[data-info]");
       row.inspector = element.querySelector("[data-inspector]");
@@ -482,6 +486,12 @@ export function mountSessionPanel(
     );
     if (row.canSend && !closed) picker.hidden = false;
     row.retry.hidden = row.state !== "failed";
+    // Calm advice under the row, only while the connection has failed.
+    const help =
+      row.state === "failed" && !row.pending
+        ? failureHelp({ relayAvailable: connections?.relayAvailable })
+        : "";
+    if (row.help.textContent !== help) row.help.textContent = help;
     row.element.dataset.state = row.pending
       ? "pending"
       : (row.state ?? "waiting");

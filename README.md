@@ -8,6 +8,13 @@ Bloop turns a file handoff into a live browser session. Share one link or QR cod
 2. Open the link in a separate browser profile, enter a display name and join. Approve the device from the sender, then request a file and choose **Accept for download** on the receiver. The browser uses its own download preferences. Folder paths appear in the shared list and files download individually.
 3. Use **Connect** for a two-way room with device permissions, messages, manual clipboard sharing and file, screen or camera requests. Use **Call** for voice or video and share a screen through the browser's picker. A room can also allow one-time or time-limited location sharing with explicit consent.
 
+## Judge quick start
+
+1. Open the hosted link on two devices, or in two browser profiles, and create a session with **Send** or **Connect** on one of them. Share the link or QR code to the other and join.
+2. Two tabs on one computer, or two devices on different networks (for example a computer on Wi-Fi and a phone on mobile data), usually connect directly.
+3. If both devices share one Wi-Fi, or sit on a work or school network that blocks direct connections, the connection can fail. Bloop then says it couldn’t connect the two devices directly. Press **Retry connection** first. If that doesn’t help, put one device on mobile data or a phone hotspot.
+4. Bloop can’t see which network the other device is using, so it only reports that the direct connection failed. A relay is used only when the operator has enabled one, and the failure message says whether one is available.
+
 ## Screenshots
 
 - Add the home screen image here, showing **Send**, **Connect**, **Call** and **Scan**.

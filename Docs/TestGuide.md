@@ -689,3 +689,22 @@ Start `npm run dev` and use two separate local browser profiles, create a sessio
 - **Desktop (about 1440px):** use keyboard only for onboarding, profile dialog, Escape and focus return, destination and location controls. Inspect light/dark themes, 200% zoom, reduced motion, meaningful status announcements, sound enable/mute and connection/failure tones. Confirm a download request is not called verified delivery.
 - **Compatible TV presentation browser (about 1920px):** inspect readable text, focus ring and remote/keyboard navigation, long session screens and video fullscreen. If features are unsupported, check the explanation and use a phone or computer for interaction; do not assume TV browser support.
 - **Cleanup:** repeatedly start and stop a scan, call and location watch, disconnect and exit. Check browser camera/microphone/location indicators turn off, stale results do not reappear, and a new session works. Browser developer tools can help inspect active workers and retained memory. Record browser/OS and actual outcomes without sharing coordinates or invite secrets.
+
+## Failed-connection message checks (pending user results)
+
+In Windows CMD from the project root:
+
+```cmd
+cd /d D:\Projects\Bloop
+node --test tests/unit/ConnectionHelp.test.js
+npm run verify
+```
+
+The unit test covers the wording and the relay line only. It does not open a real connection. All results remain pending until reported.
+
+Manual check, since a real blocked network cannot be simulated reliably here:
+
+- Join a session from a network that blocks direct connections (some work or school networks do), or block UDP with a firewall rule on one test device. When the connection fails, the device row should say “Couldn’t connect these two devices directly” with the explanation underneath and **Retry connection** beside it.
+- Check the text never says the network is the cause, and that it says the relay is unavailable when `TURN_ZERO_OVERAGE_APPROVED` is not `true`. Only with an approved relay should it say the relay is on.
+- Check with a screen reader that the message is announced, with keyboard that Retry is reachable, at 320 px and 200% zoom for wrapping, in light and dark themes, and with reduced motion on. Retry should be at least 44 px tall.
+- Move one device to a phone hotspot, press Retry and confirm the message disappears when the connection succeeds. Record browser, OS, network type and the actual outcome.

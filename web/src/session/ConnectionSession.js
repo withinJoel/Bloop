@@ -76,6 +76,11 @@ export class ConnectionSession {
     this.#signal.start();
   }
 
+  // True only when the server said it can issue a relay credential.
+  get relayAvailable() {
+    return this.#signal.turnAvailable === true;
+  }
+
   transfers(peerId) {
     return this.#pairs.get(peerId)?.transfers;
   }

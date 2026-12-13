@@ -1,0 +1,35 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  FAILED_TITLE,
+  failureHelp,
+} from "../../web/src/session/ConnectionHelp.js";
+
+test("the failed title is calm and names no cause", () => {
+  assert.equal(FAILED_TITLE, "Couldn’t connect these two devices directly");
+  assert.doesNotMatch(FAILED_TITLE, /your network|you are|you’re/i);
+});
+
+test("the advice says what can happen, keeps Retry first", () => {
+  const text = failureHelp();
+  assert.match(text, /This can happen when both devices/);
+  assert.match(text, /same Wi-Fi/);
+  assert.match(text, /work or school network/);
+  assert.match(text, /Your file is fine/);
+  assert.ok(text.indexOf("Retry") < text.indexOf("hotspot"));
+  assert.match(text, /mobile data or a phone hotspot/);
+  // Never states a cause as fact.
+  assert.doesNotMatch(text, /because|is on the same network|your network is/i);
+});
+
+test("the relay is reported as on only when it is available", () => {
+  const on = failureHelp({ relayAvailable: true });
+  assert.match(on, /relay is on/);
+  assert.doesNotMatch(on, /isn’t available/);
+  for (const value of [false, undefined, null, "true", 1]) {
+    const text = failureHelp({ relayAvailable: value });
+    assert.match(text, /relay isn’t available right now/);
+    assert.doesNotMatch(text, /relay is on/);
+  }
+  assert.match(failureHelp(), /relay isn’t available right now/);
+});
