@@ -18,7 +18,7 @@ Review tracked files, public links and reachable Git history before changing rep
 
 ## Step 17 review · 12 December 2026
 
-Source review against [Architecture](Docs/Architecture.md), [Protocol](Docs/Protocol.md) and the [threat model](Docs/ThreatModel.md). Locations refer to the reviewed revision `1ad0c1d` before edits. The fixes below await [regression and device checks](Docs/TestGuide.md#step-17-security-and-regression-checks).
+Source review against [Architecture](Docs/Architecture.md), [Protocol](Docs/Protocol.md) and the [threat model](Docs/ThreatModel.md). Locations refer to the reviewed revision `1ad0c1d` before edits. See [recorded regression results](Docs/EvidencePack.md#recorded-runs) and [device checks](Docs/TestGuide.md#step-17-security-and-regression-checks).
 
 | Severity | Location | Finding and disposition |
 | --- | --- | --- |

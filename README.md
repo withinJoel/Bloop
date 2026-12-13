@@ -33,6 +33,8 @@ Captured locally in Chromium using sample files. The narrow view is a resized br
 
 ## What the tests establish
 
+On 13 December the Windows production build succeeded and **all three recovery browser tests passed** after the patch. The tests covered two connection rebuilds, a corrupted checkpoint and a revoked recipient. The [run history](Docs/EvidencePack.md#recorded-runs) separates this focused rerun from earlier full Windows and CI results.
+
 [CI run 52](https://github.com/withinJoel/Bloop/actions/runs/49113938412/job/151079809285) recorded **156 unit and integration passes, 2 skips and 38 browser passes**. The [streaming tests](tests/e2e/Sharing.spec.js) compared sizes and SHA-256 hashes for 100 MiB and 256 MiB downloads. The [recovery tests](tests/e2e/Recovery.spec.js) exercised interruptions, a corrupt checkpoint prefix and revocation. See the [evidence pack](Docs/EvidencePack.md) for the tested revision, skipped services and device limits.
 
 ## Install and run

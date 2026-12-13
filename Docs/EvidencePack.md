@@ -4,7 +4,26 @@ Updated 13 December 2026. This pack covers the eight [challenge stages](Requirem
 
 [Try the handoff](../README.md#try-a-protected-handoff) · [Eight stages](#lifecycle) · [Model choices](#model-and-effort-record) · [Engineering decisions](#engineering-decisions) · [Demo plan](#90-second-demo-story)
 
+## Recorded runs
+
+**13 December 2026 · Recovery verified on Windows.** The maintainer built the patched app with Vite 8.4.2 (110 modules in 7.08 seconds). All three [recovery scenarios](../tests/e2e/Recovery.spec.js) passed with one worker in 1.9 minutes. Two rebuilds took 43.7 seconds, corrupt prefix took 27.4 seconds and revoked peer took 24.0 seconds.
+
+### Full suites before the recovery patch
+
+The Windows transcripts identify neither a commit nor a Node version. The focused rerun above is recorded separately from these full suites.
+
+| Source | Lint and formatting | Unit and integration | Playwright |
+| --- | --- | --- | --- |
+| Maintainer’s Windows output | Passed both | 156 passed, 0 failed, 2 skipped | 39 passed, 1 failed, 1 skipped in 11.5 min |
+| [GitHub Actions on d30aa8d](https://github.com/withinJoel/Bloop/actions/runs/49120658443/job/151101063958) | Passed both and built | 156 passed, 0 failed, 2 skipped | 38 passed, 3 failed in 11.9 min |
+
+Windows passed the avatar, Help, corrupt-prefix and revoked-peer cases. Chromium–WebKit was skipped locally. Both environments skipped the live WebSocket and two-client Redis tests.
+
+The Windows two-rebuild case observed one resume instead of two after 40 seconds. Closing the guest then rejected the outstanding download wait. CI also timed out on the corrupt-prefix assertion and on opening Options for revocation. These results predate the [connection](../web/src/session/PeerConnection.js) and [acknowledgement](../web/src/transfer/TransferPair.js) changes. The logs establish symptoms, not the precise order of network events. The [focused checks](TestGuide.md#recovery-after-channel-startup) cover the patch.
+
 ## What ran on 13 December
+
+### Earlier baseline
 
 [GitHub Actions run 52](https://github.com/withinJoel/Bloop/actions/runs/49113938412/job/151079809285) succeeded on [d12dab8](https://github.com/withinJoel/Bloop/commit/d12dab8cf30bb664b7180e6c5769fc48573d56510196bb3975c04aa0caa865c8) with Node 24.22.3 on Linux. The next commit, [d76ce0b](https://github.com/withinJoel/Bloop/commit/d76ce0bdd6e2701e62de789a474eca22cd0e314fce473e15f4f84e64bf155df7), changed only `web/src/Version.json`. The counts belong to the earlier revision.
 
@@ -24,26 +43,55 @@ The [regression additions](https://github.com/withinJoel/Bloop/commit/05f865da93
 | Plan | Steps 03–04 separated expiring signalling from the WebRTC content path, designed admission and recovery, and prototyped the violet, responsive interface and permission states. [Architecture](Architecture.md) · [Threat model](ThreatModel.md) · [Design](Design.md) · [Architecture commit](https://github.com/withinJoel/Bloop/commit/566f478cfeba59768bc5111bcfae5ddf992ff3ac1f380e73a39bbda984e547dc) |
 | Build | Steps 05–14 added the browser app, admission, WebRTC, streaming, QR invites, recovery, messages, calls and location. The receiver uses normal browser downloads after accepting. Large files can stream with bounded buffers and a final integrity check. Recovery is opt-in and stored on the receiver. [Streaming commit](https://github.com/withinJoel/Bloop/commit/e8a3ca44b7da984511ed6b3dcd3a9b5808dccb5eb72e3f0a2301164e0de461c9) · [Recovery commit](https://github.com/withinJoel/Bloop/commit/2c174d1d7550667618a9766b071f2013fc222ad1dfca755cdbac94ee8d94c0fe) · [Calls commit](https://github.com/withinJoel/Bloop/commit/8a370e7b92f16f13e5879abbf1b8b6323629f343690f440d791de823aeefe0c2) |
 | Test | Steps 15–16 prepared unit, integration and browser cases, synthetic file fixtures, and a manual plan for real browsers, restrictive networks, recovery, performance and accessibility. Fake media and simulated location are identified in the guide. See the [reported results](#earlier-maintainer-reports) for failures and skips. [Test guide](TestGuide.md) · [Functional test commit](https://github.com/withinJoel/Bloop/commit/0c33b49fb4674b2900439566d1cb30a8413180a6316f9d833655900da71243b9) · [Performance verification commit](https://github.com/withinJoel/Bloop/commit/24a0bb057012818b3f218ee6c6903ae9d982e5481f28787c8b04613f4ab5c317) |
-| Review | Step 17 reviewed source, dependency metadata and reachable Git history. Fixes include immediate local isolation when blocking, enforced recovery deadlines, a separate location grant, media teardown and bounded input and queues. The latest local browser run had one failure. The GitHub PR search returned no results and there is no PR review link. [Security review](../SECURITY.md#step-17-review--12-december-2026) · [Review commit](https://github.com/withinJoel/Bloop/commit/0e7f4842ff32e60c98399d961f4e16a22759a5d4dd61249ec347d27575434b89) |
+| Review | Step 17 reviewed source, dependency metadata and reachable Git history. Fixes include immediate local isolation when blocking, enforced recovery deadlines, a separate location grant, media teardown and bounded input and queues. See the [PR history](#pull-request-history) for subsequent work. [Security review](../SECURITY.md#step-17-review--12-december-2026) · [Review commit](https://github.com/withinJoel/Bloop/commit/0e7f4842ff32e60c98399d961f4e16a22759a5d4dd61249ec347d27575434b89) |
 | Document | Step 18 updated setup, testing, browser limits, security, the changelog and this pack. The [README walkthrough](../README.md#try-a-protected-handoff) now includes local Chromium captures with sample data. [Step 18 commit](https://github.com/withinJoel/Bloop/commit/38cbaed84f370873e2f780afd697dc5579b62636e75c95198665bf319f5462c5) · [README](../README.md) · [Changelog](../CHANGELOG.md) · [Dated log](DevelopmentLog.md#2026-12-12--step-18) |
 | Ship | The maintainer reports an existing Vercel deployment. The previously recorded domain was [bloop-flame.vercel.app](https://bloop-flame.vercel.app/). An earlier create attempt returned 503, and Step 19 could not reach the domain to retest it. On 12 December the user's health check returned HTTP 200 with `{"status":"ok"}`; link creation has not been retested. Step 19 prepared the repository settings and hosted smoke checks. Hosted end-to-end results and demo footage remain pending. [Deployment configuration commit](https://github.com/withinJoel/Bloop/commit/40f4a3b7b177e9e08a7a36786845d2136697024d37a908350f3afd69eda98e95) · [Deployment runbook](Deployment.md) |
 | Automate | [Step 20](https://github.com/withinJoel/Bloop/commit/444ab3b0e0c68bace490f761d0a3ecfbec150ef367bc57e03c4fb2eeaf071338) added [CI](../.github/workflows/ci.yml) and the [verification skill](../.agents/skills/verify-bloop/SKILL.md). [CI run 50](https://github.com/withinJoel/Bloop/actions/runs/49105882945) failed during checkout of `98086e4` with a missing remote ref. All project checks were skipped. The separate [version workflow](../.github/workflows/Version.yml) succeeded for that push. [Run 52](#what-ran-on-13-december) completed all CI steps after the checkout change. |
 
 ## Model and effort record
 
-These are choices recorded in the development log or specified by the user. Exact runtime variants and effort could not be independently verified. Step 04 has a blueprint assignment and no verified selection in its log entry.
+On 13 December Codex compared the original step prompts with the Codex desktop thread list. The table reports thread settings. A thread’s current setting cannot certify the backend used for every earlier turn. The prompt and setting agree for Step 04. Step 17 has two different records, retained below.
 
 | Steps | Recorded selection |
 | --- | --- |
 | 01, 20, 21 | GPT-6 Luna / Low |
 | 02, 05, 12, 18, 19 | GPT-6.2 Sol / Medium |
 | 03, 07, 09, 11 | GPT-6.2 Astra / High |
-| 04 | Unknown actual selection. Blueprint assigns GPT-6.1 Terra / Medium. |
+| 04 | GPT-6.1 Terra / Medium · original design prompt and thread metadata · [design commit](https://github.com/withinJoel/Bloop/commit/538a368) |
 | 06, 14, 16 | GPT-6.1 Terra / Medium |
 | 08, 10, 13, 15 | GPT-6.2 Sol / High |
-| 17 | GPT-6.2 Astra / Extra High |
+| 17 | Prompt requested GPT-6.2 Astra / Extra High. Thread lists GPT-6.3 Astra / High. |
+| Step 10 download revisions | GPT-6.2 Sol / High in the sharing-links thread |
+| Release preparation, Step 29, additional tests, submission evidence, Help and this recovery patch | GPT-6.3 Astra / Medium in the corresponding threads |
 
-The recorded choices used lower effort for initial setup, medium effort for requirements, UI and documentation, and higher effort for work such as scoped authorization, transport, recovery and failure testing. Extra High was selected for the security review. Some UI and download follow-ups have no separately verified model record.
+### Effort and outcomes
+
+Elapsed times come from completed Codex turn durations, rounded to seconds. They include tool work. The tasks differ, so these observations cannot rank models by speed, price or accuracy.
+
+| Work | Recorded time | Why the effort fit or where it was wasted |
+| --- | ---: | --- |
+| Step 20 · Luna / Low | 212 s | Existing npm scripts defined the workflow. The later checkout failure shows why a real Actions run mattered even for a small configuration change. |
+| Step 04 · Terra / Medium | 38 s + 166 s | The prototype had fixed design constraints. The first turn stopped over missing reports despite existing prerequisites. Clarifying the repository rule removed that avoidable round trip. |
+| Step 15 · Sol / High | 587 s | The test harness had to isolate recipients and distinguish slow, paused and disconnected transfers. Separate browser contexts and hash comparisons made these outcomes observable. |
+| Step 17 · disputed setting above | 929 s | The review traced permission changes across the server, browser and media teardown. The [findings](../SECURITY.md) identify the affected code and fixes. The record cannot establish a benefit from Extra High. |
+| Step 29 · Astra / Medium | 269 s | A failure snapshot and two workflow logs narrowed the task. A targeted interaction change produced ten consecutive avatar passes without rewriting profile persistence. |
+
+The Help thread spent 279 s on a standalone guide and another 269 s placing scenes under individual answers after clarification. Agreeing on placement before animating would have reduced rework. These are observed iterations, not an estimate of token savings.
+
+### Original exchanges
+
+Short verbatim excerpts from Codex desktop conversations, selected on 13 December. The linked changes are independently inspectable. The quotes are transcribed here so readers need no access to private chats.
+
+| Maintainer prompt | Codex response | What changed |
+| --- | --- | --- |
+| “Execute only Step 04: Design the Bloop experience.” | “Step 04 is blocked by pending verification for Step 02” | Codex confused missing test reports with missing work. After the maintainer asked it to check the files, Codex replied “Step 04 is ready for your review.” See [prerequisite rules](../AGENTS.md) and [preview](DesignPreview/). |
+| “if possible allow streaming directly of the download because i am concerned about huge files” | “Bloop now tries to stream files **64 MiB and larger directly to the browser’s download manager**.” | The maintainer chose browser-managed downloads. Codex added [streaming and a staging fallback](https://github.com/withinJoel/Bloop/commit/e8a3ca4). Staging every file would require a full temporary copy. |
+| “more tests dude i dont need any issues dude please add more tests” | “Added **29 more automated tests**, bringing the total additions across both rounds to **38 tests**.” | Codex added [coverage](https://github.com/withinJoel/Bloop/commit/05f865d) for media, location, messaging, profile recovery and invitations after nine transfer and session cases. Counts here describe additions, not run results. |
+| “below every single faq drop down i need a different animation” | “**All 24 FAQ dropdowns have their own unique Jane animation**, directly beneath the answer.” | The [first guide](https://github.com/withinJoel/Bloop/commit/360d91a) missed the intended placement. Codex [moved the scenes](https://github.com/withinJoel/Bloop/commit/a8d0614) and later [expanded to 49 answers](https://github.com/withinJoel/Bloop/commit/d30aa8d). The Windows run passed the scene and reduced-motion cases. |
+
+### Pull request history
+
+On 13 December the maintainer merged [PR #1](https://github.com/withinJoel/Bloop/pull/1) for the handoff and evidence (`10486c4`) and [PR #2](https://github.com/withinJoel/Bloop/pull/2) for Help (`d0b764d`) into main. GitHub confirms both merges. The review records contain no submitted reviews or inline review threads. Codex performed the Step 17 review in the workspace.
 
 ## Codex work
 
@@ -65,7 +113,7 @@ Step 11 used Astra / High to reason about retained bytes, a changing connection 
 
 ### What can still happen after a user blocks someone?
 
-Step 17 used Astra / Extra High for a review across the browser, transport and server. Waiting for a server response could leave local activity running. The [review and fixes](../SECURITY.md#step-17-review--12-december-2026) covered immediate local isolation, recovery deadlines and media teardown. The [remediation commit](https://github.com/withinJoel/Bloop/commit/0e7f4842ff32e60c98399d961f4e16a22759a5d4dd61249ec347d27575434b89) records a workspace review. There is no independent PR review claimed here.
+Step 17 requested Astra / Extra High for a review across the browser, transport and server. Waiting for a server response could leave local activity running. The [review and fixes](../SECURITY.md#step-17-review--12-december-2026) covered immediate local isolation, recovery deadlines and media teardown. The [remediation commit](https://github.com/withinJoel/Bloop/commit/0e7f4842ff32e60c98399d961f4e16a22759a5d4dd61249ec347d27575434b89) records a workspace review. There is no independent PR review claimed here.
 
 ### Did the avatar fail to save?
 
@@ -85,11 +133,11 @@ Codex compared [failed CI](https://github.com/withinJoel/Bloop/actions/runs/4910
 - Lint reported no errors. Prettier flagged `WakeLock.js` and `ShareThumbnails.js`. The build succeeded. `npm audit` reported zero vulnerabilities for that run.
 - Unit and integration tests had **123 passes, 0 failures and 2 skips** out of 125. The live WebSocket flow and two-client Redis case were skipped.
 - Playwright had **31 passes, 1 failure and 1 skip** out of 33. The avatar radio did not change state at [the original forced check](https://github.com/withinJoel/Bloop/blob/98086e45d1ad6511340df00fdf5639584af33194253a18a06ef9707a4567b3cb/tests/e2e/Shell.spec.js#L93), before persistence was checked. The Chromium–Firefox case passed and Chromium–WebKit was skipped. The failure snapshot showed a closed dialog after the forced click on Avatar 6. The revised test waits for the expanding picker to accept the click.
-- Step 29 focused rerun on 13 December 2026 — the maintainer reported **10 of 10 passes** in 1.5 minutes with one worker. The full suite rerun remains pending.
+- Step 29 focused rerun on 13 December 2026 — the maintainer reported **10 of 10 passes** in 1.5 minutes with one worker. The avatar case also passed in the subsequent Windows suite and CI.
 
 ## Publication status
 
-Repository access, final screenshot approval, a usable live URL or runnable release, and reported verification results still need confirmation. Review existing Git metadata and history before any visibility change. Use sample files and display names in captures and remove live links, QR codes, credentials, private names and personal content. [Security guidance](../SECURITY.md#publishing-evidence)
+Repository access, final screenshot approval, a usable live URL or runnable release, and the final revision still need confirmation. Review existing Git metadata and history before any visibility change. Use sample files and display names in captures and remove live links, QR codes, credentials, private names and personal content. [Security guidance](../SECURITY.md#publishing-evidence)
 
 ## Step 21 — submission
 

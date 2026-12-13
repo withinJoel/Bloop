@@ -1,6 +1,6 @@
 # Threat model
 
-Step 03 design with [Step 17 source review](../SECURITY.md). See [architecture](Architecture.md), [protocol](Protocol.md) and [test strategy](TestGuide.md). Tests and real-device verification remain pending.
+Step 03 design with [Step 17 source review](../SECURITY.md). See [architecture](Architecture.md), [protocol](Protocol.md) and [test strategy](TestGuide.md). See [recorded automated results](EvidencePack.md#recorded-runs) and [device checks](TestGuide.md).
 
 ## Trust boundaries
 
