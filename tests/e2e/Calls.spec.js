@@ -174,6 +174,11 @@ test("fake camera, mic and screen move over WebRTC while chat and files remain a
     await guest.getByRole("button", { name: "Accept call" }).click();
 
     await verifyVideo(remote(guest, "Sender", "camera"));
+    await verifyVideo(
+      callPanel(page).locator(
+        '[data-local-streams] [data-source="camera"] video',
+      ),
+    );
     await verifyVideo(remote(page, "Phone", "camera"));
     await expect
       .poll(
@@ -208,6 +213,11 @@ test("fake camera, mic and screen move over WebRTC while chat and files remain a
       .getByRole("button", { name: "Share screen", exact: true })
       .click();
     await verifyVideo(remote(guest, "Sender", "screen"));
+    await verifyVideo(
+      callPanel(page).locator(
+        '[data-local-streams] [data-source="screen"] video',
+      ),
+    );
     expect(await page.evaluate(() => window.fakeCallMedia.displayGesture)).toBe(
       true,
     );

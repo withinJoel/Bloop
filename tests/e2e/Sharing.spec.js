@@ -23,6 +23,24 @@ async function onboard(page, name, url = "/") {
     await page.getByRole("button", { name: "Let’s go" }).click();
 }
 
+test("Send shows a local image thumbnail before creating a link", async ({
+  page,
+}) => {
+  await onboard(page, "Sender");
+  await page.getByRole("button", { name: "Send" }).click();
+  await page
+    .locator(".share-selection input")
+    .first()
+    .setInputFiles("web/src/Bloop.png");
+  const thumbnail = page.locator(".share-selection img.file-thumb");
+  await expect(thumbnail).toBeVisible();
+  await expect
+    .poll(() => thumbnail.evaluate((image) => image.naturalWidth))
+    .toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Clear selection" }).click();
+  await expect(thumbnail).toHaveCount(0);
+});
+
 async function digest(path) {
   const hash = createHash("sha256");
   for await (const bytes of createReadStream(path)) hash.update(bytes);

@@ -417,3 +417,10 @@
 
 - Codex (GPT-6, effort unavailable) used verify-bloop and GitHub job logs to reconcile CI with the version bump. Captured local Chromium views with sample data, revised the README and demo, and linked five engineering decisions to evidence. Added an optional comparative walkthrough.
 - [CI 52](https://github.com/withinJoel/Bloop/actions/runs/49113938412/job/151079809285) on d12dab8 recorded 156 unit and integration passes, 2 service skips and 38 browser passes. No new local suite run. Maintainer checks, hosted transfers, physical devices and user research remain pending.
+
+## 2026-12-13 — In-app Help
+
+- Codex (GPT-6, effort unavailable) added illustrated Jane walkthroughs for the four home actions, corrected Scan instructions and added Playwright coverage. Automated and manual results pending maintainer testing.
+- 2026-12-13 — Codex (GPT-6, effort unavailable) replaced the standalone guide with 24 individual FAQ animations, replay controls and still illustrations for reduced motion. Updated Playwright coverage. Automated and visual checks pending maintainer testing.
+- 2026-12-13 — Codex (GPT-6, effort unavailable) organized 32 Help answers into seven searchable topics with larger headings, desktop navigation, a mobile picker and eight new Jane scenes. Updated Playwright cases. Automated and visual checks pending maintainer testing.
+- 2026-12-13 — Codex (GPT-6, effort unavailable) audited live UI handlers and expanded Help to 49 illustrated FAQs in nine topics. Traced file thumbnails and camera/screen self-views separately from the retired file player. Added Playwright checks for previews and search. Runtime and visual verification pending maintainer testing.
