@@ -8,6 +8,8 @@ Updated 13 December 2026. This pack covers the eight [challenge stages](Requirem
 
 **13 December 2026 · Recovery verified on Windows.** The maintainer built the patched app with Vite 8.4.2 (110 modules in 7.08 seconds). All three [recovery scenarios](../tests/e2e/Recovery.spec.js) passed with one worker in 1.9 minutes. Two rebuilds took 43.7 seconds, corrupt prefix took 27.4 seconds and revoked peer took 24.0 seconds.
 
+The maintainer also ran [PeerConnection.test.js](../tests/unit/PeerConnection.test.js) and [TransferPair.test.js](../tests/unit/TransferPair.test.js) on Windows. **All 37 tests passed** in 2.68 seconds with no failures or skips. A filtered rerun confirmed both new regressions in 222 ms. Early control messages reached listeners once and in order, and closing the control channel before an acknowledgement preserved recovery state. These two cases are included in the 37.
+
 ### Full suites before the recovery patch
 
 The Windows transcripts identify neither a commit nor a Node version. The focused rerun above is recorded separately from these full suites.

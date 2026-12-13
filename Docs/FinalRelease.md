@@ -8,6 +8,7 @@ To resume with Codex, ask “Read Docs/FinalRelease.md, check each item against 
 
 - [x] Recorded the maintainer’s Windows lint, formatting, unit, integration and browser results alongside [CI on d30aa8d](EvidencePack.md#recorded-runs). The avatar and Help cases passed.
 - [x] The maintainer built the patched app and passed all three [recovery browser tests](EvidencePack.md#recorded-runs) on Windows in 1.9 minutes.
+- [x] All 37 peer connection and transfer unit tests passed on Windows. Both [recovery regressions](EvidencePack.md#recorded-runs) also passed in isolation.
 - [x] Confirmed the maintainer merged [PR #1 and PR #2](EvidencePack.md#pull-request-history) into main.
 
 ## 1. Prepare privately

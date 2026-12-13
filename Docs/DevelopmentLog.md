@@ -405,3 +405,4 @@ For current verification use the [recorded runs](EvidencePack.md#recorded-runs).
 
 - GPT-6.3 Astra / Medium (thread setting). Confirmed the maintainer merged PRs #1 and #2 on GitHub and updated the release checklist and evidence.
 - The maintainer’s Windows build succeeded in 7.08 seconds. All three recovery browser tests passed in 1.9 minutes with one worker, including the previously timing-out two-rebuild case.
+- 2026-12-13 — GPT-6.3 Astra / Medium (thread setting). Recorded the maintainer’s Windows unit results for PR #3. All 37 tests in PeerConnection and TransferPair passed with zero failures or skips in 2.68 seconds. Both new cases passed again in isolation in 222 ms.

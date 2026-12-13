@@ -4,11 +4,12 @@ See [recorded runs](EvidencePack.md#recorded-runs) for completed Windows and CI 
 
 ## Recovery after channel startup
 
-On 13 December the maintainer reported a successful production build and all three recovery browser cases passing in 1.9 minutes. The [run record](EvidencePack.md#recorded-runs) includes individual timings. These Windows CMD commands are for reproducing the checks, with a separate output directory to preserve the original diagnostic.
+On 13 December the maintainer reported 37 unit passes across both files, a successful production build and three recovery browser passes. The [run record](EvidencePack.md#recorded-runs) includes timings. These Windows CMD commands reproduce the checks. The filtered command repeats only the two new regressions.
 
 ```cmd
 cd /d D:\Projects\Bloop
 node --test tests\unit\PeerConnection.test.js tests\unit\TransferPair.test.js
+node --test --test-name-pattern="early control messages|closing control before an ACK" tests\unit\PeerConnection.test.js tests\unit\TransferPair.test.js
 npm run build
 npx --no-install playwright test tests/e2e/Recovery.spec.js --workers=1 --output=trace-recovery-startup
 ```
