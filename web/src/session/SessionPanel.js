@@ -15,8 +15,10 @@ import "./LiveLayout.css";
 import "./WaitingRoom.css";
 import "./SafetyCheck.css";
 import "./ConnectionHelp.css";
+import "../transfer/Thumbnails.css";
 import { FAILED_TITLE, failureHelp } from "./ConnectionHelp.js";
 import { mountPasswordToggle } from "./PasswordToggle.js";
+import { keepScreenAwake } from "./WakeLock.js";
 
 // What each mode does and when to pick it, shown above the Create button.
 const MODE_ABOUT = {
@@ -641,6 +643,8 @@ export function mountSessionPanel(
       onFiles: (peerId, files) => rows.get(peerId)?.transfers.files(files),
       onCatalogError: (peerId, message) =>
         rows.get(peerId)?.transfers.catalogError(message),
+      onThumbnail: (peerId, index, preview) =>
+        rows.get(peerId)?.transfers.thumbnail(index, preview),
       onStatus: (status) => {
         online = status === "online";
         for (const row of rows.values()) row.retry.disabled = !online;
@@ -1126,6 +1130,8 @@ export function mountSessionPanel(
       if (closed) return;
       invite = null;
       room = admitted;
+      // Ends with the session: close() aborts the controller.
+      keepScreenAwake(controller.signal);
       // A guest still needing approval keeps the top bar until they get in.
       const waiting = joining && room.status !== "active";
       // Fade the connect dots and form away before the live view fades in.

@@ -24,6 +24,7 @@ import { relativePath } from "./FileSelection.js";
 import { CATALOG_FIELDS, ShareCatalog } from "./ShareCatalog.js";
 import { ReadScheduler } from "./ReadScheduler.js";
 import { createFilePreview } from "./FilePreview.js";
+import { thumbnailFor } from "./Thumbnails.js";
 import {
   PREVIEW_FRAME_BYTES,
   PreviewAssembler,
@@ -121,6 +122,8 @@ export class TransferPair {
     onChange,
     onFiles = () => {},
     onCatalogError = () => {},
+    onThumbnail = () => {},
+    createThumbnail = thumbnailFor,
     createHash = () => new HashClient(),
     openStagingSink = openSink,
     openStreamingSink = openStreamingDownload,
@@ -161,6 +164,9 @@ export class TransferPair {
       onFiles,
       onError: onCatalogError,
       offer: ({ source, path }, index) => this.offer(source, path, index),
+      thumbnail: createThumbnail,
+      onThumbnail,
+      busy: () => Boolean(this.tasks.send || this.tasks.receive),
     });
     const options = { signal: this.events.signal };
     file.bufferedAmountLowThreshold = LOW_WATER;

@@ -101,6 +101,8 @@ function setup(t, options = {}) {
         },
         queue,
         createPreview: options.createPreview,
+        createThumbnail: options.createThumbnail,
+        onThumbnail: options.onThumbnail,
       }),
   );
   t.after(() => {
@@ -629,6 +631,30 @@ test("a malformed preview frame fails the offered transfer", async (t) => {
     }),
   );
   await until(() => states[1].receive.state === "failed");
+});
+
+test("a shared list sends the receiver a thumbnail", async (t) => {
+  const bytes = jpegBytes(120, 80, 100);
+  const thumbnails = [];
+  const { peers } = setup(t, {
+    createThumbnail: async () => ({
+      kind: "image",
+      width: 120,
+      height: 80,
+      bytes,
+    }),
+    onThumbnail: (index, preview) => thumbnails.push({ index, preview }),
+  });
+  peers[0].publishFiles([
+    { source: new File(["a"], "notes.txt"), path: "notes.txt" },
+    { source: new File(["b"], "photo.png"), path: "photo.png" },
+  ]);
+  await until(() => thumbnails.length === 1);
+  assert.equal(thumbnails[0].index, 1);
+  assert.deepEqual(
+    new Uint8Array(await thumbnails[0].preview.blob.arrayBuffer()),
+    bytes,
+  );
 });
 
 test("a file the receiver requested from the catalog gets no preview", async (t) => {

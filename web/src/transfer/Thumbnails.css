@@ -1,0 +1,28 @@
+#app .file-thumb {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.8rem;
+  object-fit: cover;
+  background: var(--surface);
+}
+
+#app .file-transfers section > .file-thumb {
+  width: 4.5rem;
+  height: 4.5rem;
+}
+
+/* The picker card is --high too, so the button needs its own edge and fill. */
+#app .share-selection [data-clear] {
+  border: 2px solid var(--line);
+  border-radius: 2rem;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 700;
+}
+
+#app .share-selection [data-clear]:is(:hover, :focus-visible) {
+  border-color: var(--error);
+  background: var(--error);
+  color: var(--background);
+}

@@ -1,4 +1,7 @@
 import { droppedFiles, pickedFiles, selectFiles } from "./FileSelection.js";
+import { bytes } from "./TransferPanel.js";
+import { showLocalThumbnail } from "./Thumbnails.js";
+import { MAX_THUMBNAILS } from "./ShareThumbnails.js";
 
 export function mountFileSelection(root, signal, onChange = () => {}) {
   root.innerHTML = `<fieldset class="share-selection">
@@ -45,8 +48,18 @@ export function mountFileSelection(root, signal, onChange = () => {}) {
         return item;
       }),
     );
+    // After the rows are in the page, so a finished picture has a home.
+    files
+      .slice(0, MAX_THUMBNAILS)
+      .forEach(
+        ({ source }, index) =>
+          void showLocalThumbnail(list.children[index], source),
+      );
     clear.hidden = list.hidden = !files.length;
-    status.textContent = files.length ? `${files.length} selected` : "";
+    const total = files.reduce((sum, { source }) => sum + source.size, 0);
+    status.textContent = files.length
+      ? `${files.length} selected · ${bytes(total)}`
+      : "";
     if (!signal.aborted) onChange(files);
   }
 

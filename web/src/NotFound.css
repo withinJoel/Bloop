@@ -1,4 +1,4 @@
-/* Page not found: a bubble wash. Colours and keyframes come from Shell.css. */
+/* Page not found. Colours and keyframes come from Shell.css. */
 .lost {
   position: relative;
   display: grid;
@@ -100,47 +100,4 @@
   stroke-width: 2.25;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-.lost-score {
-  margin: 0.5rem 0 0;
-  color: var(--muted);
-  font-size: 0.95rem;
-}
-
-.bubbles .bubble {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: var(--size);
-  height: var(--size);
-  min-height: 0;
-  padding: 0;
-  border: 2px solid var(--line);
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 30% 28%,
-    #fff 0 9%,
-    #ffffff55 16%,
-    var(--container) 72%,
-    var(--pink)
-  );
-  opacity: 0.85;
-  animation: float 6s ease-in-out var(--delay) infinite;
-  transition:
-    scale 0.25s var(--ease),
-    opacity 0.25s;
-}
-.bubbles .bubble:hover {
-  scale: 1.15;
-}
-.bubbles .bubble.is-popped {
-  scale: 1.7;
-  opacity: 0;
-  pointer-events: none;
-}
-
-@media (max-width: 700px) {
-  .bubbles .bubble {
-    opacity: 0.5;
-  }
 }

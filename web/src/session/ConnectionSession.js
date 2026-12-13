@@ -26,6 +26,7 @@ export class ConnectionSession {
     onTransfer,
     onFiles,
     onCatalogError,
+    onThumbnail,
     conversation,
     call,
   }) {
@@ -38,6 +39,7 @@ export class ConnectionSession {
     this.tamperProtection = tamperProtection;
     this.onFiles = onFiles;
     this.onCatalogError = onCatalogError;
+    this.onThumbnail = onThumbnail;
     this.conversation = conversation;
     this.call = call;
     this.#signal = new SignalingClient({
@@ -207,6 +209,8 @@ export class ConnectionSession {
             this.onTransfer(peerId, direction, state),
           onFiles: (files) => this.onFiles(peerId, files),
           onCatalogError: (message) => this.onCatalogError(peerId, message),
+          onThumbnail: (index, preview) =>
+            this.onThumbnail?.(peerId, index, preview),
         });
         pair.transfers.restore();
       } catch {

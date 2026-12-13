@@ -5,6 +5,7 @@ import {
   catalogEntryBytes,
 } from "./FileSelection.js";
 import { newId, requireValue } from "./FileFrame.js";
+import { ShareThumbnails } from "./ShareThumbnails.js";
 
 const PAGE_BYTES = 3700;
 const PAGE_INTERVAL = 150;
@@ -14,15 +15,43 @@ export const CATALOG_FIELDS = {
   catalogNext: ["start"],
   requestFile: ["index"],
   requestUnavailable: ["index"],
+  thumbRequest: ["index"],
+  thumbPart: [
+    "index",
+    "kind",
+    "width",
+    "height",
+    "size",
+    "part",
+    "parts",
+    "data",
+  ],
+  thumbNone: ["index"],
 };
 
 export class ShareCatalog {
   #outgoing;
   #incoming;
   #timer;
+  #thumbnails;
 
-  constructor({ send, allowed, onFiles, onError, offer }) {
+  constructor({
+    send,
+    allowed,
+    onFiles,
+    onError,
+    offer,
+    thumbnail,
+    onThumbnail,
+    busy,
+  }) {
     Object.assign(this, { send, allowed, onFiles, onError, offer });
+    this.#thumbnails = new ShareThumbnails({
+      send,
+      make: thumbnail,
+      onThumbnail,
+      busy,
+    });
   }
 
   publish(files, maxMessageSize) {
@@ -102,11 +131,24 @@ export class ShareCatalog {
     return index;
   }
 
-  handle(type, { transferId, start, total, entries, index }) {
+  handle(type, payload) {
+    const { transferId, start, total, entries, index } = payload;
+    if (type === "thumbPart" || type === "thumbNone") {
+      requireValue(this.allowed("receive"));
+      let fields = null;
+      if (type === "thumbPart") {
+        fields = { ...payload };
+        delete fields.transferId;
+        delete fields.index;
+      }
+      this.#thumbnails.receive(transferId, index, fields);
+      return;
+    }
     if (type === "catalogReset") {
       requireValue(this.allowed("receive"));
       if (this.#incoming?.id === transferId) {
         this.#incoming = undefined;
+        this.#thumbnails.reset();
         this.onFiles([]);
       }
       return;
@@ -151,7 +193,10 @@ export class ShareCatalog {
         this.send(transferId, "catalogNext", {
           start: incoming.entries.length,
         });
-      else this.onFiles(incoming.entries);
+      else {
+        this.onFiles(incoming.entries);
+        this.#thumbnails.start(transferId, incoming.entries);
+      }
       return;
     }
     if (type === "requestUnavailable") {
@@ -166,6 +211,15 @@ export class ShareCatalog {
     const outgoing = this.#outgoing;
     requireValue(this.allowed("send"));
     if (outgoing?.id !== transferId) return;
+    if (type === "thumbRequest") {
+      requireValue(Number.isInteger(index) && outgoing.files[index]);
+      void this.#thumbnails.serve(
+        outgoing,
+        index,
+        () => this.#outgoing === outgoing && this.allowed("send"),
+      );
+      return;
+    }
     if (type === "requestFile") {
       requireValue(Number.isInteger(index) && outgoing.files[index]);
       try {
@@ -192,6 +246,7 @@ export class ShareCatalog {
 
   close() {
     clearTimeout(this.#timer);
+    this.#thumbnails.reset();
     this.#outgoing = this.#incoming = undefined;
   }
 }

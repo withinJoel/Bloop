@@ -1,3 +1,6 @@
+import { timeLeft } from "./TimeLeft.js";
+import { showLocalThumbnail, showThumbnail } from "./Thumbnails.js";
+
 const STATES = {
   preparing: "Preparing download…",
   checking: "Checking received bytes…",
@@ -7,7 +10,7 @@ const STATES = {
   failed: "Transfer failed",
 };
 
-function bytes(value) {
+export function bytes(value) {
   if (value < 1024) return value + " B";
   const units = ["KiB", "MiB", "GiB", "TiB", "PiB"];
   let index = -1;
@@ -106,7 +109,8 @@ export function mountTransfers(
     if (!file) return;
     try {
       error.textContent = "";
-      getPair()?.offer(file);
+      if (getPair()?.offer(file))
+        void showLocalThumbnail(rows.send.section, file);
     } catch (failure) {
       error.textContent = failure.message;
     }
@@ -165,6 +169,11 @@ export function mountTransfers(
       markRequested();
       enableRequest();
     },
+    // Rows are in the sender's list order, so the index finds the file.
+    thumbnail(index, preview) {
+      const item = list.children[index];
+      if (item) showThumbnail(item, preview.blob);
+    },
     dispose() {
       clearTimeout(pending);
     },
@@ -178,6 +187,9 @@ export function mountTransfers(
     },
     update(direction, t) {
       const r = rows[direction];
+      // A shared-list download has its picture in the list, not here.
+      if (t.path !== undefined)
+        r.section.querySelector(":scope > .file-thumb")?.remove();
       const done = [
         "downloadRequested",
         "cancelled",
@@ -262,8 +274,7 @@ export function mountTransfers(
           ? " · " +
             bytes(t.speed) +
             "/s · " +
-            Math.ceil((t.size - t.written) / t.speed) +
-            " s remaining"
+            timeLeft((t.size - t.written) / t.speed)
           : "") +
         (t.durable !== undefined
           ? ` · Last verified disk offset: ${t.durable} bytes`

@@ -370,7 +370,24 @@
 
 ## 2026-12-13 — Missing-page screen
 
-- Model: Claude Sonnet 5.5.
 - Added `web/404.html`, `NotFound.js` and `NotFound.css`, built as a second Vite page. Vercel serves it for unknown addresses; `Start.js` and the test server return it with status 404, and the Vite dev server rewrites unknown page visits to it.
 - Added a browser case in `Shell.spec.js`.
 - Verification: nothing run. Build, lint, format check, the browser case, a hosted check and a visual check are pending user run.
+
+## 2026-12-13 — Screen awake, time left and no bubbles
+
+- Added `WakeLock.js` so the screen stays on during a live session, and `TimeLeft.js` for transfer estimates, with a unit test for each.
+- Removed the soap bubbles and pop counter from the missing-page screen and updated its browser case.
+- Verification: copies of the two new modules passed a two-case Node test outside the repository. Lint, format check, repository tests, build, browser tests and a phone check are pending user run.
+
+## 2026-12-13 — Total selection size
+
+- The selection status now reads like "3 selected · 240.5 MiB". Changed `FileSelectionPanel.js` and exported the size formatter from `TransferPanel.js`.
+- Verification: nothing run. Lint, format check, tests, build and a visual check are pending user run.
+
+## 2026-12-13 — File thumbnails and Clear selection style
+
+- Added `Thumbnails.js`, `ShareThumbnails.js` and `Thumbnails.css`. The shared list now exchanges thumbnails with `thumbRequest`, `thumbPart` and `thumbNone` control messages. Recipients with send permission from the sender see them before downloading.
+- Restyled Clear selection, which matched its card's background.
+- Added a unit case to `TransferPair.test.js`.
+- Verification: a copy of the thumbnail exchange logic passed one Node case outside the repository, with a stand-in for the frame module. Lint, format check, repository tests, build, browser tests and a two-device visual check are pending user run.

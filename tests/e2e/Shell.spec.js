@@ -269,17 +269,12 @@ test("the footer credits the author and links to the portfolio", async ({
   await expect(page.locator(".site-footer")).toContainText("Made with love");
 });
 
-test("a missing page offers bubbles and a way home", async ({ page }) => {
+test("a missing page offers a way home", async ({ page }) => {
   const response = await page.goto("/no/such/page");
   expect(response.status()).toBe(404);
   await expect(
     page.getByRole("heading", { name: "This page floated away" }),
   ).toBeVisible();
-  await page
-    .getByRole("button", { name: "Pop a bubble" })
-    .first()
-    .click({ force: true });
-  await expect(page.getByText("1 bubble popped")).toBeVisible();
   await page.getByRole("link", { name: "Take me home" }).click();
   expect(new URL(page.url()).pathname).toBe("/");
 });

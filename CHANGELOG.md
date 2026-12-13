@@ -16,11 +16,14 @@ Changes to Bloop are recorded here. The blueprint describes planned work and is 
 - Added optional tampering protection (off by default, under More options): each connection shows a four-emoji code that both browsers work out from their connection fingerprints, explained in Help.
 - Fixed the tampering-protection code not appearing on the receiving device, and removed the info button beside its title.
 - Rearranged the live session's side column: files and their transfer progress share one card, then chat, then people. Each person's tampering-protection emojis sit under their name.
-- Added a page for missing addresses, with Jane, soap bubbles to pop and a button home.
+- Added a page for missing addresses, with Jane and a button home.
+- The screen now stays awake during a live session on browsers that support it, and transfers show time left in minutes and hours.
+- The file selection now shows its total size.
+- Images, videos and PDFs now have thumbnails in the sender's selection and in the recipient's shared list (the first 48 such files). Clear selection now looks like a button.
 - Added private and group chat, manual clipboard sharing, file and media requests, voice and video calls, screen sharing and optional location sharing.
 - Tightened revocation, recovery deadlines, location permissions, media teardown and transfer buffering. Added regression coverage with user results pending.
 - Documented local setup, browser support, limits and privacy. Added the contest evidence pack and screenshot placeholders.
 - Reworked the live session into a video-call layout: the call stage takes the wide side with remote tiles (two on top, the rest centred beneath) and a small self view, while the invitation link, files, chat and people sit in a left rail. The QR code now appears as a popover on hover or click.
-- Added a sender-supplied preview to the incoming file prompt: a small picture of an image, a video frame or a PDF's first page, labelled as possibly not matching the file. Files a receiver requested from a shared list are not previewed. PDF previews need the `pdfjs-dist` package.
+- Added a sender-supplied preview to the incoming file prompt: a small picture of an image, a video frame or a PDF's first page, labelled as possibly not matching the file. Files a receiver requested from a shared list are not prompted for again. PDF previews need the `pdfjs-dist` package.
 - Replaced the generic failed-connection text with a calm message that says what can happen (same Wi-Fi, or a work or school network that blocks direct connections), keeps **Retry connection** as the main action and says truthfully whether a relay is available. Added a Judge quick start to the README.
 - Added a same-network hint: the server tells each device whether both reached it from one public address (`same`, `different` or `unknown`, never the address). The failed-connection message says the devices may be on the same network when it reads `same`, and the sender is told they can test alone by opening the invite link in a second tab.
