@@ -1,4 +1,5 @@
 import janeUrl from "./Mascot.png";
+import { createHelpGuide } from "./HelpGuide.js";
 import { version } from "./Version.json";
 import "./InfoDialogs.css";
 
@@ -29,7 +30,7 @@ const HELP_GROUPS = [
       ],
       [
         "Scan",
-        "Opens your camera to read an invitation QR code and takes you straight to that session. If scanning doesn’t work, open the invitation link instead.",
+        "Use the camera or choose a saved QR image. Select Open invitation to continue. If scanning doesn’t work, ask for the link instead.",
       ],
       [
         "Your profile (top right)",
@@ -173,7 +174,7 @@ function accordion(items) {
 
 function buildHelp() {
   const { dialog, body } = createDialog("help-dialog", "Help", "Close help");
-  body.append(make("p", "info-intro", HELP_INTRO));
+  body.append(createHelpGuide(), make("p", "info-intro", HELP_INTRO));
   for (const group of HELP_GROUPS) {
     body.append(make("h3", "", group.title), accordion(group.items));
   }

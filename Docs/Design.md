@@ -29,6 +29,8 @@ Implemented in `web/src/Shell.css` (rewritten around morphing blob shapes, a her
 
 ## Journeys and states
 
+Home’s **Help** opens with Learn with Jane. Pick Send, Connect, Call or Scan and move through three illustrated steps at your own pace. Back and Replay revisit the instructions. The examples never request permissions or start sessions. Reduced motion keeps the illustrations still. Link options, questions and connection checks remain below the guide.
+
 - **Welcome and setup:** A first visit at `/` starts with a short, skippable intro of three steps led by Jane: who she is, that sharing needs no account and leaves no cloud copy, and that the sender chooses what is shared, approves each guest and sets expiry. Each step is one small, honest action, with a progress pill and a caption from Jane; claims stay factual and nothing is scarce or urgent. The name is asked last ("One last thing…"), with a reminder that it can be changed at any time. After the name, a first visit shows a brief celebration ("Lovely to meet you, {name}!") before home, and invited guests skip both the intro and the celebration. Generate a local SVG avatar. Returning visitors skip setup; preserve an invite in memory through onboarding.
 - **Avatar menu:** Top-right popover, mobile sheet. Edit the name inline, choose light/dark/system and sound preference; no profile page. Names are self-declared and are not proof of identity.
 - **Home:** Four equally recognizable actions: Send, Connect, Call and Scan. Send selects files or folders; Connect creates a two-way session; Call offers device choices; Scan requests camera access only after a gesture and never automatically follows a scanned URL.

@@ -417,3 +417,7 @@
 
 - Codex (GPT-6, effort unavailable) used verify-bloop and GitHub job logs to reconcile CI with the version bump. Captured local Chromium views with sample data, revised the README and demo, and linked five engineering decisions to evidence. Added an optional comparative walkthrough.
 - [CI 52](https://github.com/withinJoel/Bloop/actions/runs/49113938412/job/151079809285) on d12dab8 recorded 156 unit and integration passes, 2 service skips and 38 browser passes. No new local suite run. Maintainer checks, hosted transfers, physical devices and user research remain pending.
+
+## 2026-12-13 — In-app Help
+
+- Codex (GPT-6, effort unavailable) added illustrated Jane walkthroughs for the four home actions, corrected Scan instructions and added Playwright coverage. Automated and manual results pending maintainer testing.

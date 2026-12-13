@@ -394,3 +394,64 @@ for (const width of [320, 768, 1440, 1920]) {
     await expect(profile).toBeFocused();
   });
 }
+
+test("Help walks through the home actions without leaving home", async ({
+  page,
+}) => {
+  await onboard(page);
+  const help = page.getByRole("button", { name: "Help", exact: true });
+  await help.click();
+  const dialog = page.getByRole("dialog", { name: "Help" });
+  const guide = dialog.getByRole("region", { name: "Learn with Jane" });
+  const button = (name) => guide.getByRole("button", { name, exact: true });
+  const caption = guide.getByRole("status");
+  await expect(caption).toContainText("Pick a file");
+  await expect(button("Back")).toBeDisabled();
+  await button("Next").click();
+  await expect(caption).toContainText("Create live link");
+  await button("Back").press("Enter");
+  await expect(button("Next")).toBeFocused();
+  for (const [topic, lastStep] of [
+    ["Send", "download the file"],
+    ["Connect", "share files"],
+    ["Call", "Accept call"],
+    ["Scan", "Join session"],
+  ]) {
+    await button(topic).click();
+    await expect(button(topic)).toHaveAttribute("aria-pressed", "true");
+    await expect(caption).toContainText(topic + " · 1 of 3");
+    await button("Next").click();
+    await button("Next").click();
+    await expect(caption).toContainText(lastStep);
+    await button("Replay").click();
+    await expect(button("Back")).toBeDisabled();
+  }
+  await dialog.getByText("Do I need an account?").click();
+  await expect(dialog.getByText(/saved only in this browser/)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(help).toBeFocused();
+});
+
+test("Help keeps Scan readable with reduced motion on a narrow screen", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
+  await page.setViewportSize({ width: 320, height: 640 });
+  await onboard(page);
+  await page.locator("#help").click();
+  const dialog = page.locator("#help-dialog");
+  await dialog.getByRole("button", { name: "Scan" }).click();
+  await dialog.getByRole("button", { name: "Next" }).click();
+  await expect(dialog.getByRole("status")).toContainText("Open invitation");
+  await expect(dialog.locator(".guide-scene img")).toHaveCSS(
+    "animation-name",
+    "none",
+  );
+  await expect(dialog.locator(".guide-route svg")).toHaveCSS(
+    "animation-name",
+    "none",
+  );
+  expect(
+    await dialog.evaluate((node) => node.scrollWidth <= node.clientWidth),
+  ).toBe(true);
+});
