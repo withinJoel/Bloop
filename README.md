@@ -1,25 +1,39 @@
 # Bloop
 
-Bloop turns a file handoff into a live browser session. Share one link or QR code so someone can receive a file, send something back, or talk and share their screen in the same room. Participants use display names and need no account or app installation. The sender keeps Bloop open and chooses what to share. Bloop has no permanent cloud content store.
+**Share a file. Show how it works. Stay in control.**
 
-## Try a local session
+A designer wants to hand over a cover image and walk a client through the changes. With Bloop, both people can join a temporary browser room, exchange files and share a screen without installing an app or creating an account. The sender stays online and chooses what to share. Bloop keeps no permanent cloud copy of the files.
 
-1. Open **Send**, select files or a folder, and create a live link. You can set an expiry, require a password and approve each recipient. Share the link or have the recipient use **Scan** with a camera or QR image.
-2. Open the link in a separate browser profile, enter a display name and join. Approve the device from the sender, then request a file and choose **Accept for download** on the receiver. The browser uses its own download preferences. Folder paths appear in the shared list and files download individually. Authorized recipients can see thumbnails of supported images, videos and PDFs before requesting the files.
-3. Use **Connect** for a two-way room with device permissions, messages, manual clipboard sharing and file, screen or camera requests. Use **Call** for voice or video and share a screen through the browser's picker. A room can also allow one-time or time-limited location sharing with explicit consent.
+[Run locally](#install-and-run) · [Hosted preview](https://bloop-flame.vercel.app/) · [Codex evidence](Docs/EvidencePack.md) · [CI run 52](https://github.com/withinJoel/Bloop/actions/runs/49113938412)
 
-## Judge quick start
+![Bloop home with Jane and the Connect, Send, Call and Scan actions](Docs/screenshots/Home.png)
 
-1. Open the hosted link on two devices, or in two browser profiles, and create a session with **Send** or **Connect** on one of them. Share the link or QR code to the other and join.
-2. Two tabs on one computer, or two devices on different networks (for example a computer on Wi-Fi and a phone on mobile data), usually connect directly.
-3. If both devices share one Wi-Fi, or sit on a work or school network that blocks direct connections, the connection can fail. Bloop then says it couldn’t connect the two devices directly. Press **Retry connection** first. If that doesn’t help, put one device on mobile data or a phone hotspot.
-4. Bloop can’t see which network the other device is using, so it only reports that the direct connection failed. A relay is used only when the operator has enabled one, and the failure message says whether one is available.
+## Try a protected handoff
 
-## Screenshots
+Use [the local build](#install-and-run) in two separate browser profiles on one computer. The hosted preview still needs an end-to-end device check.
 
-- Add the home screen image here, showing **Send**, **Connect**, **Call** and **Scan**.
-- Add the Send and recipient progress image here, using sample files and display names. Crop or mask the invite link and QR code.
-- Add the mobile room image here, using sample messages and leaving out private content.
+1. **Sender** — Choose **Send**, select a small sample file and open **More options**. Keep **Approve each recipient** enabled, set a password and choose **Create live link**. Keep this page open.
+2. **Recipient** — Open the invitation in the second profile and enter a display name. Try a wrong password, then the correct one. Check that the file list stays hidden while waiting for approval.
+3. **Sender** — Confirm the request with the other person and choose **Admit**. Display names are self-declared.
+4. **Recipient** — Request the file, choose **Accept for download** and open the saved copy. Compare it with the original. The sender sees **Download requested** when the browser takes over.
+5. **Sender** — Choose **Stop session** and try the old link again. Ending access cannot erase a saved copy.
+
+For a two-way review, start with **Connect**. Use **Call** for voice or video, or **Scan** to open a QR invitation. If the connection fails, try **Retry connection**. Network restrictions can prevent a direct connection, and a relay is available only when configured.
+
+<details>
+<summary>See file selection and access controls on two screen sizes</summary>
+
+| Desktop | Narrow layout |
+| --- | --- |
+| ![Two sample files with a five-minute expiry and recipient approval](Docs/screenshots/Send.png) | ![The same Send controls in a 390-pixel browser viewport](Docs/screenshots/Mobile.png) |
+
+Captured locally in Chromium using sample files. The narrow view is a resized browser window.
+
+</details>
+
+## What the tests establish
+
+[CI run 52](https://github.com/withinJoel/Bloop/actions/runs/49113938412/job/151079809285) recorded **156 unit and integration passes, 2 skips and 38 browser passes**. The [streaming tests](tests/e2e/Sharing.spec.js) compared sizes and SHA-256 hashes for 100 MiB and 256 MiB downloads. The [recovery tests](tests/e2e/Recovery.spec.js) exercised interruptions, a corrupt checkpoint prefix and revocation. See the [evidence pack](Docs/EvidencePack.md) for the tested revision, skipped services and device limits.
 
 ## Install and run
 

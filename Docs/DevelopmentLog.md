@@ -31,7 +31,6 @@
 - User-selected GPT-6.2 Astra / High. Exact runtime variant and effort were not independently exposed. Checked commits and files for Steps 01–08. Step 01 setup was user-confirmed. Later checks remain pending.
 - Added grant-scoped single-file streaming, bounded queues, SHA-256 workers, file staging, transfer integrity checks and transfer controls. Pinned the hash dependency and added protocol, storage and browser tests. The installation host reported Node 26.13.0. Node 24 checks and real-device results await the user.
 - Lint, formatting and the Vite production build completed on the installation host. Corrected the existing display-name lint expression and formatted one existing API response to keep the verification command usable. Unit, integration and browser tests were not run.
-- 2026-12-11 hosted check: the user reported HTTP 503 creating a link. A read-only health check also returned 503 with the fallback hosted-runtime headers. Corrected the local 503 message and favicon link. Hosted configuration and a successful create still need verification. The device test stopped before file transfer.
 
 ## 2026-12-11 — Expressive UI pass
 
@@ -413,3 +412,8 @@
 
 - Codex (GPT-6, effort unavailable). Added 24 unit cases for media capture, location watches and chat, plus five Playwright cases for saved profiles and invitations. Updated the test guide.
 - Automated and manual results pending maintainer testing.
+
+## 2026-12-13 — Submission evidence
+
+- Codex (GPT-6, effort unavailable) used verify-bloop and GitHub job logs to reconcile CI with the version bump. Captured local Chromium views with sample data, revised the README and demo, and linked five engineering decisions to evidence. Added an optional comparative walkthrough.
+- [CI 52](https://github.com/withinJoel/Bloop/actions/runs/49113938412/job/151079809285) on d12dab8 recorded 156 unit and integration passes, 2 service skips and 38 browser passes. No new local suite run. Maintainer checks, hosted transfers, physical devices and user research remain pending.
