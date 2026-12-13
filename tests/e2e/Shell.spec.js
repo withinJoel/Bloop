@@ -68,6 +68,82 @@ test("first visit validates a name and saves a local profile", async ({
   await expect(page.getByRole("button", { name: "Scan" })).toBeEnabled();
 });
 
+for (const [description, stored] of [
+  ["malformed JSON", "{"],
+  [
+    "an invalid avatar",
+    JSON.stringify({ name: "Old", onboarded: true, avatarSeed: -1 }),
+  ],
+  [
+    "a blank name",
+    JSON.stringify({ name: "   ", onboarded: true, avatarSeed: 1 }),
+  ],
+]) {
+  test(`a profile with ${description} can be replaced and survives reload`, async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.evaluate(
+      (value) => localStorage.setItem("bloop.profile", value),
+      stored,
+    );
+    await onboard(page, "Recovered");
+    await page.reload();
+    await expect(
+      page.getByRole("heading", { name: greeting("Recovered") }),
+    ).toBeVisible();
+    const saved = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem("bloop.profile")),
+    );
+    expect(saved.name).toBe("Recovered");
+    expect(saved.avatarSeed).toBeGreaterThanOrEqual(0);
+    expect(saved.avatarSeed).toBeLessThanOrEqual(4294967295);
+  });
+}
+
+test("an unknown saved theme falls back to system without losing the profile", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "bloop.profile",
+      JSON.stringify({
+        name: "Morgan",
+        avatarSeed: 2,
+        onboarded: true,
+        theme: "unknown",
+      }),
+    );
+  });
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: greeting("Morgan") }),
+  ).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "system");
+  await page.getByRole("button", { name: "Open profile" }).click();
+  await expect(page.getByLabel("System", { exact: true })).toBeChecked();
+});
+
+test("reloading a scrubbed invitation cannot reopen the original join form", async ({
+  page,
+}) => {
+  await onboard(page, "Returning");
+  const secret = "B".repeat(42) + "A";
+  await page.goto("/join#" + "A".repeat(22) + "." + secret);
+  const join = page.getByRole("button", { name: "Join session" });
+  await expect(join).toBeEnabled();
+  await expect(page).toHaveURL(/\/join$/);
+  const storage = await page.evaluate(() =>
+    JSON.stringify([localStorage, sessionStorage]),
+  );
+  expect(storage).not.toContain(secret);
+  await page.reload();
+  await expect(
+    page.getByText("This invitation is missing or invalid.", { exact: false }),
+  ).toBeVisible();
+  await expect(join).toHaveCount(0);
+});
+
 test("returning visitors keep their name and avatar", async ({ page }) => {
   await onboard(page);
   const avatar = await page.locator("#profile-button").innerHTML();

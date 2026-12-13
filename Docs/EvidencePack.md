@@ -46,7 +46,8 @@ The recorded choices used lower effort for initial setup, medium effort for requ
 - Earlier runs on 13 December are in the [development log](DevelopmentLog.md). The later Windows PowerShell 5.1 transcript shows Node **26.13.0**. The project targets Node **24.x**. The transcript does not identify a commit.
 - Lint reported no errors. Prettier flagged `WakeLock.js` and `ShareThumbnails.js`. The build succeeded. `npm audit` reported zero vulnerabilities for that run.
 - Unit and integration tests had **123 passes, 0 failures and 2 skips** out of 125. The live WebSocket flow and two-client Redis case were skipped.
-- Playwright had **31 passes, 1 failure and 1 skip** out of 33. The avatar radio did not change state at [the original forced check](https://github.com/withinJoel/Bloop/blob/98086e45d1ad6511340df00fdf5639584af33194253a18a06ef9707a4567b3cb/tests/e2e/Shell.spec.js#L93), before persistence was checked. The Chromium–Firefox case passed and Chromium–WebKit was skipped. The failure snapshot showed a closed dialog after the forced click on Avatar 6. The revised test waits for the expanding picker to accept the click. Confirmation is pending.
+- Playwright had **31 passes, 1 failure and 1 skip** out of 33. The avatar radio did not change state at [the original forced check](https://github.com/withinJoel/Bloop/blob/98086e45d1ad6511340df00fdf5639584af33194253a18a06ef9707a4567b3cb/tests/e2e/Shell.spec.js#L93), before persistence was checked. The Chromium–Firefox case passed and Chromium–WebKit was skipped. The failure snapshot showed a closed dialog after the forced click on Avatar 6. The revised test waits for the expanding picker to accept the click.
+- Step 29 focused rerun on 13 December 2026 — the maintainer reported **10 of 10 passes** in 1.5 minutes with one worker. The full suite rerun remains pending.
 
 ## Publication status
 

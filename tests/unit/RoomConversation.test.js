@@ -280,6 +280,147 @@ test("typing expires, duplicate messages are ignored, and history is capped in b
   }
 });
 
+test("a congested peer does not prevent group delivery to another guest", () => {
+  const { host, guest, other } = fixture();
+  const slow = connect(host, guest);
+  const fast = connect(host, other, OTHER);
+  slow.outbound.bufferedAmount = 128 * 1024;
+  assert.equal(host.sendMessage("group", "text", "hello"), true);
+  fast.toGuest();
+  fast.toHost();
+  const { recipients } = host.history[0];
+  assert.equal(recipients[GUEST].status, "not sent");
+  assert.equal(recipients[OTHER].status, "delivered");
+  assert.deepEqual(slow.outbound.frames, []);
+  slow.outbound.bufferedAmount--;
+  assert.equal(host.sendMessage(GUEST, "text", "retry"), true);
+  slow.toGuest();
+  assert.deepEqual(
+    guest.history.map(({ text }) => text),
+    ["retry"],
+  );
+});
+
+test("a transport exception leaves no phantom message and permits retry", () => {
+  const { host, guest } = fixture();
+  const wire = connect(host, guest);
+  wire.outbound.send = () => {
+    throw new Error("closed during send");
+  };
+  assert.equal(host.sendMessage(GUEST, "text", "first"), false);
+  assert.deepEqual(host.history, []);
+  delete wire.outbound.send;
+  assert.equal(host.sendMessage(GUEST, "text", "retry"), true);
+  wire.toGuest();
+  assert.equal(guest.history[0].text, "retry");
+});
+
+test("a delivery receipt at the exact deadline cannot confirm a timed-out message", () => {
+  const { host, guest, advance } = fixture();
+  const wire = connect(host, guest);
+  host.sendMessage(GUEST, "text", "late");
+  wire.toGuest();
+  assert.equal(wire.inbound.frames.length, 1);
+  advance(15000);
+  wire.toHost();
+  host.expire();
+  const recipient = host.history[0].recipients[GUEST];
+  assert.equal(recipient.status, "unconfirmed");
+  assert.equal(guest.markRead(guest.history[0]), true);
+  wire.toHost();
+  assert.equal(recipient.status, "unconfirmed");
+});
+
+test("a read receipt can be retried once after congestion clears", () => {
+  const { host, guest } = fixture();
+  const wire = connect(host, guest);
+  host.sendMessage(GUEST, "text", "read me");
+  wire.toGuest();
+  wire.toHost();
+  const entry = guest.history[0];
+  wire.inbound.bufferedAmount = 128 * 1024;
+  assert.equal(guest.markRead(entry), false);
+  assert.equal(entry.canReceipt, true);
+  assert.deepEqual(wire.inbound.frames, []);
+  wire.inbound.bufferedAmount = 0;
+  assert.equal(guest.markRead(entry), true);
+  assert.equal(guest.markRead(entry), false);
+  wire.toHost();
+  assert.equal(host.history[0].recipients[GUEST].status, "read");
+});
+
+test("replacing a channel drops queued traffic and retires old read actions", () => {
+  const { host, guest } = fixture();
+  const old = connect(host, guest);
+  host.sendMessage(GUEST, "text", "seen");
+  old.toGuest();
+  host.sendMessage(GUEST, "text", "in flight");
+  const replacement = connect(host, guest);
+  old.toGuest();
+  old.toHost();
+  assert.equal(guest.history.length, 1);
+  assert.equal(guest.markRead(guest.history[0]), false);
+  assert.deepEqual(
+    host.history.map((entry) => entry.recipients[GUEST].status),
+    ["unconfirmed", "unconfirmed"],
+  );
+  host.sendMessage(GUEST, "text", "new");
+  replacement.toGuest();
+  replacement.toHost();
+  assert.equal(host.history.at(-1).recipients[GUEST].status, "delivered");
+  assert.deepEqual(
+    guest.history.map((entry) => entry.text),
+    ["seen", "new"],
+  );
+});
+
+test("the inbound burst limit is per peer and restores one frame after 50 ms", () => {
+  const { host, guest, other, advance } = fixture();
+  const first = connect(host, guest);
+  const second = connect(host, other, OTHER);
+  for (let i = 0; i < 41; i++) guest.sendMessage(HOST, "text", String(i));
+  first.toHost();
+  assert.equal(host.history.length, 40);
+  assert.equal(host.history.at(-1).text, "39");
+  other.sendMessage(HOST, "text", "unaffected");
+  second.toHost();
+  assert.equal(host.history.at(-1).text, "unaffected");
+  advance(49);
+  guest.sendMessage(HOST, "text", "early");
+  first.toHost();
+  assert.equal(host.history.length, 41);
+  advance(1);
+  guest.sendMessage(HOST, "text", "ready");
+  guest.sendMessage(HOST, "text", "too soon");
+  first.toHost();
+  assert.equal(host.history.length, 42);
+  assert.equal(host.history.at(-1).text, "ready");
+});
+
+test("losing location access removes a pin while chat remains available", () => {
+  const { host, guest } = fixture();
+  const wire = connect(host, guest);
+  wire.access.hostLocation = true;
+  wire.access.guestLocation = true;
+  const fix = {
+    latitude: 1,
+    longitude: 2,
+    accuracy: 3,
+    timestamp: Date.now(),
+    expiresAt: null,
+  };
+  assert.equal(host.sendLocation(GUEST, fix), true);
+  wire.toGuest();
+  assert.equal(guest.locations.size, 1);
+  wire.access.guestLocation = false;
+  guest.expire();
+  assert.equal(guest.locations.size, 0);
+  assert.equal(guest.sendLocation(HOST, fix), false);
+  assert.equal(guest.sendMessage(HOST, "text", "still connected"), true);
+  wire.toHost();
+  assert.equal(host.history[0].text, "still connected");
+});
+
 test("location frames are scoped to the peer and removed on stop or detach", () => {
   const { host, guest } = fixture();
   const wire = connect(host, guest);

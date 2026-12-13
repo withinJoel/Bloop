@@ -402,4 +402,14 @@
 
 - Codex (GPT-6, effort unavailable). Formatted WakeLock.js and ShareThumbnails.js. Saved the original Playwright report. A forced click during panel expansion likely missed Avatar 6. The test now uses normal actionability checks and verifies the saved choice in the header and reopened profile.
 - [CI 50](https://github.com/withinJoel/Bloop/actions/runs/49105882945) used checkout v4 and failed three fetches of the 64-character SHA. The [version job](https://github.com/withinJoel/Bloop/actions/runs/49105882990) used v7 with SHA-256 and succeeded on the same push. Switched CI to v7, kept the event revision, added formatting and aligned CI and the skill on all three browsers. Version workflow unchanged.
-- Node 24 checks, repeated avatar test, manual checks and a fresh CI run await maintainer results.
+- On 13 December the maintainer reported 10 consecutive passes in 1.5 minutes for the focused avatar test with one worker. Node 24 checks, the full suite, manual checks and fresh CI results remain pending.
+
+## 2026-12-13 — Transfer and session regression tests
+
+- Codex (GPT-6, effort unavailable). Added nine tests for file read limits and recovery, byte integrity, mismatched receipts, failed writes, concurrent approvals, room isolation and guest departure. Updated the focused checks in the test guide.
+- Automated and manual results pending maintainer testing.
+
+## 2026-12-13 — Calls, location, chat and browser regression tests
+
+- Codex (GPT-6, effort unavailable). Added 24 unit cases for media capture, location watches and chat, plus five Playwright cases for saved profiles and invitations. Updated the test guide.
+- Automated and manual results pending maintainer testing.

@@ -32,6 +32,127 @@ function fakeStream(...tracks) {
   };
 }
 
+function localCapture(t, mediaDevices) {
+  const media = new LocalMedia({ mediaDevices, onChange() {} });
+  t.after(() => media.clear());
+  return media;
+}
+
+test("a double click opens one screen picker and discards unrequested audio", async (t) => {
+  const picker = Promise.withResolvers();
+  let calls = 0;
+  const media = localCapture(t, {
+    getDisplayMedia() {
+      calls++;
+      return picker.promise;
+    },
+  });
+  const screen = fakeTrack("video");
+  const audio = fakeTrack("audio");
+  const first = media.shareScreen(false);
+  const second = media.shareScreen(true);
+  assert.equal(calls, 1);
+  picker.resolve(fakeStream(screen, audio));
+  await Promise.all([first, second]);
+  assert.equal(media.tracks.screen, screen);
+  assert.equal(media.tracks.screenAudio, undefined);
+  assert.equal(audio.readyState, "ended");
+  assert.equal(media.pending.size, 0);
+});
+
+test("an incomplete device switch leaves the existing muted microphone intact", async (t) => {
+  const mic = fakeTrack("audio");
+  const replacement = fakeTrack("audio");
+  const media = localCapture(t, {
+    getUserMedia: ({ video }) => fakeStream(video ? replacement : mic),
+  });
+  await media.capture({ mic: true });
+  mic.enabled = false;
+  await media.capture({ mic: true, camera: true });
+  assert.equal(replacement.readyState, "ended");
+  assert.equal(media.tracks.mic, mic);
+  assert.equal(mic.enabled, false);
+  assert.equal(mic.readyState, "live");
+  assert.equal(media.tracks.camera, undefined);
+  assert.equal(media.pending.size, 0);
+  assert.match(media.message, /did not return/);
+});
+
+test("a cancelled camera result cannot clear the replacement request", async (t) => {
+  const old = Promise.withResolvers();
+  const next = Promise.withResolvers();
+  const media = localCapture(t, {
+    getUserMedia: ({ video }) =>
+      video.deviceId.exact === "old" ? old.promise : next.promise,
+  });
+  const first = media.capture({ camera: true, cameraId: "old" });
+  media.stop("camera");
+  const second = media.capture({ camera: true, cameraId: "next" });
+  const stale = fakeTrack("video");
+  old.resolve(fakeStream(stale));
+  await first;
+  assert.equal(stale.readyState, "ended");
+  assert.equal(media.tracks.camera, undefined);
+  assert.ok(media.pending.has("camera"));
+  const current = fakeTrack("video");
+  next.resolve(fakeStream(current));
+  await second;
+  assert.equal(media.tracks.camera, current);
+  assert.equal(media.pending.size, 0);
+});
+
+test("ending an old camera cannot stop the replacement camera", async (t) => {
+  const old = fakeTrack("video");
+  const next = fakeTrack("video");
+  const media = localCapture(t, {
+    getUserMedia: ({ video }) => fakeStream(video.deviceId ? next : old),
+  });
+  await media.capture({ camera: true });
+  const lateEnd = old.onended;
+  await media.capture({ camera: true, cameraId: "next" });
+  lateEnd();
+  assert.equal(old.readyState, "ended");
+  assert.equal(media.tracks.camera, next);
+  assert.equal(next.readyState, "live");
+});
+
+test("device enumeration hides outputs and ignores results after teardown", async (t) => {
+  const devices = [
+    { kind: "audioinput" },
+    { kind: "audiooutput" },
+    { kind: "videoinput" },
+  ];
+  const pending = Promise.withResolvers();
+  let calls = 0;
+  const media = localCapture(t, {
+    enumerateDevices: () => (++calls === 1 ? devices : pending.promise),
+  });
+  await media.enumerate();
+  assert.deepEqual(media.devices, [devices[0], devices[2]]);
+  const refresh = media.enumerate();
+  media.clear();
+  pending.resolve(devices);
+  await refresh;
+  assert.deepEqual(media.devices, []);
+});
+
+test("screen sharing without system audio keeps the microphone independent", async (t) => {
+  const mic = fakeTrack("audio");
+  const screen = fakeTrack("video");
+  const media = localCapture(t, {
+    getUserMedia: () => fakeStream(mic),
+    getDisplayMedia: () => fakeStream(screen),
+  });
+  await media.capture({ mic: true });
+  await media.shareScreen(true);
+  assert.equal(media.tracks.screen, screen);
+  assert.equal(media.tracks.screenAudio, undefined);
+  media.stop("screen");
+  assert.equal(screen.readyState, "ended");
+  assert.equal(media.tracks.mic, mic);
+  assert.equal(mic.readyState, "live");
+});
+
 test("fake media permission denial and screen cancellation leave capture off", async () => {
   const denied = () =>
     Promise.reject(new DOMException("Simulated denial", "NotAllowedError"));

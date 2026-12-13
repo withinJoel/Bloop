@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import test from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 import { TransferPair } from "../../web/src/transfer/TransferPair.js";
@@ -161,6 +162,73 @@ for (const size of [0, 1, 2 * CHUNK_BYTES + 73]) {
     },
   );
 }
+
+test("a multi-frame binary download matches the original bytes and independent SHA-256", async (t) => {
+  const { peers, states, downloads, queue, file } = setup(t, { limit: 1200 });
+  const bytes = Uint8Array.from({ length: 8193 }, (_, i) => i % 251);
+  const digest = createHash("sha256").update(bytes).digest("hex");
+  peers[0].offer(new File([bytes], "pattern.bin"));
+  await until(() => states[1].receive?.state === "offered");
+  await peers[1].accept();
+  await until(() => states[0].send.state === "downloadRequested");
+  assert.ok(file[0].count > 1);
+  assert.equal(downloads.length, 1);
+  assert.deepEqual(
+    new Uint8Array(await downloads[0].blob.arrayBuffer()),
+    bytes,
+  );
+  assert.equal(states[0].send.digest, digest);
+  assert.equal(states[1].receive.digest, digest);
+  await until(() => queue.used === 0);
+});
+
+for (const field of ["size", "sha256"]) {
+  test(`a receipt with the wrong ${field} cannot confirm a download`, async (t) => {
+    const { peers, control, states, offer, downloads, queue } = setup(t);
+    control[1].map = (raw) => {
+      const message = JSON.parse(raw);
+      if (message.type !== "downloadRequested") return [raw];
+      if (field === "size") message.payload.size++;
+      else message.payload.sha256 = "0".repeat(64);
+      return [JSON.stringify(message)];
+    };
+    await offer(17);
+    await peers[1].accept();
+    await until(() => states[0].send.state === "failed");
+    assert.equal(states[0].send.digest, undefined);
+    assert.equal(states[1].receive.state, "downloadRequested");
+    assert.equal(downloads.length, 1);
+    await until(() => queue.used === 0);
+  });
+}
+
+test("a failed second write stops queued writes and releases staging without an ACK", async (t) => {
+  let attempts = 0;
+  const { peers, states, storage, offer, downloads, control, queue } = setup(
+    t,
+    {
+      beforeWrite() {
+        if (++attempts === 2) throw new Error("Storage full");
+      },
+    },
+  );
+  const replies = [];
+  control[1].map = (raw) => {
+    replies.push(JSON.parse(raw).type);
+    return [raw];
+  };
+  await offer(3 * CHUNK_BYTES);
+  await peers[1].accept();
+  await until(() => states[0].send.state === "failed");
+  await until(() => storage.disposed && queue.used === 0);
+  assert.equal(states[1].receive.state, "failed");
+  assert.match(states[1].receive.message, /Storage full/);
+  assert.equal(attempts, 2);
+  assert.equal(storage.writes, 1);
+  assert.equal(states[0].send.written, 0);
+  assert.deepEqual(replies, ["accept", "failure"]);
+  assert.equal(downloads.length, 0);
+});
 
 for (const kind of ["corrupt", "duplicate", "offset"]) {
   test(

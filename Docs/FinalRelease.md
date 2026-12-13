@@ -7,7 +7,9 @@ To resume with Codex, ask “Read Docs/FinalRelease.md, check each item against 
 ## 1. Prepare privately
 
 - [ ] Check the [program page](https://www.geeksforgeeks.org/build-with-codex-access-code) and [submission form](https://docs.google.com/forms/d/e/1FAIpQLScmhNGybHj5MBDIqfYy_u_bZWBR7xec9_VbiInaSVbRYESVjg/viewform) now. Confirm eligibility and timing. [Requirements](Requirements.md) estimates 22 December 2026 from attendance on 22 November. The exact cutoff is unconfirmed. Submit early.
-- [ ] Confirm Prettier accepts WakeLock.js and ShareThumbnails.js. Repeat the avatar test below. Manually choose a different second-row avatar with animations enabled, close the profile, reload and reopen it. Check the header, preview and selected radio. The original error context was saved outside test-results.
+- [ ] Confirm Prettier accepts WakeLock.js and ShareThumbnails.js.
+- [x] Focused avatar test passed 10 consecutive runs with one worker on 13 December 2026.
+- [ ] Manually choose a different second-row avatar with animations enabled, close the profile, reload and reopen it. Check the header, preview and selected radio. The original error context was saved outside test-results.
 - [x] Investigated [CI run 50](https://github.com/withinJoel/Bloop/actions/runs/49105882945) and updated checkout, browser installation and the [verification skill](../.agents/skills/verify-bloop/SKILL.md). A new CI result is still required.
 
 ## 2. Verify the release candidate
@@ -40,7 +42,7 @@ npm audit
 - [ ] Record passes, failures, skips and audit findings. Investigate failures and rerun the full suite after fixes. A focused avatar rerun is available below.
 
 ```cmd
-npx --no-install playwright test tests/e2e/Shell.spec.js -g "a visitor can change their avatar and it persists" --workers=1 --repeat-each=3 --output=trace-step29-avatar
+npx --no-install playwright test tests/e2e/Shell.spec.js -g "a visitor can change their avatar and it persists" --workers=1 --repeat-each=10 --output=trace-step29-avatar
 ```
 
 - [ ] Verify the [CI job](https://github.com/withinJoel/Bloop/actions/workflows/ci.yml) ran through browser tests for the intended revision. Record its URL. If a version bump followed, compare the commits and identify which revision was deployed.

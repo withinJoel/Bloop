@@ -122,6 +122,84 @@ test("pending has no grants, owner decisions are scoped and cannot be replayed",
   ).expect(200);
   await post("renew", {}, room.peerToken).expect(403);
 });
+test("concurrent approvals grant only the winning set of permissions", async () => {
+  const { post, create, join } = setup();
+  const room = await create({ requireApproval: true });
+  const guest = await join(room);
+  const choices = [["messages"], ["sendFiles"]];
+  const results = await Promise.all(
+    choices.map((scopes) =>
+      post(
+        "decision",
+        {
+          operationId: id(),
+          decision: "approve",
+          peerId: guest.peerId,
+          scopes,
+        },
+        room.ownerToken,
+      ),
+    ),
+  );
+  const statuses = results.map((result) => result.status);
+  assert.deepEqual(statuses.toSorted(), [200, 409]);
+  const winningScopes = choices[statuses.indexOf(200)];
+  for (const token of [guest.peerToken, room.peerToken]) {
+    const { body } = await post("renew", {}, token).expect(200);
+    assert.deepEqual(
+      body.grants.map((grant) => grant.scopes),
+      [winningScopes],
+    );
+  }
+});
+
+test("an owner cannot approve or remove a guest in a different room", async () => {
+  const { post, create, join } = setup();
+  const first = await create({ requireApproval: true });
+  const second = await create({ requireApproval: true });
+  const guest = await join(second);
+  const approve = {
+    operationId: id(),
+    decision: "approve",
+    peerId: guest.peerId,
+    scopes: ["messages"],
+  };
+  await post("decision", approve, first.ownerToken).expect(403);
+  const pending = await post("renew", {}, guest.peerToken).expect(200);
+  assert.equal(pending.body.status, "pending");
+  await post("decision", approve, second.ownerToken).expect(200);
+  await post(
+    "revoke",
+    { operationId: id(), target: "peer", peerId: guest.peerId },
+    first.ownerToken,
+  ).expect(403);
+  const active = await post("renew", {}, guest.peerToken).expect(200);
+  assert.deepEqual(
+    active.body.grants.map((grant) => grant.peerId),
+    [second.peerId],
+  );
+});
+
+test("leaving retires only that guest even when two guests share a name", async () => {
+  const { post, create, join } = setup();
+  const room = await create();
+  const leaving = await join(room);
+  const staying = await join(room);
+  const leave = () => ({ operationId: id(), target: "self" });
+  await post("revoke", leave(), room.peerToken).expect(403);
+  await post("revoke", leave(), leaving.peerToken).expect(200);
+  await post("renew", { ticket: true }, leaving.peerToken).expect(403);
+  await post("renew", { ticket: true }, staying.peerToken).expect(200);
+  const host = await post("renew", {}, room.peerToken).expect(200);
+  assert.deepEqual(
+    host.body.grants.map((grant) => grant.peerId),
+    [staying.peerId],
+  );
+  const returning = await join(room);
+  assert.notEqual(returning.peerId, leaving.peerId);
+  await post("renew", {}, leaving.peerToken).expect(403);
+});
+
 test("ten simultaneous pending slots across two apps, pruning and hard expiry", async () => {
   const { create, post, advance } = setup();
   const room = await create({ requireApproval: true });

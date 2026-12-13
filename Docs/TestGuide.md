@@ -1,5 +1,33 @@
 # Test Guide
 
+## Calls, location, chat and browser recovery
+
+With Node 24.x, locked dependencies and Playwright browsers installed, run these focused checks from Windows CMD. Use a fresh output directory for each browser run so earlier failure reports stay available.
+
+```cmd
+cd /d D:\Projects\Bloop
+node --test tests\unit\CallSession.test.js tests\unit\LocationShare.test.js tests\unit\RoomConversation.test.js
+npm run build
+npx --no-install playwright test tests/e2e/Shell.spec.js --output=trace-shell-%RANDOM%
+```
+
+The unit tests simulate device changes, location callbacks, message congestion and channel replacement. The browser cases exercise damaged profile recovery, theme fallback and reloading an invitation after its secret has been removed from the URL.
+
+On two devices, mute the microphone and switch cameras. Check that audio stays muted and that stopping screen sharing leaves the call connected. Use a simulated location to confirm the other device loses the pin when sharing stops and can still receive chat.
+
+## Focused transfer and session checks
+
+With Node 24.x and the locked dependencies installed, run these tests in Windows CMD.
+
+```cmd
+cd /d D:\Projects\Bloop
+node --test tests\unit\ReadScheduler.test.js tests\unit\TransferPair.test.js tests\integration\Sessions.test.js
+```
+
+The scheduler tests hold reads open to check concurrency, queue overflow and recovery after errors. The simulated transfers compare binary data and both peers’ digests with Node’s SHA-256, alter receipt fields and interrupt a staging write. The HTTP tests use two local app instances with one in-memory store to check concurrent approvals, room isolation and same-name guests leaving and rejoining.
+
+For a browser check, join one room from two separate browser profiles using the same display name. Have one guest leave. Confirm the other can still download a small synthetic file and compare the source and saved copies with `fc /b "source.bin" "saved.bin"`. With approval enabled, confirm the returning guest needs approval again.
+
 ## Step 21 final submission verification (pending user results)
 
 From Windows CMD, run from the repository root with Node 24.x. This performs the project's configured local verification; it does not prove hosted, separate-network, media-device or public-access behavior.
