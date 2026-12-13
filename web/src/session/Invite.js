@@ -1,8 +1,9 @@
-// Trailing marks are display hints: ".p" says the sender set a password, ".s"
-// that this is a Send link and ".c" a Call link. They grant nothing: the server
-// still checks the password and each device's permissions.
+// Trailing marks are display hints: ".p" says the sender set a password, ".t"
+// that tampering protection is on, ".s" that this is a Send link and ".c" a
+// Call link. They grant nothing: the server still checks the password and each
+// device's permissions.
 const INVITE =
-  /^#([\w-]{21}[AQgw])\.([\w-]{42}[AEIMQUYcgkosw048])(\.p)?(\.[sc])?$/;
+  /^#([\w-]{21}[AQgw])\.([\w-]{42}[AEIMQUYcgkosw048])(\.p)?(\.t)?(\.[sc])?$/;
 const MODE_MARKS = { send: ".s", call: ".c" };
 
 export function parseInvite(value, origin) {
@@ -25,7 +26,8 @@ export function parseInvite(value, origin) {
           roomId: match[1],
           inviteToken: match[2],
           ...(match[3] && { passwordRequired: true }),
-          ...(match[4] && { mode: match[4] === ".s" ? "send" : "call" }),
+          ...(match[4] && { tamperProtection: true }),
+          ...(match[5] && { mode: match[5] === ".s" ? "send" : "call" }),
         }
       : null;
   } catch {
@@ -39,6 +41,7 @@ export function inviteUrl(
   inviteToken,
   passwordRequired = false,
   mode,
+  tamperProtection = false,
 ) {
   return (
     origin +
@@ -47,6 +50,7 @@ export function inviteUrl(
     "." +
     inviteToken +
     (passwordRequired ? ".p" : "") +
+    (tamperProtection ? ".t" : "") +
     (MODE_MARKS[mode] ?? "")
   );
 }

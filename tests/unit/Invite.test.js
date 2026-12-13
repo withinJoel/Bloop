@@ -71,6 +71,27 @@ test("Send and Call links carry a mode hint, Connect links do not", () => {
     assert.equal(parseInvite(input, origin), null, input);
 });
 
+test("the tampering hint sits between the password and mode hints", () => {
+  const marked = inviteUrl(origin, roomId, inviteToken, true, "send", true);
+  assert.equal(marked, url + ".p.t.s");
+  assert.deepEqual(parseInvite(marked, origin), {
+    roomId,
+    inviteToken,
+    passwordRequired: true,
+    tamperProtection: true,
+    mode: "send",
+  });
+  const plain = inviteUrl(origin, roomId, inviteToken, false, undefined, true);
+  assert.equal(plain, url + ".t");
+  assert.deepEqual(parseInvite(plain, origin), {
+    roomId,
+    inviteToken,
+    tamperProtection: true,
+  });
+  for (const input of [url + ".t.p", url + ".s.t", url + ".t.t", url + ".T"])
+    assert.equal(parseInvite(input, origin), null, input);
+});
+
 test("the password hint is optional and only the exact marker is accepted", () => {
   const protectedUrl = inviteUrl(origin, roomId, inviteToken, true);
   assert.equal(protectedUrl, url + ".p");

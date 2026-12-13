@@ -13,6 +13,8 @@ import { CallSession } from "../media/CallSession.js";
 import { mountCallPanel } from "../media/CallPanel.js";
 import "./LiveLayout.css";
 import "./WaitingRoom.css";
+import "./SafetyCheck.css";
+import { openTamperingInfo } from "../InfoDialogs.js";
 import { mountPasswordToggle } from "./PasswordToggle.js";
 
 // What each mode does and when to pick it, shown above the Create button.
@@ -68,6 +70,16 @@ const MODE_SCOPES = {
   call: ["connect", "media"],
 };
 
+// One span per emoji, so each can pop in a beat after the one before it.
+function safetyCells(code) {
+  return code.map((emoji, index) => {
+    const cell = document.createElement("span");
+    cell.textContent = emoji;
+    cell.style.setProperty("--index", String(index));
+    return cell;
+  });
+}
+
 function requestError(error, joining) {
   if (error.status === 503)
     return "The session service is unavailable. Try again after the service is restored.";
@@ -96,6 +108,9 @@ export function mountSessionPanel(
         ? "call"
         : "connect";
   const fixedScopes = MODE_SCOPES[mode];
+  // Tampering protection is the sender's choice. Guests learn of it from the
+  // invitation link, so both screens show the emojis or neither does.
+  let tamperProtection = joining && Boolean(invite.tamperProtection);
   const [aboutTitle, aboutText] = (joining ? INVITE_ABOUT : MODE_ABOUT)[mode];
   root.innerHTML = `<section class="session-panel" aria-labelledby="session-title">
     <div class="session-side"><div class="session-head"><h1 id="session-title" tabindex="-1">${joining ? "Your invitation" : sending ? "Send" : calling ? "Call" : "Connect"}</h1>
@@ -120,6 +135,7 @@ export function mountSessionPanel(
         <label class="approval-choice"><input id="allow-location" type="checkbox"> Allow location sharing</label>
         <label class="approval-choice"><input id="allow-media" type="checkbox" checked> Allow calls</label>`
         }
+        <label class="approval-choice"><input id="use-tampering" type="checkbox"> Tampering protection</label>
         <label class="approval-choice"><input id="use-password" type="checkbox"> Set a password</label>
         <div class="slide option-wide" data-password inert><div><div class="password-field"><label for="join-password">Password</label>
         <input id="join-password" type="password" autocomplete="off" maxlength="256" /></div></div></div>
@@ -385,6 +401,11 @@ export function mountSessionPanel(
         <p class="connection-details" role="tooltip" data-inspector></p>
         <button class="secondary" type="button" data-retry hidden>Retry connection</button>
         <button class="text-button" type="button" data-block hidden>Block device</button></div>
+        <div class="safety-check" data-safety hidden>
+          <div class="safety-head"><strong>Tampering protection</strong>
+          <button class="connection-info" type="button" data-safety-info aria-label="What is tampering protection?"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg></button></div>
+          <p class="safety-code" data-safety-code></p>
+          <p class="safety-note">Same four on both screens? Nobody’s in the middle.</p></div>
         <div class="file-transfers"></div>`;
       row = {
         element,
@@ -395,6 +416,9 @@ export function mountSessionPanel(
       row.block = element.querySelector("[data-block]");
       row.info = element.querySelector("[data-info]");
       row.inspector = element.querySelector("[data-inspector]");
+      row.safety = element.querySelector("[data-safety]");
+      row.safetyCells = element.querySelector("[data-safety-code]");
+      element.querySelector("[data-safety-info]").onclick = openTamperingInfo;
       row.inspector.id = `connection-details-${peerId}`;
       row.info.setAttribute("aria-describedby", row.inspector.id);
       row.permissions = element.querySelector("fieldset");
@@ -440,6 +464,17 @@ export function mountSessionPanel(
       .filter(Boolean)
       .join(" · ");
     row.info.hidden = row.state !== "connected" || Boolean(row.pending);
+    // The tampering-protection code only shows while this connection is up.
+    const code =
+      tamperProtection && row.state === "connected" && !row.pending
+        ? row.safetyCode
+        : null;
+    row.safety.hidden = !code;
+    const codeKey = code?.join("") ?? "";
+    if (codeKey !== row.safetyKey) {
+      row.safetyKey = codeKey;
+      row.safetyCells.replaceChildren(...safetyCells(code ?? []));
+    }
     row.transfers.access(
       row.canSend && !row.pending,
       row.fileError,
@@ -565,6 +600,7 @@ export function mountSessionPanel(
       isOwner: !joining,
       files: selection?.files,
       expiresAt: room.expiresAt,
+      tamperProtection,
       conversation,
       call,
       onTransfer: (peerId, direction, state) =>
@@ -670,7 +706,14 @@ export function mountSessionPanel(
   }
 
   const inviteLink = (token) =>
-    inviteUrl(location.origin, room.roomId, token, passwordProtected, mode);
+    inviteUrl(
+      location.origin,
+      room.roomId,
+      token,
+      passwordProtected,
+      mode,
+      tamperProtection,
+    );
 
   function updateLink(value) {
     resetQr();
@@ -969,6 +1012,7 @@ export function mountSessionPanel(
     const field = form.querySelector("#join-password");
     const password = field.value;
     passwordProtected = !joining && password.length > 0;
+    tamperProtection = !joining && form.querySelector("#use-tampering").checked;
     if (new TextEncoder().encode(password).length > 256) {
       error.textContent = "Use a password of up to 256 bytes.";
       field.focus();

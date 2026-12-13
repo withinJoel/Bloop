@@ -142,6 +142,17 @@ export class PeerConnection {
     return this.#pc.sctp?.maxMessageSize;
   }
 
+  // The negotiated descriptions, for the tampering-protection code. Their
+  // certificate fingerprints stay the same for the life of this connection.
+  get descriptions() {
+    const pc = this.#pc;
+    const local = pc.currentLocalDescription ?? pc.localDescription;
+    const remote = pc.currentRemoteDescription ?? pc.remoteDescription;
+    return local?.sdp && remote?.sdp
+      ? { local: local.sdp, remote: remote.sdp }
+      : null;
+  }
+
   authorize(deadline) {
     this.#deadline = deadline;
     clearTimeout(this.#leaseTimer);

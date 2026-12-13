@@ -4,6 +4,7 @@ import { sessionClock } from "./SessionApi.js";
 import { TransferPair } from "../transfer/TransferPair.js";
 import { forgetRecovery } from "../storage/RecoveryFile.js";
 import { frameDelay } from "./Bandwidth.js";
+import { safetyCode } from "./SafetyCode.js";
 
 export class ConnectionSession {
   #pairs = new Map();
@@ -19,6 +20,7 @@ export class ConnectionSession {
     isOwner,
     files,
     expiresAt,
+    tamperProtection = false,
     onStatus,
     onPeer,
     onTransfer,
@@ -33,6 +35,7 @@ export class ConnectionSession {
     this.onTransfer = onTransfer;
     this.files = files;
     this.expiresAt = expiresAt;
+    this.tamperProtection = tamperProtection;
     this.onFiles = onFiles;
     this.onCatalogError = onCatalogError;
     this.conversation = conversation;
@@ -316,7 +319,11 @@ export class ConnectionSession {
       for (const direction of ["send", "receive"])
         if (!this.#fileAccess(pair, direction))
           forgetRecovery(pair.recovery, direction);
-      this.onPeer(peerId, { state: "connecting", route: "unknown" });
+      this.onPeer(peerId, {
+        state: "connecting",
+        route: "unknown",
+        safetyCode: null,
+      });
       try {
         pair.connection = new PeerConnection({
           polite: this.peerId > peerId,
@@ -328,8 +335,15 @@ export class ConnectionSession {
             this.#signal.send(peerId, generation, type, payload),
           onStatus: (status) => {
             if (this.#pairs.get(peerId) !== pair) return;
+            const wasConnected = pair.state === "connected";
             pair.state = status.state;
             if (pair.state === "connected") pair.rebuilt = false;
+            if (
+              this.tamperProtection &&
+              pair.state === "connected" &&
+              !wasConnected
+            )
+              void this.#showSafetyCode(pair);
             if (
               !["connected", "reconnecting", "connecting"].includes(pair.state)
             ) {
@@ -343,6 +357,11 @@ export class ConnectionSession {
               canSend: false,
               fileError: "",
               ...(pair.state === "connected" && this.#syncTransfers(pair)),
+              // The code belongs to one connection. It survives a brief
+              // reconnect but not a rebuild or failure.
+              ...(!["connected", "reconnecting"].includes(pair.state) && {
+                safetyCode: null,
+              }),
             });
             this.#syncRoom(pair);
             this.#syncCall(pair);
@@ -367,15 +386,39 @@ export class ConnectionSession {
     }
   }
 
+  async #showSafetyCode(pair) {
+    const descriptions = pair.connection?.descriptions;
+    if (!descriptions) return;
+    try {
+      const code = await safetyCode(descriptions.local, descriptions.remote);
+      if (
+        code &&
+        this.#pairs.get(pair.peerId) === pair &&
+        pair.state === "connected"
+      )
+        this.onPeer(pair.peerId, { safetyCode: code });
+    } catch {
+      // The code is an extra check. The connection works without it.
+    }
+  }
+
   #fail(pair) {
     pair.state = "failed";
-    this.onPeer(pair.peerId, { state: "failed", route: "unknown" });
+    this.onPeer(pair.peerId, {
+      state: "failed",
+      route: "unknown",
+      safetyCode: null,
+    });
   }
 
   #rebuild(pair) {
     pair.connection?.close("rebuilding");
     pair.state = "rebuilding";
-    this.onPeer(pair.peerId, { state: "rebuilding", route: "unknown" });
+    this.onPeer(pair.peerId, {
+      state: "rebuilding",
+      route: "unknown",
+      safetyCode: null,
+    });
     this.#signal.send(pair.peerId, pair.generation, "restart", null);
     clearTimeout(pair.timer);
     pair.timer = setTimeout(() => this.#fail(pair), 15000);

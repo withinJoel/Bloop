@@ -179,16 +179,12 @@ function celebrate() {
   const title = app.querySelector("h1");
   title.textContent = `Lovely to meet you, ${profile.name}!`;
   title.focus();
-  let finished = false;
-  function finish() {
-    if (finished) return;
-    finished = true;
-    clearTimeout(timer);
+  // No timer: the screen stays until the person chooses to go on, so it can
+  // be read at any pace.
+  app.querySelector("#celebrate-go").onclick = () => {
     render();
     document.querySelector("h1").focus();
-  }
-  const timer = setTimeout(finish, 2400);
-  app.querySelector("#celebrate-go").onclick = finish;
+  };
 }
 
 function render() {

@@ -103,6 +103,9 @@
 }
 
 /* After the name is saved: Jane hops and a few blobs burst out. */
+.celebrate {
+  overflow-x: clip; /* the burst must never widen the page on a narrow screen */
+}
 .celebrate .primary {
   margin-top: 1.5rem;
 }

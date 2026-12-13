@@ -9,6 +9,8 @@ async function onboard(page, name = "Jane") {
   await skipIntro(page);
   await page.getByRole("textbox", { name: "Display name" }).fill(name);
   await page.getByRole("button", { name: "Continue" }).click();
+  // A first visit shows a short celebration before the home screen.
+  await page.getByRole("button", { name: "Let’s go" }).click();
 }
 
 test("first visit validates a name and saves a local profile", async ({
@@ -23,11 +25,26 @@ test("first visit validates a name and saves a local profile", async ({
       page.locator(".mascot img").evaluate((image) => image.naturalWidth),
     )
     .toBeGreaterThan(0);
-  await skipIntro(page);
+  await page.getByRole("button", { name: "Nice to meet you" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Sharing, minus the hassle." }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "That sounds nice" }).click();
+  await expect(
+    page.getByRole("heading", { name: "You’re always in charge." }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Let’s begin" }).click();
+  await expect(
+    page.getByRole("heading", { name: "One last thing…" }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("alert")).toContainText("Enter a name");
   await page.getByRole("textbox", { name: "Display name" }).fill("  Alex  ");
   await page.getByRole("button", { name: "Continue" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Lovely to meet you, Alex!" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Let’s go" }).click();
   await expect(
     page.getByRole("heading", { name: greeting("Alex") }),
   ).toBeVisible();
@@ -224,6 +241,22 @@ test("About credits the author and shows the version", async ({ page }) => {
   await expect(dialog).toContainText(/Version: \d{4}\.\d{4}\.\d+/);
   await dialog.getByRole("button", { name: "Close about" }).click();
   await expect(dialog).toBeHidden();
+});
+
+test("tampering protection is off by default and explained in Help", async ({
+  page,
+}) => {
+  await onboard(page);
+  await page.getByRole("button", { name: "Connect" }).click();
+  await page.getByText("More options").click();
+  const option = page.getByRole("checkbox", { name: "Tampering protection" });
+  await expect(option).not.toBeChecked();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await page.getByRole("button", { name: "Help" }).click();
+  const dialog = page.getByRole("dialog", { name: "Help" });
+  const heading = dialog.getByRole("heading", { name: "Tampering protection" });
+  await expect(heading).toBeVisible();
+  await expect(dialog).toContainText("four emojis");
 });
 
 test("the footer credits the author and links to the portfolio", async ({

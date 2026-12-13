@@ -264,7 +264,6 @@
 
 ## 2026-12-12 — Sharper header logo
 
-- Model: Claude Sonnet 5.5.
 - The header logo looked soft, most likely because the browser was shrinking the 3012×3413 `Bloop.png` to about 132 px wide. It now uses pre-resized `BloopLogo1x.png`, `BloopLogo2x.png` and `BloopLogo3x.png` through `srcset`. `Bloop.png` remains the favicon.
 - Changed `index.html`; added the three logo files (user saves them into `web/src`).
 - Verification: nothing run. A visual check is pending user run.
@@ -284,8 +283,25 @@
 
 ## 2026-12-12 — Help and About
 
-- Model: Claude Sonnet 5.5.
 - Added two pill buttons under the home greeting (below the action tiles on small screens). **Help** opens a dialog that explains Send, Connect, Call, Scan and the profile button, the link options, and common questions. **About** shows who built Bloop (Joel Jolly, linked to the portfolio), a short line, and the version, which is the same `Version.json` value the profile shows.
 - The dialogs are built on first open by `InfoDialogs.js`. Small screens keep the bottom-sheet style; larger screens centre them. Their scrollbar is a slim themed pill (WebKit/Blink pseudo-elements, with a thin themed bar in Firefox).
 - Changed `Main.js` and `Shell.spec.js`; added `InfoDialogs.js` and `InfoDialogs.css`.
 - Verification: nothing run. `npm run verify` and a visual check at desktop and phone widths are pending user run.
+
+## 2026-12-12 — Tampering protection
+
+- Once two browsers connect, each connection row shows four emojis (`SafetyCode.js`). It is **optional and off by default**: the sender ticks "Tampering protection" under More options (a plain checkbox like the others; the full explanation lives in Help), and the invitation link then carries a `.t` display hint so guests see the emojis too. With it off, nothing is computed or shown and the link is unchanged. Each browser hashes the two DTLS certificate fingerprints from its negotiated descriptions with SHA-256 (Web Crypto), sorts the two sides so both get the same result, and maps the first four bytes onto a 256-emoji alphabet. If signalling is altered so the fingerprints differ between the two sides, the codes differ. An **i** button beside the emojis on a live connection opens a dialog that explains how to compare them, and Help has a full "Tampering protection" section.
+- Limits, stated in `Docs/ThreatModel.md`: the code is about 32 bits, so it is a quick human check and not a proof. It does not say who the person is, and a compromised origin could change the client code that shows it.
+- `PeerConnection` gained a read-only `descriptions` getter. `ConnectionSession` computes the code when a connection comes up, keeps it across a brief reconnect and clears it on rebuild or failure.
+- Changed `PeerConnection.js`, `ConnectionSession.js`, `SessionPanel.js`, `Invite.js`, `InfoDialogs.js`, `InfoDialogs.css`, `Connection.spec.js`, `Invite.test.js`, `Protocol.md`, `ThreatModel.md` and `CHANGELOG.md`; added `SafetyCode.js`, `SafetyCheck.css` and `SafetyCode.test.js`.
+- Verification: nothing run. `npm run verify` (including the Chromium/Firefox connection test that compares both screens) and a visual check of the emoji card in light and dark are pending user run.
+
+## 2026-12-12 — First-visit intro and welcome celebration
+
+- New visitors at `/` now see a short intro before the name step: three steps with Jane (hello; no account and no cloud copy of your files; you choose what is shared, approve every guest and links expire), a progress pill and a caption from Jane on each step. **Skip intro** is always shown. Finishing or skipping is remembered in `localStorage` (`bloop.introSeen`), or for the visit only when storage is blocked. Invitation links (`/join`) skip the intro and go straight to the name.
+- The name step now reads "One last thing…" and says the name can be changed at any time. After the name is saved, a first visit shows "Lovely to meet you, {name}!" with Jane hopping and a confetti burst, then the home screen when the person taps **Let’s go**. It does not advance on a timer, so it can be read at any pace. Invited guests skip the celebration. Motion respects reduced-motion (the global rule leaves the confetti hidden).
+- The wording makes no unsupported claims, and nothing is scarce or urgent.
+- Fixed the cramped **Continue** chevron: the button could shrink in its flex row so its content spilled past the padding. It is now `flex: none`.
+- Tests: `LocalApp.js` exports `skipIntro`, used by every spec's `onboard` helper. `Shell.spec.js` walks the intro and the celebration in the first-visit test, and its helper clicks **Let’s go**.
+- Added `Intro.js` and `Intro.css`; changed `Main.js`, `Shell.css`, `LocalApp.js` and the six e2e specs.
+- Verification: nothing run. `npm run verify`, a visual check of the intro and celebration at desktop and phone widths in light and dark, and a reduced-motion check are pending user run.

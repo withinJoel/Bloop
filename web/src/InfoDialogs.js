@@ -56,6 +56,10 @@ const HELP_GROUPS = [
         "Set a password",
         "Adds a password that guests must enter to join. Tell them the password separately from the link.",
       ],
+      [
+        "Tampering protection",
+        "An optional four-emoji check on every connection. It’s off to keep things simple. If you turn it on, guests see it too. See the Tampering protection section below for how it works.",
+      ],
     ],
   },
   {
@@ -95,6 +99,35 @@ const HELP_GROUPS = [
       ],
     ],
   },
+];
+
+const TAMPERING_INTRO =
+  "An optional extra check that helps you tell whether anyone is tampering with the connection between two devices. It is off unless the sender turns it on.";
+const TAMPERING_POINTS = [
+  [
+    "What it does",
+    "When it is on, every connection shows a code of four emojis. Both devices work it out on their own from the secret keys protecting that connection, so nothing extra is sent. If the two screens show the same four, nobody is sitting in the middle.",
+  ],
+  [
+    "How to check it",
+    "Look at the four emojis here and on the other person’s screen. Compare them by eye, or read them out in person or over a call.",
+  ],
+  [
+    "Same four?",
+    "Then your connection runs straight to that device, and nobody is sitting in the middle changing things.",
+  ],
+  [
+    "Different?",
+    "Something may be tampering with the connection. Stop the session, switch to a network you trust and start again.",
+  ],
+  [
+    "What it can’t do",
+    "It can’t tell you who the person is, only that this connection really is between these two devices. It’s a quick human check, so for sensitive files also set a password and approve each person.",
+  ],
+  [
+    "Why it changes",
+    "A fresh connection makes a fresh code. If you see a new one later, for example after the connection is rebuilt, check it again.",
+  ],
 ];
 
 function make(tag, className, text) {
@@ -144,6 +177,11 @@ function buildHelp() {
   for (const group of HELP_GROUPS) {
     body.append(make("h3", "", group.title), accordion(group.items));
   }
+  body.append(
+    make("h3", "", "Tampering protection"),
+    make("p", "info-intro", TAMPERING_INTRO),
+    accordion(TAMPERING_POINTS),
+  );
   return dialog;
 }
 
@@ -176,8 +214,24 @@ function buildAbout() {
   return dialog;
 }
 
+function buildTamperingInfo() {
+  const { dialog, body } = createDialog(
+    "tampering-dialog",
+    "Tampering protection",
+    "Close tampering protection",
+  );
+  const sample = make("p", "info-sample", "🦊🌵🎸🍕");
+  sample.setAttribute("aria-hidden", "true");
+  body.append(make("p", "info-intro", TAMPERING_INTRO), sample);
+  for (const [heading, text] of TAMPERING_POINTS) {
+    body.append(make("h3", "", heading), make("p", "info-text", text));
+  }
+  return dialog;
+}
+
 let helpDialog;
 let aboutDialog;
+let tamperingDialog;
 
 function show(dialog) {
   if (dialog.open) return;
@@ -193,4 +247,9 @@ export function openHelp() {
 export function openAbout() {
   aboutDialog ??= buildAbout();
   show(aboutDialog);
+}
+
+export function openTamperingInfo() {
+  tamperingDialog ??= buildTamperingInfo();
+  show(tamperingDialog);
 }

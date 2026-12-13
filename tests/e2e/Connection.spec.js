@@ -57,9 +57,13 @@ for (const [engine, guestBrowser] of [
     try {
       await onboard(page, "/", "Test sender");
       await page.getByRole("button", { name: "Connect" }).click();
+      await page.getByText("More options").click();
+      await page
+        .getByRole("checkbox", { name: "Tampering protection" })
+        .check();
       await page.getByRole("button", { name: "Create live link" }).click();
       const link = page.getByLabel("Invitation link");
-      await expect(link).toHaveValue(/^http:\/\/127\.0\.0\.1:\d+\/join#/);
+      await expect(link).toHaveValue(/^http:\/\/127\.0\.0\.1:\d+\/join#.+\.t$/);
       await onboard(guest, await link.inputValue(), "Test guest");
       // The app hides Join when the browser has no WebRTC. Some WebKit builds,
       // such as Playwright's on Windows, have none.
@@ -93,6 +97,22 @@ for (const [engine, guestBrowser] of [
       await expect(
         guestStatus.getByText("Connected", { exact: true }),
       ).toBeVisible({ timeout: 40000 });
+
+      // Tampering protection: both screens work out the same four emojis.
+      const ownerCode = ownerStatus.locator("[data-safety-code]");
+      const guestCode = guestStatus.locator("[data-safety-code]");
+      await expect(ownerCode).not.toBeEmpty();
+      await expect(guestCode).not.toBeEmpty();
+      const emojis = await ownerCode.textContent();
+      expect(Array.from(emojis)).toHaveLength(4);
+      expect(await guestCode.textContent()).toBe(emojis);
+      await page
+        .getByRole("button", { name: "What is tampering protection?" })
+        .click();
+      await expect(
+        page.getByRole("dialog", { name: "Tampering protection" }),
+      ).toBeVisible();
+      await page.keyboard.press("Escape");
 
       await page.evaluate(() => {
         const { channels } = window.bloopTest;
