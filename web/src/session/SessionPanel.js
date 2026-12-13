@@ -329,6 +329,14 @@ export function mountSessionPanel(
     connections?.setFiles(files);
   });
   const rows = new Map();
+  // Adding files and following their progress share one card. Each person gets
+  // their own block in it, so people rows stay about the person.
+  const filesCard = document.createElement("section");
+  filesCard.className = "session-files";
+  const filesTitle = document.createElement("h2");
+  filesTitle.textContent = "Files";
+  const transferList = document.createElement("div");
+  transferList.className = "transfer-list";
   const peerName = (peerId) =>
     rows.get(peerId)?.name ?? (joining ? "Sender" : "Approved device");
   // Join requests and incoming files are decided in a centred pill, not in the
@@ -393,6 +401,8 @@ export function mountSessionPanel(
     if (!row) {
       const element = document.createElement("li");
       element.innerHTML = `<div class="connection-peer"><strong><bdi></bdi></strong><p role="status"></p></div>
+        <div class="safety-check" data-safety hidden><span class="visually-hidden">Tampering protection code</span>
+          <p class="safety-code" data-safety-code title="Same four on their screen? Nobody’s in the middle."></p></div>
         <fieldset hidden><legend>Device permissions</legend>
           <label><input type="checkbox" value="messages" ${form.querySelector("#allow-messages")?.checked ? "checked" : ""}> Allow messages</label>
           <label><input type="checkbox" value="location" ${form.querySelector("#allow-location")?.checked ? "checked" : ""}> Allow location sharing</label>
@@ -402,14 +412,13 @@ export function mountSessionPanel(
         <p class="connection-details" role="tooltip" data-inspector></p>
         <button class="secondary" type="button" data-retry hidden>Retry connection</button>
         <button class="text-button" type="button" data-block hidden>Block device</button></div>
-        <p class="connection-help" role="status" data-help></p>
-        <div class="safety-check" data-safety hidden>
-          <div class="safety-head"><strong>Tampering protection</strong></div>
-          <p class="safety-code" data-safety-code></p>
-          <p class="safety-note">Same four on both screens? Nobody’s in the middle.</p></div>
-        <div class="file-transfers"></div>`;
+        <p class="connection-help" role="status" data-help></p>`;
+      const files = document.createElement("div");
+      files.className = "peer-transfers";
+      files.innerHTML = `<strong><bdi></bdi></strong><div class="file-transfers"></div>`;
       row = {
         element,
+        files,
         name: joining ? "Sender" : "Approved device",
         pending: false,
       };
@@ -428,7 +437,7 @@ export function mountSessionPanel(
         row.permissions.querySelector('[value="location"]'),
       );
       row.transfers = mountTransfers(
-        element.querySelector(".file-transfers"),
+        files.querySelector(".file-transfers"),
         () => connections?.transfers(peerId),
         selection.files,
         (direction) => connections?.cancel(peerId, direction),
@@ -438,9 +447,12 @@ export function mountSessionPanel(
       row.block.onclick = () => void block(peerId);
       rows.set(peerId, row);
       list.append(element);
+      transferList.append(files);
     }
     Object.assign(row, details);
     row.element.querySelector("bdi").textContent = row.name;
+    row.files.querySelector("bdi").textContent = row.name;
+    row.files.hidden = Boolean(row.pending);
     const description = row.pending
       ? "Waiting for approval"
       : (PEER_STATES[row.state] ?? "Waiting for signalling…");
@@ -580,7 +592,11 @@ export function mountSessionPanel(
 
   function removeRow(peerId) {
     const row = rows.get(peerId);
-    if (row?.element.contains(document.activeElement)) exit.focus();
+    if (
+      row?.element.contains(document.activeElement) ||
+      row?.files.contains(document.activeElement)
+    )
+      exit.focus();
     if (row) {
       dismissJoinPrompt(row);
       row.offerPrompt?.remove();
@@ -588,6 +604,7 @@ export function mountSessionPanel(
     }
     row?.transfers.dispose();
     row?.element.remove();
+    row?.files.remove();
     rows.delete(peerId);
     syncList();
   }
@@ -1145,10 +1162,13 @@ export function mountSessionPanel(
       const people = document.createElement("section");
       people.className = "session-people";
       const peopleTitle = document.createElement("h2");
-      peopleTitle.textContent = mode === "call" ? "People" : "People and files";
+      peopleTitle.textContent = "People";
       people.append(peopleTitle, count, notices, list, recovery);
       if (!joining) side.append(invitation);
-      side.append(picker, root.querySelector("[data-room]"), people);
+      // Files, then chat, then people last.
+      filesCard.append(filesTitle, picker, transferList);
+      filesCard.hidden = mode === "call";
+      side.append(filesCard, root.querySelector("[data-room]"), people);
       picker.hidden = joining || mode === "call";
       intro.textContent = joining
         ? "Keep this page open to connect to the sender."

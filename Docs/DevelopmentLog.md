@@ -345,3 +345,10 @@
 - Removed the info button beside “Tampering protection” and its now unused dialog. The explanation stays in Help.
 - Changed `SessionPanel.js`, `InfoDialogs.js`, `InfoDialogs.css`, `Connection.spec.js` and `CHANGELOG.md`.
 - Verification: nothing run. Lint, format check, unit tests, build, browser tests and a two-device check are pending user run.
+
+## 2026-12-13 — Side column order
+
+- The side column now runs header, invitation, **Files** (picker and each person's transfers, labelled by name), chat, then people. The header and invitation are unchanged.
+- A person's row shows the name, their four emojis, then Block device. The emoji box, its title and its note were removed.
+- Changed `SessionPanel.js`, `LiveLayout.css`, `Shell.css`, `SafetyCheck.css` and `CHANGELOG.md`.
+- Verification: nothing run. Lint, format check, unit tests, build, browser tests and a visual check on desktop and phone widths are pending user run.

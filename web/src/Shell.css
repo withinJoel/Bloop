@@ -1081,15 +1081,15 @@ form label,
   min-height: 44px;
   font-size: 0.85rem;
 }
-/* These rows sit inside a device row, so they need to outrank its styles. */
-#app .connection-list .shared-files li {
+/* These rows sit inside the transfer list, so they need to outrank its styles. */
+#app .transfer-list .shared-files li {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
   gap: 0.6rem;
   padding: 0.35rem 0.35rem 0.35rem 0.9rem;
   border-radius: 1.5rem;
-  background: var(--surface);
+  background: var(--high);
   animation: none;
 }
 #app .shared-files li span {
@@ -1109,7 +1109,7 @@ form label,
   content: " · download requested";
   color: var(--success);
 }
-#app .connection-list .shared-files li button {
+#app .transfer-list .shared-files li button {
   display: grid;
   place-items: center;
   flex: none;
@@ -1762,12 +1762,14 @@ legend {
 .text-button {
   background: var(--high);
 }
-.connection-list .text-button {
+.connection-list .text-button,
+.transfer-list .text-button {
   background: var(--surface);
   color: var(--text);
 }
 .session-invite .secondary,
-.connection-list .secondary {
+.connection-list .secondary,
+.transfer-list .secondary {
   background: var(--primary);
   color: var(--on-primary);
 }

@@ -1,5 +1,6 @@
 /* Live session: a video-call layout.
-   Left rail (about 20%): invitation link with a QR popover, files, chat, people.
+   Left rail (about 20%): invitation link with a QR popover, files with their
+   progress, chat, then people.
    Right stage (about 80%): the call. Stacks with the stage first on small screens.
    Selectors start with #app so they win over the older Shell.css session rules. */
 #app .session-panel.is-live {
@@ -272,7 +273,54 @@
   max-block-size: 10rem;
 }
 
-/* Left rail: people, approvals and file transfers */
+/* Left rail: the files card holds the picker and each person's transfers. */
+#app .is-live .session-files {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.85rem 1rem;
+  border-radius: 1.5rem;
+  background: var(--surface);
+}
+
+#app .is-live .session-files > h2 {
+  color: var(--primary);
+  font-size: 1rem;
+  font-weight: 750;
+}
+
+#app .is-live .session-side .session-files .share-selection {
+  background: var(--high);
+}
+
+#app .is-live .transfer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+#app .is-live .transfer-list button {
+  min-block-size: 2.5rem;
+  padding: 0.35rem 1rem;
+  font-size: 0.85rem;
+}
+
+/* A person with nothing to show gets no block, and an empty card stays away. */
+#app
+  .is-live
+  .peer-transfers:not(:has(.file-transfers > :not([hidden], p:empty))),
+#app
+  .is-live
+  .session-files:not(
+    :has(
+      > [data-selection]:not([hidden]),
+      .peer-transfers:not([hidden]) .file-transfers > :not([hidden], p:empty)
+    )
+  ) {
+  display: none;
+}
+
+/* Left rail: people and approvals */
 #app .is-live .session-people {
   display: flex;
   flex-direction: column;
@@ -414,28 +462,28 @@
 }
 
 /* Transfers: one even gap between lines, no default paragraph margins. */
-#app .connection-list .file-transfers {
+#app .transfer-list .file-transfers {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
 
-#app .connection-list .file-transfers :is(p, ul) {
+#app .transfer-list .file-transfers :is(p, ul) {
   margin: 0;
 }
 
-#app .connection-list .file-transfers .shared-files {
+#app .transfer-list .file-transfers .shared-files {
   margin: 0;
 }
 
 /* Its own colour, so the transfer reads as a box inside the card. */
-#app .connection-list .file-transfers section {
+#app .transfer-list .file-transfers section {
   display: grid;
   gap: 0.5rem;
   margin: 0;
   padding: 0.75rem 0.9rem;
   border-radius: 1rem;
-  background: var(--surface);
+  background: var(--high);
 }
 
 #app .file-transfers section .connection-actions:not(:has(> :not([hidden]))) {
