@@ -29,7 +29,9 @@ Implemented in `web/src/Shell.css` (rewritten around morphing blob shapes, a her
 
 ## Journeys and states
 
-In **Help**, each of the 24 dropdowns pairs its answer with a short Jane animation and a caption. Opening the answer plays it once. Replay repeats it, and closing the answer stops it. Reduced motion shows the final illustration without a replay control. The scenes use example data and never start a session or request permissions.
+**Help** groups 32 FAQs into seven numbered topics. Start with Bloop basics, choose an action, set link options, invite or join, check the connection, share and talk, then troubleshoot. Each topic has a large heading and a short introduction. Next follows that order. The desktop dialog spans up to 59rem with a topic sidebar. Phones use a topic picker. Search covers every topic and clearing it returns to the previous one.
+
+Each answer includes a short Jane animation and a caption. Opening the answer plays it once. Replay repeats it, and closing the answer stops it. Reduced motion shows the final illustration without a replay control. The scenes use example data and never start a session or request permissions.
 
 - **Welcome and setup:** A first visit at `/` starts with a short, skippable intro of three steps led by Jane: who she is, that sharing needs no account and leaves no cloud copy, and that the sender chooses what is shared, approves each guest and sets expiry. Each step is one small, honest action, with a progress pill and a caption from Jane; claims stay factual and nothing is scarce or urgent. The name is asked last ("One last thing…"), with a reminder that it can be changed at any time. After the name, a first visit shows a brief celebration ("Lovely to meet you, {name}!") before home, and invited guests skip both the intro and the celebration. Generate a local SVG avatar. Returning visitors skip setup; preserve an invite in memory through onboarding.
 - **Avatar menu:** Top-right popover, mobile sheet. Edit the name inline, choose light/dark/system and sound preference; no profile page. Names are self-declared and are not proof of identity.

@@ -1,5 +1,6 @@
 import janeUrl from "./Mascot.png";
-import { attachScene, scenes } from "./HelpScenes.js";
+import { attachScene } from "./HelpScenes.js";
+import { helpTopics } from "./HelpTopics.js";
 import { version } from "./Version.json";
 import "./InfoDialogs.css";
 
@@ -9,151 +10,6 @@ const PORTFOLIO_URL = "https://joeljolly.vercel.app";
 const TAGLINE = "Made with too much love and one very small cloud named Jane.";
 const CLOSE_ICON =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>';
-
-const HELP_INTRO =
-  "Bloop shares files, chats and calls straight between browsers. No account, no app to install.";
-const HELP_GROUPS = [
-  {
-    title: "What each button does",
-    items: [
-      [
-        "Send",
-        "Share files and folders from this device. Pick what to share, create a live link, then pass on the link or QR code. Each person joins, you let them in, and they download straight from your browser. Keep Bloop open while they do.",
-        scenes.send,
-      ],
-      [
-        "Connect",
-        "A two-way room on one link. Share files in both directions, chat, share your location or start a call. You choose what each device is allowed to do.",
-        scenes.connect,
-      ],
-      [
-        "Call",
-        "Voice or video calls with screen sharing, for up to four people including you.",
-        scenes.call,
-      ],
-      [
-        "Scan",
-        "Use the camera or choose a saved QR image. Select Open invitation to continue. If scanning doesn’t work, ask for the link instead.",
-        scenes.scan,
-      ],
-      [
-        "Your profile (top right)",
-        "Change your display name and avatar, and switch between light, dark or system appearance.",
-        scenes.profile,
-      ],
-    ],
-  },
-  {
-    title: "Link options",
-    items: [
-      [
-        "Link expiry",
-        "Choose how long the link works: this session, 5 minutes, 15 minutes, 1 hour or 24 hours.",
-        scenes.expiry,
-      ],
-      [
-        "Approve each recipient",
-        "When on, nobody gets in until you admit them. Keep it on if it matters who joins.",
-        scenes.approval,
-      ],
-      [
-        "Messages, location and calls",
-        "In Connect you decide whether people can chat, share their location or call. Location sharing is off until you allow it.",
-        scenes.permissions,
-      ],
-      [
-        "Set a password",
-        "Adds a password that guests must enter to join. Tell them the password separately from the link.",
-        scenes.password,
-      ],
-      [
-        "Tampering protection",
-        "An optional four-emoji check on every connection. It’s off to keep things simple. If you turn it on, guests see it too. See the Tampering protection section below for how it works.",
-        scenes.protection,
-      ],
-    ],
-  },
-  {
-    title: "Questions",
-    items: [
-      [
-        "How do I join someone’s session?",
-        "Open their link or tap Scan and read their QR code. Enter your display name, add the password if there is one, then wait for the sender to let you in.",
-        scenes.join,
-      ],
-      [
-        "Do I need an account?",
-        "No. Your name and avatar are saved only in this browser.",
-        scenes.account,
-      ],
-      [
-        "Do my files go through a server?",
-        "No. Files travel directly between the browsers over an encrypted connection. The server only helps the browsers find each other.",
-        scenes.direct,
-      ],
-      [
-        "What happens if I close or refresh the page?",
-        "The session ends for you. The sender needs to keep Bloop open while others download, and can create a fresh link any time.",
-        scenes.close,
-      ],
-      [
-        "It won’t connect. What can I try?",
-        "Use a current browser over HTTPS, try Retry connection, or switch networks. Some strict networks block direct connections.",
-        scenes.retry,
-      ],
-      [
-        "How many people can join?",
-        "Send allows up to ten recipients. Calls allow up to four people, including the host.",
-        scenes.capacity,
-      ],
-      [
-        "Is there a file size limit?",
-        "It depends on your network, free disk space and browser. Desktop Chrome or Edge is the best place to start for large files.",
-        scenes.size,
-      ],
-      [
-        "Someone joined who shouldn’t have.",
-        "As the sender, choose Block device. Bloop disconnects them and makes a new link. Treat invitation links and QR codes like passwords.",
-        scenes.block,
-      ],
-    ],
-  },
-];
-
-const TAMPERING_INTRO =
-  "An optional extra check that helps you tell whether anyone is tampering with the connection between two devices. It is off unless the sender turns it on.";
-const TAMPERING_POINTS = [
-  [
-    "What it does",
-    "When it is on, every connection shows a code of four emojis. Both devices work it out on their own from the secret keys protecting that connection, so nothing extra is sent. If the two screens show the same four, nobody is sitting in the middle.",
-    scenes.code,
-  ],
-  [
-    "How to check it",
-    "Look at the four emojis here and on the other person’s screen. Compare them by eye, or read them out in person or over a call.",
-    scenes.compare,
-  ],
-  [
-    "Same four?",
-    "Then your connection runs straight to that device, and nobody is sitting in the middle changing things.",
-    scenes.same,
-  ],
-  [
-    "Different?",
-    "Something may be tampering with the connection. Stop the session, switch to a network you trust and start again.",
-    scenes.different,
-  ],
-  [
-    "What it can’t do",
-    "It can’t tell you who the person is, only that this connection really is between these two devices. It’s a quick human check, so for sensitive files also set a password and approve each person.",
-    scenes.identity,
-  ],
-  [
-    "Why it changes",
-    "A fresh connection makes a fresh code. If you see a new one later, for example after the connection is rebuilt, check it again.",
-    scenes.fresh,
-  ],
-];
 
 function make(tag, className, text) {
   const node = document.createElement(tag);
@@ -199,15 +55,134 @@ function accordion(items) {
 
 function buildHelp() {
   const { dialog, body } = createDialog("help-dialog", "Help", "Close help");
-  body.append(make("p", "info-intro", HELP_INTRO));
-  for (const group of HELP_GROUPS) {
-    body.append(make("h3", "", group.title), accordion(group.items));
-  }
-  body.append(
-    make("h3", "", "Tampering protection"),
-    make("p", "info-intro", TAMPERING_INTRO),
-    accordion(TAMPERING_POINTS),
+  const search = make("input", "help-search");
+  search.type = "search";
+  search.placeholder = "Search all FAQs";
+  search.setAttribute("aria-label", search.placeholder);
+  const topics = make("nav", "help-topics");
+  topics.setAttribute("aria-label", "Help topics");
+  const picker = make("select", "help-picker");
+  picker.setAttribute("aria-label", "Choose a topic");
+  const content = make("div", "help-content");
+  const status = make("div", "help-status");
+  status.setAttribute("role", "status");
+  const empty = make("div", "help-empty");
+  const jane = make("img");
+  jane.src = janeUrl;
+  jane.alt = "";
+  jane.width = 88;
+  jane.height = 88;
+  const reset = make("button", "secondary", "Clear search");
+  reset.type = "button";
+  reset.onclick = () => {
+    search.value = "";
+    refresh();
+    search.focus();
+  };
+  empty.append(
+    jane,
+    make(
+      "p",
+      "",
+      "I even looked under the sofa. Try “link”, “camera” or “download”.",
+    ),
+    reset,
   );
+  const next = make("button", "secondary help-next");
+  next.type = "button";
+  let current = 0;
+
+  const sections = helpTopics.map(({ title, intro, items }, index) => {
+    const number = String(index + 1).padStart(2, "0");
+    const button = make("button");
+    button.type = "button";
+    button.append(make("span", "", number), title);
+    button.onclick = () => choose(index);
+    topics.append(button);
+    picker.append(new Option(number + "  " + title, String(index)));
+    const section = make("section", "help-section");
+    const heading = make("h3", "", title);
+    heading.tabIndex = -1;
+    const list = accordion(items);
+    section.append(
+      make("div", "help-step", `Topic ${index + 1} of ${helpTopics.length}`),
+      heading,
+      make("p", "info-intro", intro),
+      list,
+    );
+    const answers = items.map(([question, answer], position) => ({
+      node: list.children[position],
+      text: normalize([title, question, answer].join(" ")),
+    }));
+    return { section, heading, button, answers };
+  });
+
+  function normalize(text) {
+    return text.toLowerCase().replace(/[’']/g, "").trim();
+  }
+
+  function refresh() {
+    const query = normalize(search.value);
+    const words = query.split(/\s+/);
+    let count = 0;
+    sections.forEach(({ section, button, answers }, index) => {
+      const active = current === index;
+      if (active && !query) button.setAttribute("aria-current", "step");
+      else button.removeAttribute("aria-current");
+      let matches = 0;
+      for (const { node, text } of answers) {
+        const visible = query
+          ? words.every((word) => text.includes(word))
+          : active;
+        node.hidden = !visible;
+        if (!visible) node.open = false;
+        else matches++;
+      }
+      section.hidden = !matches;
+      count += matches;
+    });
+    empty.hidden = count > 0;
+    status.textContent = !query
+      ? ""
+      : count
+        ? `${count} ${count === 1 ? "answer" : "answers"}`
+        : "No answers found";
+    picker.value = query ? "" : String(current);
+    next.hidden = Boolean(query) || current === sections.length - 1;
+    next.textContent = next.hidden
+      ? ""
+      : "Next · " + helpTopics[current + 1].title + " →";
+    content.scrollTop = 0;
+  }
+
+  function choose(index) {
+    current = index;
+    search.value = "";
+    refresh();
+    sections[current].heading.focus();
+  }
+
+  const placeholder = new Option("Browse topics", "");
+  placeholder.disabled = true;
+  picker.prepend(placeholder);
+  picker.onchange = () => choose(Number(picker.value));
+  search.oninput = refresh;
+  next.onclick = () => choose(current + 1);
+  content.append(
+    status,
+    empty,
+    ...sections.map(({ section }) => section),
+    next,
+  );
+  body.append(search, topics, picker, content);
+  dialog.addEventListener("close", () => {
+    for (const item of dialog.querySelectorAll("details[open]"))
+      item.open = false;
+    current = 0;
+    search.value = "";
+    refresh();
+  });
+  refresh();
   return dialog;
 }
 

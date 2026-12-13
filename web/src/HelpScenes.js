@@ -52,6 +52,70 @@ const PEEK = [[0, 65], [0, 65], [0, -5, -8], []];
 const NOD = [[], [0, 0, -12], [0, 6, 8], []];
 
 export const scenes = {
+  basics: [
+    "Two browsers walk into a Bloop. I’ll introduce you.",
+    prop(PHONE, 47, 56, [[-80, 0], [10, 0], []]),
+    prop(PHONE, 253, 56, [[80, 0], [-10, 0], []]),
+    jane(150, 66, PEEK),
+    prop(label("👋"), 188, 32, POP),
+  ],
+  invite: [
+    "One invitation, two outfits.",
+    jane(67, 62, HOP),
+    prop(LINK, 161, 55, [[-80, 0, -45], [0, 0, 30], []]),
+    prop(PHONE, 245, 56, [[-84, 0, 0, 0], [-84, 0, 0, 0], []]),
+    prop(label("✉️"), 245, 53, POP),
+  ],
+  wait: [
+    "I brought a book. Let the host know you’re here.",
+    prop(DOOR, 223, 56),
+    jane(94, 49, [[-120, 0], [0, 0], [0, 6, -10], []]),
+    prop(label("📖", 44), 96, 81, [[0, 70], [0, 70], [0, -5], []]),
+  ],
+  download: [
+    "Your browser has a downloads tray. Mine has crumbs.",
+    prop('<path d="M-44-6V14H44V-6" stroke-width="6"/>', 204, 80),
+    prop(FILE, 204, 64, [[0, -100], [0, -30], [0, 6], []]),
+    jane(72, 63, NOD),
+    prop(GLASS, 170, 54, [[-66, 14], [-30, -23], []]),
+  ],
+  pause: [
+    "Snack break. Even files need a little buffering.",
+    jane(59, 56, NOD),
+    prop(label("🍿", 36), 105, 76, POP),
+    prop(FILE, 252, 53, [[-151, 0], [-83, 0], [-83, 0], [-83, 0], []]),
+    prop(label("Ⅱ"), 171, 19, [[0, 0, 0, 0], [], [], [], [0, 0, 0, 0]]),
+  ],
+  location: [
+    "You found me. I’m at the bakery. Again.",
+    prop('<path d="M0 54L38 10L109 40L175 0" stroke-dasharray="5 7"/>', 60, 36),
+    prop(label("🥐", 41), 236, 66),
+    jane(168, 69, [[-108, 17], [-70, -23], []], 0.68),
+    prop(label("📍", 31), 168, 29, POP),
+  ],
+  screen: [
+    "Share one window. Keep the surprise party a surprise.",
+    prop(
+      '<rect x="-55" y="-35" width="110" height="70" rx="10" fill="var(--container)"/><path d="M-25 44H25M0 35V44"/>',
+      85,
+      52,
+    ),
+    jane(85, 52, HOP, 0.72),
+    prop(card("🎉 🥳 🎂", 106), 225, 56, [
+      [-137, 0],
+      [0, 0],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+    ]),
+    prop(label("🤫", 38), 225, 56, POP),
+  ],
+  camera: [
+    "Permission first. Then my good side. They’re both good.",
+    jane(74, 59, [[], [0, 0, -22], [0, 0, 22], []]),
+    prop(label("📷", 48), 209, 60),
+    prop(label("🔒", 34), 209, 60, [[], [], [0, -90], [0, -90]]),
+    prop(label("✨"), 246, 29, POP),
+  ],
   send: [
     "Special delivery! Keep my runway open.",
     jane(51, 64, [[0, 0, -14], [9, 0, 12], [-5, 3, -10], []]),
@@ -210,7 +274,7 @@ export const scenes = {
     prop(card("Bye!", 80), 150, 66, POP),
   ],
   retry: [
-    "One wall. One detour. Another try.",
+    "Tried talking to the wall. It’s still blocking me.",
     prop(label("🧱", 40), 150, 77),
     prop(PHONE, 257, 56),
     jane(
@@ -228,7 +292,7 @@ export const scenes = {
     ),
   ],
   capacity: [
-    "Ten recipients. Four callers. I counted twice.",
+    "Ten recipients. Four callers. Pretty good counting for a cloud with no fingers.",
     jane(50, 60, NOD),
     prop(card("Send × 10", 116), 186, 32, [[160, 0], [-8, 0], []]),
     prop(card("Call × 4", 116), 186, 80, [[-260, 0], [-260, 0], [8, 0], []]),

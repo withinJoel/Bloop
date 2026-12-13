@@ -306,18 +306,44 @@ test("tapping Jane shows a line", async ({ page }) => {
   await expect(page.locator(".jane-bubble")).not.toBeEmpty();
 });
 
-test("Help explains each option and closes with Escape", async ({ page }) => {
+test("Help follows the sharing steps and searches across topics", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
   await onboard(page);
   const open = page.getByRole("button", { name: "Help" });
   await open.click();
   const dialog = page.getByRole("dialog", { name: "Help" });
   await expect(dialog).toBeVisible();
-  for (const option of ["Send", "Connect", "Call", "Scan"]) {
-    const summary = dialog.locator("summary", {
-      hasText: new RegExp(`^${option}$`),
-    });
-    await expect(summary).toBeVisible();
+  await expect
+    .poll(() => dialog.evaluate((node) => node.clientWidth))
+    .toBeGreaterThan(800);
+  await expect(
+    dialog.getByRole("heading", { name: "Bloop basics" }),
+  ).toBeVisible();
+  await dialog.getByRole("button", { name: /Next .*Choose an action/ }).click();
+  for (const option of ["Send", "Connect", "Call"]) {
+    await expect(
+      dialog.locator("summary:visible", { hasText: option }),
+    ).toBeVisible();
   }
+  await dialog.getByRole("navigation").getByText("Link options").click();
+  await expect(
+    dialog.getByRole("heading", { name: "Link options" }),
+  ).toBeFocused();
+  const search = dialog.getByRole("searchbox");
+  await search.fill("QR image");
+  await expect(dialog.getByText("How do I scan a QR code?")).toBeVisible();
+  await expect(
+    dialog.getByRole("heading", { name: "Fix a problem" }),
+  ).toBeVisible();
+  await search.fill("zzzzzz");
+  await expect(dialog.getByRole("status")).toContainText("No answers found");
+  await dialog.getByRole("button", { name: "Clear search" }).click();
+  await expect(search).toBeFocused();
+  await expect(
+    dialog.getByRole("heading", { name: "Link options" }),
+  ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(open).toBeFocused();
@@ -347,8 +373,13 @@ test("tampering protection is off by default and explained in Help", async ({
   await page.getByRole("button", { name: "Help" }).click();
   const dialog = page.getByRole("dialog", { name: "Help" });
   const heading = dialog.getByRole("heading", { name: "Tampering protection" });
+  await dialog
+    .getByRole("navigation")
+    .getByText("Tampering protection")
+    .click();
   await expect(heading).toBeVisible();
-  await expect(dialog).toContainText("four emojis");
+  await dialog.getByText("Why do I see four emojis?").click();
+  await expect(dialog.getByText(/Each browser independently/)).toBeVisible();
 });
 
 test("the footer credits the author and links to the portfolio", async ({
@@ -401,23 +432,28 @@ test("each Help answer has its own replayable Jane scene", async ({ page }) => {
   const help = page.getByRole("button", { name: "Help", exact: true });
   await help.click();
   const dialog = page.getByRole("dialog", { name: "Help" });
-  const answers = dialog.locator("details");
-  await expect(answers).toHaveCount(24);
+  const answers = dialog.locator("details:visible");
+  const topics = dialog.getByRole("navigation").getByRole("button");
+  await expect(topics).toHaveCount(7);
   const captions = new Set();
-  for (const answer of await answers.all()) {
-    const summary = answer.locator("summary");
-    await summary.click();
-    const scene = answer.locator("figure");
-    await expect(scene).toBeVisible();
-    await expect(scene.locator("image").first()).toBeAttached();
-    captions.add(await scene.locator("figcaption").innerText());
-    await expect(
-      answer.getByRole("button", { name: "Replay animation" }),
-    ).toBeVisible();
-    await summary.click();
-    await expect(scene).toHaveCount(0);
+  for (const topic of await topics.all()) {
+    await topic.click();
+    for (const answer of await answers.all()) {
+      const summary = answer.locator("summary");
+      await summary.click();
+      const scene = answer.locator("figure");
+      await expect(scene).toBeVisible();
+      await expect(scene.locator("image").first()).toBeAttached();
+      captions.add(await scene.locator("figcaption").innerText());
+      await expect(
+        answer.getByRole("button", { name: "Replay animation" }),
+      ).toBeVisible();
+      await summary.click();
+      await expect(scene).toHaveCount(0);
+    }
   }
-  expect(captions.size).toBe(24);
+  expect(captions.size).toBe(32);
+  await topics.first().click();
   await dialog.getByText("Do I need an account?").click();
   await expect(dialog.getByText(/saved only in this browser/)).toBeVisible();
   await dialog.getByRole("button", { name: "Replay animation" }).press("Enter");
@@ -444,7 +480,8 @@ test("Help shows a still illustration on narrow screens with reduced motion", as
   await onboard(page);
   await page.locator("#help").click();
   const dialog = page.locator("#help-dialog");
-  await dialog.getByText("Different?", { exact: true }).click();
+  await dialog.getByRole("combobox").selectOption("4");
+  await dialog.getByText("What if even one is different?").click();
   const scene = dialog.locator("figure");
   await expect(scene.locator("figcaption")).toContainText("banana");
   await expect(scene.locator("button")).toBeHidden();
