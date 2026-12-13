@@ -24,11 +24,15 @@ const DURATIONS = {
   "24h": 86400000,
   session: 86400000,
 };
-function newPeer(name, token, now, scopes, active = true) {
+// A per-room hash of the address a device reached the server from. It is only
+// ever compared with another device's hash in the same room. Nobody receives it.
+const networkId = (roomId, ip) => (ip ? digest("network:" + roomId, ip) : null);
+function newPeer(name, token, now, scopes, active = true, network = null) {
   return {
     id: id(),
     name,
     key: digest("peer", token),
+    network,
     until: now + (active ? 45000 : 60000),
     active,
     scopes,
@@ -89,7 +93,7 @@ export class Sessions {
     this.store = store;
     this.turn = turn;
   }
-  async create(input) {
+  async create(input, ip) {
     const roomId = id(),
       ownerToken = roomId + "." + secret(),
       peerToken = roomId + "." + secret(),
@@ -98,7 +102,14 @@ export class Sessions {
     delete input.password;
     return this.store.change(roomId, (room, now) => {
       requireAccess(!room.host, 409);
-      const host = newPeer(input.name, peerToken, now, []);
+      const host = newPeer(
+        input.name,
+        peerToken,
+        now,
+        [],
+        true,
+        networkId(roomId, ip),
+      );
       const expiresAt = now + DURATIONS[input.expiry];
       Object.assign(room, {
         host: host.id,
@@ -178,6 +189,7 @@ export class Sessions {
         now,
         room.requireApproval ? [] : room.scopes,
         !room.requireApproval,
+        networkId(roomId, ip),
       );
       room.peers[peer.id] = peer;
       return {

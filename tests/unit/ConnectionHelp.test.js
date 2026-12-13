@@ -22,6 +22,26 @@ test("the advice says what can happen, keeps Retry first", () => {
   assert.doesNotMatch(text, /because|is on the same network|your network is/i);
 });
 
+test("a same-network hint is worded as a possibility", () => {
+  const text = failureHelp({ sameNetwork: true });
+  assert.match(text, /may be on the same network/);
+  assert.doesNotMatch(text, /are on the same network|because/i);
+  assert.match(text, /Try Retry first/);
+  assert.match(text, /phone hotspot/);
+  for (const value of [false, undefined, null, "same", 1]) {
+    const other = failureHelp({ sameNetwork: value });
+    assert.doesNotMatch(other, /may be on the same network/);
+    assert.match(other, /This can happen when both devices/);
+  }
+});
+
+test("only the sender is told how to test alone", () => {
+  assert.match(failureHelp({ isOwner: true }), /second tab/);
+  for (const value of [false, undefined, null, "yes"])
+    assert.doesNotMatch(failureHelp({ isOwner: value }), /second tab/);
+  assert.doesNotMatch(failureHelp(), /second tab/);
+});
+
 test("the relay is reported as on only when it is available", () => {
   const on = failureHelp({ relayAvailable: true });
   assert.match(on, /relay is on/);

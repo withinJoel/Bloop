@@ -708,3 +708,14 @@ Manual check, since a real blocked network cannot be simulated reliably here:
 - Check the text never says the network is the cause, and that it says the relay is unavailable when `TURN_ZERO_OVERAGE_APPROVED` is not `true`. Only with an approved relay should it say the relay is on.
 - Check with a screen reader that the message is announced, with keyboard that Retry is reachable, at 320 px and 200% zoom for wrapping, in light and dark themes, and with reduced motion on. Retry should be at least 44 px tall.
 - Move one device to a phone hotspot, press Retry and confirm the message disappears when the connection succeeds. Record browser, OS, network type and the actual outcome.
+
+Same-network hint:
+
+```cmd
+cd /d D:\Projects\Bloop
+node --test tests/integration/Network.test.js tests/unit/ConnectionHelp.test.js
+```
+
+- These tests use simulated addresses. The local test server sees every browser as 127.0.0.1, so a real check needs the hosted app. Open it on two devices on the same Wi-Fi and fail the connection (for example by blocking UDP on one device). The message should say the devices **may be on the same network**. Repeat with one device on mobile data: the generic wording should appear instead.
+- Only the sender should see “Testing on one computer? Open the invite link in a second tab.”. The joining device should not.
+- A VPN, carrier NAT or an IPv4/IPv6 difference can make the hint read the other way. Record what you see rather than assuming it is wrong.

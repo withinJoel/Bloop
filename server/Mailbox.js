@@ -50,6 +50,14 @@ export function removeGuest(room, guest) {
   delete room.peers[guest.id];
 }
 
+// Whether two devices reached the server from one public address. Only this
+// one word leaves the server. Missing data is "unknown", never an error.
+// Carrier NAT, VPNs and IPv4/IPv6 differences make it a hint, not a fact.
+function sharedNetwork(first, second) {
+  if (!first.network || !second.network) return "unknown";
+  return first.network === second.network ? "same" : "different";
+}
+
 export function grants(room, peer, now) {
   const host = room.peers[room.host];
   const guests = peer === host ? Object.values(room.peers) : [peer];
@@ -59,6 +67,7 @@ export function grants(room, peer, now) {
       peerId: peer === host ? guest.id : host.id,
       generation: guest.generation,
       scopes: guest.scopes,
+      network: sharedNetwork(host, guest),
       until: Math.min(room.until, host.until, guest.until, now + 30000),
     }));
 }

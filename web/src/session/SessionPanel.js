@@ -489,7 +489,11 @@ export function mountSessionPanel(
     // Calm advice under the row, only while the connection has failed.
     const help =
       row.state === "failed" && !row.pending
-        ? failureHelp({ relayAvailable: connections?.relayAvailable })
+        ? failureHelp({
+            relayAvailable: connections?.relayAvailable,
+            sameNetwork: row.network === "same",
+            isOwner: !joining,
+          })
         : "";
     if (row.help.textContent !== help) row.help.textContent = help;
     row.element.dataset.state = row.pending

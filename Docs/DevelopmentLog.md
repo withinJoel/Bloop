@@ -330,3 +330,11 @@
 - Added a Judge quick start to `README.md`. Not done: tailoring the wording from the candidate types the browser reports, which was optional and would need changes in `PeerConnection.js`. No relay or TURN code changed.
 - Added `ConnectionHelp.js`, `ConnectionHelp.css` and `ConnectionHelp.test.js`; changed `SessionPanel.js`, `ConnectionSession.js`, `README.md`, `CHANGELOG.md` and `Docs/TestGuide.md`.
 - Verification: nothing run. Lint, format check, unit tests, build and the manual check in `Docs/TestGuide.md` are pending user run. Any existing test that expected the old failed-state text has not been checked.
+
+## 2026-12-13 — Same-network hint
+
+- The server now tells each client, per grant, whether both devices reached it from one public address: `network` is `same`, `different` or `unknown`. Each device's address is stored only as a per-room hash on the peer record, so it lives and expires with the room. Neither the address nor the hash is sent to anyone. Missing data gives `unknown` and never an error.
+- The failed-connection message uses it: when `same`, it says the devices may be on the same network and that some networks block direct connections between devices. Otherwise it keeps the generic wording. The sender also sees “Testing on one computer? Open the invite link in a second tab.”, because only the sender has the link. The hint changes wording only, never authorization, ICE or retry behaviour.
+- Not done, on purpose: no connection details panel, no browser-side probe of STUN or mDNS, no early “still connecting” line, no address guessing.
+- Added `tests/integration/Network.test.js`; changed `Sessions.js`, `Mailbox.js`, `App.js`, `ConnectionSession.js`, `ConnectionHelp.js`, `SessionPanel.js`, `ConnectionHelp.test.js`, `Protocol.md`, `ThreatModel.md`, `TestGuide.md` and `CHANGELOG.md`.
+- Verification: nothing run. Lint, format check, unit and integration tests, build and the manual check in `Docs/TestGuide.md` are pending user run. A hash of an IPv4 address is guessable, so the hint should not be described as anonymous.

@@ -61,7 +61,7 @@ export function createApp({ origin, sessions, allowed, source }) {
         requireAccess(parsed.success, 400);
         const input = parsed.data;
         if (action === "create") {
-          const result = await sessions.create(input);
+          const result = await sessions.create(input, response.locals.ip);
           response.status(201).json({
             ...result,
             inviteUrl:

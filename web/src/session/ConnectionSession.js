@@ -295,6 +295,7 @@ export class ConnectionSession {
       if (!newEpoch && previous?.generation === generation) {
         previous.deadline = deadline;
         previous.scopes = grant.scopes;
+        previous.network = grant.network;
         if (previous.state === "expired") this.#rebuild(previous);
         else previous.connection?.authorize(deadline);
         if (previous.state === "connected")
@@ -308,6 +309,7 @@ export class ConnectionSession {
         generation,
         deadline,
         scopes: grant.scopes,
+        network: grant.network,
         recovery: previous?.recovery ?? {},
         rebuilt: Boolean(previous),
         state: "connecting",
@@ -327,6 +329,7 @@ export class ConnectionSession {
       this.onPeer(peerId, {
         state: "connecting",
         route: "unknown",
+        network: pair.network,
         safetyCode: null,
       });
       try {
@@ -359,6 +362,7 @@ export class ConnectionSession {
             }
             this.onPeer(peerId, {
               ...status,
+              network: pair.network,
               canSend: false,
               fileError: "",
               ...(pair.state === "connected" && this.#syncTransfers(pair)),
@@ -412,6 +416,7 @@ export class ConnectionSession {
     this.onPeer(pair.peerId, {
       state: "failed",
       route: "unknown",
+      network: pair.network,
       safetyCode: null,
     });
   }
