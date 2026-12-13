@@ -214,24 +214,8 @@ function buildAbout() {
   return dialog;
 }
 
-function buildTamperingInfo() {
-  const { dialog, body } = createDialog(
-    "tampering-dialog",
-    "Tampering protection",
-    "Close tampering protection",
-  );
-  const sample = make("p", "info-sample", "🦊🌵🎸🍕");
-  sample.setAttribute("aria-hidden", "true");
-  body.append(make("p", "info-intro", TAMPERING_INTRO), sample);
-  for (const [heading, text] of TAMPERING_POINTS) {
-    body.append(make("h3", "", heading), make("p", "info-text", text));
-  }
-  return dialog;
-}
-
 let helpDialog;
 let aboutDialog;
-let tamperingDialog;
 
 function show(dialog) {
   if (dialog.open) return;
@@ -247,9 +231,4 @@ export function openHelp() {
 export function openAbout() {
   aboutDialog ??= buildAbout();
   show(aboutDialog);
-}
-
-export function openTamperingInfo() {
-  tamperingDialog ??= buildTamperingInfo();
-  show(tamperingDialog);
 }

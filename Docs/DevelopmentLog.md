@@ -338,3 +338,10 @@
 - Not done, on purpose: no connection details panel, no browser-side probe of STUN or mDNS, no early “still connecting” line, no address guessing.
 - Added `tests/integration/Network.test.js`; changed `Sessions.js`, `Mailbox.js`, `App.js`, `ConnectionSession.js`, `ConnectionHelp.js`, `SessionPanel.js`, `ConnectionHelp.test.js`, `Protocol.md`, `ThreatModel.md`, `TestGuide.md` and `CHANGELOG.md`.
 - Verification: nothing run. Lint, format check, unit and integration tests, build and the manual check in `Docs/TestGuide.md` are pending user run. A hash of an IPv4 address is guessable, so the hint should not be described as anonymous.
+
+## 2026-12-13 — Tampering protection on the receiver
+
+- Fixed: a guest never saw the four emojis. Submitting the join form reset the choice read from the invitation link to off. A guest now keeps the link's choice.
+- Removed the info button beside “Tampering protection” and its now unused dialog. The explanation stays in Help.
+- Changed `SessionPanel.js`, `InfoDialogs.js`, `InfoDialogs.css`, `Connection.spec.js` and `CHANGELOG.md`.
+- Verification: nothing run. Lint, format check, unit tests, build, browser tests and a two-device check are pending user run.

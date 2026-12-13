@@ -71,20 +71,6 @@
   font-size: 0.95rem;
   letter-spacing: 0.02em;
 }
-.info-text {
-  margin: 0 0.5rem;
-  color: var(--muted);
-  line-height: 1.55;
-}
-.info-sample {
-  margin: 0.25rem 0 0;
-  padding: 0.6rem 1rem;
-  border-radius: 1.5rem;
-  background: var(--container);
-  font-size: 2rem;
-  letter-spacing: 0.5rem;
-  text-align: center;
-}
 .help-list {
   display: grid;
   gap: 0.4rem;

@@ -106,13 +106,6 @@ for (const [engine, guestBrowser] of [
       const emojis = await ownerCode.textContent();
       expect(Array.from(emojis)).toHaveLength(4);
       expect(await guestCode.textContent()).toBe(emojis);
-      await page
-        .getByRole("button", { name: "What is tampering protection?" })
-        .click();
-      await expect(
-        page.getByRole("dialog", { name: "Tampering protection" }),
-      ).toBeVisible();
-      await page.keyboard.press("Escape");
 
       await page.evaluate(() => {
         const { channels } = window.bloopTest;

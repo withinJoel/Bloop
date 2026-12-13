@@ -13,7 +13,8 @@ Changes to Bloop are recorded here. The blueprint describes planned work and is 
 - Accepted transfers download automatically. On compatible browsers, large files stream directly to Downloads while they arrive.
 - Added opt-in local recovery, live catalog edits, adaptive transfer pacing and a connection inspector.
 - Added Help and About dialogs on the home screen.
-- Added optional tampering protection (off by default, under More options): each connection shows a four-emoji code that both browsers work out from their connection fingerprints, with an info dialog explaining how to compare it.
+- Added optional tampering protection (off by default, under More options): each connection shows a four-emoji code that both browsers work out from their connection fingerprints, explained in Help.
+- Fixed the tampering-protection code not appearing on the receiving device, and removed the info button beside its title.
 - Added private and group chat, manual clipboard sharing, file and media requests, voice and video calls, screen sharing and optional location sharing.
 - Tightened revocation, recovery deadlines, location permissions, media teardown and transfer buffering. Added regression coverage with user results pending.
 - Documented local setup, browser support, limits and privacy. Added the contest evidence pack and screenshot placeholders.

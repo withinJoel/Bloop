@@ -16,7 +16,6 @@ import "./WaitingRoom.css";
 import "./SafetyCheck.css";
 import "./ConnectionHelp.css";
 import { FAILED_TITLE, failureHelp } from "./ConnectionHelp.js";
-import { openTamperingInfo } from "../InfoDialogs.js";
 import { mountPasswordToggle } from "./PasswordToggle.js";
 
 // What each mode does and when to pick it, shown above the Create button.
@@ -405,8 +404,7 @@ export function mountSessionPanel(
         <button class="text-button" type="button" data-block hidden>Block device</button></div>
         <p class="connection-help" role="status" data-help></p>
         <div class="safety-check" data-safety hidden>
-          <div class="safety-head"><strong>Tampering protection</strong>
-          <button class="connection-info" type="button" data-safety-info aria-label="What is tampering protection?"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg></button></div>
+          <div class="safety-head"><strong>Tampering protection</strong></div>
           <p class="safety-code" data-safety-code></p>
           <p class="safety-note">Same four on both screens? Nobody’s in the middle.</p></div>
         <div class="file-transfers"></div>`;
@@ -422,7 +420,6 @@ export function mountSessionPanel(
       row.inspector = element.querySelector("[data-inspector]");
       row.safety = element.querySelector("[data-safety]");
       row.safetyCells = element.querySelector("[data-safety-code]");
-      element.querySelector("[data-safety-info]").onclick = openTamperingInfo;
       row.inspector.id = `connection-details-${peerId}`;
       row.info.setAttribute("aria-describedby", row.inspector.id);
       row.permissions = element.querySelector("fieldset");
@@ -1053,7 +1050,10 @@ export function mountSessionPanel(
     const field = form.querySelector("#join-password");
     const password = field.value;
     passwordProtected = !joining && password.length > 0;
-    tamperProtection = !joining && form.querySelector("#use-tampering").checked;
+    // A guest keeps the choice carried by the invitation link.
+    tamperProtection = joining
+      ? Boolean(invite.tamperProtection)
+      : form.querySelector("#use-tampering").checked;
     if (new TextEncoder().encode(password).length > 256) {
       error.textContent = "Use a password of up to 256 bytes.";
       field.focus();
