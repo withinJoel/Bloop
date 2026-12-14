@@ -16,7 +16,11 @@ import "./WaitingRoom.css";
 import "./SafetyCheck.css";
 import "./ConnectionHelp.css";
 import "../transfer/Thumbnails.css";
-import { FAILED_TITLE, failureHelp } from "./ConnectionHelp.js";
+import {
+  connectionDetails,
+  failureHelp,
+  peerStatus,
+} from "./ConnectionHelp.js";
 import { mountPasswordToggle } from "./PasswordToggle.js";
 import { keepScreenAwake } from "./WakeLock.js";
 
@@ -46,21 +50,6 @@ const INVITE_ABOUT = {
     "Join to see them and download what you need.",
   ],
   call: ["You’re invited to a call.", "Join to talk with voice or video."],
-};
-const PEER_STATES = {
-  connecting: "Connecting…",
-  connected: "Connected",
-  reconnecting: "Recovering the browser connection…",
-  rebuilding: "Opening a fresh browser connection…",
-  closed: "Connection closed.",
-  expired: "Connection paused because permission could not be renewed.",
-  blocked: "Disconnected locally. Waiting for the server to confirm the block.",
-  failed: FAILED_TITLE,
-};
-const ROUTES = {
-  direct: "Direct",
-  relay: "TURN relay",
-  unknown: "Route unknown",
 };
 const SIGNAL_STATES = {
   online: "Signalling connected.",
@@ -455,9 +444,7 @@ export function mountSessionPanel(
     row.element.querySelector("bdi").textContent = row.name;
     row.files.querySelector("bdi").textContent = row.name;
     row.files.hidden = Boolean(row.pending);
-    const description = row.pending
-      ? "Waiting for approval"
-      : (PEER_STATES[row.state] ?? "Waiting for signalling…");
+    const description = peerStatus(row);
     const message = row.element.querySelector("p");
     if (message.textContent !== description) message.textContent = description;
     // Once connected the words shrink to a green dot, shown again on hover.
@@ -466,18 +453,7 @@ export function mountSessionPanel(
     row.permissions.hidden = !row.pending || Boolean(fixedScopes);
     if (row.pending) showJoinPrompt(peerId, row);
     else dismissJoinPrompt(row);
-    const sample = row.state === "connected" ? row.sample : null;
-    // Only values the browser actually reports are listed.
-    row.inspector.textContent = [
-      ROUTES[row.route] ?? ROUTES.unknown,
-      sample?.rtt != null && `Round trip ${Math.round(sample.rtt)} ms`,
-      sample?.available != null &&
-        `Estimated outgoing capacity ${Math.round(sample.available / 1000)} kbit/s`,
-      sample?.media != null &&
-        `Outgoing media ${Math.round(sample.media / 1000)} kbit/s`,
-    ]
-      .filter(Boolean)
-      .join(" · ");
+    row.inspector.textContent = connectionDetails(row);
     row.info.hidden = row.state !== "connected" || Boolean(row.pending);
     // The tampering-protection code only shows while this connection is up.
     const code =

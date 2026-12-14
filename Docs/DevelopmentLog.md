@@ -422,3 +422,8 @@ For current verification use the [recorded runs](EvidencePack.md#recorded-runs).
 - GPT-6 family, user-reported GPT-6.3 Astra / High. Checked the GFG rubric, relay costs, GitHub history and device captures. Used verify-bloop and the new check-bloop-evidence skill to update the walkthrough, model index, release checklist and [evidence pack](EvidencePack.md#release-evidence-checked-on-14-december).
 - Traced application, test, worker and preview references. Removed the unlinked Expressive stylesheet and retired LocalPreview player. The stricter unused-argument scan found positional placeholders. Kept the 1,120-line mountSessionPanel function intact because its QR, renewal and teardown paths share state. Extended the QR browser case for hover, Escape and reopening.
 - The skill validator, local link check, syntax, lint and focused formatting checks passed. Main CI 77 predates these changes. The hosted health response was ok. New local suite results and a full two-device retest remain pending.
+
+## 2026-12-14 — Session panel refactor
+
+- GPT-6 family, user-reported GPT-6.3 Astra / High. Moved peer status and connection detail formatting into ConnectionHelp.js. Added three unit cases covering approval priority, rounding, zero readings and stale or missing measurements.
+- Syntax, ESLint, Prettier and diff checks passed. Unit and browser tests await maintainer results.

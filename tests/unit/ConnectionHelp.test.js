@@ -1,9 +1,44 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  connectionDetails,
   FAILED_TITLE,
   failureHelp,
+  peerStatus,
 } from "../../web/src/session/ConnectionHelp.js";
+
+test("approval takes priority over the peer connection state", () => {
+  assert.equal(
+    peerStatus({ pending: true, state: "connected" }),
+    "Waiting for approval",
+  );
+  assert.equal(peerStatus({ state: "connected" }), "Connected");
+  assert.equal(peerStatus({ state: "failed" }), FAILED_TITLE);
+  assert.equal(peerStatus({}), "Waiting for signalling…");
+});
+
+test("connection details round browser measurements and preserve zero", () => {
+  assert.equal(
+    connectionDetails({
+      state: "connected",
+      route: "relay",
+      sample: { rtt: 12.7, available: 125600, media: 0 },
+    }),
+    "TURN relay · Round trip 13 ms · Estimated outgoing capacity 126 kbit/s · Outgoing media 0 kbit/s",
+  );
+});
+
+test("connection details omit missing and stale measurements", () => {
+  const sample = { rtt: 20, available: null };
+  assert.equal(
+    connectionDetails({ state: "connected", sample }),
+    "Route unknown · Round trip 20 ms",
+  );
+  assert.equal(
+    connectionDetails({ state: "reconnecting", route: "direct", sample }),
+    "Direct",
+  );
+});
 
 test("the failed title is calm and names no cause", () => {
   assert.equal(FAILED_TITLE, "Couldn’t connect these two devices directly");
