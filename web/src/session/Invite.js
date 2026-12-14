@@ -1,3 +1,6 @@
+// Keep QR generation available to open sessions after a deployment replaces assets.
+import qr from "qrcode";
+
 // Trailing marks are display hints: ".p" says the sender set a password, ".t"
 // that tampering protection is on, ".s" that this is a Send link and ".c" a
 // Call link. They grant nothing: the server still checks the password and each
@@ -56,7 +59,6 @@ export function inviteUrl(
 }
 
 export async function drawInvite(canvas, value) {
-  const { default: qr } = await import("qrcode");
   await qr.toCanvas(canvas, value, {
     errorCorrectionLevel: "M",
     width: 264,

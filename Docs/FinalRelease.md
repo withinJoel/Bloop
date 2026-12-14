@@ -80,7 +80,7 @@ Time link creation from pressing **Create live link** to seeing the invite. Time
 ### Two-minute Codex walkthrough
 
 1. **0–20 seconds** — Show the [problem](Requirements.md#problem), the sender’s approval decision and the [working rules](../AGENTS.md). Explain which decisions the maintainer kept.
-2. **20–45 seconds** — Pair the [streaming request](EvidencePack.md#original-exchanges) with the [100 MiB test](../tests/e2e/Sharing.spec.js#L224). Explain why the slow receiver matters.
+2. **20–45 seconds** — Pair the [streaming request](EvidencePack.md#original-exchanges) with the [100 MiB test](../tests/e2e/Sharing.spec.js#L228). Explain why the slow receiver matters.
 3. **45–85 seconds** — Show the [earlier failures](EvidencePack.md#full-suites-before-the-recovery-patch), the [recovery diff](https://github.com/withinJoel/Bloop/pull/3/files) and the two focused regression cases. Explain how the logs narrowed the work.
 4. **85–105 seconds** — Compare [effort decisions](EvidencePack.md#effort-and-outcomes) for the test harness and CI setup. Acknowledge where the selection record is uncertain.
 5. **105–120 seconds** — Show [merged CI](https://github.com/withinJoel/Bloop/actions/runs/49125882432/job/151117411925), name the two skipped checks and finish with the strongest verified device result available. Preview the edited recording for secrets and identifying details.

@@ -427,3 +427,8 @@ For current verification use the [recorded runs](EvidencePack.md#recorded-runs).
 
 - GPT-6 family, user-reported GPT-6.3 Astra / High. Moved peer status and connection detail formatting into ConnectionHelp.js. Added three unit cases covering approval priority, rounding, zero readings and stale or missing measurements.
 - Syntax, ESLint, Prettier and diff checks passed. Unit and browser tests await maintainer results.
+
+## 2026-12-14 — QR codes after a deployment
+
+- GPT-6 family, user-reported GPT-6.3 Astra / High. The reported app and QR asset URLs returned 404 while both current assets returned 200. Bundled the QR encoder with the app and extended the sharing scenario to simulate unavailable JavaScript after link creation.
+- Syntax, ESLint, Prettier and diff checks passed. An in-memory production build on Node 26.13.0 included the encoder in 79,328 gzip bytes of initial JavaScript and left scanning lazy. Maintainer tests and hosted verification of the fix remain pending.

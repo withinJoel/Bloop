@@ -21,7 +21,7 @@
 
 | Decision | What the developer and Codex did | Where to verify it |
 | --- | --- | --- |
-| [Stream large files](#how-much-file-data-should-the-browser-hold) | The maintainer questioned the cost of staging a full copy. Codex added browser-managed streaming with a fallback and tested a slow receiver. | [Change](https://github.com/withinJoel/Bloop/commit/e8a3ca4) · [Byte and hash checks](../tests/e2e/Sharing.spec.js#L224) |
+| [Stream large files](#how-much-file-data-should-the-browser-hold) | The maintainer questioned the cost of staging a full copy. Codex added browser-managed streaming with a fallback and tested a slow receiver. | [Change](https://github.com/withinJoel/Bloop/commit/e8a3ca4) · [Byte and hash checks](../tests/e2e/Sharing.spec.js#L228) |
 | [Recover after interruption](#when-is-a-partial-download-safe-to-resume) | The maintainer supplied a failing Windows run. Codex traced a startup race, buffered early messages and protected the checkpoint during teardown. | [Failing CI](https://github.com/withinJoel/Bloop/actions/runs/49120658443/job/151101063958) · [Patch](https://github.com/withinJoel/Bloop/commit/801f6d3) · [Passing CI](https://github.com/withinJoel/Bloop/actions/runs/49125882432/job/151117411925) |
 | [Block a participant during an outage](#what-can-still-happen-after-a-user-blocks-someone) | Codex reviewed how long local sharing could continue while waiting for the server. The browser now disconnects locally and tells the sender when server revocation fails. | [Review findings](../SECURITY.md#step-17-review--12-december-2026) · [Simulated 503 and media checks](../tests/e2e/Calls.spec.js#L426) |
 

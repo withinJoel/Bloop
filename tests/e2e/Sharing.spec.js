@@ -127,8 +127,12 @@ test("scan the sender QR, gate file requests, and download automatically after a
     const qr = page.getByRole("img", { name: "Live invitation QR code" });
     await showQr.hover();
     await expect(qr).toBeHidden();
+    // A newer deployment may have removed this tab's lazy JavaScript assets.
+    const missingAsset = (route) => route.fulfill({ status: 404 });
+    await page.route("**/assets/*.js", missingAsset);
     await showQr.click();
     await expect(qr).toBeVisible();
+    await page.unroute("**/assets/*.js", missingAsset);
     await page.keyboard.press("Escape");
     await expect(qr).toBeHidden();
     await showQr.click();
