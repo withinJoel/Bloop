@@ -2,6 +2,8 @@
 
 **Bloop lets you send a file directly between browsers, approve who gets it and close the invitation when you’re done.** A forwarded link still needs approval when that setting is on. Closing access leaves saved copies with the recipient.
 
+[**See the desktop-to-phone walkthrough and video call**](Walkthrough.md)
+
 **Three places to start** · [Check the approval gate](../tests/e2e/Sharing.spec.js#L94) · [See the recovery fix](https://github.com/withinJoel/Bloop/pull/3/files) · [Inspect CI run 82](https://github.com/withinJoel/Bloop/actions/runs/49308817212/job/151720494574)
 
 | Stage | What changed and why |
@@ -33,12 +35,12 @@
 
 | Check | Result | Evidence |
 | --- | --- | --- |
-| Desktop-to-phone sharing | Passed | Private captures show the waiting guest, admission prompt and phone receiving 553.8 KiB of 553.8 KiB. The maintainer confirmed saved files opened. |
+| Desktop-to-phone sharing | Passed | [Device captures](Walkthrough.md#the-guest-waits-for-approval) show the waiting guest, admission prompt and phone receiving 553.8 KiB of 553.8 KiB. The maintainer confirmed saved files opened. |
 | Voice call | Passed | The maintainer confirmed the call worked. |
-| Video call | Passed | A private capture shows both video views. The maintainer confirmed the call worked. |
+| Video call | Passed | A [call screenshot](Walkthrough.md#2-talk-while-you-review) shows both video views. The maintainer confirmed the call worked. |
 | Expired invitation | Passed | The maintainer confirmed the expired invitation no longer granted access. |
 
-The phone showed **Download requested** and a verified disk offset of 567,137 bytes. Opening the saved copy was confirmed separately. The [streaming tests](../tests/e2e/Sharing.spec.js#L228) compare saved file hashes in automation. The [release checklist](FinalRelease.md#device-results-sheet) tracks other scenarios, including manually stopping a session before expiry. Original captures stay private because they contain personal details and invitations.
+The phone showed **Download requested** and a verified disk offset of 567,137 bytes. Opening the saved copy was confirmed separately. The [streaming tests](../tests/e2e/Sharing.spec.js#L228) compare saved file hashes in automation. The [release checklist](FinalRelease.md#device-results-sheet) tracks other scenarios, including manually stopping a session before expiry. The maintainer approved including the original screenshots with their display names, face and expired invitations.
 
 **Deployment.** The [live site](https://bloop-flame.vercel.app/) returned HTTP 200 and [health](https://bloop-flame.vercel.app/api/health) returned `{"status":"ok"}`. The served asset `main-DNT0-9Pp.js` contained version `2026.1214.2`. [17b63c1](https://github.com/withinJoel/Bloop/commit/17b63c186a0f39954243f40eb56402321c81b03e13422540a28b382ab43e6d0a) changed only `web/src/Version.json` after the tested commit.
 
@@ -204,7 +206,7 @@ Codex compared [failed CI](https://github.com/withinJoel/Bloop/actions/runs/4910
 
 ## Publication status
 
-The [live site](https://bloop-flame.vercel.app/) is available. Before submission, confirm repository access, approve sanitized screenshots and check the final revision. Review existing Git metadata and history before any visibility change. Use sample files and display names in captures and remove live links, QR codes, credentials, private names and personal content. [Security guidance](../SECURITY.md#publishing-evidence)
+The [live site](https://bloop-flame.vercel.app/) is available. Before submission, confirm repository access, review the [original screenshots](Walkthrough.md) for public visibility and check the final revision. Review existing Git metadata and history before any visibility change. Use sample files and display names in future captures and remove live links, QR codes, credentials, private names and personal content. [Security guidance](../SECURITY.md#publishing-evidence)
 
 ## Step 21 — submission
 

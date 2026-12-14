@@ -437,3 +437,7 @@ For current verification use the [recorded runs](EvidencePack.md#recorded-runs).
 
 - GPT-6 family, user-reported GPT-6.3 Astra / Medium. Updated the [verification record](EvidencePack.md#release-evidence-checked-on-14-december) with the maintainer’s confirmation that saved files opened, voice and video calls worked and expired invitations were rejected. Manual stop before expiry is a separate check.
 - Confirmed hosted version `2026.1214.2` and health `ok`. Run 82 passed 161 unit and integration tests and 41 browser tests with two optional service skips. Documentation only, no local suite rerun.
+
+## 2026-12-14 — Screenshot walkthrough
+
+- GPT-6 family, user-reported GPT-6.3 Astra / Medium. Added a [judge walkthrough](Walkthrough.md) covering the desktop-to-phone transfer, guest approval, calls and onboarding. Included 34 original screenshots with maintainer approval, showing each distinct image once. Documentation only, no application tests rerun.

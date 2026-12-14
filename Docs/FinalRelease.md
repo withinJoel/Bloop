@@ -12,7 +12,7 @@ To resume with Codex, ask “Read Docs/FinalRelease.md, check each item against 
 
 ### Earlier checks
 
-- [x] Checked the [PR #5 merge and subsequent version change](EvidencePack.md#release-evidence-checked-on-14-december). The 14 December hosted health response and private device captures are recorded separately.
+- [x] Checked the [PR #5 merge and subsequent version change](EvidencePack.md#release-evidence-checked-on-14-december). The 14 December hosted health response and [device screenshots](Walkthrough.md) are recorded separately.
 - [x] Recorded the maintainer’s Windows lint, formatting, unit, integration and browser results alongside [CI on d30aa8d](EvidencePack.md#recorded-runs). The avatar and Help cases passed.
 - [x] The maintainer built the patched app and passed all three [recovery browser tests](EvidencePack.md#recorded-runs) on Windows in 1.9 minutes.
 - [x] All 37 peer connection and transfer unit tests passed on Windows. Both [recovery regressions](EvidencePack.md#recorded-runs) also passed in isolation.
@@ -70,7 +70,7 @@ npx --no-install playwright test tests/e2e/Shell.spec.js -g "a visitor can chang
 - [ ] For a password-protected demo, try an incorrect password and then the correct one. Confirm the file list stays hidden until approval.
 - [ ] For immediate revocation, choose **Stop session** before expiry and retry the invitation. This checks the sender’s action separately from automatic expiry.
 - [ ] Test each additional claim used in the demo, including screen capture and stop, multiple recipients or interrupted transfer recovery. Record browser, device, network, file size and outcome. Mark untested cases explicitly. See the [test guide](TestGuide.md).
-- [ ] Review the [README captures](../README.md#try-a-protected-handoff) and confirm the preview URL matches the intended deployment. If recording a demo, follow the [90-second outline](EvidencePack.md#90-second-demo-story). Hide live invites, QR codes, personal details and credentials.
+- [ ] Review the [original screenshot guide](Walkthrough.md) before making the repository public. Review the [README captures](../README.md#try-a-protected-handoff) and confirm the preview URL matches the intended deployment. If recording a demo, follow the [90-second outline](EvidencePack.md#90-second-demo-story). Hide live invites, QR codes, personal details and credentials.
 
 ### Device results sheet
 

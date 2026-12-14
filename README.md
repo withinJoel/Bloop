@@ -4,7 +4,7 @@
 
 Imagine sending a draft to a client. With approval on, someone who gets a forwarded link still has to wait for you to let them in. You can see the download request and end future access. The client keeps any copy they saved. Both browsers stay open, with no account, installation or permanent cloud copy on Bloop.
 
-[Run locally](#install-and-run) · [Live app](https://bloop-flame.vercel.app/) · [Codex evidence](Docs/EvidencePack.md) · [CI run 82](https://github.com/withinJoel/Bloop/actions/runs/49308817212/job/151720494574)
+[Screenshot walkthrough](Docs/Walkthrough.md) · [Run locally](#install-and-run) · [Live app](https://bloop-flame.vercel.app/) · [Codex evidence](Docs/EvidencePack.md) · [CI run 82](https://github.com/withinJoel/Bloop/actions/runs/49308817212/job/151720494574)
 
 ![Bloop home with Jane and the Connect, Send, Call and Scan actions](Docs/screenshots/Home.png)
 
