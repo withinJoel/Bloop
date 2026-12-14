@@ -4,13 +4,15 @@
 
 Imagine sending a draft to a client. With approval on, someone who gets a forwarded link still has to wait for you to let them in. You can see the download request and end future access. The client keeps any copy they saved. Both browsers stay open, with no account, installation or permanent cloud copy on Bloop.
 
-[Run locally](#install-and-run) · [Hosted preview](https://bloop-flame.vercel.app/) · [Codex evidence](Docs/EvidencePack.md) · [Merged CI run 77](https://github.com/withinJoel/Bloop/actions/runs/49128833533/job/151126953830)
+[Run locally](#install-and-run) · [Live app](https://bloop-flame.vercel.app/) · [Codex evidence](Docs/EvidencePack.md) · [CI run 82](https://github.com/withinJoel/Bloop/actions/runs/49308817212/job/151720494574)
 
 ![Bloop home with Jane and the Connect, Send, Call and Scan actions](Docs/screenshots/Home.png)
 
 ## Try a protected handoff
 
-Use [the local build](#install-and-run) in two separate browser profiles on one computer. The hosted preview still needs an end-to-end device check.
+The [live app](https://bloop-flame.vercel.app/) was serving version `2026.1214.2` on 14 December 2026. The maintainer [confirmed on real devices](Docs/EvidencePack.md#release-evidence-checked-on-14-december) that shared files opened, voice and video calls worked, and expired invitations were rejected.
+
+Try the live app on two devices or use [the local build](#install-and-run) in two browser profiles on one computer.
 
 1. **Sender** — Choose **Send**, select a small sample file and open **More options**. Keep **Approve each recipient** enabled, set a password and choose **Create live link**. Keep this page open.
 2. **Recipient** — Open the invitation in the second profile and enter a display name. Try a wrong password, then the correct one. Check that the file list stays hidden while waiting for approval.

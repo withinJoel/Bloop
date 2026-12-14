@@ -1,6 +1,6 @@
 # Deploy Bloop to Vercel
 
-Reuse the existing Vercel project. The previously recorded domain is [bloop-flame.vercel.app](https://bloop-flame.vercel.app/). Confirm the active production origin in **Settings → Domains**. The [health response and device observations](EvidencePack.md#release-evidence-checked-on-14-december) still leave the final revision’s end-to-end checks open.
+Bloop is deployed at [bloop-flame.vercel.app](https://bloop-flame.vercel.app/). On 14 December 2026 the home page returned HTTP 200, the served app identified version `2026.1214.2` and health returned `ok`. See [CI and real-device results](EvidencePack.md#release-evidence-checked-on-14-december). For future deployments, reuse the existing Vercel project and confirm the production origin in **Settings → Domains**.
 
 ## Project and budget
 

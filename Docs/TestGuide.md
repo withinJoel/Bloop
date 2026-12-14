@@ -1,6 +1,6 @@
 # Test Guide
 
-See [recorded runs](EvidencePack.md#recorded-runs) for completed Windows and CI checks. The procedures below do not reset previous results.
+See [completed device checks and CI results](EvidencePack.md#release-evidence-checked-on-14-december) for current status and the [release checklist](FinalRelease.md) for remaining work. The procedures below explain how to repeat checks.
 
 ## Recovery after channel startup
 

@@ -2,7 +2,7 @@
 
 **Bloop lets you send a file directly between browsers, approve who gets it and close the invitation when you’re done.** A forwarded link still needs approval when that setting is on. Closing access leaves saved copies with the recipient.
 
-**Three places to start** · [Check the approval gate](../tests/e2e/Sharing.spec.js#L94) · [See the recovery fix](https://github.com/withinJoel/Bloop/pull/3/files) · [Inspect CI run 77](https://github.com/withinJoel/Bloop/actions/runs/49128833533/job/151126953830)
+**Three places to start** · [Check the approval gate](../tests/e2e/Sharing.spec.js#L94) · [See the recovery fix](https://github.com/withinJoel/Bloop/pull/3/files) · [Inspect CI run 82](https://github.com/withinJoel/Bloop/actions/runs/49308817212/job/151720494574)
 
 | Stage | What changed and why |
 | --- | --- |
@@ -12,8 +12,8 @@
 | Test | Sol / High isolated recipients and compared saved bytes with the source. |
 | Review | A workspace review led to immediate local disconnection even if server revocation fails. |
 | Document | The walkthrough separates a download request from a file opened on disk. |
-| Ship | The hosted health check answered. Device captures show receipt of 553.8 KiB. Opening the copy and retrying the closed invitation remain unverified on those devices. |
-| Automate | Luna / Low reused existing npm scripts. Run 77 passed 158 unit and integration tests and 41 browser tests. Two live-service checks skipped. |
+| Ship | The [live site](https://bloop-flame.vercel.app/) served version `2026.1214.2`. The maintainer opened shared files, made voice and video calls and confirmed that expired invitations were rejected. |
+| Automate | Luna / Low reused existing npm scripts. Run 82 passed 161 unit and integration tests and 41 browser tests. Two live-service checks skipped. |
 
 **14 December 2026** · Private during preparation. [Try the handoff](../README.md#try-a-protected-handoff) · [Stage evidence](#lifecycle) · [Model choices](ModelUsage.md) · [Demo](#90-second-demo-story) · [Release checklist](FinalRelease.md)
 
@@ -29,11 +29,24 @@
 
 ### Release evidence checked on 14 December
 
+**Real devices.** The maintainer confirmed these results on 14 December 2026. The device sessions were not tied to a specific build or network setup.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Desktop-to-phone sharing | Passed | Private captures show the waiting guest, admission prompt and phone receiving 553.8 KiB of 553.8 KiB. The maintainer confirmed saved files opened. |
+| Voice call | Passed | The maintainer confirmed the call worked. |
+| Video call | Passed | A private capture shows both video views. The maintainer confirmed the call worked. |
+| Expired invitation | Passed | The maintainer confirmed the expired invitation no longer granted access. |
+
+The phone showed **Download requested** and a verified disk offset of 567,137 bytes. Opening the saved copy was confirmed separately. The [streaming tests](../tests/e2e/Sharing.spec.js#L228) compare saved file hashes in automation. The [release checklist](FinalRelease.md#device-results-sheet) tracks other scenarios, including manually stopping a session before expiry. Original captures stay private because they contain personal details and invitations.
+
+**Deployment.** The [live site](https://bloop-flame.vercel.app/) returned HTTP 200 and [health](https://bloop-flame.vercel.app/api/health) returned `{"status":"ok"}`. The served asset `main-DNT0-9Pp.js` contained version `2026.1214.2`. [17b63c1](https://github.com/withinJoel/Bloop/commit/17b63c186a0f39954243f40eb56402321c81b03e13422540a28b382ab43e6d0a) changed only `web/src/Version.json` after the tested commit.
+
+**Automated checks.** [Main push run 82](https://github.com/withinJoel/Bloop/actions/runs/49308817212/job/151720494574) tested [301d25e](https://github.com/withinJoel/Bloop/commit/301d25ef657045e418633c492e35a57d4425b75c5dbbc7159d8f324a28cea48f). Lint, formatting and build passed. Unit and integration tests recorded 161 passes, zero failures and two skips (live WebSocket delivery and independent Redis clients). All 41 Playwright tests passed in 9.5 minutes.
+
+### Earlier CI on 13 December
+
 [PR #4](https://github.com/withinJoel/Bloop/pull/4) updated the case studies. [PR #5](https://github.com/withinJoel/Bloop/pull/5) pinned the workflow actions and narrowed permissions. On 13 December [main run 77](https://github.com/withinJoel/Bloop/actions/runs/49128833533/job/151126953830) tested the merge **62deb9c** on Node 24.22.3. The log records 158 passes, zero failures and two skips (live WebSocket delivery and independent Redis clients), then 41 Playwright passes in 9.5 minutes. The [version job](https://github.com/withinJoel/Bloop/actions/runs/49128833536) was separate. [5c0c14f](https://github.com/withinJoel/Bloop/commit/5c0c14f) changed only Version.json to 2026.1213.15.
-
-**What the device captures show.** The maintainer supplied desktop and phone views of file selection, a waiting guest, the host’s admission prompt, a visible file and progress from 0 B to 553.8 KiB of 553.8 KiB. The last view says **Download requested** and reports a verified disk offset of 567,137 bytes. The originals contain identifying details and invitations and remain private. A fresh [device run](FinalRelease.md#device-results-sheet) should establish versions, networks, password behavior, the saved copy’s hash and denial of the old link. The captures alone cannot establish those results.
-
-On 14 December the [hosted health endpoint](https://bloop-flame.vercel.app/api/health) displayed `{"status":"ok"}`. This was a manual observation. Push and PR automation exercises [local health](../tests/integration/Health.test.js) and the [browser endpoint](../tests/e2e/Shell.spec.js#L422). Neither establishes continuous hosted availability.
 
 ### Merged recovery fix
 
@@ -81,7 +94,7 @@ The Windows two-rebuild case observed one resume instead of two after 40 seconds
 | Unit and integration | 156 passed, 0 failed, 2 skipped | Live WebSocket delivery and two independent Redis clients were skipped |
 | Playwright | 38 passed in 9.7 minutes | Local app with isolated browser contexts, including [Firefox and WebKit connection cases](../tests/e2e/Connection.spec.js) |
 
-The [regression additions](https://github.com/withinJoel/Bloop/commit/05f865da93e75215629208b823adb402a7c6423097c6a1f6500a579c589d6be3) preceded this run. Hosted link creation, physical phones, separate networks and comparative usability still need direct observations.
+The [regression additions](https://github.com/withinJoel/Bloop/commit/05f865da93e75215629208b823adb402a7c6423097c6a1f6500a579c589d6be3) preceded this run. See [later phone and deployment results](#release-evidence-checked-on-14-december). This baseline did not compare networks or usability.
 
 ## Lifecycle
 
@@ -93,7 +106,7 @@ The [regression additions](https://github.com/withinJoel/Bloop/commit/05f865da93
 | Test | Steps 15–16 prepared unit, integration and browser cases, synthetic file fixtures, and a manual plan for real browsers, restrictive networks, recovery, performance and accessibility. Fake media and simulated location are identified in the guide. See the [reported results](#earlier-maintainer-reports) for failures and skips. [Test guide](TestGuide.md) · [Functional test commit](https://github.com/withinJoel/Bloop/commit/0c33b49fb4674b2900439566d1cb30a8413180a6316f9d833655900da71243b9) · [Performance verification commit](https://github.com/withinJoel/Bloop/commit/24a0bb057012818b3f218ee6c6903ae9d982e5481f28787c8b04613f4ab5c317) |
 | Review | Step 17 reviewed source, dependency metadata and reachable Git history. Fixes include immediate local isolation when blocking, enforced recovery deadlines, a separate location grant, media teardown and bounded input and queues. See the [PR history](#pull-request-history) for subsequent work. [Security review](../SECURITY.md#step-17-review--12-december-2026) · [Review commit](https://github.com/withinJoel/Bloop/commit/0e7f4842ff32e60c98399d961f4e16a22759a5d4dd61249ec347d27575434b89) |
 | Document | Step 18 updated setup, testing, browser limits, security, the changelog and this pack. The [README walkthrough](../README.md#try-a-protected-handoff) now includes local Chromium captures with sample data. [Step 18 commit](https://github.com/withinJoel/Bloop/commit/38cbaed84f370873e2f780afd697dc5579b62636e75c95198665bf319f5462c5) · [README](../README.md) · [Changelog](../CHANGELOG.md) · [Dated log](DevelopmentLog.md#2026-12-12--step-18) |
-| Ship | Step 19 prepared [deployment settings](https://github.com/withinJoel/Bloop/commit/40f4a3b7b177e9e08a7a36786845d2136697024d37a908350f3afd69eda98e95) and [hosted smoke checks](Deployment.md). The [preview checks](#hosted-preview) tie the served version to the Git change. [Device observations](#release-evidence-checked-on-14-december) cover part of the handoff. A complete hosted run on the final revision remains pending. |
+| Ship | Step 19 prepared [deployment settings](https://github.com/withinJoel/Bloop/commit/40f4a3b7b177e9e08a7a36786845d2136697024d37a908350f3afd69eda98e95) and [hosted smoke checks](Deployment.md). [Deployment and device results](#release-evidence-checked-on-14-december) cover the live build, file sharing, calls and expired invitations. |
 | Automate | [Step 20](https://github.com/withinJoel/Bloop/commit/444ab3b0e0c68bace490f761d0a3ecfbec150ef367bc57e03c4fb2eeaf071338) added [CI](../.github/workflows/ci.yml) and the [verification skill](../.agents/skills/verify-bloop/SKILL.md). [CI run 50](https://github.com/withinJoel/Bloop/actions/runs/49105882945) failed during checkout of `98086e4` with a missing remote ref. All project checks were skipped. The separate [version workflow](../.github/workflows/Version.yml) succeeded for that push. [Run 52](#what-ran-on-13-december) completed all CI steps after the checkout change. |
 
 ## Model and effort record
@@ -180,9 +193,9 @@ Codex compared [failed CI](https://github.com/withinJoel/Bloop/actions/runs/4910
 ## Earlier maintainer reports
 
 - The user confirmed Step 01 setup was complete. Individual command outputs were unavailable.
-- On 11 December, the user reported HTTP 503 when creating a live link on the hosted preview. A separate read-only health request also returned 503 at the time. That walkthrough ended before any transfer. [Later device captures](#release-evidence-checked-on-14-december) show an invitation and a download request without identifying the tested revision.
+- On 11 December, the user reported HTTP 503 when creating a live link on the hosted preview. A separate read-only health request also returned 503 at the time. That walkthrough ended before any transfer. [Later device checks](#release-evidence-checked-on-14-december) confirmed receipt and opening of shared files.
 - On 12 December at 15:19 GMT, the user ran `curl.exe -i https://bloop-flame.vercel.app/api/health`: HTTP 200, `{"status":"ok"}`. This shows the server started and Redis answered. It does not cover link creation, joining or transfer.
-- The maintainer confirmed use of the browser’s download preferences. Real-device, separate-network and accessibility measurements remain pending.
+- The maintainer confirmed use of the browser’s download preferences. See the [device results](#release-evidence-checked-on-14-december) for subsequent testing.
 - Earlier runs on 13 December are in the [development log](DevelopmentLog.md). The later Windows PowerShell 5.1 transcript shows Node **26.13.0**. The project targets Node **24.x**. The transcript does not identify a commit.
 - Lint reported no errors. Prettier flagged `WakeLock.js` and `ShareThumbnails.js`. The build succeeded. `npm audit` reported zero vulnerabilities for that run.
 - Unit and integration tests had **123 passes, 0 failures and 2 skips** out of 125. The live WebSocket flow and two-client Redis case were skipped.
@@ -191,7 +204,7 @@ Codex compared [failed CI](https://github.com/withinJoel/Bloop/actions/runs/4910
 
 ## Publication status
 
-Repository access, final screenshot approval, a usable live URL or runnable release, and the final revision still need confirmation. Review existing Git metadata and history before any visibility change. Use sample files and display names in captures and remove live links, QR codes, credentials, private names and personal content. [Security guidance](../SECURITY.md#publishing-evidence)
+The [live site](https://bloop-flame.vercel.app/) is available. Before submission, confirm repository access, approve sanitized screenshots and check the final revision. Review existing Git metadata and history before any visibility change. Use sample files and display names in captures and remove live links, QR codes, credentials, private names and personal content. [Security guidance](../SECURITY.md#publishing-evidence)
 
 ## Step 21 — submission
 
