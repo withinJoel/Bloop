@@ -303,3 +303,60 @@ for (const sizeMiB of [100, 256]) {
     }
   });
 }
+
+test("Stop session rejects a forwarded Send invitation before expiry", async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(90000);
+  await onboard(page, "Designer");
+  await page.getByRole("button", { name: "Send" }).click();
+  await page
+    .locator(".share-selection input")
+    .first()
+    .setInputFiles({
+      name: "draft.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("Sample draft"),
+    });
+  await page.getByRole("button", { name: "Create live link" }).click();
+  const link = page.getByLabel("Invitation link");
+  await expect(link).toHaveValue(/\/join#/);
+  const invitation = await link.inputValue();
+  const guest = await browser.newPage();
+  try {
+    await onboard(guest, "Client", invitation);
+    await guest.getByRole("button", { name: "Join session" }).click();
+    await expect(
+      guest.getByText("Waiting for the sender to approve this device…"),
+    ).toBeVisible();
+    await expect(guest.getByText("draft.txt")).toBeHidden();
+    await page
+      .getByRole("button", { name: "Admit", exact: true })
+      .click({ timeout: 15000 });
+    await expect(
+      guest.getByRole("button", { name: "Download draft.txt", exact: true }),
+    ).toBeVisible({ timeout: 35000 });
+    await page.getByRole("button", { name: "Stop session" }).click();
+    await expect(page.getByRole("button", { name: "Send" })).toBeVisible();
+  } finally {
+    await guest.close();
+  }
+
+  // A fresh context rules out rejection caused by the original guest's state.
+  const forwarded = await browser.newPage();
+  try {
+    await onboard(forwarded, "Visitor", invitation);
+    const response = forwarded.waitForResponse(
+      (res) =>
+        new URL(res.url()).pathname === "/api/join" &&
+        res.request().method() === "POST",
+    );
+    await forwarded.getByRole("button", { name: "Join session" }).click();
+    expect((await response).status()).toBe(403);
+    await expect(forwarded.getByRole("alert")).toContainText("Couldn’t join");
+    await expect(forwarded.getByText("draft.txt")).toBeHidden();
+  } finally {
+    await forwarded.close();
+  }
+});

@@ -48,12 +48,12 @@ const GENERIC_CAUSE =
 const SAME_NETWORK_CAUSE =
   "These two devices may be on the same network, and some networks block direct connections between devices.";
 const NEXT_STEPS =
-  "Your file is fine. Try Retry first. If it still doesn’t work, switch one device to mobile data or a phone hotspot.";
+  "Keep both pages open and choose Retry connection. If that fails, try another permitted network. A phone hotspot may incur data charges.";
 // Only the sender has the invitation link, so only the sender sees this.
 const TESTING_ALONE =
-  "Testing on one computer? Open the invite link in a second tab.";
+  "Testing on one computer? Open the invitation in another browser profile.";
 const RELAY_ON =
-  "Bloop’s relay is on for this session, so Retry can use it too.";
+  "A relay is available for another attempt. Check connection details after connecting to see the route used.";
 const RELAY_OFF = "Bloop’s relay isn’t available right now.";
 
 // `sameNetwork` is true only when the server said both devices reached it from

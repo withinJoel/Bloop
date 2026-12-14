@@ -50,9 +50,10 @@ test("the advice says what can happen, keeps Retry first", () => {
   assert.match(text, /This can happen when both devices/);
   assert.match(text, /same Wi-Fi/);
   assert.match(text, /work or school network/);
-  assert.match(text, /Your file is fine/);
+  assert.doesNotMatch(text, /Your file is fine/);
+  assert.match(text, /Keep both pages open and choose Retry connection/);
   assert.ok(text.indexOf("Retry") < text.indexOf("hotspot"));
-  assert.match(text, /mobile data or a phone hotspot/);
+  assert.match(text, /phone hotspot may incur data charges/);
   // Never states a cause as fact.
   assert.doesNotMatch(text, /because|is on the same network|your network is/i);
 });
@@ -61,7 +62,7 @@ test("a same-network hint is worded as a possibility", () => {
   const text = failureHelp({ sameNetwork: true });
   assert.match(text, /may be on the same network/);
   assert.doesNotMatch(text, /are on the same network|because/i);
-  assert.match(text, /Try Retry first/);
+  assert.match(text, /choose Retry connection/);
   assert.match(text, /phone hotspot/);
   for (const value of [false, undefined, null, "same", 1]) {
     const other = failureHelp({ sameNetwork: value });
@@ -71,20 +72,21 @@ test("a same-network hint is worded as a possibility", () => {
 });
 
 test("only the sender is told how to test alone", () => {
-  assert.match(failureHelp({ isOwner: true }), /second tab/);
+  assert.match(failureHelp({ isOwner: true }), /another browser profile/);
   for (const value of [false, undefined, null, "yes"])
-    assert.doesNotMatch(failureHelp({ isOwner: value }), /second tab/);
-  assert.doesNotMatch(failureHelp(), /second tab/);
+    assert.doesNotMatch(failureHelp({ isOwner: value }), /browser profile/);
+  assert.doesNotMatch(failureHelp(), /browser profile/);
 });
 
-test("the relay is reported as on only when it is available", () => {
+test("relay availability does not claim the connection used it", () => {
   const on = failureHelp({ relayAvailable: true });
-  assert.match(on, /relay is on/);
+  assert.match(on, /relay is available for another attempt/);
+  assert.doesNotMatch(on, /relay is on/);
   assert.doesNotMatch(on, /isn’t available/);
   for (const value of [false, undefined, null, "true", 1]) {
     const text = failureHelp({ relayAvailable: value });
     assert.match(text, /relay isn’t available right now/);
-    assert.doesNotMatch(text, /relay is on/);
+    assert.doesNotMatch(text, /relay is available/);
   }
   assert.match(failureHelp(), /relay isn’t available right now/);
 });
