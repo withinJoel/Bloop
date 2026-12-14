@@ -1,11 +1,12 @@
 # Bloop final release checklist
 
-Keep the repository private until submission day. The maintainer controls visibility and submits the form. This file tracks preparation. Record actual results in the [evidence pack](EvidencePack.md) and [development log](DevelopmentLog.md).
+Keep the repository private until submission day. The maintainer controls visibility and authorizes submission. This file tracks preparation. Record actual results in the [evidence pack](EvidencePack.md) and [development log](DevelopmentLog.md).
 
-To resume with Codex, ask “Read Docs/FinalRelease.md, check each item against the current repository, GitHub Actions and my latest results, then tell me what still blocks submission. Leave visibility and submission to me.”
+To resume with Codex, ask “Read Docs/FinalRelease.md, check each item against the current repository, GitHub Actions and my latest results, then tell me what still blocks submission. Leave visibility to me and wait for my shipping-day request before entering anything.”
 
 ## Recorded verification
 
+- [x] Checked the [PR #5 merge and subsequent version change](EvidencePack.md#release-evidence-checked-on-14-december). The 14 December hosted health response and private device captures are recorded separately.
 - [x] Recorded the maintainer’s Windows lint, formatting, unit, integration and browser results alongside [CI on d30aa8d](EvidencePack.md#recorded-runs). The avatar and Help cases passed.
 - [x] The maintainer built the patched app and passed all three [recovery browser tests](EvidencePack.md#recorded-runs) on Windows in 1.9 minutes.
 - [x] All 37 peer connection and transfer unit tests passed on Windows. Both [recovery regressions](EvidencePack.md#recorded-runs) also passed in isolation.
@@ -79,14 +80,14 @@ Time link creation from pressing **Create live link** to seeing the invite. Time
 ### Two-minute Codex walkthrough
 
 1. **0–20 seconds** — Show the [problem](Requirements.md#problem), the sender’s approval decision and the [working rules](../AGENTS.md). Explain which decisions the maintainer kept.
-2. **20–45 seconds** — Pair the [streaming request](EvidencePack.md#original-exchanges) with the [100 MiB test](../tests/e2e/Sharing.spec.js#L219). Explain why the slow receiver matters.
+2. **20–45 seconds** — Pair the [streaming request](EvidencePack.md#original-exchanges) with the [100 MiB test](../tests/e2e/Sharing.spec.js#L224). Explain why the slow receiver matters.
 3. **45–85 seconds** — Show the [earlier failures](EvidencePack.md#full-suites-before-the-recovery-patch), the [recovery diff](https://github.com/withinJoel/Bloop/pull/3/files) and the two focused regression cases. Explain how the logs narrowed the work.
 4. **85–105 seconds** — Compare [effort decisions](EvidencePack.md#effort-and-outcomes) for the test harness and CI setup. Acknowledge where the selection record is uncertain.
 5. **105–120 seconds** — Show [merged CI](https://github.com/withinJoel/Bloop/actions/runs/49125882432/job/151117411925), name the two skipped checks and finish with the strongest verified device result available. Preview the edited recording for secrets and identifying details.
 
 ### Optional comparison with Weblink
 
-Test the [shorter sender-led flow hypothesis](Requirements.md#existing-products) with five consenting volunteers and the same recipient, devices, network and sample file. Alternate which tool goes first. Start each attempt on the home screen with a fresh profile. Give the same prompt each time.
+Test the [sender-led handoff hypothesis](Requirements.md#existing-products) with five consenting volunteers and the same recipient, devices, network and sample file. Alternate which tool goes first. Start each attempt on the home screen with a fresh profile. Give the same prompt each time.
 
 > Send me this sample cover. Check that I can open it. End the session and show me what happens when I try the original invitation again.
 
@@ -100,10 +101,18 @@ participantCode,tool,order,browser,network,openSeconds,finishSeconds,completed,o
 
 Report completions out of attempts, failures and median times for completed tasks with their sample sizes. Label any conclusions as observations from this small study. If the other tool wins, include that result and what it changes about Bloop’s priorities.
 
+## Review and automation evidence
+
+- [ ] For a GitHub Codex review, verify that [code review is enabled](https://learn.chatgpt.com/docs/third-party/github) and covered by the existing allowance. Request `@codex review` on the open PR. Save the actual response and link each confirmed finding to its fix and repeat check. If it finds nothing, keep that outcome. A workspace self-review and a bot request are separate evidence.
+- [x] [Run 77](https://github.com/withinJoel/Bloop/actions/runs/49128833533/job/151126953830) shows push automation including the local health test. The [version workflow](https://github.com/withinJoel/Bloop/actions/runs/49128833536) ran separately.
+- Optional [scheduled check](https://learn.chatgpt.com/docs/automations?surface=app) if authorized and covered by existing allowances. Once daily through submission, read the latest main CI conclusion and its tested commit, compare any version bump, and make one request to the hosted health URL. Flag failures, unknowns or a stale run. Keep the run link and date, stop at submission and avoid writing to GitHub or creating sessions. A local task needs the computer and app running. No scheduled run is claimed.
+
 ## 4. Submission day
 
 - [ ] While still private, review tracked files, history, author metadata, workflow logs and media using the [publication guidance](../SECURITY.md#publishing-evidence). Resolve any sensitive disclosures before changing visibility. Confirm the latest evidence and README are on GitHub.
 - [ ] Recheck the form and prepare registration details privately. Confirm the final app or release works without your signed-in session.
 - [ ] When ready to submit, the maintainer makes the repository public. Update time-sensitive visibility wording in the evidence pack and verify the published revision.
 - [ ] In a signed-out window, open the [repository](https://github.com/withinJoel/Bloop), [evidence pack](https://github.com/withinJoel/Bloop/blob/main/Docs/EvidencePack.md) and chosen app or release URL. Confirm the source, history, tests and AGENTS.md are visible and links work.
-- [ ] Paste the verified URLs into the official form, submit manually and save the confirmation privately. Record submission only after confirmation.
+- [ ] When the maintainer says they are shipping today, open the form from the [official challenge page](https://www.geeksforgeeks.org/build-with-codex-access-code). The 14 December visit required Google sign-in. Leave sign-in to the maintainer. Check that responses are open and compare the current fields with [Requirements](Requirements.md).
+- [ ] Ask privately for missing answers, including the response and registration emails, name, attendance date and preferred project title. Confirm the intended account, details and three verified URLs before entering them. Keep personal details out of Git.
+- [ ] Show the completed form to the maintainer. With their final approval, submit once on their behalf. Verify the confirmation and save it privately. If the result is ambiguous, check the response status before any retry.

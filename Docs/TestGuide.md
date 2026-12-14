@@ -63,11 +63,11 @@ npm run verify
 
 Report the first failing command and sanitized output, or the exact successful command list and skipped cases. Then complete the manual checks in [Deployment](Deployment.md#hosted-smoke-checks): publicly open the repository and evidence pack in a signed-out browser; verify the live URL and `/api/health`; test a wrong and correct password, approval, a small synthetic file with a digest comparison, screen sharing and stop; use a second device on cellular with Wi-Fi disabled; and record actual per-recipient and recovery behavior. Do not report any item as verified unless observed. A Vercel error, inaccessible private repository, or missing second network is a blocker to the corresponding submission claim.
 
-Review [the Step 21 checklist and demo script](EvidencePack.md#step-21-final-submission-checklist-12-december-2026), replace placeholders and reconcile links before submitting. The official form requires response email, name, Codex registration email, workshop attendance date, project title, repository link, evidence-pack link and live project or runnable release link; confirm the live form and deadline before entry.
+Review [the release checklist](FinalRelease.md) and [demo script](EvidencePack.md#90-second-demo-story), check the screenshots and reconcile links before submitting. Confirm the [previously recorded fields and deadline](Requirements.md#gfg-build-with-codex-challenge) against the live form before entry.
 
 ## Current status
 
-The user confirmed Step 01 setup and reported a hosted create-link 503 on 11 December 2026. Steps 02–17 are present. The local suite does not measure physical-device performance or hosted availability. See the [evidence pack](EvidencePack.md).
+See the [CI and device observations](EvidencePack.md#release-evidence-checked-on-14-december) for the tested revisions and remaining checks. The local suite does not measure physical-device performance or hosted availability.
 
 ## Step 18 documentation and evidence checks
 
@@ -87,7 +87,7 @@ npm run verify
 
 1. Preview the README and evidence pack. Open local document links and the commit and workflow links with repository access. Confirm that the version-bump run is described as version automation.
 2. Follow the README's local quick start in two browser profiles. Use sample display names and a generated file. Check that approval, download and stop-sharing instructions match the app.
-3. Replace each screenshot placeholder with an approved image and descriptive alt text when available. Check each capture for live invite links, readable QR codes, credentials, private names and personal content.
+3. Use approved images with descriptive alt text. Check each capture for live invite links, readable QR codes, credentials, private names and personal content.
 4. Report the first failing command or manual check, along with Node and browser versions and a sanitized error. Include skipped cases and any known limits when reporting a successful run.
 
 ## Step 20 CI and reusable Codex skill
@@ -349,7 +349,7 @@ The Chromium recovery tests use real WebRTC, IndexedDB and OPFS on one computer.
 
    Run `certutil -hashfile "FULL_PATH_PRINTED_ABOVE" SHA256`. Keep the hash and the original file.
 
-2. On desktop choose **Send**, select the file and create a link. On the phone join via Wi-Fi. Approve the phone, request the file, check **Allow disk recovery** and choose **Accept for download**. Open **Connection inspector** and record the route and the first positive **Last verified disk offset**.
+2. On desktop choose **Send**, select the file and create a link. On the phone join via Wi-Fi. Admit the phone. On the phone, expand **Options**, check **Allow disk recovery** and then choose **Download** next to the file. Inspect **Connection details** under People and record the route and the first positive **Last verified disk offset**.
 3. While the transfer is active, turn off Wi-Fi on the phone. Leave cellular data on. Keep the original tabs open and note the interruption time. A surviving ICE transport may continue in place. A rebuilt connection should show **Resumed from** a positive byte offset, then progress beyond it. Repeat by switching back to Wi-Fi before completion. The automated channel-close case forces a rebuild even when a real network switch preserves the transport.
 4. Compare the receipt's byte count and SHA-256 on both devices. Copy the phone's actual downloaded file back to the desktop and run `certutil -hashfile "PATH_TO_RECEIVED_FILE" SHA256`. All three digests should match. Record browser versions, route before and after, observed offsets and outcome. Keep link tokens and candidate addresses out of reports.
 5. If cellular cannot establish a permitted route, record the displayed state and retry while the grant is live. The existing direct-only configuration can fail across carrier NAT. A missing grant or expired room should prevent further bytes. A transfer waiting for a route is an incomplete test.
@@ -399,16 +399,16 @@ The Chromium cases check 100 MiB and 256 MiB browser downloads and compare the r
 node -e "const fs=require('node:fs'),os=require('node:os'),p=require('node:path');const file=p.join(fs.mkdtempSync(p.join(os.tmpdir(),'bloop-1gib-')),'bloop-1gib.bin');const fd=fs.openSync(file,'wx');fs.ftruncateSync(fd,1073741824);fs.closeSync(fd);console.log(file)"
 ```
 
-Offer the printed file and click **Accept for download**. When supported, the browser’s downloads list should show the active download while Bloop shows **Streaming to browser downloads**. Keep both tabs open, check the final file size and compare SHA-256 with `certutil` as below. In a separate run, cancel mid-transfer and check the browser does not list a successfully completed file. To exercise fallback, block service workers in a test profile and offer the file again. Expect temporary storage requirements and an automatic download after staging. Record the browser, transfer time and which path was used.
+Choose **Download** from the shared list or **Accept** for an individual offer. When supported, the browser’s downloads list should show the active download while Bloop shows **Streaming to browser downloads**. Keep both tabs open, check the final file size and compare SHA-256 with `certutil` as below. In a separate run, cancel mid-transfer and check the browser does not list a successfully completed file. To exercise fallback, block service workers in a test profile and offer the file again. Expect temporary storage requirements and an automatic download after staging. Record the browser, transfer time and which path was used.
 
 ### Concurrent devices
 
 1. On one PC, run `npm run dev` and use separate browser profiles at `http://127.0.0.1:5173/`. For physical devices, use the same authorized HTTPS preview at every device, following the [preview setup](#step-08-vercel-preview-and-separate-networks). Keep the sender open. Repeat with one phone on mobile data and record the actual connection state and route.
-2. Start **Send**, choose several files and a folder with nested files, then try a separate folder drop. Confirm the selected paths and create a link. In a protected session use a wrong password, check the sender notice, then join with the correct password. Verify that the guest sees no file list until the sender approves with **Send files to this device** enabled. Also try a short expiry and a session with approval off.
+2. Start **Send**, choose several files and a folder with nested files, then try a separate folder drop. Confirm the selected paths and create a link. In a protected session use a wrong password, check the sender notice, then join with the correct password. Verify that the guest sees no file list until the sender chooses **Admit**. Also try a short expiry and a session with approval off.
 3. Open the same link in ten independent browser contexts or devices. For the capacity run, leave the password blank and approve each recipient, or disable approval when creating the link. Join with an eleventh context and expect a full-session message. Keep all ten open and request the same large test file in each. Pause and resume one transfer, cancel another and confirm the others continue. Verify that written bytes, speed and ETA follow the actual transfer and that each accepted file starts downloading automatically when it arrives.
 4. Block one device. Confirm it is disconnected, the old link is denied, the replacement link fills the freed slot and other active transfers continue. Compare the QR to the current link after rotation.
 5. Scan a QR with a camera and with a saved PNG or JPEG. Deny camera permission and check that the image input still works. Close or press Escape during camera preview and confirm the browser’s camera indicator turns off. Try a QR for another origin and check that **Open invitation** stays hidden.
-6. Click **Accept for download** once. Confirm the browser download starts automatically. Direct streaming can appear in the browser’s downloads before transfer completion. Check the basename and configured download folder. Once the integrity check and handoff finish, the session should show **Download requested**.
+6. Choose **Download** beside the file. Confirm the browser download starts without a second approval prompt. Direct streaming can appear in the browser’s downloads before transfer completion. Check the basename and configured download folder. Once the integrity check and handoff finish, the session should show **Download requested**.
 
 ## Step 09 automated checks (Windows CMD)
 
@@ -439,7 +439,7 @@ The focused tests use an independent Node SHA-256 reference, simulated channels,
    node -e "const fs=require('node:fs'),p=require('node:path');const d=fs.mkdtempSync(p.join(require('node:os').tmpdir(),'bloop-'));for(const [n,s] of [['empty.bin',0],['one.bin',1],['large.bin',104857600]]){const fd=fs.openSync(p.join(d,n),'wx');fs.ftruncateSync(fd,s);fs.closeSync(fd)}console.log(d)"
    ```
 
-3. Create a link in **Connect**, open it and join on the second device. First approve with neither file permission selected. Neither device should offer a file chooser. In a fresh session check **Send files to this device** and approve. Choose a source file from the owner's peer row. The guest should see the name and size before any bytes are written. Click **Accept for download**. Repeat with only **Receive files from this device** to test the reverse direction.
+3. Create a link in **Connect**, open it and join on the second device. With approval on, leave **Let them send me files** unchecked and admit the guest. Check that the owner can offer a file and the guest cannot send one back. On the owner's side, select **Choose file to send**. The guest should see the name and size before any file bytes are written. Choose **Accept**. In a fresh session enable **Let them send me files** before admitting the guest and test the reverse direction.
 4. Try each fixture on desktop Chrome or Edge. The empty file should download automatically with zero bytes. During the large file, inspect written bytes, speed and ETA. Pause on the receiver, let already-sent bytes settle, resume, and repeat from the sender. Cancel a second large transfer while writing. Retry with a fresh offer. Cancel before the handoff and confirm the browser receives no download.
 5. Repeat in Firefox, Safari or a mobile browser. After acceptance, check that the browser starts the download automatically and uses its normal filename and download preferences. On a browser without direct streaming or OPFS writing, try a small file and then the 100 MiB fixture. Only the small file should be accepted. On a constrained test device record any quota refusal before data or write failure during transfer.
 6. On Windows, compare the complete digests independently. Replace the example paths with the generated and saved paths:

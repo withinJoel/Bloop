@@ -1,10 +1,10 @@
 # Bloop
 
-**Share a file. Show how it works. Stay in control.**
+**Bloop lets you send a file directly between browsers, approve who gets it and close the invitation when you’re done.**
 
-A designer needs to send a draft to a client and decide when access ends. **Send** lets the designer approve each recipient, see download requests and retire the invitation. For a two-way walkthrough with files and screen sharing, start with **Connect**. Both people stay online in their browsers. No account or installation is required, and Bloop keeps no permanent cloud copy of the files.
+Imagine sending a draft to a client. With approval on, someone who gets a forwarded link still has to wait for you to let them in. You can see the download request and end future access. The client keeps any copy they saved. Both browsers stay open, with no account, installation or permanent cloud copy on Bloop.
 
-[Run locally](#install-and-run) · [Hosted preview](https://bloop-flame.vercel.app/) · [Codex evidence](Docs/EvidencePack.md) · [Merged CI run 71](https://github.com/withinJoel/Bloop/actions/runs/49125882432/job/151117411925)
+[Run locally](#install-and-run) · [Hosted preview](https://bloop-flame.vercel.app/) · [Codex evidence](Docs/EvidencePack.md) · [Merged CI run 77](https://github.com/withinJoel/Bloop/actions/runs/49128833533/job/151126953830)
 
 ![Bloop home with Jane and the Connect, Send, Call and Scan actions](Docs/screenshots/Home.png)
 
@@ -15,10 +15,12 @@ Use [the local build](#install-and-run) in two separate browser profiles on one 
 1. **Sender** — Choose **Send**, select a small sample file and open **More options**. Keep **Approve each recipient** enabled, set a password and choose **Create live link**. Keep this page open.
 2. **Recipient** — Open the invitation in the second profile and enter a display name. Try a wrong password, then the correct one. Check that the file list stays hidden while waiting for approval.
 3. **Sender** — Confirm the request with the other person and choose **Admit**. Display names are self-declared.
-4. **Recipient** — Request the file, choose **Accept for download** and open the saved copy. Compare it with the original. The sender sees **Download requested** when the browser takes over.
+4. **Recipient** — Choose **Download** beside the file. That click accepts it. Open the saved copy and compare it with the original. The sender sees a download request count when the browser takes over.
 5. **Sender** — Choose **Stop session** and try the old link again. Ending access cannot erase a saved copy.
 
-For a two-way review, start with **Connect**. Use **Call** for voice or video, or **Scan** to open a QR invitation. If the connection fails, try **Retry connection**. Network restrictions can prevent a direct connection, and a relay is available only when configured.
+Some mobile, office and school networks block direct connections. **TURN relay is off by default.** Try **Retry connection** on another permitted network or run the local walkthrough. See [relay costs and limits](Docs/Deployment.md#optional-turn).
+
+For a two-way review with chat and screen sharing, start with **Connect**. Use **Call** for voice or video, or **Scan** to open a QR invitation.
 
 <details>
 <summary>See file selection and access controls on two screen sizes</summary>
@@ -33,7 +35,7 @@ Captured locally in Chromium using sample files. The narrow view is a resized br
 
 ## What the tests establish
 
-[CI run 71](https://github.com/withinJoel/Bloop/actions/runs/49125882432/job/151117411925) passed on the merge of [PR #3](https://github.com/withinJoel/Bloop/pull/3) on 13 December 2026. **158 unit and integration tests passed, 2 service tests were skipped and all 41 browser tests passed.** The skipped tests require live WebSocket delivery and independent Redis clients.
+[CI run 77](https://github.com/withinJoel/Bloop/actions/runs/49128833533/job/151126953830) passed on the merge of [PR #5](https://github.com/withinJoel/Bloop/pull/5) on 13 December 2026. **158 unit and integration tests passed, 2 service tests were skipped and all 41 browser tests passed.** The skipped tests require live WebSocket delivery and independent Redis clients.
 
 The [streaming tests](tests/e2e/Sharing.spec.js) compare the size and SHA-256 of 100 MiB and 256 MiB downloads with their sources. The [recovery tests](tests/e2e/Recovery.spec.js) cover two connection rebuilds, a corrupt checkpoint and a revoked recipient. See the [evidence pack](Docs/EvidencePack.md#recorded-runs) for the original failures, Windows reruns and hosted checks.
 
@@ -72,7 +74,7 @@ npm run verify
 
 The [CI workflow](.github/workflows/ci.yml) runs on pushes and pull requests without production secrets. It runs lint, formatting, unit and integration tests, the build and Playwright. CI installs Chromium, Firefox and WebKit with their Linux dependencies for the connection tests. Check the [Actions runs](https://github.com/withinJoel/Bloop/actions/workflows/ci.yml) for the commit being reviewed.
 
-For repeatable local verification with Codex, use the repository skill at `.agents/skills/verify-bloop/SKILL.md`. Codex discovers repository skills from `.agents/skills/`; invoke it with `@verify-bloop` (or `/skills` and select **verify-bloop** where the skills picker is available). The skill follows the existing scripts and reports results without changing dependencies.
+Use [verify-bloop](.agents/skills/verify-bloop/SKILL.md) for the local test sequence and [check-bloop-evidence](.agents/skills/check-bloop-evidence/SKILL.md) to reconcile GitHub jobs, reviews and device observations before release. In Codex CLI, select either with `/skills` or mention it by name, for example `$check-bloop-evidence`. [Skill discovery](https://learn.chatgpt.com/docs/build-skills)
 
 ## Browser support and practical limits
 

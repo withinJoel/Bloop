@@ -2,11 +2,11 @@
 
 ## Problem
 
-When someone needs to send a large file and then show the recipient what to do with it, switching between a file host, a chat and a call adds setup and creates more links to manage. Bloop is for people who are online together and want to share selected content, talk and respond through one browser session. The sender stays present. The recipient can ask for another file or screen and can share back under the same invite. The planned experience requires no account, installation, shared local network or permanent cloud content storage.
+When a designer sends a draft, a forwarded link can reach someone else. Bloop’s **Send** flow lets the designer approve each recipient, share selected files while both browsers are open and close the invitation afterwards. Recipients keep saved copies. A display name alone cannot verify identity. **Connect** adds a two-way conversation or walkthrough when needed.
 
 ## GFG Build with Codex challenge
 
-Sources checked December 10, 2026. The submission form matched the link on GFG's access-code page.
+On 14 December 2026 the challenge page still linked to the recorded submission destination and showed the rubric below. Google requested sign-in before showing the form. The field list and form-specific requirements reflect the 10 December check and need confirmation on submission day. The published rubric specifies no minimum skill count or automated judging method.
 
 - **Eligibility.** The workshop is invite-only for working software professionals with at least one year of full-time experience. Prior AI experience is optional. The challenge is for workshop attendees who use Codex to build a new public project individually, starting and submitting within their workshop-based month. Public materials must exclude confidential employer code, customer data and credentials. [GFG program](https://www.geeksforgeeks.org/build-with-codex) · [Access-code page](https://www.geeksforgeeks.org/build-with-codex-access-code) · [Submission form](https://docs.google.com/forms/d/e/1FAIpQLScmhNGybHj5MBDIqfYy_u_bZWBR7xec9_VbiInaSVbRYESVjg/viewform)
 - **Deadline.** GFG says to submit within one month of workshop attendance. The participant reported attending on **November 22, 2026**, giving a calendar-month deadline of **December 22, 2026**. The exact cutoff hour, time zone and whether submissions are accepted throughout that day are unknown. The public program FAQ also mentions a short post-workshop submission window in its certificate guidance. It gives no cutoff for that window. [GFG program FAQ](https://www.geeksforgeeks.org/build-with-codex#faq) · [Challenge deadline](https://www.geeksforgeeks.org/build-with-codex-access-code) · [Submission form](https://docs.google.com/forms/d/e/1FAIpQLScmhNGybHj5MBDIqfYy_u_bZWBR7xec9_VbiInaSVbRYESVjg/viewform)
@@ -26,7 +26,7 @@ The five criteria total 100 points. [Official rubric](https://www.geeksforgeeks.
 
 ## Existing products
 
-Based on published product documentation and hosted pages. Bloop's improvements below are design goals that require implementation and testing.
+The closest overlap is Weblink. Test one hypothesis with the [same task and devices](FinalRelease.md#optional-comparison-with-weblink). Can a sender get a recipient to open a draft and then show that the original invitation has stopped working with fewer requests for help? No comparative results are available. The descriptions below use published materials.
 
 - **FilePizza** focuses on browser-based peer-to-peer downloads. It supports optional passwords, simultaneous downloads from one link and multiple files packaged as a ZIP. Bloop extends the file handoff into a bidirectional session where the recipient can request or share content, with expiry, approval and individual transfer status. [FilePizza](https://file.pizza/) · [FilePizza repository and FAQ](https://github.com/kern/filepizza)
 - **ToffeeShare** offers direct browser file transfers and streamed downloads on supported browsers. Its FAQ describes browser-dependent memory limits, connection failures and manual ZIP creation for folders. Bloop aims to make save capability and transfer state explicit, keep recovery and per-recipient status visible, and let participants continue into another share on the same session. [ToffeeShare FAQ](https://toffeeshare.com/faq/)
@@ -44,7 +44,7 @@ Based on published product documentation and hosted pages. Bloop's improvements 
 ## User journeys
 
 - **Sender.** Set a display name and get a randomly selected local avatar on first use. Returning visitors skip setup. Select or drop files and folders, configure optional password, expiry or approval, then share the live link or QR. Keep the browser active and monitor each recipient's transfer. Pause, resume, cancel or block independently, or stop sharing for everyone.
-- **Receiver.** Open the link or scan its QR code. Complete name setup in place, enter the password if required and wait for approval when enabled. Once authorized, request a file and accept the transfer. The browser handles the automatic download using its configured settings. Get clear feedback for integrity checks, interruption, expiry, revocation or insufficient storage. Resume when the session, source and receiver checkpoint still allow it.
+- **Receiver.** Open the link or scan its QR code. Complete name setup in place, enter the password if required and wait for approval when enabled. Once authorized, choose **Download** in the shared list or **Accept** for an individual offer. The browser handles the automatic download using its configured settings. Get clear feedback for integrity checks, interruption, expiry, revocation or insufficient storage. Resume when the session, source and receiver checkpoint still allow it.
 - **Communication.** In the same session, exchange text, code, links and manually shared clipboard content through private or group messages. Request a file, screen or camera and let the other participant approve. Make voice or video calls, choose a microphone or camera, and share a screen, window or tab with audio where supported. Support small group calls and fullscreen viewing. Share location once or for a limited time with explicit device permission and a visible stop control.
 
 ## Limits and evidence

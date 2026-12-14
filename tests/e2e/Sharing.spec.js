@@ -123,8 +123,15 @@ test("scan the sender QR, gate file requests, and download automatically after a
     await page.getByRole("checkbox", { name: "Set a password" }).check();
     await page.getByLabel("Password", { exact: true }).fill("sharing password");
     await page.getByRole("button", { name: "Create live link" }).click();
-    await page.getByRole("button", { name: "Show QR code" }).click();
+    const showQr = page.getByRole("button", { name: "Show QR code" });
     const qr = page.getByRole("img", { name: "Live invitation QR code" });
+    await showQr.hover();
+    await expect(qr).toBeHidden();
+    await showQr.click();
+    await expect(qr).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(qr).toBeHidden();
+    await showQr.click();
     await expect(qr).toBeVisible();
     const pixels = await qr.evaluate(
       (canvas) => canvas.toDataURL().split(",")[1],
