@@ -6,13 +6,19 @@ To resume with Codex, ask “Read Docs/FinalRelease.md, check each item against 
 
 ## Recorded verification
 
-- [x] Checked the [PR #5 merge and subsequent version change](EvidencePack.md#release-evidence-checked-on-14-december). The 14 December hosted health response and private device captures are recorded separately.
+- [x] **Deployed** · The [live site](https://bloop-flame.vercel.app/) served `2026.1214.2` on 14 December 2026. Health returned `ok`.
+- [x] **Real devices** · The maintainer confirmed shared files opened, voice and video calls worked and expired invitations were rejected. [Device evidence](EvidencePack.md#release-evidence-checked-on-14-december)
+- [x] **CI** · [Run 82](https://github.com/withinJoel/Bloop/actions/runs/49308817212/job/151720494574) passed 161 unit and integration tests and all 41 browser tests. Two optional service checks skipped. Only the version file changed between tested commit `301d25e` and `17b63c1`.
+
+### Earlier checks
+
+- [x] Checked the [PR #5 merge and subsequent version change](EvidencePack.md#release-evidence-checked-on-14-december). The 14 December hosted health response and [device screenshots](Walkthrough.md) are recorded separately.
 - [x] Recorded the maintainer’s Windows lint, formatting, unit, integration and browser results alongside [CI on d30aa8d](EvidencePack.md#recorded-runs). The avatar and Help cases passed.
 - [x] The maintainer built the patched app and passed all three [recovery browser tests](EvidencePack.md#recorded-runs) on Windows in 1.9 minutes.
 - [x] All 37 peer connection and transfer unit tests passed on Windows. Both [recovery regressions](EvidencePack.md#recorded-runs) also passed in isolation.
 - [x] Confirmed the maintainer merged PRs #1, #2 and [#3](https://github.com/withinJoel/Bloop/pull/3) into main.
 - [x] Checked [runs 70 and 71](EvidencePack.md#merged-recovery-fix) and compared the merge with the version bump. Both jobs passed with two service skips each.
-- [x] Matched the [hosted asset](EvidencePack.md#hosted-preview) to version `2026.1213.13` and received HTTP 200 from home, join and health. The device checks below remain open.
+- [x] Matched the [hosted asset](EvidencePack.md#hosted-preview) to version `2026.1213.13` and received HTTP 200 from home, join and health.
 
 ## 1. Prepare privately
 
@@ -55,25 +61,26 @@ npm audit
 npx --no-install playwright test tests/e2e/Shell.spec.js -g "a visitor can change their avatar and it persists" --workers=1 --repeat-each=10 --output=trace-step29-avatar
 ```
 
-- [ ] Verify the [CI job](https://github.com/withinJoel/Bloop/actions/workflows/ci.yml) ran through browser tests for the intended revision. Record its URL. If a version bump followed, compare the commits and identify which revision was deployed.
+- [ ] If the submission revision changes, compare it with the tested commit above and record the CI job and served version for that revision.
 
-## 3. Prove the handoff
+## 3. Additional demo checks
 
-- [ ] Choose a tested live URL or runnable release. For a local release, follow the [README](../README.md) from a clean checkout and complete a transfer in two browser profiles. Include setup steps and limitations.
-- [ ] For a hosted demo, check the [deployment runbook](Deployment.md) and open the [previously recorded deployment](https://bloop-flame.vercel.app/). Confirm the intended build. Create a password-protected link with approval on a laptop. Join from a phone on mobile data, then repeat on shared Wi-Fi.
-- [ ] Try a wrong password, then the correct one. Confirm the recipient cannot see the list before approval. After approval check thumbnails, accept a sample file, open it and compare the saved content. Stop sharing and confirm the old invite no longer works.
+- [x] Confirm the [live deployment](https://bloop-flame.vercel.app/) and desktop-to-phone transfer. The recipient opened the saved file.
+- [x] Confirm an expired invitation denies access.
+- [ ] For a password-protected demo, try an incorrect password and then the correct one. Confirm the file list stays hidden until approval.
+- [ ] For immediate revocation, choose **Stop session** before expiry and retry the invitation. This checks the sender’s action separately from automatic expiry.
 - [ ] Test each additional claim used in the demo, including screen capture and stop, multiple recipients or interrupted transfer recovery. Record browser, device, network, file size and outcome. Mark untested cases explicitly. See the [test guide](TestGuide.md).
-- [ ] Review the [README captures](../README.md#try-a-protected-handoff) and confirm the preview URL matches the intended deployment. If recording a demo, follow the [90-second outline](EvidencePack.md#90-second-demo-story). Hide live invites, QR codes, personal details and credentials.
+- [ ] Review the [original screenshot guide](Walkthrough.md) before making the repository public. Review the [README captures](../README.md#try-a-protected-handoff) and confirm the preview URL matches the intended deployment. If recording a demo, follow the [90-second outline](EvidencePack.md#90-second-demo-story). Hide live invites, QR codes, personal details and credentials.
 
 ### Device results sheet
 
-Use sample data. Record the version shown in the profile, both OS and browser versions and the date. Keep one row per attempt, including failures. Begin with a small image. Use a larger fixture on unmetered networks only when both devices have enough storage. Keep timing and memory fields blank when unavailable.
+The [completed device checks](EvidencePack.md#release-evidence-checked-on-14-december) establish the basic handoff. Use this sheet only for additional network or file-size claims. Record the date, app version, OS and browser versions for each attempt. Use sample data.
 
-| Setup | File size | Create / join | Hidden pending approval | Saved copy opens | Old link denied | First failure or limitation |
-| --- | --- | --- | --- | --- | --- | --- |
-| Laptop and phone on shared Wi-Fi | | Pending | | | | |
-| Laptop on Wi-Fi and phone on mobile data | | Pending | | | | |
-| Larger file on unmetered networks | | Pending | | | | |
+| Additional scenario | What to record |
+| --- | --- |
+| Both devices on shared Wi-Fi | File size, transfer outcome and any connection issue |
+| Laptop on Wi-Fi and phone on mobile data | Same details with the two networks identified |
+| Larger file on an unmetered connection | File size, available space and saved file comparison |
 
 Time link creation from pressing **Create live link** to seeing the invite. Time the transfer from acceptance to browser download completion. Report the file size in bytes and elapsed seconds. Compare SHA-256 on both devices when available. Opening an image establishes readability only. For recovery, record the interruption, elapsed time to resumed progress and whether the transfer restarted from zero. For memory readings, record the tool, process and sampling period.
 

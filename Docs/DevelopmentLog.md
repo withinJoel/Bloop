@@ -1,6 +1,6 @@
 # Development log
 
-For current verification use the [recorded runs](EvidencePack.md#recorded-runs). Earlier failures describe the revisions tested then. Model notes reflect what was visible at the time. The [thread comparison](EvidencePack.md#model-and-effort-record) adds the settings recovered on 13 December. Manual, hosted and device checks are distinct from local browser automation.
+For current verification use the [recorded runs](EvidencePack.md#recorded-runs). Earlier failures and pending checks describe the status at the time of each entry. Model notes reflect what was visible at the time. The [thread comparison](EvidencePack.md#model-and-effort-record) adds the settings recovered on 13 December. Manual, hosted and device checks are distinct from local browser automation.
 
 ## 2026-12-10
 
@@ -432,3 +432,12 @@ For current verification use the [recorded runs](EvidencePack.md#recorded-runs).
 
 - GPT-6 family, user-reported GPT-6.3 Astra / High. The reported app and QR asset URLs returned 404 while both current assets returned 200. Bundled the QR encoder with the app and extended the sharing scenario to simulate unavailable JavaScript after link creation.
 - Syntax, ESLint, Prettier and diff checks passed. An in-memory production build on Node 26.13.0 included the encoder in 79,328 gzip bytes of initial JavaScript and left scanning lazy. Maintainer tests and hosted verification of the fix remain pending.
+
+## 2026-12-14 — Device results and deployment
+
+- GPT-6 family, user-reported GPT-6.3 Astra / Medium. Updated the [verification record](EvidencePack.md#release-evidence-checked-on-14-december) with the maintainer’s confirmation that saved files opened, voice and video calls worked and expired invitations were rejected. Manual stop before expiry is a separate check.
+- Confirmed hosted version `2026.1214.2` and health `ok`. Run 82 passed 161 unit and integration tests and 41 browser tests with two optional service skips. Documentation only, no local suite rerun.
+
+## 2026-12-14 — Screenshot walkthrough
+
+- GPT-6 family, user-reported GPT-6.3 Astra / Medium. Added a [judge walkthrough](Walkthrough.md) covering the desktop-to-phone transfer, guest approval, calls and onboarding. Included 34 original screenshots with maintainer approval, showing each distinct image once. Documentation only, no application tests rerun.
