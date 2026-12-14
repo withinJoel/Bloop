@@ -1,5 +1,19 @@
 # Bloop model choices
 
+The [blueprint](../Blueprint.html) records planned selections. The table records what could be traced to the work. Sixteen of the original 24 rows lack a documented reason, including one with no model record. The security review has conflicting settings.
+
+## What the results tell us
+
+These are retrospective observations. They do not reconstruct missing decisions.
+
+- **High for broad failure analysis.** Step 15 had to distinguish a slow receiver from a disconnected one. The [streaming test](../tests/e2e/Sharing.spec.js#L228) deliberately slows one transfer and checks saved bytes. A progress indicator alone could hide corruption.
+- **Medium once the problem narrowed.** After the Windows and CI failures, the [recovery repair](EvidencePack.md#when-is-a-partial-download-safe-to-resume) targeted startup ordering and checkpoint retention. Two regression cases let the maintainer check that narrower change.
+- **Low for existing scripts.** Step 20 connected commands that already existed. [Run 50](https://github.com/withinJoel/Bloop/actions/runs/49105882945) failed before any tests started. A real checkout on Actions was essential to evaluating the result.
+
+For future entries, record the selected model, effort and reason before starting. Afterward, link the result and note any change of approach. Distinguish a requested setting from one actually visible in the session.
+
+## Selection record
+
 | Feature or task | Recorded model and effort | Reason for the choice, where documented |
 | --- | --- | --- |
 | 01 · Repository setup | GPT-6 Luna / Low | Not recorded |
@@ -27,5 +41,6 @@
 | Avatar test repair | GPT-6.3 Astra / Medium | The failure snapshot narrowed the problem to the interaction. |
 | Recovery regression repair | GPT-6.3 Astra / Medium | Windows and CI logs narrowed the failing paths. |
 | Release research and evidence review | GPT-6.3 Astra / High, user-reported | The maintainer selected High for the breadth of the review. |
+| Hackathon review follow-up | GPT-6 family, variant and effort unavailable | No separate model choice recorded for this follow-up. |
 
 The [dated log](DevelopmentLog.md) and [thread comparison](EvidencePack.md#model-and-effort-record) record selections. [Retrospective explanations](EvidencePack.md#effort-and-outcomes) describe task fit where available. The exact backend for each turn could not be verified.

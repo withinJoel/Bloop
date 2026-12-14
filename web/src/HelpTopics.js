@@ -284,7 +284,7 @@ export const helpTopics = [
       ],
       [
         "It won’t connect. What can I try?",
-        "Check that the host still has Bloop open and that you have the latest link. Try Retry connection if available. Use a current browser over HTTPS. Some networks block direct connections. Try moving one device to another network, such as a phone hotspot.",
+        "Check that the host still has Bloop open and you have the latest link. Choose Retry connection if available. Use a current browser over HTTPS. If the network blocks direct connections, try another permitted network. A phone hotspot may incur data charges.",
         scenes.retry,
       ],
       [

@@ -4,7 +4,7 @@
 
 Imagine sending a draft to a client. With approval on, someone who gets a forwarded link still has to wait for you to let them in. You can see the download request and end future access. The client keeps any copy they saved. Both browsers stay open, with no account, installation or permanent cloud copy on Bloop.
 
-[Screenshot walkthrough](Docs/Walkthrough.md) · [Run locally](#install-and-run) · [Live app](https://bloop-flame.vercel.app/) · [Codex evidence](Docs/EvidencePack.md) · [CI run 82](https://github.com/withinJoel/Bloop/actions/runs/49308817212/job/151720494574)
+[Screenshot walkthrough](Docs/Walkthrough.md) · [Run locally](#install-and-run) · [Live app](https://bloop-flame.vercel.app/) · [Codex evidence](Docs/EvidencePack.md) · [CI run 85](https://github.com/withinJoel/Bloop/actions/runs/49313842545/job/151738331538)
 
 ![Bloop home with Jane and the Connect, Send, Call and Scan actions](Docs/screenshots/Home.png)
 
@@ -22,6 +22,8 @@ Try the live app on two devices or use [the local build](#install-and-run) in tw
 
 Some mobile, office and school networks block direct connections. **TURN relay is off by default.** Try **Retry connection** on another permitted network or run the local walkthrough. See [relay costs and limits](Docs/Deployment.md#optional-turn).
 
+**When to use Bloop.** Choose Send when you can stay online and want to admit each recipient yourself. If someone needs the file after you leave, choose an asynchronous sharing method. [How we plan to compare this workflow with Weblink](Docs/FinalRelease.md#optional-comparison-with-weblink)
+
 For a two-way review with chat and screen sharing, start with **Connect**. Use **Call** for voice or video, or **Scan** to open a QR invitation.
 
 <details>
@@ -37,7 +39,7 @@ Captured locally in Chromium using sample files. The narrow view is a resized br
 
 ## What the tests establish
 
-[CI run 77](https://github.com/withinJoel/Bloop/actions/runs/49128833533/job/151126953830) passed on the merge of [PR #5](https://github.com/withinJoel/Bloop/pull/5) on 13 December 2026. **158 unit and integration tests passed, 2 service tests were skipped and all 41 browser tests passed.** The skipped tests require live WebSocket delivery and independent Redis clients.
+[CI run 85](https://github.com/withinJoel/Bloop/actions/runs/49313842545/job/151738331538) tested the [PR #7 merge](https://github.com/withinJoel/Bloop/pull/7) on 14 December 2026. **161 unit and integration tests passed, 2 service tests were skipped and all 41 browser tests passed.** The skipped tests require live WebSocket delivery and independent Redis clients.
 
 The [streaming tests](tests/e2e/Sharing.spec.js) compare the size and SHA-256 of 100 MiB and 256 MiB downloads with their sources. The [recovery tests](tests/e2e/Recovery.spec.js) cover two connection rebuilds, a corrupt checkpoint and a revoked recipient. See the [evidence pack](Docs/EvidencePack.md#recorded-runs) for the original failures, Windows reruns and hosted checks.
 

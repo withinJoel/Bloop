@@ -441,3 +441,9 @@ For current verification use the [recorded runs](EvidencePack.md#recorded-runs).
 ## 2026-12-14 — Screenshot walkthrough
 
 - GPT-6 family, user-reported GPT-6.3 Astra / Medium. Added a [judge walkthrough](Walkthrough.md) covering the desktop-to-phone transfer, guest approval, calls and onboarding. Included 34 original screenshots with maintainer approval, showing each distinct image once. Documentation only, no application tests rerun.
+
+## 2026-12-14 — Hackathon review follow-up
+
+- GPT-6 family, exact variant and effort unavailable. Updated connection advice and unit assertions, added a browser case for a forwarded invitation after manual stop, and clarified the user study, model records and demo.
+- Checked PR #6, [main CI run 85 and hosted health](EvidencePack.md#main-and-hosted-health-baseline). Scheduled daily monitoring through 5 January. First scheduled result, volunteer feedback and device verification of manual stop remain pending.
+- At the maintainer’s request Codex ran [Windows verification](EvidencePack.md#windows-review-branch-checks) on Node 24.22.1. Lint, formatting, build and all ten avatar repetitions passed. Unit and integration tests passed 162 with one Redis skip. Playwright passed 41 with one WebKit skip. npm audit reported zero known vulnerabilities.
