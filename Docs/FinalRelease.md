@@ -108,11 +108,18 @@ participantCode,tool,order,browser,network,openSeconds,finishSeconds,completed,o
 
 Report completions out of attempts, failures and median times for completed tasks with their sample sizes. Label any conclusions as observations from this small study. If the other tool wins, include that result and what it changes about Bloop’s priorities.
 
+Before showing either tool, ask “When did you last share a file that you wanted to stop sharing later? What happened?” Accept “never”. This checks whether the problem matters before testing how easily people can complete the task.
+
+After each attempt ask “What can the recipient still open now?” Record whether they distinguish a saved copy from a fresh download. If a participant mistakes a network failure for revoked access, mark the result inconclusive and retry on a working connection.
+
+For the most frequent obstacle, record the number affected, the observed behavior, a link to the change and the outcome when volunteers repeat the task. Keep first attempts separate from retests. Publish only anonymous totals with consent. No volunteer trials have been reported yet.
+
 ## Review and automation evidence
 
-- [ ] For a GitHub Codex review, verify that [code review is enabled](https://learn.chatgpt.com/docs/third-party/github) and covered by the existing allowance. Request `@codex review` on the open PR. Save the actual response and link each confirmed finding to its fix and repeat check. If it finds nothing, keep that outcome. A workspace self-review and a bot request are separate evidence.
+- [ ] [PR #6's review request failed](https://github.com/withinJoel/Bloop/pull/6#issuecomment-7700812677). On the next open PR, check that [review is enabled](https://learn.chatgpt.com/docs/third-party/github) and covered by the existing allowance. Ask `@codex review` to check whether the forwarded invitation case could pass on a network failure or invalid original link. Link the response and any fixes and reruns. If the integration fails again, preserve the error.
 - [x] [Run 77](https://github.com/withinJoel/Bloop/actions/runs/49128833533/job/151126953830) shows push automation including the local health test. The [version workflow](https://github.com/withinJoel/Bloop/actions/runs/49128833536) ran separately.
-- Optional [scheduled check](https://learn.chatgpt.com/docs/automations?surface=app) if authorized and covered by existing allowances. Once daily through submission, read the latest main CI conclusion and its tested commit, compare any version bump, and make one request to the hosted health URL. Flag failures, unknowns or a stale run. Keep the run link and date, stop at submission and avoid writing to GitHub or creating sessions. A local task needs the computer and app running. No scheduled run is claimed.
+- [x] Scheduled a device-only Codex check at 09:00 India time daily through 5 January 2027 inclusive. It compares the latest main push CI job with the main revision and checks hosted health once. Keep the device and app available. [Baseline](EvidencePack.md#main-and-hosted-health-baseline)
+- [ ] After the first scheduled execution, record the date, run link, tested revision, skips and health result separately from the baseline. Record a missed or failed run accurately.
 
 ## 4. Submission day
 

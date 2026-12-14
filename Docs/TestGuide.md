@@ -744,11 +744,23 @@ The unit test covers the wording and the relay line only. It does not open a rea
 Manual check, since a real blocked network cannot be simulated reliably here:
 
 - Join a session from a network that blocks direct connections (some work or school networks do), or block UDP with a firewall rule on one test device. When the connection fails, the device row should say “Couldn’t connect these two devices directly” with the explanation underneath and **Retry connection** beside it.
-- Check the text never says the network is the cause, and that it says the relay is unavailable when `TURN_ZERO_OVERAGE_APPROVED` is not `true`. Only with an approved relay should it say the relay is on.
+- Check that the advice avoids diagnosing the network or claiming the file is intact. A relay can be offered only when available. Check the actual route in **Connection details** after connecting.
 - Check with a screen reader that the message is announced, with keyboard that Retry is reachable, at 320 px and 200% zoom for wrapping, in light and dark themes, and with reduced motion on. Retry should be at least 44 px tall.
-- Move one device to a phone hotspot, press Retry and confirm the message disappears when the connection succeeds. Record browser, OS, network type and the actual outcome.
+- Check the data charge warning. Use another permitted network within your budget, choose **Retry connection** and confirm the message disappears if the connection succeeds. Record browser, OS, network type and the actual outcome.
 
-Same-network hint:
+### Forwarded invitation after a manual stop
+
+Run from the repository root in Windows CMD with Node 24 and the project dependencies installed.
+
+```cmd
+node --test tests/unit/ConnectionHelp.test.js
+npm run build
+npx --no-install playwright test tests/e2e/Sharing.spec.js --grep "Stop session rejects"
+```
+
+The browser case first proves the invitation works after approval, then expects HTTP 403 from a fresh browser using the same link after **Stop session**. For the [device check](FinalRelease.md#device-results-sheet), also save and open the sample before stopping. Confirm it still opens locally afterward. A timeout or offline device is inconclusive.
+
+### Same-network hint
 
 ```cmd
 cd /d D:\Projects\Bloop
@@ -756,5 +768,5 @@ node --test tests/integration/Network.test.js tests/unit/ConnectionHelp.test.js
 ```
 
 - These tests use simulated addresses. The local test server sees every browser as 127.0.0.1, so a real check needs the hosted app. Open it on two devices on the same Wi-Fi and fail the connection (for example by blocking UDP on one device). The message should say the devices **may be on the same network**. Repeat with one device on mobile data: the generic wording should appear instead.
-- Only the sender should see “Testing on one computer? Open the invite link in a second tab.”. The joining device should not.
+- Only the sender should see “Testing on one computer? Open the invitation in another browser profile.”
 - A VPN, carrier NAT or an IPv4/IPv6 difference can make the hint read the other way. Record what you see rather than assuming it is wrong.

@@ -4,7 +4,7 @@
 
 [**See the desktop-to-phone walkthrough and video call**](Walkthrough.md)
 
-**Three places to start** · [Check the approval gate](../tests/e2e/Sharing.spec.js#L94) · [See the recovery fix](https://github.com/withinJoel/Bloop/pull/3/files) · [Inspect CI run 82](https://github.com/withinJoel/Bloop/actions/runs/49308817212/job/151720494574)
+**Three places to start** · [Check the approval gate](../tests/e2e/Sharing.spec.js#L94) · [See the recovery fix](https://github.com/withinJoel/Bloop/pull/3/files) · [Inspect CI run 85](https://github.com/withinJoel/Bloop/actions/runs/49313842545/job/151738331538)
 
 | Stage | What changed and why |
 | --- | --- |
@@ -15,7 +15,7 @@
 | Review | A workspace review led to immediate local disconnection even if server revocation fails. |
 | Document | The walkthrough separates a download request from a file opened on disk. |
 | Ship | The [live site](https://bloop-flame.vercel.app/) served version `2026.1214.2`. The maintainer opened shared files, made voice and video calls and confirmed that expired invitations were rejected. |
-| Automate | Luna / Low reused existing npm scripts. Run 82 passed 161 unit and integration tests and 41 browser tests. Two live-service checks skipped. |
+| Automate | Luna / Low reused existing npm scripts. [Run 85](https://github.com/withinJoel/Bloop/actions/runs/49313842545/job/151738331538) passed 161 unit and integration tests and 41 browser tests. Two live-service checks skipped. |
 
 **14 December 2026** · Private during preparation. [Try the handoff](../README.md#try-a-protected-handoff) · [Stage evidence](#lifecycle) · [Model choices](ModelUsage.md) · [Demo](#90-second-demo-story) · [Release checklist](FinalRelease.md)
 
@@ -28,6 +28,25 @@
 | [Block a participant during an outage](#what-can-still-happen-after-a-user-blocks-someone) | Codex reviewed how long local sharing could continue while waiting for the server. The browser now disconnects locally and tells the sender when server revocation fails. | [Review findings](../SECURITY.md#step-17-review--12-december-2026) · [Simulated 503 and media checks](../tests/e2e/Calls.spec.js#L426) |
 
 ## Recorded runs
+
+### Windows review branch checks
+
+At the maintainer’s request, Codex ran the checks locally on Windows with Node 24.22.1. The tested code is [88f67ce](https://github.com/withinJoel/Bloop/commit/88f67ce24ef7510432d90aaf47e3ee7dd86253fbe75da2e263240607a2dcff18). The locked install, lint, formatting and production build succeeded. npm audit reported zero known vulnerabilities.
+
+| Check | Observed result |
+| --- | --- |
+| Unit and integration | 162 passed, including live WebSocket delivery using a local Bloop server. The independent Redis clients case skipped because no test credentials were configured. |
+| Playwright | 41 passed, including [manual stop and forwarded link rejection](../tests/e2e/Sharing.spec.js#L307). One skipped. The focused rerun confirmed Firefox connected and the Windows WebKit build lacked WebRTC. |
+
+The browser test admitted one guest and displayed the download action. After the sender stopped the session, a fresh browser submitted the same invitation and received HTTP 403. Testing this on separate physical devices is still pending.
+
+### Main and hosted health baseline
+
+On 14 December 2026, [push run 85](https://github.com/withinJoel/Bloop/actions/runs/49313842545/job/151738331538) tested the [PR #7 merge](https://github.com/withinJoel/Bloop/pull/7) at `2432bd9`. The job log shows 161 unit and integration passes, two skips and 41 browser passes. The next commit `f352fbb` changed only Version.json to `2026.1214.3`. This run predates the [manual stop regression test](../tests/e2e/Sharing.spec.js#L307).
+
+A separate read-only [health check](https://bloop-flame.vercel.app/api/health) returned HTTP 200 with `{"status":"ok"}`. It confirms service health only. It cannot identify the deployed version or demonstrate a transfer.
+
+Codex scheduled a daily check of main CI and hosted health at 09:00 India time through 5 January 2027. The baseline above was checked manually. Scheduled execution evidence is pending.
 
 ### Release evidence checked on 14 December
 
@@ -156,6 +175,8 @@ Short verbatim excerpts from Codex desktop conversations, selected on 13 Decembe
 
 ### Pull request history
 
+For PR #6 the [review request](https://github.com/withinJoel/Bloop/pull/6#issuecomment-7700791959) received a [Git ref error](https://github.com/withinJoel/Bloop/pull/6#issuecomment-7700812677). Checking both the timeline and submitted reviews with [check-bloop-evidence](../.agents/skills/check-bloop-evidence/SKILL.md) distinguished that failure from the [workspace self-review](https://github.com/withinJoel/Bloop/pull/6#pullrequestreview-6331821580). No successful GitHub Codex review is claimed.
+
 On 14 December, [check-bloop-evidence](../.agents/skills/check-bloop-evidence/SKILL.md) guided a check of the review submissions and timelines for PRs #1–5. They contained deployment comments and no submitted reviews or Codex review responses. The same check caught a walkthrough error. [Download in the shared list](../web/src/transfer/TransferPanel.js#L285) already accepts the file. A separate incoming offer requires its own acceptance.
 
 On 13 December the maintainer merged [PR #1](https://github.com/withinJoel/Bloop/pull/1) for the handoff and evidence (`10486c4`) and [PR #2](https://github.com/withinJoel/Bloop/pull/2) for Help (`d0b764d`) into main. GitHub confirms both merges. The review records contain no submitted reviews or inline review threads. Codex performed the Step 17 review in the workspace. [PR #3](https://github.com/withinJoel/Bloop/pull/3) merged the recovery patch as `1a2ef11`. GitHub listed no submitted reviews for this PR. The [two CI jobs](#merged-recovery-fix) provide automated verification.
@@ -223,6 +244,6 @@ Record two visible browser views with sample names and a harmless cover image. I
 | 25–42 s | Open the invitation in the other browser. Try the wrong password, then the correct one. Show the empty waiting view and the sender’s approval request side by side. |
 | 42–62 s | Choose **Admit**. Have the recipient choose **Download** beside the file, then open the saved image. Explain why the sender can see a request without knowing the image opened. |
 | 62–75 s | Stop the session and retry the old invitation. Show that the recipient still has the saved file. |
-| 75–90 s | Show the [streaming assertions](../tests/e2e/Sharing.spec.js) and [CI job](https://github.com/withinJoel/Bloop/actions/runs/49125882432/job/151117411925). “For larger files I used Codex to build a test that slows the transfer and checks the saved bytes against the source.” |
+| 75–90 s | Show the [failed run](https://github.com/withinJoel/Bloop/actions/runs/49120658443/job/151101063958), [repair](https://github.com/withinJoel/Bloop/commit/801f6d3) and [rerun](https://github.com/withinJoel/Bloop/actions/runs/49125882432/job/151117411925). “I gave Codex the failing Windows run. We traced a startup race, buffered early messages and tested what happens when a transfer reconnects twice.” |
 
 If the handoff fails, record the failure for debugging and repeat after fixing it. Keep any two-way **Connect** walkthrough separate so the footage never implies that a new room used the previous invitation.
