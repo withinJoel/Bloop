@@ -157,7 +157,7 @@ export const helpTopics = [
       ],
       [
         "How do we compare them?",
-        "On each device, tap the QR-style button beside the other person’s name. Compare all 12 in order, side by side or over a separate call you trust. Don’t rely on the chat you’re checking.",
+        "On each device, hover over or tap the QR-style button beside the other person’s name. Compare all 12 in order, side by side or over a separate call you trust. Don’t rely on the chat you’re checking.",
         scenes.compare,
       ],
       [

@@ -385,21 +385,57 @@ export function mountSessionPanel(
   }
   root.querySelector("h1").focus();
 
+  let visibleSafety;
+  let safetyPinned = false;
+
+  function hideSafety() {
+    if (!visibleSafety) return;
+    const { safety, safetyToggle } = visibleSafety;
+    visibleSafety = undefined;
+    safetyPinned = false;
+    safety.hidePopover?.();
+    safety.hidden = true;
+    safetyToggle.setAttribute("aria-expanded", "false");
+  }
+
+  function showSafety(row) {
+    if (row.safetyToggle.hidden || visibleSafety === row) return;
+    hideSafety();
+    visibleSafety = row;
+    const { safety, safetyToggle } = row;
+    safety.hidden = false;
+    safety.showPopover?.();
+    safetyToggle.setAttribute("aria-expanded", "true");
+    const button = safetyToggle.getBoundingClientRect();
+    const width = safety.offsetWidth;
+    const height = safety.offsetHeight;
+    const left = button.left + (button.width - width) / 2;
+    const top =
+      button.bottom + height <= innerHeight - 8
+        ? button.bottom
+        : button.top - height;
+    safety.style.left =
+      Math.max(8, Math.min(left, innerWidth - width - 8)) + "px";
+    safety.style.top = Math.max(8, top) + "px";
+  }
+
   function updateRow(peerId, details) {
     let row = rows.get(peerId);
     if (!row) {
       const element = document.createElement("li");
       element.innerHTML = `<div class="connection-peer"><strong><bdi></bdi></strong>
-          <button type="button" class="safety-toggle" hidden aria-expanded="false" title="Compare emojis">
-            <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
-              <path fill-rule="evenodd" d="M2 2h9v9H2zM4 4v5h5V4zM13 2h9v9h-9zM15 4v5h5V4zM2 13h9v9H2zM4 15v5h5v-5z"/>
-              <path d="M5.5 5.5h2v2h-2zm11 0h2v2h-2zm-11 11h2v2h-2zM13 13h5v5h-2v-3h-3zm7 0h2v4h-2zm-7 4h2v5h-2zm4 3h3v-2h2v4h-5z"/>
-            </svg>
-          </button><p role="status"></p></div>
-        <div class="safety-check" data-safety hidden>
-          <div class="safety-code" data-safety-code dir="ltr"></div>
-          Compare all 12 emojis in order over a separate trusted channel. Stop if any differ.
-        </div>
+          <div class="safety-anchor" hidden>
+            <button type="button" class="safety-toggle" hidden aria-expanded="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+                <path fill-rule="evenodd" d="M2 2h9v9H2zM4 4v5h5V4zM13 2h9v9h-9zM15 4v5h5V4zM2 13h9v9H2zM4 15v5h5v-5z"/>
+                <path d="M5.5 5.5h2v2h-2zm11 0h2v2h-2zm-11 11h2v2h-2zM13 13h5v5h-2v-3h-3zm7 0h2v4h-2zm-7 4h2v5h-2zm4 3h3v-2h2v4h-5z"/>
+              </svg>
+            </button>
+            <div class="safety-check" data-safety popover="manual" hidden>
+              <div class="safety-code" data-safety-code dir="ltr"></div>
+              Compare all 12 emojis in order over a separate trusted channel. Stop if any differ.
+            </div>
+          </div><p role="status"></p></div>
         <fieldset hidden><legend>Device permissions</legend>
           <label><input type="checkbox" value="messages" ${form.querySelector("#allow-messages")?.checked ? "checked" : ""}> Allow messages</label>
           <label><input type="checkbox" value="location" ${form.querySelector("#allow-location")?.checked ? "checked" : ""}> Allow location sharing</label>
@@ -429,12 +465,23 @@ export function mountSessionPanel(
       row.safetyToggle = element.querySelector(".safety-toggle");
       row.safety.id = `safety-${peerId}`;
       row.safetyToggle.setAttribute("aria-controls", row.safety.id);
+      row.anchor = element.querySelector(".safety-anchor");
+      row.anchor.onpointerenter = (event) => {
+        if (event.pointerType === "mouse") showSafety(row);
+      };
+      row.anchor.onpointerleave = () => {
+        if (visibleSafety === row && !safetyPinned) hideSafety();
+      };
+      row.safetyToggle.onfocus = () => {
+        showSafety(row);
+      };
+      row.safetyToggle.onblur = () => {
+        if (visibleSafety === row) hideSafety();
+      };
       row.safetyToggle.onclick = () => {
-        row.safety.hidden = !row.safety.hidden;
-        row.safetyToggle.setAttribute(
-          "aria-expanded",
-          String(!row.safety.hidden),
-        );
+        if (visibleSafety === row && safetyPinned) return hideSafety();
+        showSafety(row);
+        safetyPinned = true;
       };
       row.inspector.id = `connection-details-${peerId}`;
       row.info.setAttribute("aria-describedby", row.inspector.id);
@@ -476,6 +523,7 @@ export function mountSessionPanel(
       tamperProtection && row.state === "connected" && !row.pending
         ? row.safetyCode
         : null;
+    row.anchor.hidden = !code;
     row.safetyToggle.hidden = !code;
     row.safetyToggle.setAttribute(
       "aria-label",
@@ -483,8 +531,7 @@ export function mountSessionPanel(
     );
     const codeKey = code?.join("") ?? "";
     if (codeKey !== row.safetyKey) {
-      row.safety.hidden = true;
-      row.safetyToggle.setAttribute("aria-expanded", "false");
+      if (visibleSafety === row) hideSafety();
       row.safetyKey = codeKey;
       row.safetyCells.replaceChildren(...safetyCells(code ?? []));
     }
@@ -602,6 +649,7 @@ export function mountSessionPanel(
       row.offerPrompt?.remove();
       row.offerPrompt = undefined;
     }
+    if (visibleSafety === row) hideSafety();
     row?.transfers.dispose();
     row?.element.remove();
     row?.files.remove();
@@ -1041,6 +1089,7 @@ export function mountSessionPanel(
   document.addEventListener(
     "pointerdown",
     (event) => {
+      if (!visibleSafety?.anchor.contains(event.target)) hideSafety();
       if (!qrPinned || qrPop.contains(event.target)) return;
       if (qrButton.contains(event.target)) return;
       qrPinned = false;
@@ -1051,11 +1100,22 @@ export function mountSessionPanel(
   document.addEventListener(
     "keydown",
     (event) => {
-      if (event.key !== "Escape" || !qrPinned) return;
+      if (event.key !== "Escape") return;
+      hideSafety();
+      if (!qrPinned) return;
       qrPinned = false;
       void syncQr();
     },
     { signal: controller.signal },
+  );
+  window.addEventListener("resize", hideSafety, { signal: controller.signal });
+  document.addEventListener(
+    "scroll",
+    (event) => {
+      if (visibleSafety && event.target.contains(visibleSafety.anchor))
+        hideSafety();
+    },
+    { capture: true, signal: controller.signal },
   );
   form.onsubmit = async (event) => {
     event.preventDefault();

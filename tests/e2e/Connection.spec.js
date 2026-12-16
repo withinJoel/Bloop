@@ -115,7 +115,13 @@ for (const [engine, guestBrowser] of [
       const guestToggle = guestStatus.getByRole("button", compare);
       await expect(ownerToggle).toBeVisible();
       await expect(ownerCode).toBeHidden();
-      await ownerToggle.click();
+      await ownerToggle.hover();
+      await expect(ownerCode).toBeVisible();
+      await ownerCode.hover();
+      await expect(ownerCode).toBeVisible();
+      await page.mouse.move(0, 0);
+      await expect(ownerCode).toBeHidden();
+      await ownerToggle.focus();
       await expect(ownerCode).toBeVisible();
       await expect(guestCode).toBeHidden();
       await guestToggle.click();
@@ -123,7 +129,7 @@ for (const [engine, guestBrowser] of [
       const emojis = await ownerCode.textContent();
       expect(Array.from(emojis)).toHaveLength(12);
       expect(await guestCode.textContent()).toBe(emojis);
-      await ownerToggle.press("Enter");
+      await ownerToggle.press("Escape");
       await expect(ownerCode).toBeHidden();
       await expect(guestCode).toBeVisible();
 
