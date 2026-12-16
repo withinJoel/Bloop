@@ -1,6 +1,6 @@
 # Bloop model choices
 
-The [blueprint](../Blueprint.html) records planned selections. The table records what could be traced to the work. Sixteen of the original 24 rows lack a documented reason, including one with no model record. The security review has conflicting settings.
+The [blueprint](../Blueprint.html) records planned selections. The [Codex activity report](CodexActivity.md) adds local request and turn records from 16 December. The table below preserves the earlier feature mapping. Some later changes still lack a direct link to a turn or a documented reason for the selection.
 
 ## What the results tell us
 
@@ -32,7 +32,7 @@ For future entries, record the selected model, effort and reason before starting
 | 14 · Location and responsive layouts | GPT-6.1 Terra / Medium | Not recorded |
 | 15 · Failure tests | GPT-6.2 Sol / High | The tests had to separate slow, paused and disconnected recipients. |
 | 16 · Performance and visual checks | GPT-6.1 Terra / Medium | Not recorded |
-| 17 · Security review | GPT-6.2 Astra / Extra High requested, GPT-6.3 Astra / High in thread | Traced revocation through server grants, browser state and media cleanup. Actual setting unresolved. |
+| 17 · Security review | GPT-6.2 Astra / Extra High requested, GPT-6.3 Astra / High recorded in session | Traced revocation through server grants, browser state and media cleanup. |
 | 18–19 · Documentation and deployment | GPT-6.2 Sol / Medium | Not recorded |
 | 20 · CI and verification skill | GPT-6 Luna / Low | Existing scripts already defined the checks. |
 | 21 · Submission checklist | GPT-6 Luna / Low | Not recorded |

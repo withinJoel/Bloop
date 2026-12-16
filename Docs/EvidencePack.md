@@ -132,6 +132,8 @@ The [regression additions](https://github.com/withinJoel/Bloop/commit/05f865da93
 
 ## Model and effort record
 
+The [Codex activity report](CodexActivity.md) covers 34 local chats through 16 December, including 1,491 model requests. It lists timestamps, effort, token counts and tool use. Full transcripts stay private.
+
 The [feature index](ModelUsage.md) covers the original steps and follow-ups. The [development log](DevelopmentLog.md) preserves the dated record.
 
 On 13 December Codex compared the original step prompts with the Codex desktop thread list. The table reports thread settings. A thread’s current setting cannot certify the backend used for every earlier turn. The prompt and setting agree for Step 04. Step 17 has two different records, retained below.
@@ -144,7 +146,7 @@ On 13 December Codex compared the original step prompts with the Codex desktop t
 | 04 | GPT-6.1 Terra / Medium · original design prompt and thread metadata · [design commit](https://github.com/withinJoel/Bloop/commit/538a368) |
 | 06, 14, 16 | GPT-6.1 Terra / Medium |
 | 08, 10, 13, 15 | GPT-6.2 Sol / High |
-| 17 | Prompt requested GPT-6.2 Astra / Extra High. Thread lists GPT-6.3 Astra / High. |
+| 17 | Prompt requested GPT-6.2 Astra / Extra High. Local request records show GPT-6.3 Astra and the turn context records High. |
 | Step 10 download revisions | GPT-6.2 Sol / High in the sharing-links thread |
 | Release preparation, Step 29, additional tests, submission evidence, Help and this recovery patch | GPT-6.3 Astra / Medium in the corresponding threads |
 
