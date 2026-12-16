@@ -482,3 +482,8 @@ For current verification use the [recorded runs](EvidencePack.md#recorded-runs).
 
 - GPT-6, reasoning effort unavailable. [PR #13 CI](https://github.com/withinJoel/Bloop/actions/runs/49813527413) at f7cc05f passed the Node suite and 42 browser cases. The verified 256 MiB download measured 7.03 MiB/s on that runner. The simulated 100 MiB case timed out waiting for Pause.
 - Rechecked available channel capacity after asynchronous reads and pacing. Retain the prepared frame until drain and cover the race with a unit case. Changed-file lint and formatting passed. Follow-up CI and maintainer checks pending.
+
+## 2026-12-16 — Main release and Why use Bloop
+
+- GPT-6, reasoning effort unavailable. Pulled main through `9c3457c`. The maintainer merged PR #13 and reported that it works. Main run 103 at `f24f5df` passed 166 Node tests and 43 browser cases, with two live-service skips. The served client showed `2026.1216.3` and API health returned `ok`.
+- Rewrote Help and the README around Bloop’s sender controls and experimental file encryption. Updated the release evidence, test guide and mobile FAQ case. Changed-file lint, all 304 local documentation links and the in-memory Vite bundle check passed. The revised FAQ still awaits browser verification.

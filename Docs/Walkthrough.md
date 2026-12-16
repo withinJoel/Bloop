@@ -21,7 +21,13 @@ The device captures below document admission and receipt in an earlier build. Th
 3. Paste that same link into a separate browser profile and request access under a different name. Check that this visitor must wait independently. Choose **Deny** on the desktop.
 4. Choose **Stop session** before expiry. Open the original link in a fresh browser profile and try **Join session** again. Expect **Couldn’t join**. Reopen the client’s saved copy.
 
-A network timeout is inconclusive. Try [two local profiles](../README.md#install-and-run) if WebRTC is blocked. The [automated stop test](../tests/e2e/Sharing.spec.js#L307) checks the fresh join for HTTP 403 after admission and stop. The full three-person exercise above is a manual check.
+A network timeout is inconclusive. Try [two local profiles](../README.md#install-and-run) if WebRTC is blocked. The [automated stop test](../tests/e2e/Sharing.spec.js#L315) checks the fresh join for HTTP 403 after admission and stop. The full three-person exercise above is a manual check.
+
+### Show what makes Bloop different
+
+Open **Help → Bloop basics** and search for **why use Bloop**. Then try a fresh invitation with **Tampering protection** enabled. After approval, open connection details and compare the four emojis through a separate trusted channel. Stop if they differ. The file list can already be visible by then, so confirm the person before admitting them.
+
+The default approval gate controls who gets in. The [experimental hybrid exchange](Protocol.md#hybrid-data-encryption) protects files and messages against the risk of future decryption. Calls and shared screens use standard WebRTC media encryption. The [comparison notes](Requirements.md#file-encryption-and-peer-verification) explain the scope of that distinction.
 
 ## 1. Send a file from desktop to phone
 
@@ -152,4 +158,4 @@ A phone can also recognize the invitation outside Bloop. Here Google Lens offers
 
 ---
 
-[Reproduce the handoff](../README.md#try-a-protected-handoff) · [Inspect the architecture](Architecture.md) · [Review deployment and CI](EvidencePack.md#release-evidence-checked-on-14-december)
+[Reproduce the handoff](../README.md#try-a-protected-handoff) · [Inspect the architecture](Architecture.md) · [Review deployment and CI](EvidencePack.md#hybrid-encryption-and-release-checks)

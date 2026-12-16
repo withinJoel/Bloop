@@ -2,7 +2,7 @@
 
 # Bloop · Send files securely
 
-[![Main CI run 85 · passed](https://img.shields.io/badge/Main%20CI%20%2385-passed-14694A?logo=githubactions)](https://github.com/withinJoel/Bloop/actions/runs/49313842545/job/151738331538)
+[![Main CI run 103 · passed](https://img.shields.io/badge/Main%20CI%20%23103-passed-14694A?logo=githubactions)](https://github.com/withinJoel/Bloop/actions/runs/49824519568/job/153515728327)
 [![Vercel deployment · Open Bloop](https://img.shields.io/badge/Vercel-Open%20Bloop-5A35D0?logo=vercel)](https://bloop-flame.vercel.app/)
 [![Service health](https://img.shields.io/website?url=https%3A%2F%2Fbloop-flame.vercel.app%2Fapi%2Fhealth&label=API%20health)](https://bloop-flame.vercel.app/api/health)
 
@@ -12,11 +12,11 @@ Bloop is an [open-source](#license) way to send files from your browser. Choose 
 
 ## Why use Bloop?
 
-- **You decide who gets in.** If a client forwards your link, the next visitor still needs your approval by default, even to see the filename. Check who’s asking through a channel you trust.
-- **Your file stays off Bloop’s servers.** The browsers exchange encrypted chunks and check the file’s SHA-256 digest. An optional relay can forward encrypted traffic.
-- **You can close the link.** Stop the session when you’re done. Anyone who already saved a copy keeps it.
+**A forwarded link still needs your approval.** Share a draft with a client and Bloop asks you about each new visitor before showing them a filename. Approval is on by default. If the link gets out, block a device and send a replacement link to future guests. Other approved guests can keep downloading.
 
-This branch adds [hybrid post-quantum encryption](Docs/Protocol.md#hybrid-data-encryption) for files and messages. The feature is experimental. The live demo may run an earlier version.
+**Bloop adds an extra layer of encryption.** Of the five apps we compared, only Bloop documented [hybrid post-quantum encryption for files](Docs/Requirements.md#file-encryption-and-peer-verification). It aims to protect transfers recorded today from future decryption. The feature is experimental and awaits independent review.
+
+**One link works for the whole handoff.** Share files or folders with up to ten recipients, set an expiry and stop new access when you’re done. Choose **Connect** to chat or share your screen while you send files. Bloop keeps no cloud copy. Recipients keep whatever they saved.
 
 ![Maya admits Alex, who downloads Jane.png. Maya stops the session and Sam cannot reuse the invitation.](Docs/screenshots/Handoff.gif)
 
@@ -48,27 +48,27 @@ These are local Chromium captures. The [device walkthrough](Docs/Walkthrough.md#
 
 ## How does Bloop compare?
 
-**What if someone forwards your link?** FilePizza lets anyone with the link download unless you set a password. With Bloop’s default settings, you decide whether each new visitor can even see the file list.
+Bloop combines live approval, encrypted transfers and recovery in one browser session. Here’s how that helps with an unreleased draft.
 
-| Product | How files are encrypted in transit | Who gets access? |
-| --- | --- | --- |
-| **[Bloop](Docs/Protocol.md#hybrid-data-encryption)** | WebRTC plus AES-256-GCM with hybrid X25519 and ML-KEM-768 key exchange | The sender approves each visitor by default. An optional four-emoji check lets both sides compare connections. |
-| [FilePizza](https://github.com/kern/filepizza#security-notes) | WebRTC | Link holders can download. The sender can require a password. |
-| [ToffeeShare](https://toffeeshare.com/) | WebRTC with DTLS 1.3, according to ToffeeShare | The sender shares a [private link](https://toffeeshare.com/privacy/) and keeps the browser open. |
-| [Weblink](https://docs.webl.ink/architecture/overview) | WebRTC data channels | [Device pairing](https://docs.webl.ink/architecture/device-trust) lets users recognize returning devices and manage permissions. |
-| [Miseshare](https://github.com/michidk/miseshare) | WebRTC data channels | The host can set a room password. Each recipient accepts a file before it transfers. |
+| What could go wrong? | What Bloop lets you do |
+| --- | --- |
+| The invitation reaches a stranger. | Deny the request before the file list appears. Check the person through a trusted channel and optionally compare four emojis to check the connection. |
+| Someone records the transfer. | Bloop uses X25519 and ML-KEM-768 together to establish fresh keys. AES-256-GCM protects file chunks, names, previews and messages inside the WebRTC connection. [Protocol](Docs/Protocol.md#hybrid-data-encryption) |
+| A download breaks halfway through. | With disk recovery enabled on a supported browser, Bloop checks authorization and verifies the saved bytes before resuming. [Recovery](Docs/Architecture.md#step-11-recovery-and-bandwidth) |
+| One guest loses access. | Block that device and rotate the invitation while other approved guests continue. Stop the session to close access for everyone. |
 
-**Why add another layer?** Someone could record an encrypted transfer today and try to decrypt it years later. Bloop’s hybrid key exchange aims to protect against that risk. Of the five projects we reviewed, only Bloop documented this extra layer for files. Independent review and browser performance checks are still pending. [Comparison sources and limits](Docs/Requirements.md#file-encryption-and-peer-verification)
+The [comparison notes](Docs/Requirements.md#existing-products) cover FilePizza, ToffeeShare, Weblink and Miseshare. We found no equivalent application-level hybrid key exchange for files in the four sets of documentation reviewed. That finding is specific to the published designs. It does not establish an overall security or speed ranking.
 
 ## Engineering highlights
 
 | Problem | What changed | Evidence |
 | --- | --- | --- |
-| A download resumed only once across two reconnects. | Codex traced the failure to channel startup and teardown. Bloop now buffers early messages and preserves the checkpoint while an acknowledgement is pending. | [Failed CI](https://github.com/withinJoel/Bloop/actions/runs/49120658443) → [fix](https://github.com/withinJoel/Bloop/commit/801f6d3) → [passing rerun](https://github.com/withinJoel/Bloop/actions/runs/49125882432) |
+| A download resumed only once across two reconnects. | Codex traced the failure to channel startup and teardown. Bloop now waits for key confirmation before recovery offers and preserves checkpoints during teardown. | [Failed CI](https://github.com/withinJoel/Bloop/actions/runs/49120658443) → [fix](https://github.com/withinJoel/Bloop/commit/801f6d3) → [passing rerun](https://github.com/withinJoel/Bloop/actions/runs/49125882432) |
 | A slow disk could leave the sender reading ahead. | The sender limits outstanding reads and waits for receiver capacity. Compatible browsers can stream large files to the download manager. | [100 and 256 MiB downloads](tests/e2e/Sharing.spec.js#L228) compare saved sizes and SHA-256 hashes. |
-| Blocking a guest could stall during a server outage. | The owner disconnects that guest locally before asking the server to revoke access. Bloop reports a failed server request. | [Simulated HTTP 503](tests/e2e/Calls.spec.js#L426) and a separate [old-link regression](tests/e2e/Sharing.spec.js#L307) after stopping the session. |
+| Blocking a guest could stall during a server outage. | The owner disconnects that guest locally before asking the server to revoke access. Bloop reports a failed server request. | [Simulated HTTP 503](tests/e2e/Calls.spec.js#L426) and a separate [old-link regression](tests/e2e/Sharing.spec.js#L315) after stopping the session. |
+| A transfer could fail if the channel filled while preparing a chunk. | Bloop rechecks capacity before sending and holds the prepared chunk until the channel drains. | [Failed pause test](https://github.com/withinJoel/Bloop/actions/runs/49813527413) → [fix](https://github.com/withinJoel/Bloop/commit/64fc662) → [passing rerun](https://github.com/withinJoel/Bloop/actions/runs/49816223484) |
 
-[Latest CI runs](https://github.com/withinJoel/Bloop/actions/workflows/ci.yml) · [Main CI run 85](https://github.com/withinJoel/Bloop/actions/runs/49313842545/job/151738331538) recorded 161 unit and integration passes, two skips and 41 browser passes on 14 December 2026. It predates the forwarded-link test. [Results by revision and device](Docs/EvidencePack.md#recorded-runs)
+[Main CI run 103](https://github.com/withinJoel/Bloop/actions/runs/49824519568/job/153515728327) passed 166 Node tests and all 43 browser tests. Two optional integration tests skipped. The 256 MiB download matched the original size and SHA-256 and took 33.72 seconds on that runner. [Results by revision](Docs/EvidencePack.md#hybrid-encryption-and-release-checks) · [Repeat the speed check](Docs/TestGuide.md#hybrid-encryption-and-transfer-speed)
 
 ## Architecture
 

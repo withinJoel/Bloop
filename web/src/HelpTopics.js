@@ -12,28 +12,13 @@ export const helpTopics = [
         scenes.basics,
       ],
       [
-        "Why use Bloop over other file-sharing tools?",
+        "Why use Bloop instead of other file-sharing apps?",
         [
-          "If someone forwards your link, you still choose who gets in. By default, each visitor needs your approval before they see a filename. You can add a password, set an expiry or block one device while others keep downloading.",
-          "Share files or folders with up to ten people by link or QR code. Everyone keeps Bloop open in a browser. Nobody needs an account, and Bloop keeps no cloud copy. Choose Connect to chat or share your screen while you send files.",
-          "Bloop adds experimental hybrid post-quantum encryption to files and messages. It aims to protect your data if someone records the transfer today and tries to decrypt it years later. Calls and screen sharing use standard WebRTC encryption.",
+          "If a friend forwards your link, the next person still needs your approval before they see a filename. That’s the default. You can block one device and replace the link while everyone else keeps downloading.",
+          "Bloop adds experimental hybrid post-quantum encryption to files and messages. Of the five apps we compared, only Bloop documented this extra layer for files. It helps protect against someone recording a transfer today to decrypt it years later. Calls and screen sharing use standard WebRTC encryption.",
+          "Share a folder with up to ten people using one link or QR code. Nobody needs an account, and Bloop keeps no cloud copy. Keep the browsers open. When you’re done, stop the session to close the link. People keep any copies they saved.",
         ].join("\n\n"),
         scenes.whyBloop,
-        [
-          ["FilePizza", "Share a download link with an optional password."],
-          [
-            "ToffeeShare",
-            "Send files directly between browsers with end-to-end encryption.",
-          ],
-          [
-            "Weblink",
-            "Pair devices so you can recognize them on later visits.",
-          ],
-          [
-            "Miseshare",
-            "Drop files into a screen-sharing room. Each person can accept or decline.",
-          ],
-        ],
       ],
       [
         "Do I need an account?",
