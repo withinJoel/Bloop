@@ -1,7 +1,6 @@
 import { BandwidthSample, selectedPair } from "./Bandwidth.js";
+import { CHANNEL_PROTOCOL, OFFER_BYTES } from "./HybridProtocol.js";
 import {
-  CHANNEL_PROTOCOL,
-  OFFER_BYTES,
   createKeyWorker,
   handshakeContext,
   startHandshake,
@@ -373,7 +372,7 @@ export class PeerConnection {
     }
     channel.binaryType = "arraybuffer";
     this.#channels.set(channel.label, channel);
-    // Ordered control can open before file. Only the owner's public key
+    // Ordered control can open before file. Only the owner's committed offer
     // can legitimately arrive before both channels are ready.
     channel.onmessage = ({ data }) => {
       if (!this.#live()) return;

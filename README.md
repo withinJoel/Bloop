@@ -190,7 +190,7 @@ Use [verify-bloop](.agents/skills/verify-bloop/SKILL.md) for the local test sequ
 
 ## Privacy and security
 
-Both browsers need the same data protocol. Open connection details to check whether hybrid encryption is active. For an extra check, enable **Tampering protection** before creating the link and use the QR-style button beside each connected name to compare all 12 emojis over a trusted channel. Stop if they differ. Audio, camera and screen streams use standard WebRTC media encryption.
+Both browsers need `bloop-data-v2` for the [commitment-based handshake](Docs/Protocol.md#hybrid-data-encryption). Reload both clients after updating. Open connection details to check whether hybrid encryption is active. For an extra check, enable **Tampering protection** before creating the link and use the QR-style button beside each connected name to compare all 12 emojis over a trusted channel. Stop if they differ. Audio, camera and screen streams use standard WebRTC media encryption.
 
 Treat invite links and QR codes as secrets. Enable approval when the audience matters. Display names are self-declared. Access can expire or be revoked, and recipients can retain anything they already received. The application server never carries file payloads. Temporary signalling records can include connection metadata.
 

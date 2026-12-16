@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import test from "node:test";
 import { once } from "node:events";
 import { createExchange } from "../../web/src/workers/HybridKeys.js";
@@ -185,7 +186,7 @@ function createWorker() {
   };
 }
 
-function connect(t, generation = 1) {
+function connect(t, generation = 1, inspect = () => {}) {
   const offer = Promise.withResolvers();
   const ready = Promise.withResolvers();
   const failed = Promise.withResolvers();
@@ -219,11 +220,21 @@ function connect(t, generation = 1) {
       queueMicrotask(() => channel.onmessage?.({ data: packet }));
     };
     outgoing.send = (data) => {
+      if (outgoing.label === "control") {
+        data = data.slice();
+        inspect("owner", data);
+      }
       packets[outgoing.label].push(data);
       forward(incoming, data);
       offer.resolve();
     };
-    incoming.send = (data) => forward(outgoing, data);
+    incoming.send = (data) => {
+      if (incoming.label === "control") {
+        data = data.slice();
+        inspect("guest", data);
+      }
+      forward(outgoing, data);
+    };
     if (incoming.label === "control") {
       incoming.readyState = "open";
       incoming.onopen();
@@ -270,6 +281,97 @@ test("a single early hybrid offer gates both channels and lease expiry discards 
   assert.throws(() => old.send("after expiry"));
   assert.equal(states.at(-1).state, "expired");
   assert.ok(peer.channels.every((channel) => channel.readyState === "closed"));
+});
+
+test("v2 sends a committed offer, guest response and matching opening", async (t) => {
+  const frames = [];
+  const { sender, receiver, ready, failed } = connect(t, 1, (role, data) => {
+    frames.push([role, data]);
+  });
+  openFile(receiver);
+  await Promise.race([ready, failed]);
+  assert.ok(receiver.manager.channels);
+  assert.equal(sender.peer.channels[0].protocol, "bloop-data-v2");
+  assert.deepEqual(
+    frames.map(([role, packet]) => [role, packet.length]),
+    [
+      ["owner", 1248],
+      ["guest", 1184],
+      ["owner", 64],
+    ],
+  );
+
+  // Independently reconstruct the wire hashes, including both nonce positions.
+  const [[, offer], [, reply], [, opening]] = frames;
+  const context = JSON.stringify([
+    ["sender", "receiver", 1],
+    ["sha-256 aa"],
+    ["sha-256 bb"],
+  ]);
+  function hash(...parts) {
+    const digest = createHash("sha256");
+    for (const part of parts) digest.update(part);
+    return new Uint8Array(digest.digest());
+  }
+  const ownerNonce = opening.subarray(0, 32);
+  assert.deepEqual(
+    offer.subarray(1216),
+    hash(
+      "bloop-data-v2/owner-commitment",
+      context,
+      offer.subarray(0, 1216),
+      ownerNonce,
+    ),
+  );
+  const transcript = hash(
+    "bloop-data-v2/XWing/HKDF-SHA256/AES-256-GCM",
+    context,
+    offer,
+    reply.subarray(0, 1152),
+  );
+  assert.deepEqual(
+    receiver.manager.descriptions.transcript,
+    hash("bloop-data-v2/comparison", transcript, ownerNonce),
+  );
+});
+
+for (const [field, turn, offset] of [
+  ["commitment", 1, 1216],
+  ["guest nonce", 2, 1120],
+  ["guest confirmation", 2, 1152],
+  ["owner opening", 3, 0],
+  ["owner confirmation", 3, 32],
+]) {
+  test(`a changed ${field} prevents guest readiness`, async (t) => {
+    let count = 0;
+    const { sender, receiver, ready, failed } = connect(t, 1, (_, packet) => {
+      if (++count === turn) packet[offset] ^= 1;
+    });
+    openFile(receiver);
+    assert.equal(
+      await Promise.race([ready, failed]),
+      turn === 3 ? receiver : sender,
+    );
+    assert.equal(receiver.manager.channels, null);
+    assert.equal(count, turn === 1 ? 2 : turn);
+    if (turn < 3) assert.equal(sender.manager.channels, null);
+  });
+}
+
+test("a guest rejects a legacy data channel and an opening before the offer", (t) => {
+  const { peer, rebuilds, manager } = harness(t, { initiator: false });
+  const channel = (protocol) => {
+    const incoming = peer.createDataChannel("control", {
+      ordered: true,
+      protocol,
+    });
+    peer.ondatachannel({ channel: incoming });
+    return incoming;
+  };
+  assert.equal(channel("bloop-data-v1").readyState, "closed");
+  channel("bloop-data-v2").onmessage({ data: new ArrayBuffer(64) });
+  assert.equal(rebuilds.length, 1);
+  assert.equal(manager.channels, null);
 });
 
 test("different grant generations cannot confirm keys", async (t) => {

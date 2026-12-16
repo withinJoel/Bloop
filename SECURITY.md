@@ -8,6 +8,8 @@ Please do not publish sensitive exploit details or credentials in a public issue
 
 Version `2026.1216.3` includes an experimental [hybrid data protocol](Docs/Protocol.md#hybrid-data-encryption). A fresh X25519 and ML-KEM-768 exchange establishes AES-256-GCM keys for files and messages. Both clients must support the protocol. Audio, video and shared screens retain WebRTC media encryption. This release does not encrypt saved copies or local recovery files on disk.
 
+The working tree uses `bloop-data-v2` with a [commitment and reveal](Docs/Protocol.md#hybrid-data-encryption) for the emoji comparison. Both clients need v2. Earlier release and CI evidence does not cover this change.
+
 Confirm the person separately before approving them. The catalog may appear immediately after approval. When tampering protection is enabled, compare all 12 emojis over a trusted channel. Stop if they differ. [CI results](Docs/EvidencePack.md#hybrid-encryption-and-release-checks) cover functionality and regression cases. Independent security review remains pending. See the [trust boundaries](Docs/ThreatModel.md#trust-boundaries).
 
 Treat invitation fragments and every bearer or ticket as secrets. Disable body, URL fragment, header and frame capture in telemetry and proxies. Use a dedicated single-region Redis database, HTTPS and WSS on the configured origin. Supply the bare HTTPS Redis origin and a separate server-side token. Never expose the local adapter to a network. Rotation stops new joins with the old link. Revocation cannot recall issued relay credentials or previously disclosed content.

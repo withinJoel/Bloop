@@ -499,3 +499,7 @@ For current verification use the [recorded runs](EvidencePack.md#recorded-runs).
 - GPT-6.3 Astra, Medium (maintainer-reported). Expanded the optional comparison to 12 emojis with a new digest label and a QR-style button beside each connected name. Updated Help, threat notes and tests. Maintainer tests and device checks pending.
 
 - GPT-6, effort unavailable. Moved the 12 emojis into a hover, focus and tap popover. Updated Help, the walkthrough and browser checks. Maintainer tests and device checks pending.
+
+## 2026-12-16 — Connection comparison protocol
+
+- GPT-6, effort unavailable. Added a three-message v2 commitment and reveal bound to the hybrid exchange. Updated protocol and threat notes, plus tests for altered fields, message order and legacy rejection. Maintainer tests, device checks and independent security review pending.
