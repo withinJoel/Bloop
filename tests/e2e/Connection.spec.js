@@ -7,13 +7,19 @@ function observeConnections() {
   const NativeSocket = window.WebSocket;
   const peers = [];
   const sockets = [];
-  const channels = new Map();
-  const probes = {};
+  const probes = { plaintext: false, control: 0, file: 0 };
   function watch(channel) {
-    channels.set(channel.label, channel);
     channel.addEventListener("message", ({ data }) => {
-      probes[channel.label] =
-        typeof data === "string" ? data : Array.from(new Uint8Array(data));
+      const bytes = new Uint8Array(data);
+      if (
+        typeof data === "string" ||
+        (channel.label === "file" &&
+          bytes.slice(-64).every((byte) => byte === 27)) ||
+        (channel.label === "control" &&
+          new TextDecoder().decode(bytes).includes("private probe"))
+      )
+        probes.plaintext = true;
+      probes[channel.label]++;
     });
     return channel;
   }
@@ -33,7 +39,7 @@ function observeConnections() {
       if (new URL(url).pathname === "/api/signal") sockets.push(this);
     }
   };
-  window.bloopTest = { peers, channels, probes, sockets };
+  window.bloopTest = { peers, probes, sockets };
 }
 
 async function onboard(page, url, name) {
@@ -110,14 +116,14 @@ for (const [engine, guestBrowser] of [
       expect(Array.from(emojis)).toHaveLength(4);
       expect(await guestCode.textContent()).toBe(emojis);
 
-      await page.evaluate(() => {
-        const { channels } = window.bloopTest;
-        channels.get("control").send("step-08 control probe");
-        channels.get("file").send(new Uint8Array([8, 4, 2]));
-      });
-      await expect
-        .poll(() => guest.evaluate(() => window.bloopTest.probes))
-        .toEqual({ control: "step-08 control probe", file: [8, 4, 2] });
+      async function message(from, to, text) {
+        await from.getByLabel("Message", { exact: true }).fill(text);
+        await from.getByRole("button", { name: "Send message" }).click();
+        await expect(
+          to.getByRole("log", { name: "Recent messages" }).getByText(text),
+        ).toBeVisible();
+      }
+      await message(page, guest, "private probe before reconnect");
       await guest.evaluate(() => window.bloopTest.sockets.at(-1).close());
       await expect
         .poll(
@@ -131,12 +137,7 @@ for (const [engine, guestBrowser] of [
         .toEqual({ sockets: 2, ready: 1 });
       await expect(guest.getByText("Signalling connected.")).toBeVisible();
       expect(await guest.evaluate(() => window.bloopTest.peers.length)).toBe(1);
-      await guest.evaluate(() =>
-        window.bloopTest.channels.get("control").send("still connected"),
-      );
-      await expect
-        .poll(() => page.evaluate(() => window.bloopTest.probes.control))
-        .toBe("still connected");
+      await message(guest, page, "private probe after reconnect");
 
       if (engine === "Firefox") {
         await expect(
@@ -159,11 +160,19 @@ for (const [engine, guestBrowser] of [
         expect(await readFile(await saved.path())).toEqual(
           Buffer.alloc(300000, 27),
         );
+        expect(
+          await guest.evaluate(() => window.bloopTest.probes.file),
+        ).toBeGreaterThan(1);
         await expect(
           page.getByText("Download requested", { exact: true }),
         ).toBeVisible();
       }
 
+      for (const device of [page, guest]) {
+        const probes = await device.evaluate(() => window.bloopTest.probes);
+        expect(probes.control).toBeGreaterThan(1);
+        expect(probes.plaintext).toBe(false);
+      }
       await page.getByRole("button", { name: "Stop session" }).click();
       await expect(guest.getByRole("alert")).toContainText(
         /ended|removed|expired/,

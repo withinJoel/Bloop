@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { once } from "node:events";
+import { createExchange } from "../../web/src/workers/HybridKeys.js";
 import {
   PeerConnection,
   selectedRoute,
@@ -28,10 +30,12 @@ class FakePeer {
   restarts = 0;
   channels = [];
 
-  createDataChannel(label, { ordered }) {
+  createDataChannel(label, { ordered, protocol }) {
     const channel = {
       label,
       ordered,
+      protocol,
+      bufferedAmount: 0,
       readyState: "connecting",
       close() {
         this.readyState = "closed";
@@ -168,45 +172,167 @@ test("a recovered signalling socket permits one ICE restart before rebuilding", 
   assert.equal(peer.connectionState, "closed");
 });
 
-test("early control messages reach connected listeners once in order", (t) => {
-  const received = [];
-  const { peer } = harness(t, {
-    onStatus({ state }) {
-      if (state === "connected")
-        peer.channels[0].dispatchEvent = ({ data }) => received.push(data);
+function createWorker() {
+  const run = createExchange();
+  return {
+    postMessage(message) {
+      run(message).then(
+        (data) => this.onmessage({ data }),
+        () => this.onerror(),
+      );
+    },
+    terminate() {},
+  };
+}
+
+function connect(t, generation = 1) {
+  const offer = Promise.withResolvers();
+  const ready = Promise.withResolvers();
+  const failed = Promise.withResolvers();
+  const pair = ["sender", "receiver", 1];
+  const sender = harness(t, { pair, createWorker });
+  const receiver = harness(t, {
+    initiator: false,
+    pair: ["sender", "receiver", generation],
+    createWorker,
+    onStatus: ({ state }) => {
+      if (state === "connected") ready.resolve();
     },
   });
-  const [control, file] = peer.channels;
-  peer.connectionState = "connected";
-  control.readyState = "open";
-  control.onopen();
-  control.onmessage({ data: "reoffer" });
-  control.onmessage({ data: "catalogPage" });
-  assert.deepEqual(received, []);
+  for (const [local, remote] of [
+    [sender, receiver],
+    [receiver, sender],
+  ]) {
+    local.peer.connectionState = "connected";
+    local.peer.localDescription = remote.peer.remoteDescription = {
+      sdp: "a=fingerprint:sha-256 " + (local === sender ? "AA" : "BB"),
+    };
+    local.peer.sctp = { maxMessageSize: 65536 };
+    local.manager.onRebuild = () => failed.resolve(local);
+  }
+  const packets = { control: [], file: [] };
+  for (const outgoing of sender.peer.channels) {
+    const incoming = receiver.peer.createDataChannel(outgoing.label, outgoing);
+    receiver.peer.ondatachannel({ channel: incoming });
+    const forward = (channel, data) => {
+      const packet = data instanceof ArrayBuffer ? data : data.slice().buffer;
+      queueMicrotask(() => channel.onmessage?.({ data: packet }));
+    };
+    outgoing.send = (data) => {
+      packets[outgoing.label].push(data);
+      forward(incoming, data);
+      offer.resolve();
+    };
+    incoming.send = (data) => forward(outgoing, data);
+    if (incoming.label === "control") {
+      incoming.readyState = "open";
+      incoming.onopen();
+    }
+    outgoing.readyState = "open";
+    outgoing.onopen();
+  }
+  return {
+    sender,
+    receiver,
+    packets,
+    offer: offer.promise,
+    ready: ready.promise,
+    failed: failed.promise,
+  };
+}
+
+function openFile(receiver) {
+  const file = receiver.peer.channels[1];
   file.readyState = "open";
   file.onopen();
-  peer.onconnectionstatechange();
-  assert.equal(control.onmessage, null);
-  assert.deepEqual(received, ["reoffer", "catalogPage"]);
-});
+}
 
-test("both reliable channels must open, and lease expiry closes them", async (t) => {
+test("a single early hybrid offer gates both channels and lease expiry discards keys", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout", "setInterval"] });
-  const { manager, peer, states } = harness(t);
-  peer.connectionState = "connected";
-  peer.onconnectionstatechange();
+  const { sender, receiver, offer, ready } = connect(t);
+  await offer;
+  const { manager, states, peer } = sender;
   assert.equal(manager.channels, null);
-  for (const channel of peer.channels) {
-    channel.readyState = "open";
-    channel.onopen();
-  }
+  assert.equal(receiver.manager.channels, null);
+  openFile(receiver);
+  await ready;
+  assert.deepEqual(
+    manager.descriptions.transcript,
+    receiver.manager.descriptions.transcript,
+  );
+  assert.equal(manager.maxMessageSize, 65520);
   assert.equal(states.at(-1).state, "connected");
   assert.deepEqual(Object.keys(manager.channels), ["control", "file"]);
+  const old = manager.channels.control;
   manager.authorize(1000);
   t.mock.timers.tick(1000);
   assert.equal(manager.channels, null);
+  assert.throws(() => old.send("after expiry"));
   assert.equal(states.at(-1).state, "expired");
   assert.ok(peer.channels.every((channel) => channel.readyState === "closed"));
+});
+
+test("different grant generations cannot confirm keys", async (t) => {
+  const { sender, receiver, failed } = connect(t, 2);
+  openFile(receiver);
+  assert.equal(await failed, sender);
+  assert.equal(sender.manager.channels, null);
+  assert.equal(receiver.manager.channels, null);
+});
+
+test("plaintext before setup is rejected", (t) => {
+  const { peer, rebuilds } = harness(t);
+  peer.channels[0].onmessage({ data: "catalogPage" });
+  assert.equal(rebuilds.length, 1);
+});
+
+test("encrypted data preserves order, counts queue bytes and rejects replay", async (t) => {
+  const { sender, receiver, packets, ready, failed } = connect(t);
+  openFile(receiver);
+  await ready;
+  const out = sender.manager.channels;
+  const incoming = receiver.manager.channels;
+  const messages = [];
+  incoming.control.addEventListener("message", ({ data }) =>
+    messages.push(data),
+  );
+  const delivered = once(incoming.file, "message");
+  const bytes = new Uint8Array(16384).fill(42);
+  out.file.send(bytes.buffer);
+  assert.equal(out.file.bufferedAmount, bytes.length + 16);
+  const [event] = await delivered;
+  assert.deepEqual(new Uint8Array(event.data), bytes);
+  assert.equal(packets.file[0].byteLength, bytes.length + 16);
+  assert.notDeepEqual(packets.file[0].slice(0, bytes.length), bytes.buffer);
+  const done = Promise.withResolvers();
+  incoming.control.addEventListener("message", () => {
+    if (messages.length === 3) done.resolve();
+  });
+  for (const value of ["catalogPage", "reoffer", "reoffer"])
+    out.control.send(value);
+  await done.promise;
+  assert.deepEqual(messages, ["catalogPage", "reoffer", "reoffer"]);
+  assert.notDeepEqual(packets.control.at(-2), packets.control.at(-1));
+  receiver.peer.channels[0].onmessage({ data: packets.control.at(-1) });
+  assert.equal(await failed, receiver);
+  assert.equal(messages.length, 3);
+});
+
+test("modified file records cannot reach the receiving sink", async (t) => {
+  const { sender, receiver, ready, failed } = connect(t);
+  openFile(receiver);
+  await ready;
+  const file = sender.peer.channels[1];
+  const forward = file.send;
+  file.send = (packet) => {
+    new Uint8Array(packet)[0] ^= 1;
+    forward(packet);
+  };
+  let writes = 0;
+  receiver.manager.channels.file.addEventListener("message", () => writes++);
+  sender.manager.channels.file.send(new ArrayBuffer(128));
+  assert.equal(await failed, receiver);
+  assert.equal(writes, 0);
 });
 
 test("route uses only the selected pair and considers both ends", () => {

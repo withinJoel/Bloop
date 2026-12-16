@@ -1,4 +1,12 @@
 import { BandwidthSample, selectedPair } from "./Bandwidth.js";
+import {
+  CHANNEL_PROTOCOL,
+  OFFER_BYTES,
+  createKeyWorker,
+  handshakeContext,
+  startHandshake,
+} from "./HybridHandshake.js";
+import { SecureChannel, TAG_BYTES } from "./SecureChannel.js";
 
 const DEFAULT_ICE_SERVERS = [{ urls: "stun:stun.l.google.com:19302" }];
 const CHANNEL_LABELS = ["control", "file"];
@@ -30,7 +38,10 @@ export function selectedRoute(stats) {
 export class PeerConnection {
   #pc;
   #channels = new Map();
-  #earlyControl = [];
+  #earlyOffer;
+  #worker;
+  #secure;
+  #transcript;
   #operations = Promise.resolve();
   #candidates = new Map();
   #candidateKeys = new Set();
@@ -55,6 +66,8 @@ export class PeerConnection {
   constructor({
     polite,
     initiator,
+    pair,
+    createWorker = createKeyWorker,
     send,
     onStatus,
     onRebuild,
@@ -67,6 +80,8 @@ export class PeerConnection {
   }) {
     this.polite = polite;
     this.initiator = initiator;
+    this.pair = pair;
+    this.createWorker = createWorker;
     this.send = send;
     this.onStatus = onStatus;
     this.onSample = onSample;
@@ -117,7 +132,10 @@ export class PeerConnection {
       if (this.initiator && this.#live()) {
         for (const label of CHANNEL_LABELS) {
           this.#acceptChannel(
-            this.#pc.createDataChannel(label, { ordered: true }),
+            this.#pc.createDataChannel(label, {
+              ordered: true,
+              protocol: CHANNEL_PROTOCOL,
+            }),
           );
         }
       }
@@ -133,14 +151,11 @@ export class PeerConnection {
 
   get channels() {
     if (!this.#live() || this.#status.state !== "connected") return null;
-    return {
-      control: this.#channels.get("control"),
-      file: this.#channels.get("file"),
-    };
+    return this.#secure;
   }
 
   get maxMessageSize() {
-    return this.#pc.sctp?.maxMessageSize;
+    return this.#pc.sctp?.maxMessageSize - TAG_BYTES;
   }
 
   // The negotiated descriptions, for the tampering-protection code. Their
@@ -150,7 +165,7 @@ export class PeerConnection {
     const local = pc.currentLocalDescription ?? pc.localDescription;
     const remote = pc.currentRemoteDescription ?? pc.remoteDescription;
     return local?.sdp && remote?.sdp
-      ? { local: local.sdp, remote: remote.sdp }
+      ? { local: local.sdp, remote: remote.sdp, transcript: this.#transcript }
       : null;
   }
 
@@ -229,12 +244,18 @@ export class PeerConnection {
     const pc = this.#pc;
     pc.onnegotiationneeded = pc.onicecandidate = pc.ondatachannel = null;
     pc.onconnectionstatechange = pc.oniceconnectionstatechange = null;
+    this.#worker?.terminate();
+    this.#worker = undefined;
+    this.#secure?.control.close();
+    this.#secure?.file.close();
+    this.#secure = undefined;
+    this.#transcript = undefined;
     for (const channel of this.#channels.values()) {
       channel.onopen = channel.onclose = channel.onmessage = null;
       channel.close();
     }
     this.#channels.clear();
-    this.#earlyControl.length = 0;
+    this.#earlyOffer = undefined;
     this.#candidates.clear();
     this.#candidateKeys.clear();
     this.#lastDescription = undefined;
@@ -341,6 +362,7 @@ export class PeerConnection {
     if (
       !this.#live() ||
       !CHANNEL_LABELS.includes(channel.label) ||
+      channel.protocol !== CHANNEL_PROTOCOL ||
       this.#channels.has(channel.label) ||
       !channel.ordered ||
       channel.maxPacketLifeTime != null ||
@@ -351,25 +373,67 @@ export class PeerConnection {
     }
     channel.binaryType = "arraybuffer";
     this.#channels.set(channel.label, channel);
-    // A remote catalog or recovery offer can arrive before the file channel
-    // opens. Hold a bounded startup burst until onStatus attaches listeners.
-    if (channel.label === "control") {
-      channel.onmessage = ({ data }) => {
-        if (!this.#live()) return;
-        if (
-          typeof data !== "string" ||
-          data.length > 16384 ||
-          this.#earlyControl.length >= 16
-        ) {
-          this.#rebuild();
-          return;
-        }
-        this.#earlyControl.push(data);
-      };
-    }
+    // Ordered control can open before file. Only the owner's public key
+    // can legitimately arrive before both channels are ready.
+    channel.onmessage = ({ data }) => {
+      if (!this.#live()) return;
+      if (
+        this.initiator ||
+        channel.label !== "control" ||
+        this.#earlyOffer ||
+        !(data instanceof ArrayBuffer) ||
+        data.byteLength !== OFFER_BYTES
+      )
+        return this.#rebuild();
+      this.#earlyOffer = data;
+    };
     channel.onopen = () => this.#connectionChanged();
     channel.onclose = () => this.#rebuild();
     this.#connectionChanged();
+  }
+
+  #secureChannels() {
+    if (this.#worker) return;
+    const control = this.#channels.get("control");
+    const live = () => this.#live();
+    const fail = () => this.#rebuild();
+    try {
+      const context = handshakeContext(
+        this.descriptions,
+        this.initiator,
+        this.pair,
+      );
+      this.#worker = this.createWorker();
+      this.#setTimer(fail, 15000);
+      startHandshake({
+        owner: this.initiator,
+        context,
+        control,
+        worker: this.#worker,
+        live,
+        fail,
+        ready: (keys) => {
+          this.#worker = undefined;
+          this.#transcript = keys.transcript;
+          this.#secure = {
+            control: new SecureChannel(control, keys.control, live, fail),
+            file: new SecureChannel(
+              this.#channels.get("file"),
+              keys.file,
+              live,
+              fail,
+            ),
+          };
+          this.#connectionChanged();
+        },
+      });
+      if (this.#earlyOffer) {
+        control.onmessage({ data: this.#earlyOffer });
+        this.#earlyOffer = undefined;
+      }
+    } catch {
+      fail();
+    }
   }
 
   #connectionChanged() {
@@ -381,17 +445,12 @@ export class PeerConnection {
         (label) => this.#channels.get(label)?.readyState === "open",
       )
     ) {
+      if (!this.#secure) return this.#secureChannels();
       clearTimeout(this.#timer);
       this.#phase = "connected";
       this.allowInitialRestart = true;
       if (this.#status.state !== "connected") {
-        const control = this.#channels.get("control");
-        control.onmessage = null;
         this.#publish("connected");
-        for (const data of this.#earlyControl.splice(0)) {
-          if (!this.#live()) return;
-          control.dispatchEvent(new MessageEvent("message", { data }));
-        }
         if (!this.#live()) return;
       }
       this.#routeTimer ??= setInterval(() => this.#inspectRoute(), 3000);

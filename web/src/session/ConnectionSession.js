@@ -340,6 +340,9 @@ export class ConnectionSession {
         pair.connection = new PeerConnection({
           polite: this.peerId > peerId,
           initiator: this.isOwner,
+          pair: this.isOwner
+            ? [this.peerId, peerId, generation]
+            : [peerId, this.peerId, generation],
           clock: sessionClock,
           allowInitialRestart: !pair.rebuilt,
           getTurn: () => this.#signal.getTurn(),
@@ -403,7 +406,11 @@ export class ConnectionSession {
     const descriptions = pair.connection?.descriptions;
     if (!descriptions) return;
     try {
-      const code = await safetyCode(descriptions.local, descriptions.remote);
+      const code = await safetyCode(
+        descriptions.local,
+        descriptions.remote,
+        descriptions.transcript,
+      );
       if (
         code &&
         this.#pairs.get(pair.peerId) === pair &&

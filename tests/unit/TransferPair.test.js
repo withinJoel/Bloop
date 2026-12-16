@@ -336,10 +336,32 @@ test("pause while the final write is pending can resume and grant the last ACK",
   await until(() => states[0].send.state === "downloadRequested");
 });
 
+test("window ACKs have their own budget while other controls remain limited", async (t) => {
+  const { peers, offer, states, control } = setup(t);
+  await offer(WINDOW_BYTES * 2);
+  let acknowledgements = 0;
+  control[1].map = (raw) => {
+    if (JSON.parse(raw).type === "ack") {
+      acknowledgements++;
+      peers[0].tokens = 0;
+      peers[0].tokenTime = performance.now();
+    }
+    return [raw];
+  };
+  control[0].map = (raw) => {
+    if (JSON.parse(raw).type === "finish") peers[0].tokens = 1;
+    return [raw];
+  };
+  await peers[1].accept();
+  await until(() => states[0].send.state === "downloadRequested");
+  assert.equal(acknowledgements, 3);
+});
+
 test("high water stalls reads and bufferedamountlow restarts sending", async (t) => {
   const { peers, offer, states, file } = setup(t);
   await offer(CHUNK_BYTES);
-  file[0].bufferedAmount = HIGH_WATER;
+  file[0].overhead = 16;
+  file[0].bufferedAmount = HIGH_WATER - CHUNK_BYTES - HEADER_BYTES;
   await peers[1].accept();
   await until(() => states[0].send.state === "streaming");
   assert.equal(file[0].count, 0);
