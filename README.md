@@ -1,47 +1,50 @@
-# Bloop
+# Bloop · Live file sharing with sender approval
 
-**Bloop lets you send a file directly between browsers, approve who gets it and close the invitation when you’re done.**
+[![Main CI run 85 · passed](https://img.shields.io/badge/Main%20CI%20%2385-passed-14694A?logo=githubactions)](https://github.com/withinJoel/Bloop/actions/runs/49313842545/job/151738331538)
+[![Vercel deployment · Open Bloop](https://img.shields.io/badge/Vercel-Open%20Bloop-5A35D0?logo=vercel)](https://bloop-flame.vercel.app/)
+[![Service health](https://img.shields.io/website?url=https%3A%2F%2Fbloop-flame.vercel.app%2Fapi%2Fhealth&label=API%20health)](https://bloop-flame.vercel.app/api/health)
 
-Imagine sending a draft to a client. With approval on, someone who gets a forwarded link still has to wait for you to let them in. You can see the download request and end future access. The client keeps any copy they saved. Both browsers stay open, with no account, installation or permanent cloud copy on Bloop.
+**What if a client forwards your draft link?** With Bloop’s default approval setting, the next visitor has to ask you before they can even see the filename. You can admit the client, deny another request and close the link when you’re done. Anyone who saved a copy keeps it.
 
-[Screenshot walkthrough](Docs/Walkthrough.md) · [Run locally](#install-and-run) · [Live app](https://bloop-flame.vercel.app/) · [Codex evidence](Docs/EvidencePack.md) · [CI run 85](https://github.com/withinJoel/Bloop/actions/runs/49313842545/job/151738331538)
-
-![Bloop home with Jane and the Connect, Send, Call and Scan actions](Docs/screenshots/Home.png)
+[**Try Bloop**](https://bloop-flame.vercel.app/) · [**Judge walkthrough**](Docs/Walkthrough.md) · [**Codex evidence**](Docs/EvidencePack.md) · [Compare alternatives](Docs/Requirements.md#existing-products)
 
 ## Try a protected handoff
 
-The [live app](https://bloop-flame.vercel.app/) was serving version `2026.1214.2` on 14 December 2026. The maintainer [confirmed on real devices](Docs/EvidencePack.md#release-evidence-checked-on-14-december) that shared files opened, voice and video calls worked, and expired invitations were rejected.
+Use two browser profiles or a computer and a phone. Pick a small sample file. Both browsers stay open during the transfer. No account is required.
 
-Try the live app on two devices or use [the local build](#install-and-run) in two browser profiles on one computer.
+1. **Send.** Choose **Send**, select the file and choose **Create live link**. **More options** lets you check **Approve each recipient**, set an expiry or add a password.
+2. **Wait.** Open the link in the second browser and choose **Join session**. Look for the waiting message. The file list should still be hidden.
+3. **Admit.** Check who asked through a channel you trust. Names are self-declared. Choose **Admit** on the sender, then **Download** on the recipient. Open the saved copy.
+4. **Stop.** Choose **Stop session**. Try joining with the original link in a fresh profile. Access should fail while the saved copy still opens.
 
-1. **Sender** — Choose **Send**, select a small sample file and open **More options**. Keep **Approve each recipient** enabled, set a password and choose **Create live link**. Keep this page open.
-2. **Recipient** — Open the invitation in the second profile and enter a display name. Try a wrong password, then the correct one. Check that the file list stays hidden while waiting for approval.
-3. **Sender** — Confirm the request with the other person and choose **Admit**. Display names are self-declared.
-4. **Recipient** — Choose **Download** beside the file. That click accepts it. Open the saved copy and compare it with the original. The sender sees a download request count when the browser takes over.
-5. **Sender** — Choose **Stop session** and try the old link again. Ending access cannot erase a saved copy.
-
-Some mobile, office and school networks block direct connections. **TURN relay is off by default.** Try **Retry connection** on another permitted network or run the local walkthrough. See [relay costs and limits](Docs/Deployment.md#optional-turn).
-
-**When to use Bloop.** Choose Send when you can stay online and want to admit each recipient yourself. If someone needs the file after you leave, choose an asynchronous sharing method. [How we plan to compare this workflow with Weblink](Docs/FinalRelease.md#optional-comparison-with-weblink)
-
-For a two-way review with chat and screen sharing, start with **Connect**. Use **Call** for voice or video, or **Scan** to open a QR invitation.
+[See the phone receive a file](Docs/Walkthrough.md#the-phone-receives-the-file) · [Run locally](#install-and-run) if a restrictive network blocks WebRTC. The health badge checks the API only.
 
 <details>
-<summary>See file selection and access controls on two screen sizes</summary>
+<summary>See the sender’s file selection and approval settings</summary>
 
-| Desktop | Narrow layout |
+| Desktop | Narrow window |
 | --- | --- |
-| ![Two sample files with a five-minute expiry and recipient approval](Docs/screenshots/Send.png) | ![The same Send controls in a 390-pixel browser viewport](Docs/screenshots/Mobile.png) |
+| ![Two sample files with a five-minute expiry and approval enabled](Docs/screenshots/Send.png) | ![Send settings in a 390-pixel Chromium window](Docs/screenshots/Mobile.png) |
 
-Captured locally in Chromium using sample files. The narrow view is a resized browser window.
+These are local Chromium captures. The [device walkthrough](Docs/Walkthrough.md#the-guest-waits-for-approval) shows the recipient’s phone.
 
 </details>
 
-## What the tests establish
+## Engineering highlights
 
-[CI run 85](https://github.com/withinJoel/Bloop/actions/runs/49313842545/job/151738331538) tested the [PR #7 merge](https://github.com/withinJoel/Bloop/pull/7) on 14 December 2026. **161 unit and integration tests passed, 2 service tests were skipped and all 41 browser tests passed.** The skipped tests require live WebSocket delivery and independent Redis clients.
+| Question | What to inspect |
+| --- | --- |
+| Can a forwarded link be reused after the sender stops? | A [fresh browser submits the old invitation](tests/e2e/Sharing.spec.js#L307). The test expects HTTP 403 and a hidden filename. |
+| Can a slow receiver exhaust the sender’s memory? | [Bounded reads and per-peer credit](Docs/Architecture.md#step-10-sharing) limit queued bytes. [100 and 256 MiB tests](tests/e2e/Sharing.spec.js#L228) compare saved sizes and SHA-256 hashes. |
+| Can a transfer resume safely? | [Recovery tests](tests/e2e/Recovery.spec.js) exercise two reconnects, a corrupt partial and revoked access. Follow the Codex investigation from [failed CI](https://github.com/withinJoel/Bloop/actions/runs/49120658443) to [fix](https://github.com/withinJoel/Bloop/commit/801f6d3) to [passing rerun](https://github.com/withinJoel/Bloop/actions/runs/49125882432). |
 
-The [streaming tests](tests/e2e/Sharing.spec.js) compare the size and SHA-256 of 100 MiB and 256 MiB downloads with their sources. The [recovery tests](tests/e2e/Recovery.spec.js) cover two connection rebuilds, a corrupt checkpoint and a revoked recipient. See the [evidence pack](Docs/EvidencePack.md#recorded-runs) for the original failures, Windows reruns and hosted checks.
+[Latest CI runs](https://github.com/withinJoel/Bloop/actions/workflows/ci.yml) · [Main CI run 85](https://github.com/withinJoel/Bloop/actions/runs/49313842545/job/151738331538) recorded 161 unit and integration passes, two skips and 41 browser passes on 14 December 2026. It predates the forwarded-link test. [Results by revision and device](Docs/EvidencePack.md#recorded-runs)
+
+## Architecture
+
+![Hosted Bloop with sender and recipient browsers exchanging encrypted file chunks over WebRTC. Vercel functions handle approval and signalling using expiring Redis state.](Docs/Architecture.png)
+
+The sender keeps the source file open. The recipient’s browser handles storage and optional recovery. STUN helps find a route. TURN is off by default and can relay encrypted traffic when configured. [Transfer sequence](Docs/Architecture.md#transfer-flow) · [Protocol](Docs/Protocol.md) · [Deployment](Docs/Deployment.md)
 
 ## Install and run
 
@@ -86,10 +89,6 @@ Use [verify-bloop](.agents/skills/verify-bloop/SKILL.md) for the local test sequ
 - Camera, microphone, screen capture, system audio, location and storage depend on browser APIs, permission and the device. Use HTTPS for hosted sessions. Capture choices and background behavior vary, especially on mobile. TV browsers remain unverified.
 - **Send** allows up to ten simultaneous recipients sharing the sender's upload. Group calls allow up to four participants including the owner. Restrictive networks can prevent a connection. An operator can enable TURN within an approved budget.
 - File size depends on the network, available disk space and browser save APIs. Compatible browsers attempt direct streaming at 64 MiB and above. Other transfers use local staging or a bounded memory fallback. Recovery is opt-in, requires compatible storage and valid authorization, and may require selecting the source again. A successful integrity check and download request leave the final write to the browser.
-
-## Architecture
-
-The vanilla JavaScript client builds with Vite. Express and Vercel functions handle admission, scoped authorization and signalling, with expiring shared Redis state for hosted sessions. Browsers exchange content over encrypted WebRTC. STUN helps find a direct route, and optional TURN can relay encrypted traffic. Workers handle file hashing and staging, and a narrowly scoped service worker supports browser download streaming. [Architecture](Docs/Architecture.md) · [Protocol](Docs/Protocol.md)
 
 ## Privacy and security
 

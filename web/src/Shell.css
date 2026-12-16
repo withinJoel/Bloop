@@ -525,7 +525,7 @@ form label,
 }
 .actions {
   display: grid;
-  grid-template-columns: 1.25fr 1fr;
+  grid-template-columns: 1.25fr minmax(14.5rem, 1fr);
   gap: 0.75rem;
 }
 .actions > button,
@@ -584,7 +584,7 @@ form label,
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.actions #connect {
+.actions #send {
   grid-area: 1 / 1 / 4 / 2;
   display: flex;
   flex-direction: column;
@@ -596,17 +596,17 @@ form label,
   border-radius: 5rem 2.5rem;
   isolation: isolate;
 }
-#connect strong {
+#send strong {
   align-self: start;
   margin-top: auto;
   font-size: clamp(2.5rem, 5vw, 4rem);
   letter-spacing: -0.04em;
 }
-#connect small {
+#send small {
   color: inherit;
   font-size: 1.15rem;
 }
-#connect .action-icon {
+#send .action-icon {
   width: 5rem;
   height: 5rem;
   border-radius: 50%;
@@ -614,7 +614,7 @@ form label,
     transform 0.5s var(--spring),
     border-radius 0.5s var(--spring);
 }
-#connect::after {
+#send::after {
   content: "";
   position: absolute;
   z-index: -1;
@@ -627,14 +627,14 @@ form label,
   opacity: 0.18;
   transition: transform 0.8s var(--spring);
 }
-.actions #connect:hover {
+.actions #send:hover {
   border-radius: 2.5rem 5rem;
   transform: translateY(-0.3rem);
 }
-#connect:hover::after {
+#send:hover::after {
   transform: scale(1.35);
 }
-#connect:hover .action-icon {
+#send:hover .action-icon {
   transform: rotate(-20deg) scale(1.15);
   border-radius: 35%;
 }
@@ -1620,7 +1620,7 @@ legend {
   .actions {
     grid-template-columns: 1fr;
   }
-  .actions #connect {
+  .actions #send {
     grid-area: 1 / 1;
     min-height: 17rem;
   }
@@ -1716,7 +1716,7 @@ legend {
     min-height: clamp(5.75rem, 20vh, 9.5rem);
     padding-block: 0.75rem;
   }
-  .actions #connect {
+  .actions #send {
     min-height: 0;
   }
   .home-footer {

@@ -1,10 +1,27 @@
-# Bloop in action
+# Judge walkthrough · Who gets the draft?
 
-**A designer wants to send a draft to a client. What happens if someone forwards the link?** With approval enabled, the next visitor waits. The sender decides who gets to see the file.
+[Open Bloop](https://bloop-flame.vercel.app/) · [Local setup](../README.md#install-and-run) · [Architecture](Architecture.md#transfer-flow) · [Codex decisions](EvidencePack.md#three-decisions-to-inspect)
 
-[Try Bloop](https://bloop-flame.vercel.app/) · [File transfer](#1-send-a-file-from-desktop-to-phone) · [Calls](#2-talk-while-you-review) · [More screens](#3-explore-the-rest-of-bloop) · [Test results](EvidencePack.md#release-evidence-checked-on-14-december)
+## First minute
 
-> **Short on time?** Compare the [waiting room](#the-guest-waits-for-approval) with the [transfer result](#the-phone-receives-the-file), then look at the [video call](#2-talk-while-you-review). The maintainer confirmed that the invitations and QR codes pictured here have expired. Create a fresh link to try it yourself.
+A designer sends a cover to a client. The client forwards the link. Can a third person see the cover?
+
+| Check | What to look for |
+| --- | --- |
+| [Before approval](#the-guest-waits-for-approval) | The visitor sees a waiting screen. Only the sender sees **Admit** and **Deny**. |
+| [After approval](#the-phone-receives-the-file) | The client can select the image. The sender sees a download request. Only the recipient can confirm the saved copy opens. |
+| [After stopping](#test-the-forwarded-link) | A fresh join fails. The client can still open the saved image. |
+
+The device captures below document admission and receipt in an earlier build. The pictured links and QR codes have expired. Use a new invitation for the following exercise.
+
+## Test the forwarded link
+
+1. In a desktop browser, set a display name if prompted. Choose **Send**, select a harmless sample and leave **Approve each recipient** checked under **More options**. Choose **Create live link** and keep this tab open.
+2. Open the link on a phone, choose **Join session** and confirm the filename is hidden. Confirm the request with the client before choosing **Admit**. On the phone choose **Download** and open the saved file.
+3. Paste that same link into a separate browser profile and request access under a different name. Check that this visitor must wait independently. Choose **Deny** on the desktop.
+4. Choose **Stop session** before expiry. Open the original link in a fresh browser profile and try **Join session** again. Expect **Couldn’t join**. Reopen the client’s saved copy.
+
+A network timeout is inconclusive. Try [two local profiles](../README.md#install-and-run) if WebRTC is blocked. The [automated stop test](../tests/e2e/Sharing.spec.js#L307) checks the fresh join for HTTP 403 after admission and stop. The full three-person exercise above is a manual check.
 
 ## 1. Send a file from desktop to phone
 
@@ -44,7 +61,7 @@ For an independent check of file integrity, the [browser tests](../tests/e2e/Sha
 
 ## 2. Talk while you review
 
-A client can discuss the draft in **Connect** while the file list and messages stay within reach. In this session the remote video fills the main panel, the local preview sits in the lower right and the call controls remain below the video.
+Start a separate **Connect** session to discuss the draft while the file list and messages stay within reach. In this session the remote video fills the main panel, the local preview sits in the lower right and the call controls remain below the video.
 
 ![Connect session with remote camera, local preview, call controls and a file panel](../Screenshots/Call/2.Video%20Calling.png)
 
@@ -78,7 +95,7 @@ Use **Call** when the conversation comes first. The host can set an expiry, requ
 
 ## 3. Explore the rest of Bloop
 
-The home screen offers four starting points. **Connect** opens a shared space, **Send** starts with a file, **Call** starts with a conversation and **Scan** opens an invitation.
+This earlier home screen featured **Connect**. The revised layout features **Send**. **Connect** opens a shared space, **Send** starts with a file, **Call** starts with a conversation and **Scan** opens an invitation.
 
 ![Bloop home with Jane and the Connect, Send, Call and Scan actions](../Screenshots/Home.png)
 

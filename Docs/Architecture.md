@@ -1,5 +1,39 @@
 # Architecture
 
+## Transfer flow
+
+A **Send** session with recipient approval enabled follows this path. The sender repeats the admission decision for each new visitor.
+
+```mermaid
+sequenceDiagram
+    participant S as Sender browser
+    participant A as Bloop API
+    participant R as Recipient browser
+    S->>A: Create session with approval enabled
+    A-->>S: Invitation
+    S-->>R: Share link or QR outside Bloop
+    R->>A: Request access
+    A-->>S: Pending request
+    Note over R: File list stays hidden
+    alt Sender denies
+        S->>A: Deny this request
+        A-->>R: Access denied
+    else Sender admits
+        S->>A: Admit this device
+        A-->>R: Issue scoped access
+        Note over S,R: Browsers negotiate WebRTC via the API
+        S->>R: Share file list over WebRTC
+        R->>S: Request selected file
+        S->>R: Send chunks within receiver credit
+        Note over R: Check integrity and request download
+    end
+    S->>A: Stop session
+    R->>A: Attempt fresh join with old link
+    A-->>R: Reject join
+```
+
+A successful stop closes future access. The recipient can still open saved files. A download request alone cannot prove a file opened. [Browser regression](../tests/e2e/Sharing.spec.js#L307) · [Hosted diagram](Architecture.png)
+
 ## Run modes and data flow
 
 In development, Vite proxies same-origin API requests to loopback Express. The built app can also run from the loopback Express server. Both default to in-process session state. Use an approved HTTPS deployment when testing across devices. Hosted Vercel functions require Redis and one exact HTTPS origin. Keep provider credentials in the server environment and use `.env.example` for the supported setting names.
@@ -113,6 +147,6 @@ Use only verified no-overage plans. Reserve headroom for teardown, limit admissi
 
 ## Step 06 onboarding and preferences
 
-The browser stores a validated display name, random avatar seed, onboarding flag, theme and sound preference in `bloop.profile` in localStorage. If storage is blocked, the profile works only for the current visit. The SVG avatar is generated locally from the seed. Names are self-declared, not identity proof. The system theme follows the browser preference; sound is a preference only, with no sounds implemented at this stage. Sharing actions and invitation joining are not yet available.
+The browser stores a validated display name, random avatar seed, onboarding flag, theme and sound preference in `bloop.profile` in localStorage. If storage is blocked, the profile works only for the current visit. Display names are self-declared. The system theme follows the browser preference.
 
-An invite at `/join` is retained in memory for the current page visit while its fragment is removed from the address bar. Reloading loses it and requires reopening the link. No invite credentials are persisted. The local server and deployment configuration route `/join` to the application shell; hosted behavior remains unverified.
+An invite at `/join` is retained in memory for the current page visit while its fragment is removed from the address bar. Reloading loses it and requires reopening the link. No invite credentials are persisted. The local server and deployment configuration route `/join` to the application shell. [Hosted route check](EvidencePack.md#hosted-preview)

@@ -17,7 +17,7 @@
 | Ship | The [live site](https://bloop-flame.vercel.app/) served version `2026.1214.2`. The maintainer opened shared files, made voice and video calls and confirmed that expired invitations were rejected. |
 | Automate | Luna / Low reused existing npm scripts. [Run 85](https://github.com/withinJoel/Bloop/actions/runs/49313842545/job/151738331538) passed 161 unit and integration tests and 41 browser tests. Two live-service checks skipped. |
 
-**14 December 2026** · Private during preparation. [Try the handoff](../README.md#try-a-protected-handoff) · [Stage evidence](#lifecycle) · [Model choices](ModelUsage.md) · [Demo](#90-second-demo-story) · [Release checklist](FinalRelease.md)
+[Compare the sender workflow](Requirements.md#existing-products) · [Test a forwarded invitation](Walkthrough.md#test-the-forwarded-link) [Try the handoff](../README.md#try-a-protected-handoff) · [Stage evidence](#lifecycle) · [Model choices](ModelUsage.md) · [Demo](#90-second-demo-story) · [Release checklist](FinalRelease.md)
 
 ## Three decisions to inspect
 
