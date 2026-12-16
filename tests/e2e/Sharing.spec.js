@@ -41,6 +41,56 @@ test("Send shows a local image thumbnail before creating a link", async ({
   await expect(thumbnail).toHaveCount(0);
 });
 
+test("session buttons show progress and recover after a failed request", async ({
+  page,
+  browser,
+}) => {
+  async function checkPending(view, action, label, progress, motion) {
+    await view.emulateMedia({ reducedMotion: motion });
+    const request = Promise.withResolvers();
+    await view.route(`**/api/${action}`, (route) => request.resolve(route), {
+      times: 1,
+    });
+    const button = view.getByRole("button", { name: label });
+    await button.click();
+    const route = await request.promise;
+    const pending = view.locator(".session-form button[type=submit]");
+    try {
+      await expect(pending).toBeDisabled();
+      await expect(pending.locator("[data-loading]")).toBeVisible();
+      await expect(view.locator("[data-submit-status]")).toHaveText(progress);
+      const animation = await pending.evaluate(
+        (element) => getComputedStyle(element, "::after").animationName,
+      );
+      expect(animation).toBe(motion === "reduce" ? "none" : "session-wave");
+    } finally {
+      await route.fulfill({ status: 503 });
+    }
+    await expect(button).toBeEnabled();
+    await expect(view.locator("[data-submit-status]")).toBeEmpty();
+  }
+
+  await onboard(page, "Host");
+  await page.getByRole("button", { name: "Connect" }).click();
+  await checkPending(
+    page,
+    "create",
+    "Create live link",
+    "Creating link…",
+    "no-preference",
+  );
+  await page.getByRole("button", { name: "Create live link" }).click();
+  const link = page.getByLabel("Invitation link");
+  await expect(link).toHaveValue(/\/join#/);
+  const guest = await browser.newPage();
+  try {
+    await onboard(guest, "Guest", await link.inputValue());
+    await checkPending(guest, "join", "Join session", "Joining…", "reduce");
+  } finally {
+    await guest.close();
+  }
+});
+
 async function digest(path) {
   const hash = createHash("sha256");
   for await (const bytes of createReadStream(path)) hash.update(bytes);

@@ -8,7 +8,7 @@
 
 Bloop is an [open-source](#license) way to send files from your browser. Choose a file, share a link or QR code, and approve the person who asks to download it. Keep both browsers open. Nobody needs an account or an app.
 
-[**Try Bloop**](https://bloop-flame.vercel.app/) · [**Judge walkthrough**](Docs/Walkthrough.md) · [**Codex evidence**](Docs/EvidencePack.md) · [Compare all 34 features](#how-does-bloop-compare)
+[**Try Bloop**](https://bloop-flame.vercel.app/) · [**Sharing guide (PDF)**](Docs/Help.pdf) · [**Judge walkthrough**](Docs/Walkthrough.md) · [**Codex evidence**](Docs/EvidencePack.md) · [Compare all 34 features](#how-does-bloop-compare)
 
 ## Why use Bloop?
 

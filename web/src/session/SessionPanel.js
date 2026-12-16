@@ -131,8 +131,12 @@ export function mountSessionPanel(
         <input id="join-password" type="password" autocomplete="off" maxlength="256" /></div></div></div>
         </div></details>`
       }
-      <button class="primary" type="submit">${joining ? "Join session" : "Create live link"}</button>
+      <button class="primary" type="submit">
+        <b>${joining ? "Join session" : "Create live link"}</b>
+        <b data-loading>${joining ? "Joining…" : "Creating link…"}</b>
+      </button>
     </form>
+    <p class="visually-hidden" role="status" data-submit-status></p>
     <section class="session-invite" hidden>
       <h2>Invite people</h2>
       <label class="visually-hidden" for="session-link">Invitation link</label>
@@ -1140,6 +1144,7 @@ export function mountSessionPanel(
     }
     busy = true;
     const submit = form.querySelector("[type=submit]");
+    const submitStatus = root.querySelector("[data-submit-status]");
     field.value = "";
     const expiry = form.querySelector("#link-expiry")?.value;
     const requireApproval = form.querySelector("#require-approval")?.checked;
@@ -1147,6 +1152,9 @@ export function mountSessionPanel(
     if (selectionFieldset) selectionFieldset.disabled = true;
     submit.disabled = true;
     form.inert = true;
+    // The inert form is hidden from assistive technology during the request.
+    submitStatus.textContent =
+      submit.querySelector("[data-loading]").textContent;
     error.textContent = "";
     try {
       const admitted = joining
@@ -1270,6 +1278,7 @@ export function mountSessionPanel(
       busy = false;
       form.inert = false;
       submit.disabled = false;
+      submitStatus.textContent = "";
       if (selectionFieldset) selectionFieldset.disabled = false;
     }
   };

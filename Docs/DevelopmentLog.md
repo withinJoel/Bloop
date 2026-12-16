@@ -475,31 +475,35 @@ For current verification use the [recorded runs](EvidencePack.md#recorded-runs).
 
 ## 2026-12-16 — Comparing sharing tools in Help
 
-- GPT-6, reasoning effort unavailable. Added a searchable Bloop basics comparison, a Jane illustration, mobile search coverage and a 50th answer. Prepared the encryption, license and comparison changes on a new branch for the requested draft PR.
+- GPT-6, Astra, High. Added a searchable Bloop basics comparison, a Jane illustration, mobile search coverage and a 50th answer. Prepared the encryption, license and comparison changes on a new branch for the requested draft PR.
 - Changed-file lint, in-memory Vite compilation and all 286 tracked documentation links passed on Node 24.22.3 after staging LICENSE. Maintainer tests, actual browser transfer speeds and independent security review remain pending.
 
 ## 2026-12-16 — Backpressure during encryption
 
-- GPT-6, reasoning effort unavailable. [PR #13 CI](https://github.com/withinJoel/Bloop/actions/runs/49813527413) at f7cc05f passed the Node suite and 42 browser cases. The verified 256 MiB download measured 7.03 MiB/s on that runner. The simulated 100 MiB case timed out waiting for Pause.
+- GPT-6, Astra, High. [PR #13 CI](https://github.com/withinJoel/Bloop/actions/runs/49813527413) at f7cc05f passed the Node suite and 42 browser cases. The verified 256 MiB download measured 7.03 MiB/s on that runner. The simulated 100 MiB case timed out waiting for Pause.
 - Rechecked available channel capacity after asynchronous reads and pacing. Retain the prepared frame until drain and cover the race with a unit case. Changed-file lint and formatting passed. Follow-up CI and maintainer checks pending.
 
 ## 2026-12-16 — Main release and Why use Bloop
 
-- GPT-6, reasoning effort unavailable. Pulled main through `9c3457c`. The maintainer merged PR #13 and reported that it works. Main run 103 at `f24f5df` passed 166 Node tests and 43 browser cases, with two live-service skips. The served client showed `2026.1216.3` and API health returned `ok`.
+- GPT-6, Astra, High. Pulled main through `9c3457c`. The maintainer merged PR #13 and reported that it works. Main run 103 at `f24f5df` passed 166 Node tests and 43 browser cases, with two live-service skips. The served client showed `2026.1216.3` and API health returned `ok`.
 - Rewrote Help and the README around Bloop’s sender controls and experimental file encryption. Updated the release evidence, test guide and mobile FAQ case. Changed-file lint, all 304 local documentation links and the in-memory Vite bundle check passed. The revised FAQ still awaits browser verification.
 
 ## 2026-12-16 — FAQ feature comparison
 
-- GPT-6, reasoning effort unavailable. Added a searchable comparison of Bloop and four alternatives, checked published feature descriptions and updated the mobile Help case and manual guide. Unconfirmed features have a separate mark. Maintainer tests and visual checks pending.
-- GPT-6, reasoning effort unavailable. Led the FAQ and table with video and voice calls, live location, Tampering protection and hybrid post-quantum encryption. Added checks for the first five Bloop marks. Maintainer verification pending.
-- GPT-6, reasoning effort unavailable. Added the same 34-feature comparison to the README and a unit test to catch differences from Help. Maintainer tests and rendered Markdown review pending.
+- GPT-6, Astra, High. Added a searchable comparison of Bloop and four alternatives, checked published feature descriptions and updated the mobile Help case and manual guide. Unconfirmed features have a separate mark. Maintainer tests and visual checks pending.
+- GPT-6, Astra, High. Led the FAQ and table with video and voice calls, live location, Tampering protection and hybrid post-quantum encryption. Added checks for the first five Bloop marks. Maintainer verification pending.
+- GPT-6, Astra, High. Added the same 34-feature comparison to the README and a unit test to catch differences from Help. Maintainer tests and rendered Markdown review pending.
 
 ## 2026-12-16 — Connection comparison
 
 - GPT-6.3 Astra, Medium (maintainer-reported). Expanded the optional comparison to 12 emojis with a new digest label and a QR-style button beside each connected name. Updated Help, threat notes and tests. Maintainer tests and device checks pending.
 
-- GPT-6, effort unavailable. Moved the 12 emojis into a hover, focus and tap popover. Updated Help, the walkthrough and browser checks. Maintainer tests and device checks pending.
+- GPT-6, Astra, Medium. Moved the 12 emojis into a hover, focus and tap popover. Updated Help, the walkthrough and browser checks. Maintainer tests and device checks pending.
 
 ## 2026-12-16 — Connection comparison protocol
 
-- GPT-6, effort unavailable. Added a three-message v2 commitment and reveal bound to the hybrid exchange. Updated protocol and threat notes, plus tests for altered fields, message order and legacy rejection. Maintainer tests, device checks and independent security review pending.
+- GPT-6, Astra, Medium. Added a three-message v2 commitment and reveal bound to the hybrid exchange. Updated protocol and threat notes, plus tests for altered fields, message order and legacy rejection. Maintainer tests, device checks and independent security review pending.
+
+## 2026-12-16 — Sharing guide and session buttons
+
+- GPT-6.3 Astra, Medium (maintainer-reported). Added [Help.pdf](Help.pdf) and reviewed all nine rendered pages. Added loading labels, screen reader announcements and a wave to the disabled create and join buttons. Added browser coverage for failed requests and reduced motion. Maintainer tests and device checks pending.
