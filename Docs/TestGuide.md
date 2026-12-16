@@ -23,7 +23,7 @@ The 256 MiB case prints elapsed time and MiB/s from accepting the offer until th
 
 For a real-device comparison use the same sender, recipient, 256 MiB fixture, route, storage mode and browser versions on the previous build and this build. Keep both tabs foregrounded and compare three runs per build. Record admission-to-connected time separately from download time. Check responsiveness while chatting, pausing and resuming, including on a phone. Record any slowdown or failure before release. Local crypto throughput alone cannot predict end-to-end speed.
 
-Enable tampering protection. Check that both sides show the same emojis and the connection details describe hybrid encryption. A fresh session should negotiate new keys. Verify the downloaded digest with `certutil -hashfile "path-to-file" SHA256` on both Windows devices. A mixed-version pair must fail to connect. Check that a blocked browser cannot resume. Never include a link, packet contents or keys in a report.
+Enable tampering protection. Open the QR-style button beside each connected name. Compare all 12 emojis in three rows of four on both screens. Check that each button toggles only its own code, that a disconnect hides it, and the connection details describe hybrid encryption. A fresh session should negotiate new keys. Verify the downloaded digest with `certutil -hashfile "path-to-file" SHA256` on both Windows devices. Incompatible data protocols must fail to connect. If only the emoji display version differs, stop and update both clients before comparing. Check that a blocked browser cannot resume. Never include a link, packet contents or keys in a report.
 
 ## Recovery after channel startup
 
@@ -94,7 +94,7 @@ Review [the release checklist](FinalRelease.md) and [demo script](EvidencePack.m
 
 ### Why use Bloop in Help
 
-Check that the first five rows show ✓ for Bloop’s video calls, voice calls, live location sharing, optional Tampering protection and hybrid post-quantum encryption for files and messages. The introduction should explain how to compare four emojis over a separate trusted channel.
+Check that the first five rows show ✓ for Bloop’s video calls, voice calls, live location sharing, optional Tampering protection and hybrid post-quantum encryption for files and messages. The introduction should explain how to compare 12 emojis over a separate trusted channel.
 
 On a narrow screen and a desktop, open **Help → Bloop basics**. Search for `why use Bloop`, `approval filename`, `post quantum` and `ToffeeShare folder` in turn. Each search should find the same answer. Confirm approval before filenames, device blocking and the separate encryption explanation for calls.
 

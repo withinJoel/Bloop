@@ -35,7 +35,7 @@ The five criteria total 100 points. [Official rubric](https://www.geeksforgeeks.
 | Bloop capability | Why it matters | Evidence |
 | --- | --- | --- |
 | Approval before filenames appear | A forwarded invitation alone cannot reveal the catalog under the default settings. | [Default](../web/src/session/SessionPanel.js#L122) · [Approval scenario](../tests/e2e/Sharing.spec.js#L94) |
-| Optional four-emoji comparison | Two people can check the current connection over a trusted channel. A display name or code cannot establish personal identity. | [Code derivation](../web/src/session/SafetyCode.js) |
+| Optional 12-emoji comparison | Two people can check the current connection over a trusted channel. A display name or code cannot establish personal identity. | [Code derivation](../web/src/session/SafetyCode.js) |
 | Block one device and replace the invitation | Other admitted recipients can continue. A successful session stop rejects new joins even before the invitation expires. | [Sharing rules](Architecture.md#step-10-sharing) · [Stop scenario](../tests/e2e/Sharing.spec.js#L315) |
 | Authorization and integrity checks on resume | A partial file alone cannot grant access. Bloop verifies the local prefix and the selected source before continuing. | [Recovery scenarios](../tests/e2e/Recovery.spec.js) |
 

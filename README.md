@@ -57,7 +57,7 @@ With one **Connect** link you can exchange files, chat, make voice or video call
 | Video calls | ✓ | — | — | ✓ | — |
 | Voice calls | ✓ | — | — | ✓ | — |
 | Live location sharing | ✓ | — | — | — | — |
-| Tampering protection (four-emoji check) | ✓ | — | — | — | — |
+| Tampering protection (12-emoji check) | ✓ | — | — | — | — |
 | Hybrid post-quantum encryption for files and messages | ✓ | — | — | — | — |
 | Screen sharing | ✓ | — | — | ✓ | ✓ |
 | Send files both ways in one room | ✓ | — | — | ✓ | ✓ |
@@ -89,7 +89,7 @@ With one **Connect** link you can exchange files, chat, make voice or video call
 | Remote desktop control | ✕ | — | — | ✓ | — |
 | Built-in recording | ✕ | — | — | ✓ | — |
 
-Bloop’s **Tampering protection** is optional. Compare four emojis with your guest over a separate trusted channel. Experimental hybrid post-quantum encryption covers files and messages. Calls and screen sharing use standard WebRTC encryption.
+Bloop’s **Tampering protection** is optional. Compare 12 emojis with your guest over a separate trusted channel. Experimental hybrid post-quantum encryption covers files and messages. Calls and screen sharing use standard WebRTC encryption.
 
 Some features depend on the browser or device. Weblink requires its desktop app on the computer being controlled.
 
@@ -99,7 +99,7 @@ Bloop combines live approval, encrypted transfers and recovery in one browser se
 
 | What could go wrong? | What Bloop lets you do |
 | --- | --- |
-| The invitation reaches a stranger. | Deny the request before the file list appears. Check the person through a trusted channel and optionally compare four emojis to check the connection. |
+| The invitation reaches a stranger. | Deny the request before the file list appears. Check the person through a trusted channel and optionally compare 12 emojis to check the connection. |
 | Someone records the transfer. | Bloop uses X25519 and ML-KEM-768 together to establish fresh keys. AES-256-GCM protects file chunks, names, previews and messages inside the WebRTC connection. [Protocol](Docs/Protocol.md#hybrid-data-encryption) |
 | A download breaks halfway through. | With disk recovery enabled on a supported browser, Bloop checks authorization and verifies the saved bytes before resuming. [Recovery](Docs/Architecture.md#step-11-recovery-and-bandwidth) |
 | One guest loses access. | Block that device and rotate the invitation while other approved guests continue. Stop the session to close access for everyone. |
@@ -190,7 +190,7 @@ Use [verify-bloop](.agents/skills/verify-bloop/SKILL.md) for the local test sequ
 
 ## Privacy and security
 
-Both browsers need the same data protocol. Open connection details to check whether hybrid encryption is active. For an extra check, enable **Tampering protection** before creating the link and compare the four emojis over a trusted channel. Stop if they differ. Audio, camera and screen streams use standard WebRTC media encryption.
+Both browsers need the same data protocol. Open connection details to check whether hybrid encryption is active. For an extra check, enable **Tampering protection** before creating the link and use the QR-style button beside each connected name to compare all 12 emojis over a trusted channel. Stop if they differ. Audio, camera and screen streams use standard WebRTC media encryption.
 
 Treat invite links and QR codes as secrets. Enable approval when the audience matters. Display names are self-declared. Access can expire or be revoked, and recipients can retain anything they already received. The application server never carries file payloads. Temporary signalling records can include connection metadata.
 

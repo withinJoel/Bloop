@@ -493,3 +493,7 @@ For current verification use the [recorded runs](EvidencePack.md#recorded-runs).
 - GPT-6, reasoning effort unavailable. Added a searchable comparison of Bloop and four alternatives, checked published feature descriptions and updated the mobile Help case and manual guide. Unconfirmed features have a separate mark. Maintainer tests and visual checks pending.
 - GPT-6, reasoning effort unavailable. Led the FAQ and table with video and voice calls, live location, Tampering protection and hybrid post-quantum encryption. Added checks for the first five Bloop marks. Maintainer verification pending.
 - GPT-6, reasoning effort unavailable. Added the same 34-feature comparison to the README and a unit test to catch differences from Help. Maintainer tests and rendered Markdown review pending.
+
+## 2026-12-16 — Connection comparison
+
+- GPT-6.3 Astra, Medium (maintainer-reported). Expanded the optional comparison to 12 emojis with a new digest label and a QR-style button beside each connected name. Updated Help, threat notes and tests. Maintainer tests and device checks pending.

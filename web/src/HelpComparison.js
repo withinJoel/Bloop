@@ -5,7 +5,7 @@ const rows = [
   ["Video calls", "✓——✓—"],
   ["Voice calls", "✓——✓—"],
   ["Live location sharing", "✓————"],
-  ["Tampering protection (four-emoji check)", "✓————"],
+  ["Tampering protection (12-emoji check)", "✓————"],
   ["Hybrid post-quantum encryption for files and messages", "✓————"],
   ["Screen sharing", "✓——✓✓"],
   ["Send files both ways in one room", "✓——✓✓"],

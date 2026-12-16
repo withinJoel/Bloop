@@ -107,14 +107,25 @@ for (const [engine, guestBrowser] of [
         guestStatus.getByText("Connected", { exact: true }),
       ).toBeVisible({ timeout: 40000 });
 
-      // Tampering protection: both screens work out the same four emojis.
+      // Tampering protection: both screens work out the same 12 emojis.
       const ownerCode = ownerStatus.locator("[data-safety-code]");
       const guestCode = guestStatus.locator("[data-safety-code]");
-      await expect(ownerCode).not.toBeEmpty();
-      await expect(guestCode).not.toBeEmpty();
+      const compare = { name: /^Compare emojis with / };
+      const ownerToggle = ownerStatus.getByRole("button", compare);
+      const guestToggle = guestStatus.getByRole("button", compare);
+      await expect(ownerToggle).toBeVisible();
+      await expect(ownerCode).toBeHidden();
+      await ownerToggle.click();
+      await expect(ownerCode).toBeVisible();
+      await expect(guestCode).toBeHidden();
+      await guestToggle.click();
+      await expect(guestCode).toBeVisible();
       const emojis = await ownerCode.textContent();
-      expect(Array.from(emojis)).toHaveLength(4);
+      expect(Array.from(emojis)).toHaveLength(12);
       expect(await guestCode.textContent()).toBe(emojis);
+      await ownerToggle.press("Enter");
+      await expect(ownerCode).toBeHidden();
+      await expect(guestCode).toBeVisible();
 
       async function message(from, to, text) {
         await from.getByLabel("Message", { exact: true }).fill(text);

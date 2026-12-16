@@ -1,17 +1,39 @@
-/* Tampering protection: four emojis under a person's name, matching on both screens. */
+#app .session-panel .connection-list button.safety-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  padding: 0;
+  border-radius: 0.875rem;
+  background: var(--surface);
+  color: var(--primary);
+}
+#app
+  .session-panel
+  .connection-list
+  button.safety-toggle[aria-expanded="true"] {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.safety-toggle svg {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+}
 .safety-check {
   flex: 1 1 100%;
   min-width: 0;
+  padding: 0.75rem;
+  border-radius: 1rem;
+  background: var(--surface);
+  text-align: center;
+  font-size: 0.9rem;
 }
 .safety-code {
-  display: flex;
-  gap: 0.5rem;
-  margin: 0;
-  font-size: 1.75rem;
-  line-height: 1.2;
-}
-.safety-code span {
-  display: inline-block;
-  animation: pop 0.5s var(--spring) backwards;
-  animation-delay: calc(var(--index) * 90ms);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-inline-size: 12rem;
+  margin: 0 auto 0.5rem;
+  font-size: clamp(1.25rem, 7vw, 1.75rem);
+  line-height: 1.5;
 }

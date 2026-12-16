@@ -408,7 +408,7 @@ test("Help explains why to use Bloop and the scope of hybrid encryption", async 
     "Video calls",
     "Voice calls",
     "Live location sharing",
-    "Tampering protection (four-emoji check)",
+    "Tampering protection (12-emoji check)",
     "Hybrid post-quantum encryption for files and messages",
   ];
   for (const [index, feature] of highlights.entries()) {
@@ -459,7 +459,7 @@ test("tampering protection is off by default and explained in Help", async ({
     .getByText("Tampering protection")
     .click();
   await expect(heading).toBeVisible();
-  await dialog.getByText("Why do I see four emojis?").click();
+  await dialog.getByText("Why do I see 12 emojis?").click();
   await expect(dialog.getByText(/Each browser independently/)).toBeVisible();
 });
 

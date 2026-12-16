@@ -1,10 +1,10 @@
 // Tampering protection: a short emoji code that both browsers work out on their
 // own from the two DTLS certificate fingerprints and hybrid handshake.
-// Signalling carries those fingerprints, so a tampered signalling path leaves
-// the two screens showing different codes.
+// Comparing the full code can reveal a substituted connection.
 
-export const SAFETY_CODE_LENGTH = 4;
-const DOMAIN = "bloop-safety-code-v2";
+export const SAFETY_CODE_LENGTH = 12;
+// Keep a legacy four-emoji display from matching the start of this code.
+const DOMAIN = "bloop-safety-code-v3";
 
 // 256 single-code-point emojis, so each hash byte picks exactly one.
 export const SAFETY_ALPHABET = Array.from(
@@ -41,7 +41,7 @@ export function fingerprintsOf(sdp) {
   ].sort();
 }
 
-// The same four emojis on both sides: the two sides are sorted, so it does not
+// The same 12 emojis on both sides: the two sides are sorted, so it does not
 // matter which browser is "local". Returns null if either side has no
 // fingerprint to work from.
 export async function safetyCode(localSdp, remoteSdp, transcript) {

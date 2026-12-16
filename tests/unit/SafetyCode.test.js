@@ -28,7 +28,7 @@ test("the alphabet has 256 distinct single emojis", () => {
     assert.equal(Array.from(emoji).length, 1, emoji);
 });
 
-test("both browsers work out the same four emojis", async () => {
+test("both browsers work out the same 12 emojis", async () => {
   const onAlice = await safetyCode(
     description(ALICE),
     description(BOB),
@@ -39,6 +39,7 @@ test("both browsers work out the same four emojis", async () => {
     description(ALICE),
     transcript,
   );
+  assert.equal(SAFETY_CODE_LENGTH, 12);
   assert.equal(onAlice.length, SAFETY_CODE_LENGTH);
   assert.deepEqual(onAlice, onBob);
   for (const emoji of onAlice) assert.ok(SAFETY_ALPHABET.includes(emoji));

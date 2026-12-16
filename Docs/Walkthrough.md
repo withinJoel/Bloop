@@ -25,7 +25,7 @@ A network timeout is inconclusive. Try [two local profiles](../README.md#install
 
 ### Show what makes Bloop different
 
-Open **Help → Bloop basics** and search for **why use Bloop**. Then try a fresh invitation with **Tampering protection** enabled. After approval, open connection details and compare the four emojis through a separate trusted channel. Stop if they differ. The file list can already be visible by then, so confirm the person before admitting them.
+Open **Help → Bloop basics** and search for **why use Bloop**. Then try a fresh invitation with **Tampering protection** enabled. After approval, tap the QR-style button beside the other person’s name and compare all 12 emojis through a separate trusted channel. Stop if they differ. The file list can already be visible by then, so confirm the person before admitting them.
 
 The default approval gate controls who gets in. The [experimental hybrid exchange](Protocol.md#hybrid-data-encryption) protects files and messages against the risk of future decryption. Calls and shared screens use standard WebRTC media encryption. The [comparison notes](Requirements.md#file-encryption-and-peer-verification) explain the scope of that distinction.
 

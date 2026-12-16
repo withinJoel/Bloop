@@ -16,7 +16,7 @@ export const helpTopics = [
         "Why use Bloop instead of other file-sharing apps?",
         [
           "One Connect link lets you exchange files, chat, start a voice or video call and share your screen. Enable live location sharing and you can choose who sees your location for up to 15 minutes. Nobody needs an account or an app.",
-          "Bloop adds experimental hybrid post-quantum encryption to files and messages. For an extra check, turn on Tampering protection and compare four emojis with your guest over a separate channel you trust. Calls and screen sharing use standard WebRTC encryption.",
+          "Bloop adds experimental hybrid post-quantum encryption to files and messages. For an extra check, turn on Tampering protection and compare 12 emojis with your guest over a separate channel you trust. Calls and screen sharing use standard WebRTC encryption.",
           "Use Send to share a folder with up to ten people. By default, each guest needs your approval before they see a filename. You can block one device and replace the link while everyone else keeps downloading. Keep both browsers open. Bloop keeps no cloud copy.",
         ].join("\n\n"),
         scenes.whyBloop,
@@ -108,7 +108,7 @@ export const helpTopics = [
       ],
       [
         "Should I turn on tampering protection?",
-        "Turn it on if you can compare four emojis with your guest over a trusted channel. It’s optional and off by default. See Tampering protection after you connect.",
+        "Turn it on if you can compare 12 emojis with your guest over a trusted channel. It’s optional and off by default. See Tampering protection after you connect.",
         scenes.protection,
       ],
     ],
@@ -151,17 +151,17 @@ export const helpTopics = [
       "If the host enabled this optional check, compare the codes before sharing. Otherwise, go straight to the topic you need.",
     items: [
       [
-        "Why do I see four emojis?",
-        "Each browser independently turns information from the connection’s keys into four emojis. Comparing them helps you spot a connection that may have been intercepted.",
+        "Why do I see 12 emojis?",
+        "Each browser independently turns information from the connection’s keys into 12 emojis. Comparing them helps you spot a connection that may have been intercepted.",
         scenes.code,
       ],
       [
         "How do we compare them?",
-        "Find the code for the same pair of devices. Compare all four in order, side by side or over a separate call you trust. Don’t rely on the chat you’re checking.",
+        "On each device, tap the QR-style button beside the other person’s name. Compare all 12 in order, side by side or over a separate call you trust. Don’t rely on the chat you’re checking.",
         scenes.compare,
       ],
       [
-        "What if all four match?",
+        "What if all 12 match?",
         "A match is a good sign that you’re checking the same connection. Confirm who you’re speaking with before you send anything private.",
         scenes.same,
       ],
