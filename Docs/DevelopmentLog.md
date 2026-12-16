@@ -452,3 +452,8 @@ For current verification use the [recorded runs](EvidencePack.md#recorded-runs).
 
 - GPT-6 family, exact variant and reasoning effort unavailable. Made Send the main home action, added a copy assertion and revised the judge walkthrough, comparison, README, release guidance and architecture diagrams.
 - Checked first-party competitor sources, local Markdown links, badge responses and static home layouts. The private workflow badge returned 404, so the README identifies verified run 85. Application tests and manual handoff checks await the maintainer.
+
+## 2026-12-16 — README demo and documentation checks
+
+- GPT-6 family, exact variant and effort unavailable. Captured the Send-first layouts and eight handoff states, added three engineering examples and expandable architecture notes, and wired a tracked Markdown link check into CI.
+- Local Chromium on Windows with Node 26.13.0 downloaded the sample byte for byte and rejected a new join after stop. The first sandbox capture timed out before download. Reviewed all final frames for visible invite data. Full application tests remain pending.

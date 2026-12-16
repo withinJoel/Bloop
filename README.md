@@ -1,3 +1,5 @@
+![Bloop · Share a file. Choose who gets in.](Docs/screenshots/Banner.png)
+
 # Bloop · Live file sharing with sender approval
 
 [![Main CI run 85 · passed](https://img.shields.io/badge/Main%20CI%20%2385-passed-14694A?logo=githubactions)](https://github.com/withinJoel/Bloop/actions/runs/49313842545/job/151738331538)
@@ -7,6 +9,12 @@
 **What if a client forwards your draft link?** With Bloop’s default approval setting, the next visitor has to ask you before they can even see the filename. You can admit the client, deny another request and close the link when you’re done. Anyone who saved a copy keeps it.
 
 [**Try Bloop**](https://bloop-flame.vercel.app/) · [**Judge walkthrough**](Docs/Walkthrough.md) · [**Codex evidence**](Docs/EvidencePack.md) · [Compare alternatives](Docs/Requirements.md#existing-products)
+
+![Maya admits Alex, who downloads Jane.png. Maya stops the session and Sam cannot reuse the invitation.](Docs/screenshots/Handoff.gif)
+
+[Step through the stills](Docs/Walkthrough.md#the-guest-waits-for-approval) · [Desktop and mobile layouts](Docs/Walkthrough.md#3-explore-the-rest-of-bloop) · [Explore the architecture](#architecture)
+
+The loop shows eight moments from a local Chromium session. The invitation is masked and the timing is condensed.
 
 ## Try a protected handoff
 
@@ -32,11 +40,11 @@ These are local Chromium captures. The [device walkthrough](Docs/Walkthrough.md#
 
 ## Engineering highlights
 
-| Question | What to inspect |
-| --- | --- |
-| Can a forwarded link be reused after the sender stops? | A [fresh browser submits the old invitation](tests/e2e/Sharing.spec.js#L307). The test expects HTTP 403 and a hidden filename. |
-| Can a slow receiver exhaust the sender’s memory? | [Bounded reads and per-peer credit](Docs/Architecture.md#step-10-sharing) limit queued bytes. [100 and 256 MiB tests](tests/e2e/Sharing.spec.js#L228) compare saved sizes and SHA-256 hashes. |
-| Can a transfer resume safely? | [Recovery tests](tests/e2e/Recovery.spec.js) exercise two reconnects, a corrupt partial and revoked access. Follow the Codex investigation from [failed CI](https://github.com/withinJoel/Bloop/actions/runs/49120658443) to [fix](https://github.com/withinJoel/Bloop/commit/801f6d3) to [passing rerun](https://github.com/withinJoel/Bloop/actions/runs/49125882432). |
+| Problem | What changed | Evidence |
+| --- | --- | --- |
+| A download resumed only once across two reconnects. | Codex traced the failure to channel startup and teardown. Bloop now buffers early messages and preserves the checkpoint while an acknowledgement is pending. | [Failed CI](https://github.com/withinJoel/Bloop/actions/runs/49120658443) → [fix](https://github.com/withinJoel/Bloop/commit/801f6d3) → [passing rerun](https://github.com/withinJoel/Bloop/actions/runs/49125882432) |
+| A slow disk could leave the sender reading ahead. | The sender limits outstanding reads and waits for receiver capacity. Compatible browsers can stream large files to the download manager. | [100 and 256 MiB downloads](tests/e2e/Sharing.spec.js#L228) compare saved sizes and SHA-256 hashes. |
+| Blocking a guest could stall during a server outage. | The owner disconnects that guest locally before asking the server to revoke access. Bloop reports a failed server request. | [Simulated HTTP 503](tests/e2e/Calls.spec.js#L426) and a separate [old-link regression](tests/e2e/Sharing.spec.js#L307) after stopping the session. |
 
 [Latest CI runs](https://github.com/withinJoel/Bloop/actions/workflows/ci.yml) · [Main CI run 85](https://github.com/withinJoel/Bloop/actions/runs/49313842545/job/151738331538) recorded 161 unit and integration passes, two skips and 41 browser passes on 14 December 2026. It predates the forwarded-link test. [Results by revision and device](Docs/EvidencePack.md#recorded-runs)
 
@@ -44,7 +52,28 @@ These are local Chromium captures. The [device walkthrough](Docs/Walkthrough.md#
 
 ![Hosted Bloop with sender and recipient browsers exchanging encrypted file chunks over WebRTC. Vercel functions handle approval and signalling using expiring Redis state.](Docs/Architecture.png)
 
-The sender keeps the source file open. The recipient’s browser handles storage and optional recovery. STUN helps find a route. TURN is off by default and can relay encrypted traffic when configured. [Transfer sequence](Docs/Architecture.md#transfer-flow) · [Protocol](Docs/Protocol.md) · [Deployment](Docs/Deployment.md)
+[Trace a transfer](Docs/Architecture.md#transfer-flow) · [Protocol](Docs/Protocol.md) · [Deployment](Docs/Deployment.md)
+
+<details>
+<summary><strong>Sender</strong> · What does a forwarded link reveal?</summary>
+
+With approval on, a visitor can ask to join. The sender keeps the selection in memory and sends the catalog only to an authorized browser. [Admission controls](web/src/session/SessionPanel.js#L122) · [Sharing rules](Docs/Architecture.md#step-10-sharing)
+
+</details>
+
+<details>
+<summary><strong>Server</strong> · Where does file content travel?</summary>
+
+The API handles admission and signalling. Hosted Redis records expire. File bytes travel over encrypted WebRTC. STUN helps find a route. Optional TURN can relay encrypted traffic and is off by default. [Connection setup](Docs/Architecture.md#step-08-browser-connections)
+
+</details>
+
+<details>
+<summary><strong>Recipient</strong> · Can an interrupted download resume?</summary>
+
+Opt-in recovery keeps partial bytes on the receiving device. Bloop checks the retained data and requires valid access before continuing. [Recovery design](Docs/Architecture.md#step-11-recovery-and-bandwidth) · [Corruption and revocation scenarios](tests/e2e/Recovery.spec.js)
+
+</details>
 
 ## Install and run
 
@@ -79,7 +108,7 @@ npm run verify
 
 `verify` runs lint, formatting, unit and integration tests, the production build and Playwright. Optional Redis and hosted cases skip in the local run. See the [verification checklist](Docs/TestGuide.md#step-18-documentation-and-evidence-checks) for manual checks and how to report results.
 
-The [CI workflow](.github/workflows/ci.yml) runs on pushes and pull requests without production secrets. It runs lint, formatting, unit and integration tests, the build and Playwright. CI installs Chromium, Firefox and WebKit with their Linux dependencies for the connection tests. Check the [Actions runs](https://github.com/withinJoel/Bloop/actions/workflows/ci.yml) for the commit being reviewed.
+The [CI workflow](.github/workflows/ci.yml) checks local Markdown links and images before installing dependencies, then runs the application checks. Run `node scripts/CheckDocumentation.js` from a Git checkout for just the documentation check. [Actions runs](https://github.com/withinJoel/Bloop/actions/workflows/ci.yml)
 
 Use [verify-bloop](.agents/skills/verify-bloop/SKILL.md) for the local test sequence and [check-bloop-evidence](.agents/skills/check-bloop-evidence/SKILL.md) to reconcile GitHub jobs, reviews and device observations before release. In Codex CLI, select either with `/skills` or mention it by name, for example `$check-bloop-evidence`. [Skill discovery](https://learn.chatgpt.com/docs/build-skills)
 

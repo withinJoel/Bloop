@@ -71,6 +71,10 @@ See the [CI and device observations](EvidencePack.md#release-evidence-checked-on
 
 ## Step 18 documentation and evidence checks
 
+Run `node scripts/CheckDocumentation.js` in a Git checkout after adding new assets to the index. CI runs this before dependency installation. It checks inline relative Markdown links and images against tracked paths with exact casing, plus Markdown heading fragments. External URLs, source line numbers and rendered diagrams need separate inspection.
+
+In GitHub’s rendered README, check all eight GIF frames for readable labels and masked invitations. Open the stills and expand the sender, server and recipient sections with the keyboard.
+
 Use Node 24.x and Windows CMD. Keep optional Redis and hosted checks disabled for the local run.
 
 ```cmd
