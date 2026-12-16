@@ -378,7 +378,12 @@ test("Help explains why to use Bloop and the scope of hybrid encryption", async 
   const dialog = page.getByRole("dialog", { name: "Help" });
   const question = "Why use Bloop instead of other file-sharing apps?";
   await expect(dialog.getByText(question)).toBeVisible();
-  for (const query of ["why use Bloop", "approval filename", "post quantum"]) {
+  for (const query of [
+    "why use Bloop",
+    "approval filename",
+    "post quantum",
+    "ToffeeShare folder",
+  ]) {
     await dialog.getByRole("searchbox").fill(query);
     await expect(dialog.locator("summary:visible")).toHaveText([question]);
   }
@@ -386,12 +391,40 @@ test("Help explains why to use Bloop and the scope of hybrid encryption", async 
   const answer = dialog.locator("details[open]");
   await expect(answer).toContainText("before they see a filename");
   await expect(answer).toContainText("block one device");
-  await expect(answer).toContainText("only Bloop documented");
   await expect(answer).toContainText("experimental hybrid post-quantum");
   await expect(answer).toContainText("standard WebRTC encryption");
-  await expect(answer).not.toContainText(
-    /FilePizza|ToffeeShare|Weblink|Miseshare/,
+  const table = answer.getByRole("table", { name: "File sharing and calls" });
+  await expect(table.getByRole("columnheader")).toHaveText([
+    "Feature",
+    "Bloop",
+    "FilePizza",
+    "ToffeeShare",
+    "Weblink",
+    "Miseshare",
+  ]);
+  const rows = table.locator("tbody tr");
+  await expect(rows).toHaveCount(34);
+  const highlights = [
+    "Video calls",
+    "Voice calls",
+    "Live location sharing",
+    "Tampering protection (four-emoji check)",
+    "Hybrid post-quantum encryption for files and messages",
+  ];
+  for (const [index, feature] of highlights.entries()) {
+    const row = rows.nth(index);
+    await expect(row.getByRole("rowheader")).toHaveText(feature);
+    await expect(row.getByRole("cell").first()).toHaveText("✓");
+  }
+  await expect(table.getByRole("cell")).toHaveCount(34 * 5);
+  const folder = rows.filter({ hasText: "Send a folder directly" });
+  await expect(folder.getByRole("cell")).toHaveText(["✓", "✓", "✕", "✓", "—"]);
+  await expect(folder.getByRole("cell", { name: "Not supported" })).toHaveCount(
+    1,
   );
+  await expect(
+    answer.getByRole("region", { name: "Scroll to compare apps" }),
+  ).toHaveAttribute("tabindex", "0");
   expect(
     await answer.evaluate((node) => node.scrollWidth <= node.clientWidth),
   ).toBe(true);

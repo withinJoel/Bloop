@@ -42,13 +42,55 @@ function createDialog(id, title, closeLabel) {
   return { dialog, body };
 }
 
+function featureTable({ apps, rows }) {
+  const region = make("div", "help-comparison");
+  region.tabIndex = 0;
+  region.setAttribute("role", "region");
+  region.setAttribute("aria-label", "Scroll to compare apps");
+  const table = make("table");
+  table.createCaption().textContent = "File sharing and calls";
+  table.caption.className = "visually-hidden";
+  const header = table.createTHead().insertRow();
+  for (const name of ["Feature", ...apps]) {
+    const cell = make("th", "", name);
+    cell.scope = "col";
+    header.append(cell);
+  }
+  const labels = { "✓": "Supported", "✕": "Not supported", "—": "Unconfirmed" };
+  const body = table.createTBody();
+  for (const [feature, marks] of rows) {
+    const row = body.insertRow();
+    const title = make("th", "", feature);
+    title.scope = "row";
+    row.append(title);
+    for (const mark of marks) {
+      const cell = row.insertCell();
+      cell.textContent = mark;
+      cell.setAttribute("aria-label", labels[mark]);
+    }
+  }
+  region.append(table);
+  return region;
+}
+
 function accordion(items) {
   const list = make("div", "help-list");
-  for (const [question, answer, scene] of items) {
+  for (const [question, answer, scene, comparison] of items) {
     const details = make("details");
     details.append(make("summary", "", question));
     for (const paragraph of answer.split("\n\n"))
       details.append(make("p", "", paragraph));
+    if (comparison) {
+      details.append(
+        make("p", "", "✓ Supported · ✕ Not supported · — Unconfirmed"),
+        featureTable(comparison),
+        make(
+          "p",
+          "",
+          "Based on published features as of 16 December 2026. Some features depend on your browser or device. Weblink requires its desktop app on the computer being controlled.",
+        ),
+      );
+    }
     attachScene(details, scene);
     list.append(details);
   }
@@ -112,9 +154,17 @@ function buildHelp() {
       make("p", "info-intro", intro),
       list,
     );
-    const answers = items.map(([question, answer], position) => ({
+    const answers = items.map(([question, answer, , comparison], position) => ({
       node: list.children[position],
-      text: normalize([title, question, answer].join(" ")),
+      text: normalize(
+        [
+          title,
+          question,
+          answer,
+          comparison?.apps.join(" "),
+          comparison?.rows.map(([feature]) => feature).join(" "),
+        ].join(" "),
+      ),
     }));
     return { section, heading, button, answers };
   });

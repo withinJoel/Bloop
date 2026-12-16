@@ -94,7 +94,11 @@ Review [the release checklist](FinalRelease.md) and [demo script](EvidencePack.m
 
 ### Why use Bloop in Help
 
-On a narrow screen and a desktop, open **Help → Bloop basics**. Search for `why use Bloop`, `approval filename` and `post quantum` in turn. Each search should find the same answer. Confirm that the text explains approval before filenames, blocking a device, the extra protection for files and messages, and standard WebRTC encryption for calls. There should be no competitor feature list. Check the Jane illustration with reduced motion on and off.
+Check that the first five rows show ✓ for Bloop’s video calls, voice calls, live location sharing, optional Tampering protection and hybrid post-quantum encryption for files and messages. The introduction should explain how to compare four emojis over a separate trusted channel.
+
+On a narrow screen and a desktop, open **Help → Bloop basics**. Search for `why use Bloop`, `approval filename`, `post quantum` and `ToffeeShare folder` in turn. Each search should find the same answer. Confirm approval before filenames, device blocking and the separate encryption explanation for calls.
+
+Scroll the comparison by touch and keyboard in both themes. Check that the feature column and app headers stay visible, Miseshare is reachable and the dialog fits the screen. For sending a folder directly, expect ✓ for Bloop, FilePizza and Weblink, ✕ for ToffeeShare and — for Miseshare. Confirm a screen reader announces the headers and mark meanings. Check Jane with reduced motion on and off.
 
 ```cmd
 npm run build

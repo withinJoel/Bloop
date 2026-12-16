@@ -8,7 +8,7 @@
 
 Bloop is an [open-source](#license) way to send files from your browser. Choose a file, share a link or QR code, and approve the person who asks to download it. Keep both browsers open. Nobody needs an account or an app.
 
-[**Try Bloop**](https://bloop-flame.vercel.app/) · [**Judge walkthrough**](Docs/Walkthrough.md) · [**Codex evidence**](Docs/EvidencePack.md) · [Compare encryption](#how-does-bloop-compare)
+[**Try Bloop**](https://bloop-flame.vercel.app/) · [**Judge walkthrough**](Docs/Walkthrough.md) · [**Codex evidence**](Docs/EvidencePack.md) · [Compare all 34 features](#how-does-bloop-compare)
 
 ## Why use Bloop?
 
@@ -47,6 +47,53 @@ These are local Chromium captures. The [device walkthrough](Docs/Walkthrough.md#
 </details>
 
 ## How does Bloop compare?
+
+With one **Connect** link you can exchange files, chat, make voice or video calls and share your screen. Enable live location sharing to let people choose who can see their location for up to 15 minutes.
+
+**✓ Supported** · **✕ Not supported** · **— Unconfirmed** in the [published sources](Docs/Requirements.md#file-encryption-and-peer-verification) reviewed on 16 December 2026.
+
+| Feature | Bloop | FilePizza | ToffeeShare | Weblink | Miseshare |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| Video calls | ✓ | — | — | ✓ | — |
+| Voice calls | ✓ | — | — | ✓ | — |
+| Live location sharing | ✓ | — | — | — | — |
+| Tampering protection (four-emoji check) | ✓ | — | — | — | — |
+| Hybrid post-quantum encryption for files and messages | ✓ | — | — | — | — |
+| Screen sharing | ✓ | — | — | ✓ | ✓ |
+| Send files both ways in one room | ✓ | — | — | ✓ | ✓ |
+| Text chat | ✓ | — | — | ✓ | ✓ |
+| Private messages | ✓ | — | — | ✓ | — |
+| Share by link | ✓ | ✓ | ✓ | ✓ | ✓ |
+| No account required | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Peer-to-peer files | ✓ | ✓ | ✓ | ✓ | ✓ |
+| No cloud copy needed | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Multiple recipients | ✓ | ✓ | — | ✓ | ✓ |
+| QR invitations | ✓ | — | — | ✓ | — |
+| Optional password | ✓ | ✓ | — | ✓ | — |
+| Set link expiry | ✓ | — | — | — | — |
+| Approve guests before they see filenames | ✓ | — | — | — | — |
+| Block one device and replace the link | ✓ | — | — | — | — |
+| Send a folder directly | ✓ | ✓ | ✕ | ✓ | — |
+| Browse a shared file list | ✓ | — | — | ✓ | — |
+| Accept individual file offers | ✓ | — | — | ✓ | ✓ |
+| Preview images and PDFs | ✓ | — | — | — | — |
+| Package files as a ZIP | ✕ | ✓ | ✕ | ✓ | — |
+| Pick files within a shared folder before download | ✓ | ✕ | ✕ | ✕ | — |
+| Track transfer progress | ✓ | ✓ | ✓ | ✓ | — |
+| Pause and resume | ✓ | — | — | ✓ | — |
+| Resume after disconnecting | ✓ | — | — | ✓ | — |
+| SHA-256 receipts | ✓ | — | — | — | — |
+| Export recent messages | ✓ | — | — | — | — |
+| Keep chat history between visits | ✕ | — | — | ✓ | ✕ |
+| Lossless screen mode for text | ✕ | — | — | — | ✓ |
+| Remote desktop control | ✕ | — | — | ✓ | — |
+| Built-in recording | ✕ | — | — | ✓ | — |
+
+Bloop’s **Tampering protection** is optional. Compare four emojis with your guest over a separate trusted channel. Experimental hybrid post-quantum encryption covers files and messages. Calls and screen sharing use standard WebRTC encryption.
+
+Some features depend on the browser or device. Weblink requires its desktop app on the computer being controlled.
+
+### Sharing a draft with a client
 
 Bloop combines live approval, encrypted transfers and recovery in one browser session. Here’s how that helps with an unreleased draft.
 

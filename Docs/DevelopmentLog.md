@@ -487,3 +487,9 @@ For current verification use the [recorded runs](EvidencePack.md#recorded-runs).
 
 - GPT-6, reasoning effort unavailable. Pulled main through `9c3457c`. The maintainer merged PR #13 and reported that it works. Main run 103 at `f24f5df` passed 166 Node tests and 43 browser cases, with two live-service skips. The served client showed `2026.1216.3` and API health returned `ok`.
 - Rewrote Help and the README around Bloop’s sender controls and experimental file encryption. Updated the release evidence, test guide and mobile FAQ case. Changed-file lint, all 304 local documentation links and the in-memory Vite bundle check passed. The revised FAQ still awaits browser verification.
+
+## 2026-12-16 — FAQ feature comparison
+
+- GPT-6, reasoning effort unavailable. Added a searchable comparison of Bloop and four alternatives, checked published feature descriptions and updated the mobile Help case and manual guide. Unconfirmed features have a separate mark. Maintainer tests and visual checks pending.
+- GPT-6, reasoning effort unavailable. Led the FAQ and table with video and voice calls, live location, Tampering protection and hybrid post-quantum encryption. Added checks for the first five Bloop marks. Maintainer verification pending.
+- GPT-6, reasoning effort unavailable. Added the same 34-feature comparison to the README and a unit test to catch differences from Help. Maintainer tests and rendered Markdown review pending.

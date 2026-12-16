@@ -41,6 +41,8 @@ The five criteria total 100 points. [Official rubric](https://www.geeksforgeeks.
 
 **Sources and limits.** We reviewed [FilePizza’s security notes](https://github.com/kern/filepizza#security-notes), [ToffeeShare’s encryption description](https://toffeeshare.com/), [Weblink’s architecture](https://docs.webl.ink/architecture/overview) and [device trust model](https://docs.webl.ink/architecture/device-trust), and [Miseshare’s transfer design](https://github.com/michidk/miseshare). An undocumented capability may exist. The comparison covers published designs, without a comparative audit, usability study or speed test. The [threat model](ThreatModel.md#trust-boundaries) explains trusted signalling, experimental encryption, separate media protection and risks after download. The [proposed handoff study](FinalRelease.md#optional-comparison-with-weblink) remains open.
 
+The [Help comparison](../web/src/HelpComparison.js) also uses [FilePizza’s folder picker](https://file.pizza/), [ToffeeShare’s folder and download FAQ](https://toffeeshare.com/faq/), and Weblink’s guides to [rooms](https://docs.webl.ink/guide/rooms), [files](https://docs.webl.ink/guide/files) and [recording](https://docs.webl.ink/guide/recording). Folder input includes apps that automatically create a ZIP. Selecting individual files inside that folder before download is a separate capability. A dash leaves support open where the sources are inconclusive.
+
 ## Priority requirements
 
 1. **One live link.** A link and its QR code lead to the same live session. Preserve invite context during name setup, and allow authorized participants to share or request more content in either direction without regenerating the invite.
