@@ -1,4 +1,5 @@
 import { scenes } from "./HelpScenes.js";
+import { comparison } from "./HelpComparison.js";
 
 export const helpTopics = [
   {
@@ -14,11 +15,12 @@ export const helpTopics = [
       [
         "Why use Bloop instead of other file-sharing apps?",
         [
-          "If a friend forwards your link, the next person still needs your approval before they see a filename. That’s the default. You can block one device and replace the link while everyone else keeps downloading.",
-          "Bloop adds experimental hybrid post-quantum encryption to files and messages. Of the five apps we compared, only Bloop documented this extra layer for files. It helps protect against someone recording a transfer today to decrypt it years later. Calls and screen sharing use standard WebRTC encryption.",
-          "Share a folder with up to ten people using one link or QR code. Nobody needs an account, and Bloop keeps no cloud copy. Keep the browsers open. When you’re done, stop the session to close the link. People keep any copies they saved.",
+          "One Connect link lets you exchange files, chat, start a voice or video call and share your screen. Enable live location sharing and you can choose who sees your location for up to 15 minutes. Nobody needs an account or an app.",
+          "Bloop adds experimental hybrid post-quantum encryption to files and messages. For an extra check, turn on Tampering protection and compare four emojis with your guest over a separate channel you trust. Calls and screen sharing use standard WebRTC encryption.",
+          "Use Send to share a folder with up to ten people. By default, each guest needs your approval before they see a filename. You can block one device and replace the link while everyone else keeps downloading. Keep both browsers open. Bloop keeps no cloud copy.",
         ].join("\n\n"),
         scenes.whyBloop,
+        comparison,
       ],
       [
         "Do I need an account?",

@@ -202,7 +202,55 @@
 }
 .help-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.4rem;
+}
+.help-comparison {
+  overflow: auto;
+  max-height: min(48dvh, 24rem);
+  margin: 0 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+.help-comparison table {
+  border-spacing: 0;
+  width: 100%;
+  font-size: 0.875rem;
+  text-align: center;
+}
+.help-comparison :is(th, td) {
+  padding: 0.65rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+.help-comparison th {
+  position: sticky;
+  background: var(--high);
+}
+.help-comparison th:first-child {
+  left: 0;
+  min-width: clamp(7rem, 25vw, 10rem);
+  text-align: left;
+  font-weight: 600;
+  border-right: 1px solid var(--line);
+}
+.help-comparison thead th {
+  top: 0;
+  z-index: 1;
+  color: var(--primary);
+}
+.help-comparison thead th:first-child {
+  z-index: 2;
+}
+.help-comparison tr > :nth-child(2) {
+  background: var(--container);
+  color: var(--on-container);
+  font-weight: 800;
+}
+.help-comparison td {
+  font-size: 1rem;
+}
+.help-comparison td[aria-label="Unconfirmed"] {
+  color: var(--muted);
 }
 .help-list details {
   border-radius: 1.5rem;

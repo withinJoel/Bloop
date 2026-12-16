@@ -1,0 +1,41 @@
+const apps = ["Bloop", "FilePizza", "ToffeeShare", "Weblink", "Miseshare"];
+
+// Columns follow apps. Use a dash when the published material is inconclusive.
+const rows = [
+  ["Video calls", "✓——✓—"],
+  ["Voice calls", "✓——✓—"],
+  ["Live location sharing", "✓————"],
+  ["Tampering protection (four-emoji check)", "✓————"],
+  ["Hybrid post-quantum encryption for files and messages", "✓————"],
+  ["Screen sharing", "✓——✓✓"],
+  ["Send files both ways in one room", "✓——✓✓"],
+  ["Text chat", "✓——✓✓"],
+  ["Private messages", "✓——✓—"],
+  ["Share by link", "✓✓✓✓✓"],
+  ["No account required", "✓✓✓✓✓"],
+  ["Peer-to-peer files", "✓✓✓✓✓"],
+  ["No cloud copy needed", "✓✓✓✓✓"],
+  ["Multiple recipients", "✓✓—✓✓"],
+  ["QR invitations", "✓——✓—"],
+  ["Optional password", "✓✓—✓—"],
+  ["Set link expiry", "✓————"],
+  ["Approve guests before they see filenames", "✓————"],
+  ["Block one device and replace the link", "✓————"],
+  ["Send a folder directly", "✓✓✕✓—"],
+  ["Browse a shared file list", "✓——✓—"],
+  ["Accept individual file offers", "✓——✓✓"],
+  ["Preview images and PDFs", "✓————"],
+  ["Package files as a ZIP", "✕✓✕✓—"],
+  ["Pick files within a shared folder before download", "✓✕✕✕—"],
+  ["Track transfer progress", "✓✓✓✓—"],
+  ["Pause and resume", "✓——✓—"],
+  ["Resume after disconnecting", "✓——✓—"],
+  ["SHA-256 receipts", "✓————"],
+  ["Export recent messages", "✓————"],
+  ["Keep chat history between visits", "✕——✓✕"],
+  ["Lossless screen mode for text", "✕———✓"],
+  ["Remote desktop control", "✕——✓—"],
+  ["Built-in recording", "✕——✓—"],
+];
+
+export const comparison = { apps, rows };
