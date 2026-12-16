@@ -447,3 +447,8 @@ For current verification use the [recorded runs](EvidencePack.md#recorded-runs).
 - GPT-6 family, exact variant and effort unavailable. Updated connection advice and unit assertions, added a browser case for a forwarded invitation after manual stop, and clarified the user study, model records and demo.
 - Checked PR #6, [main CI run 85 and hosted health](EvidencePack.md#main-and-hosted-health-baseline). Scheduled daily monitoring through 5 January. First scheduled result, volunteer feedback and device verification of manual stop remain pending.
 - At the maintainer’s request Codex ran [Windows verification](EvidencePack.md#windows-review-branch-checks) on Node 24.22.1. Lint, formatting, build and all ten avatar repetitions passed. Unit and integration tests passed 162 with one Redis skip. Playwright passed 41 with one WebKit skip. npm audit reported zero known vulnerabilities.
+
+## 2026-12-16 — Sender approval and judge walkthrough
+
+- GPT-6 family, exact variant and reasoning effort unavailable. Made Send the main home action, added a copy assertion and revised the judge walkthrough, comparison, README, release guidance and architecture diagrams.
+- Checked first-party competitor sources, local Markdown links, badge responses and static home layouts. The private workflow badge returned 404, so the README identifies verified run 85. Application tests and manual handoff checks await the maintainer.

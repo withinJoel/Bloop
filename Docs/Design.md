@@ -1,6 +1,6 @@
 # Bloop experience design
 
-Bloop is the product; Jane is its friendly mascot. This is a design proposal, not a working sharing service. Open [the static preview](DesignPreview/index.html) locally. Its examples are illustrative and do not connect devices, scan, send files or request permissions.
+Bloop is the product; Jane is its friendly mascot. The preview below is an early design study. The current home screen leads with **Send** so the visual order matches keyboard navigation. Open [the static preview](DesignPreview/index.html) locally. Its examples are illustrative and do not connect devices, scan, send files or request permissions.
 
 ## Visual language
 
@@ -25,7 +25,7 @@ Tactile state changes last 100–180 ms and transitions 200–350 ms. Respect re
 
 ## Expressive components and motion
 
-Implemented in `web/src/Shell.css` (rewritten around morphing blob shapes, a hero Connect tile and a two-device link graphic). Buttons are pills that morph to squircles on press with a spring curve. Added tokens: high surface `#DCCFFA` / `#2B2933`, tertiary `#9C2A56` / `#EFB8C8`, tertiary container `#FFC1DA` / `#633B48`. Styled states: segmented theme picker, Material switch, unavailable actions ("Soon"), connection status dots and transfer progress. Progress stripes move only while streaming. Jane floats and does a jelly squish on hover. Reduced motion removes all animation.
+Implemented in `web/src/Shell.css` (rewritten around morphing blob shapes, a primary Send tile and a two-device link graphic). Buttons are pills that morph to squircles on press with a spring curve. Added tokens: high surface `#DCCFFA` / `#2B2933`, tertiary `#9C2A56` / `#EFB8C8`, tertiary container `#FFC1DA` / `#633B48`. Styled states: segmented theme picker, Material switch, unavailable actions ("Soon"), connection status dots and transfer progress. Progress stripes move only while streaming. Jane floats and does a jelly squish on hover. Reduced motion removes all animation.
 
 ## Journeys and states
 

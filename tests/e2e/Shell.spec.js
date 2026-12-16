@@ -48,6 +48,9 @@ test("first visit validates a name and saves a local profile", async ({
   await expect(
     page.getByRole("heading", { name: greeting("Alex") }),
   ).toBeVisible();
+  await expect(
+    page.getByText("Send files and choose who gets in."),
+  ).toBeVisible();
   const profile = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("bloop.profile")),
   );

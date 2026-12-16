@@ -8,17 +8,7 @@ To resume with Codex, ask “Read Docs/FinalRelease.md, check each item against 
 
 - [x] **Deployed** · The [live site](https://bloop-flame.vercel.app/) served `2026.1214.2` on 14 December 2026. Health returned `ok`.
 - [x] **Real devices** · The maintainer confirmed shared files opened, voice and video calls worked and expired invitations were rejected. [Device evidence](EvidencePack.md#release-evidence-checked-on-14-december)
-- [x] **CI** · [Run 82](https://github.com/withinJoel/Bloop/actions/runs/49308817212/job/151720494574) passed 161 unit and integration tests and all 41 browser tests. Two optional service checks skipped. Only the version file changed between tested commit `301d25e` and `17b63c1`.
-
-### Earlier checks
-
-- [x] Checked the [PR #5 merge and subsequent version change](EvidencePack.md#release-evidence-checked-on-14-december). The 14 December hosted health response and [device screenshots](Walkthrough.md) are recorded separately.
-- [x] Recorded the maintainer’s Windows lint, formatting, unit, integration and browser results alongside [CI on d30aa8d](EvidencePack.md#recorded-runs). The avatar and Help cases passed.
-- [x] The maintainer built the patched app and passed all three [recovery browser tests](EvidencePack.md#recorded-runs) on Windows in 1.9 minutes.
-- [x] All 37 peer connection and transfer unit tests passed on Windows. Both [recovery regressions](EvidencePack.md#recorded-runs) also passed in isolation.
-- [x] Confirmed the maintainer merged PRs #1, #2 and [#3](https://github.com/withinJoel/Bloop/pull/3) into main.
-- [x] Checked [runs 70 and 71](EvidencePack.md#merged-recovery-fix) and compared the merge with the version bump. Both jobs passed with two service skips each.
-- [x] Matched the [hosted asset](EvidencePack.md#hosted-preview) to version `2026.1213.13` and received HTTP 200 from home, join and health.
+- [x] **CI** · [Main run 85](EvidencePack.md#main-and-hosted-health-baseline) tested the PR #7 merge before the forwarded-link regression was added. [Earlier checks and fixes](EvidencePack.md#recorded-runs)
 
 ## 1. Prepare privately
 
@@ -128,5 +118,5 @@ For the most frequent obstacle, record the number affected, the observed behavio
 - [ ] When ready to submit, the maintainer makes the repository public. Update time-sensitive visibility wording in the evidence pack and verify the published revision.
 - [ ] In a signed-out window, open the [repository](https://github.com/withinJoel/Bloop), [evidence pack](https://github.com/withinJoel/Bloop/blob/main/Docs/EvidencePack.md) and chosen app or release URL. Confirm the source, history, tests and AGENTS.md are visible and links work.
 - [ ] When the maintainer says they are shipping today, open the form from the [official challenge page](https://www.geeksforgeeks.org/build-with-codex-access-code). The 14 December visit required Google sign-in. Leave sign-in to the maintainer. Check that responses are open and compare the current fields with [Requirements](Requirements.md).
-- [ ] Ask privately for missing answers, including the response and registration emails, name, attendance date and preferred project title. Confirm the intended account, details and three verified URLs before entering them. Keep personal details out of Git.
+- [ ] Ask privately for missing answers, including the response and registration emails, name, attendance date and preferred project title. Confirm the intended account, details, repository URL, live or release URL and one sanitized evidence file of at most 10 MB before entering them. Keep personal details out of Git.
 - [ ] Show the completed form to the maintainer. With their final approval, submit once on their behalf. Verify the confirmation and save it privately. If the result is ambiguous, check the response status before any retry.
