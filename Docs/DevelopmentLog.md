@@ -477,3 +477,8 @@ For current verification use the [recorded runs](EvidencePack.md#recorded-runs).
 
 - GPT-6, reasoning effort unavailable. Added a searchable Bloop basics comparison, a Jane illustration, mobile search coverage and a 50th answer. Prepared the encryption, license and comparison changes on a new branch for the requested draft PR.
 - Changed-file lint, in-memory Vite compilation and all 286 tracked documentation links passed on Node 24.22.3 after staging LICENSE. Maintainer tests, actual browser transfer speeds and independent security review remain pending.
+
+## 2026-12-16 — Backpressure during encryption
+
+- GPT-6, reasoning effort unavailable. [PR #13 CI](https://github.com/withinJoel/Bloop/actions/runs/49813527413) at f7cc05f passed the Node suite and 42 browser cases. The verified 256 MiB download measured 7.03 MiB/s on that runner. The simulated 100 MiB case timed out waiting for Pause.
+- Rechecked available channel capacity after asynchronous reads and pacing. Retain the prepared frame until drain and cover the race with a unit case. Changed-file lint and formatting passed. Follow-up CI and maintainer checks pending.

@@ -785,6 +785,14 @@ export class TransferPair {
     }
   }
 
+  #canQueueFrame(length) {
+    if (this.waitingForDrain) return false;
+    const frameBytes = length + HEADER_BYTES + (this.file.overhead ?? 0);
+    if (this.file.bufferedAmount + frameBytes <= HIGH_WATER) return true;
+    this.waitingForDrain = true;
+    return false;
+  }
+
   async pump(t) {
     if (!this.active(t) || t.busy || t.state !== "streaming") return;
     t.busy = true;
@@ -800,17 +808,7 @@ export class TransferPair {
           return;
         }
         const length = Math.min(t.chunk, t.credit - t.cursor);
-        if (!length || this.waitingForDrain) return;
-        if (
-          this.file.bufferedAmount +
-            length +
-            HEADER_BYTES +
-            (this.file.overhead ?? 0) >
-          HIGH_WATER
-        ) {
-          this.waitingForDrain = true;
-          return;
-        }
+        if (!length || !this.#canQueueFrame(length)) return;
         // Keep a prepared frame if pause arrives during the worker read.
         t.frame ??= await readScheduler.read(() =>
           this.active(t) && !t.paused && !t.remotePaused
@@ -834,6 +832,9 @@ export class TransferPair {
           t.wake = undefined;
           if (!this.active(t) || t.paused || t.remotePaused) return;
         }
+        // Earlier encryptions can reach SCTP during the read or pacing delay.
+        // Retain this already-hashed frame until the channel drains.
+        if (!this.#canQueueFrame(length)) return;
         this.file.send(t.frame);
         t.frame = null;
         t.cursor += length;

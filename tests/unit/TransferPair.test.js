@@ -377,6 +377,28 @@ test("high water stalls reads and bufferedamountlow restarts sending", async (t)
   file[0].bufferedAmount = 0;
 });
 
+test("congestion during pacing keeps the hashed frame for a single send after drain", async (t) => {
+  const { peers, offer, states, file } = setup(t);
+  const sender = peers[0];
+  let firstFrame = true;
+  sender.pacing = () => {
+    if (!firstFrame) return 0;
+    firstFrame = false;
+    file[0].bufferedAmount = HIGH_WATER;
+    return 1;
+  };
+  await offer(CHUNK_BYTES);
+  await peers[1].accept();
+  await until(() => sender.waitingForDrain);
+  assert.equal(file[0].count, 0);
+  assert.equal(sender.tasks.send.cursor, 0);
+  assert.equal(sender.tasks.send.frame.byteLength, CHUNK_BYTES + HEADER_BYTES);
+  file[0].bufferedAmount = 0;
+  file[0].dispatchEvent(new Event("bufferedamountlow"));
+  await until(() => states[0].send.state === "downloadRequested");
+  assert.equal(file[0].count, 1);
+});
+
 test("browser-wide reservations reject an over-budget transfer before reading a file", async (t) => {
   const queue = new ByteBudget(QUEUE_BYTES);
   const release = queue.reserve(QUEUE_BYTES - WINDOW_BYTES);
