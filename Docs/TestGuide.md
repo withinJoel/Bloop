@@ -2,6 +2,29 @@
 
 See [completed device checks and CI results](EvidencePack.md#release-evidence-checked-on-14-december) for current status and the [release checklist](FinalRelease.md) for remaining work. The procedures below explain how to repeat checks.
 
+## Hybrid encryption and transfer speed
+
+Use Node 24.x. Preserve earlier failure traces before starting another Playwright run. The commands below use local services and the locked dependencies. The last command repeats the large uninterrupted download alone so that unrelated tests do not compete for disk and CPU.
+
+```cmd
+cd /d D:\Projects\Bloop
+node -v
+set "BLOOP_TEST_ORIGIN="
+set "BLOOP_TEST_GUEST_ORIGIN="
+set "BLOOP_TEST_REDIS="
+npm ci
+npx --no-install playwright install chromium firefox webkit
+node scripts\CheckDocumentation.js
+npm run verify
+npx --no-install playwright test tests/e2e/Sharing.spec.js -g "256 MiB" --workers=1 --repeat-each=3 --reporter=list --output=trace-speed
+```
+
+The 256 MiB case prints elapsed time and MiB/s from accepting the offer until the saved path is available. It reports speed only after checking size and SHA-256. Record all three results, the median, browser version and hardware. The 100 MiB case deliberately stalls the channel and pauses the transfer. Keep it out of throughput comparisons.
+
+For a real-device comparison use the same sender, recipient, 256 MiB fixture, route, storage mode and browser versions on the previous build and this build. Keep both tabs foregrounded and compare three runs per build. Record admission-to-connected time separately from download time. Check responsiveness while chatting, pausing and resuming, including on a phone. Record any slowdown or failure before release. Local crypto throughput alone cannot predict end-to-end speed.
+
+Enable tampering protection. Check that both sides show the same emojis and the connection details describe hybrid encryption. A fresh session should negotiate new keys. Verify the downloaded digest with `certutil -hashfile "path-to-file" SHA256` on both Windows devices. A mixed-version pair must fail to connect. Check that a blocked browser cannot resume. Never include a link, packet contents or keys in a report.
+
 ## Recovery after channel startup
 
 On 13 December the maintainer reported 37 unit passes across both files, a successful production build and three recovery browser passes. The [run record](EvidencePack.md#recorded-runs) includes timings. These Windows CMD commands reproduce the checks. The filtered command repeats only the two new regressions.
@@ -9,7 +32,7 @@ On 13 December the maintainer reported 37 unit passes across both files, a succe
 ```cmd
 cd /d D:\Projects\Bloop
 node --test tests\unit\PeerConnection.test.js tests\unit\TransferPair.test.js
-node --test --test-name-pattern="early control messages|closing control before an ACK" tests\unit\PeerConnection.test.js tests\unit\TransferPair.test.js
+node --test --test-name-pattern="early hybrid offer|closing control before an ACK" tests\unit\PeerConnection.test.js tests\unit\TransferPair.test.js
 npm run build
 npx --no-install playwright test tests/e2e/Recovery.spec.js --workers=1 --output=trace-recovery-startup
 ```

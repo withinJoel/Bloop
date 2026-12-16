@@ -369,6 +369,31 @@ test("Help follows the sharing steps and searches across topics", async ({
   await expect(open).toBeFocused();
 });
 
+test("Help compares file sharing tools and explains the limits of hybrid encryption", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await onboard(page);
+  await page.getByRole("button", { name: "Help", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Help" });
+  const question = "Why use Bloop over other file-sharing tools?";
+  const names = ["FilePizza", "ToffeeShare", "Weblink", "Miseshare"];
+  await expect(dialog.getByText(question)).toBeVisible();
+  for (const query of [...names, "post quantum"]) {
+    await dialog.getByRole("searchbox").fill(query);
+    await expect(dialog.locator("summary:visible")).toHaveText([question]);
+  }
+  await dialog.getByText(question).click();
+  const answer = dialog.locator("details[open]");
+  await expect(answer).toContainText("before they see a filename");
+  await expect(answer).toContainText("experimental hybrid post-quantum");
+  await expect(answer).toContainText("standard WebRTC encryption");
+  await expect(answer.locator("li strong")).toHaveText(names);
+  expect(
+    await answer.evaluate((node) => node.scrollWidth <= node.clientWidth),
+  ).toBe(true);
+});
+
 test("About credits the author and shows the version", async ({ page }) => {
   await onboard(page);
   await page.getByRole("button", { name: "About" }).click();
@@ -472,7 +497,7 @@ test("each Help answer has its own replayable Jane scene", async ({ page }) => {
       await expect(scene).toHaveCount(0);
     }
   }
-  expect(captions.size).toBe(49);
+  expect(captions.size).toBe(50);
   await topics.first().click();
   await dialog.getByText("Do I need an account?").click();
   await expect(dialog.getByText(/saved only in this browser/)).toBeVisible();

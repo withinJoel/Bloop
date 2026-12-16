@@ -255,7 +255,10 @@ for (const sizeMiB of [100, 256]) {
       await expect(chooser).toBeVisible({ timeout: 40000 });
       await page.locator("input[data-source]").setInputFiles(source);
       const download = guest.waitForEvent("download", { timeout: 30000 });
-      await guest.getByRole("button", { name: "Accept for download" }).click();
+      const accept = guest.getByRole("button", { name: "Accept for download" });
+      await expect(accept).toBeVisible();
+      const start = performance.now();
+      await accept.click();
       const saved = await download;
       expect(new URL(saved.url()).pathname).toMatch(
         /^\/_bloop-download\/[0-9a-f]{32}$/,
@@ -283,8 +286,13 @@ for (const sizeMiB of [100, 256]) {
       }
       expect(saved.suggestedFilename()).toBe(filename);
       const savedPath = await saved.path();
+      const seconds = (performance.now() - start) / 1000;
       expect((await stat(savedPath)).size).toBe(sizeMiB * 1024 * 1024);
       expect(await digest(savedPath)).toBe(await digest(source));
+      if (!simulateBackpressure)
+        console.log(
+          `Verified ${sizeMiB} MiB in ${seconds.toFixed(2)} s (${(sizeMiB / seconds).toFixed(2)} MiB/s, accept to saved file)`,
+        );
       await expect(
         page.getByText("Download requested", { exact: true }),
       ).toBeVisible();

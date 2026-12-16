@@ -36,11 +36,24 @@ Checked 16 December 2026 against first-party documentation and Bloop’s code. E
 | [ToffeeShare](https://toffeeshare.com/faq/) | Keep the browser open for a direct transfer. | Receiver browser choice affects whether large downloads stream to disk or use memory. |
 | [Weblink](https://docs.webl.ink/guide/files) | Send an attachment to a room or private chat. | Inspect each recipient’s progress and resume eligible interrupted transfers in the original room. |
 | [Miseshare](https://www.lohr.dev/projects/miseshare) | Invite people to a screen-sharing room with chat and file drops. | Each recipient accepts a file before transfer. The host keeps the room open. |
-| **Bloop** · [defaults](../web/src/session/SessionPanel.js#L122) · [browser scenario](../tests/e2e/Sharing.spec.js#L307) | Choose a draft in **Send**, then create a live invitation. | The sender approves access to the list. The recipient chooses what to download. **Stop session** closes the invitation for everyone. |
+| **Bloop** · [defaults](../web/src/session/SessionPanel.js#L122) · [browser scenario](../tests/e2e/Sharing.spec.js#L315) | Choose a draft in **Send**, then create a live invitation. | The sender approves access to the list. The recipient chooses what to download. **Stop session** closes the invitation for everyone. |
 
 **Where Bloop fits.** A sender can [block one device and rotate the invitation](Architecture.md#step-10-sharing) while other authorized guests continue. If a transfer breaks, [opt-in recovery](Architecture.md#step-11-recovery-and-bandwidth) checks retained data and requires renewed authorization. Neither a forwarded link nor a partial file alone entitles a new visitor to the draft.
 
 Weblink already supports recovery and individual progress. The question for the [planned comparison](FinalRelease.md#optional-comparison-with-weblink) is whether people can finish the handoff and demonstrate that access ended with less help. No comparative usability or speed results are available. For delivery while the sender is offline, use an asynchronous service.
+
+### File encryption and peer verification
+
+Reviewed 16 December 2026. The [comparison table](../README.md#how-does-bloop-compare) covers browser file transfers. All five projects describe WebRTC. Its [data channels use DTLS](https://www.rfc-editor.org/rfc/rfc8831.html#section-3) to protect traffic against eavesdropping and modification. The project sources below describe different protections on top of that common foundation.
+
+| Concern | What the evidence supports |
+| --- | --- |
+| Someone records encrypted traffic for later decryption | Bloop’s [hybrid handshake](Protocol.md#hybrid-data-encryption) combines X25519 with [ML-KEM-768](https://csrc.nist.gov/pubs/fips/203/final) and derives separate AES-256-GCM keys for file and control traffic. The other four projects’ sources reviewed here do not document an equivalent application-level post-quantum exchange for files. Browser transport capabilities can change independently. |
+| An invitation reaches the wrong person | [FilePizza](https://github.com/kern/filepizza#security-notes) documents link access and an optional password checked by the uploader. [ToffeeShare](https://toffeeshare.com/) reports DTLS 1.3 and [advises keeping links private](https://toffeeshare.com/privacy/). Bloop defaults to sender approval before releasing the file list. A visitor’s chosen name alone cannot establish identity. |
+| A returning device has changed | [Weblink](https://docs.webl.ink/architecture/overview) documents [signed device proofs and saved public-key fingerprints](https://docs.webl.ink/architecture/device-trust). It can detect a changed identity on a later visit. Bloop’s optional emoji check applies to the current connection. Compare the code through a trusted channel. |
+| An unwanted file arrives in a shared room | [Miseshare](https://github.com/michidk/miseshare) documents optional room passwords and individual acceptance of file drops. In Bloop’s Send flow, the recipient chooses which approved files to download. |
+
+The strongest documented case for Bloop is protecting recorded file traffic while keeping access under the sender’s control. Weblink has a stronger documented mechanism for recognizing previously paired devices. A universal security ranking would require comparable implementation reviews and testing. This review used published descriptions and local Bloop code. It did not inspect live network sessions or audit the products. Bloop’s [threat model](ThreatModel.md#trust-boundaries) covers its experimental implementation, trusted signalling, separate media encryption and risks after download.
 
 ## Priority requirements
 

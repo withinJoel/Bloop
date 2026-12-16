@@ -1,14 +1,22 @@
 ![Bloop · Share a file. Choose who gets in.](Docs/screenshots/Banner.png)
 
-# Bloop · Live file sharing with sender approval
+# Bloop · Send files securely
 
 [![Main CI run 85 · passed](https://img.shields.io/badge/Main%20CI%20%2385-passed-14694A?logo=githubactions)](https://github.com/withinJoel/Bloop/actions/runs/49313842545/job/151738331538)
 [![Vercel deployment · Open Bloop](https://img.shields.io/badge/Vercel-Open%20Bloop-5A35D0?logo=vercel)](https://bloop-flame.vercel.app/)
 [![Service health](https://img.shields.io/website?url=https%3A%2F%2Fbloop-flame.vercel.app%2Fapi%2Fhealth&label=API%20health)](https://bloop-flame.vercel.app/api/health)
 
-**What if a client forwards your draft link?** With Bloop’s default approval setting, the next visitor has to ask you before they can even see the filename. You can admit the client, deny another request and close the link when you’re done. Anyone who saved a copy keeps it.
+Bloop is an [open-source](#license) way to send files from your browser. Choose a file, share a link or QR code, and approve the person who asks to download it. Keep both browsers open. Nobody needs an account or an app.
 
-[**Try Bloop**](https://bloop-flame.vercel.app/) · [**Judge walkthrough**](Docs/Walkthrough.md) · [**Codex evidence**](Docs/EvidencePack.md) · [Compare alternatives](Docs/Requirements.md#existing-products)
+[**Try Bloop**](https://bloop-flame.vercel.app/) · [**Judge walkthrough**](Docs/Walkthrough.md) · [**Codex evidence**](Docs/EvidencePack.md) · [Compare encryption](#how-does-bloop-compare)
+
+## Why use Bloop?
+
+- **You decide who gets in.** If a client forwards your link, the next visitor still needs your approval by default, even to see the filename. Check who’s asking through a channel you trust.
+- **Your file stays off Bloop’s servers.** The browsers exchange encrypted chunks and check the file’s SHA-256 digest. An optional relay can forward encrypted traffic.
+- **You can close the link.** Stop the session when you’re done. Anyone who already saved a copy keeps it.
+
+This branch adds [hybrid post-quantum encryption](Docs/Protocol.md#hybrid-data-encryption) for files and messages. The feature is experimental. The live demo may run an earlier version.
 
 ![Maya admits Alex, who downloads Jane.png. Maya stops the session and Sam cannot reuse the invitation.](Docs/screenshots/Handoff.gif)
 
@@ -37,6 +45,20 @@ Use two browser profiles or a computer and a phone. Pick a small sample file. Bo
 These are local Chromium captures. The [device walkthrough](Docs/Walkthrough.md#the-guest-waits-for-approval) shows the recipient’s phone.
 
 </details>
+
+## How does Bloop compare?
+
+**What if someone forwards your link?** FilePizza lets anyone with the link download unless you set a password. With Bloop’s default settings, you decide whether each new visitor can even see the file list.
+
+| Product | How files are encrypted in transit | Who gets access? |
+| --- | --- | --- |
+| **[Bloop](Docs/Protocol.md#hybrid-data-encryption)** | WebRTC plus AES-256-GCM with hybrid X25519 and ML-KEM-768 key exchange | The sender approves each visitor by default. An optional four-emoji check lets both sides compare connections. |
+| [FilePizza](https://github.com/kern/filepizza#security-notes) | WebRTC | Link holders can download. The sender can require a password. |
+| [ToffeeShare](https://toffeeshare.com/) | WebRTC with DTLS 1.3, according to ToffeeShare | The sender shares a [private link](https://toffeeshare.com/privacy/) and keeps the browser open. |
+| [Weblink](https://docs.webl.ink/architecture/overview) | WebRTC data channels | [Device pairing](https://docs.webl.ink/architecture/device-trust) lets users recognize returning devices and manage permissions. |
+| [Miseshare](https://github.com/michidk/miseshare) | WebRTC data channels | The host can set a room password. Each recipient accepts a file before it transfers. |
+
+**Why add another layer?** Someone could record an encrypted transfer today and try to decrypt it years later. Bloop’s hybrid key exchange aims to protect against that risk. Of the five projects we reviewed, only Bloop documented this extra layer for files. Independent review and browser performance checks are still pending. [Comparison sources and limits](Docs/Requirements.md#file-encryption-and-peer-verification)
 
 ## Engineering highlights
 
@@ -121,9 +143,15 @@ Use [verify-bloop](.agents/skills/verify-bloop/SKILL.md) for the local test sequ
 
 ## Privacy and security
 
+Both browsers need the same data protocol. Open connection details to check whether hybrid encryption is active. For an extra check, enable **Tampering protection** before creating the link and compare the four emojis over a trusted channel. Stop if they differ. Audio, camera and screen streams use standard WebRTC media encryption.
+
 Treat invite links and QR codes as secrets. Enable approval when the audience matters. Display names are self-declared. Access can expire or be revoked, and recipients can retain anything they already received. The application server never carries file payloads. Temporary signalling records can include connection metadata.
 
 The browser saves the local profile and preferences. Chat stays in memory unless you export it. Opt-in recovery stores partial data and checkpoints on the receiving device until cleanup or expiry. The browser and recipients control downloaded or exported copies. Opening an external map link shares its coordinates with the map provider. [Security and vulnerability reporting](SECURITY.md) · [Threat model](Docs/ThreatModel.md)
+
+## License
+
+Bloop is licensed under the [Apache License, Version 2.0](LICENSE). Third-party dependencies retain their own licenses.
 
 ## Project records
 

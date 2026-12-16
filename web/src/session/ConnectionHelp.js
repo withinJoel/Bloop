@@ -28,11 +28,13 @@ export function peerStatus({ pending, state }) {
 
 export function connectionDetails({ route, state, sample }) {
   const label = ROUTES[route] ?? ROUTES.unknown;
-  if (state !== "connected" || !sample) return label;
+  if (state !== "connected") return label;
+  sample ??= {};
 
   // A reported zero is meaningful. Omit only missing measurements.
   return [
     label,
+    "Files and messages use hybrid post-quantum encryption",
     sample.rtt != null && `Round trip ${Math.round(sample.rtt)} ms`,
     sample.available != null &&
       `Estimated outgoing capacity ${Math.round(sample.available / 1000)} kbit/s`,

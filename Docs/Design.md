@@ -29,7 +29,9 @@ Implemented in `web/src/Shell.css` (rewritten around morphing blob shapes, a pri
 
 ## Journeys and states
 
-**Help** groups 49 FAQs into nine numbered topics. Start with Bloop basics, choose an action, set link options, invite or join, check the connection, transfer files, use messages and location, explore calls and screens, then troubleshoot. Each topic has a large heading and a short introduction. Next follows that order. The desktop dialog spans up to 59rem with a topic sidebar. Phones use a topic picker. Search covers every topic and clearing it returns to the previous one.
+**Help** groups 50 FAQs into nine numbered topics. Start with Bloop basics, choose an action, set link options, invite or join, check the connection, transfer files, use messages and location, explore calls and screens, then troubleshoot. Each topic has a large heading and a short introduction. Next follows that order. The desktop dialog spans up to 59rem with a topic sidebar. Phones use a topic picker. Search covers every topic and clearing it returns to the previous one.
+
+In Bloop basics, “Why use Bloop over other file-sharing tools?” explains default approval, live sharing and the scope of experimental encryption. A short list describes the [other tools](Requirements.md#file-encryption-and-peer-verification). Searching by product name finds the same answer.
 
 Each answer includes a short Jane animation and a caption. Opening the answer plays it once. Replay repeats it, and closing the answer stops it. Reduced motion shows the final illustration without a replay control. The scenes use example data and never start a session or request permissions.
 

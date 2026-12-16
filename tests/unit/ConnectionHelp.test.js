@@ -24,7 +24,7 @@ test("connection details round browser measurements and preserve zero", () => {
       route: "relay",
       sample: { rtt: 12.7, available: 125600, media: 0 },
     }),
-    "TURN relay · Round trip 13 ms · Estimated outgoing capacity 126 kbit/s · Outgoing media 0 kbit/s",
+    "TURN relay · Files and messages use hybrid post-quantum encryption · Round trip 13 ms · Estimated outgoing capacity 126 kbit/s · Outgoing media 0 kbit/s",
   );
 });
 
@@ -32,7 +32,7 @@ test("connection details omit missing and stale measurements", () => {
   const sample = { rtt: 20, available: null };
   assert.equal(
     connectionDetails({ state: "connected", sample }),
-    "Route unknown · Round trip 20 ms",
+    "Route unknown · Files and messages use hybrid post-quantum encryption · Round trip 20 ms",
   );
   assert.equal(
     connectionDetails({ state: "reconnecting", route: "direct", sample }),

@@ -8,14 +8,20 @@ function observeRecovery() {
   window.recoveryTrace = trace;
   const send = RTCDataChannel.prototype.send;
   RTCDataChannel.prototype.send = function (data) {
-    if (this.label === "control") {
-      const { type, payload } = JSON.parse(data);
-      trace.control = this;
+    if (this.label === "control") trace.control = this;
+    return send.call(this, data);
+  };
+  // Inspect the receiver's own recovery metadata before encryption. Keep
+  // the actual crypto and network path intact, and retain no file data.
+  const encrypt = SubtleCrypto.prototype.encrypt;
+  SubtleCrypto.prototype.encrypt = function (algorithm, key, data) {
+    if (data instanceof Uint8Array && data[0] === 123) {
+      const { type, payload } = JSON.parse(new TextDecoder().decode(data));
       if (type === "resume")
         trace.starts.push({ id: payload.transferId, offset: payload.offset });
       if (type === "ack") trace.offset = payload.durable ?? 0;
     }
-    return send.call(this, data);
+    return encrypt.call(this, algorithm, key, data);
   };
 }
 

@@ -4,6 +4,12 @@ Changes to Bloop are recorded here. The blueprint describes planned work and is 
 
 ## Unreleased
 
+- Added a searchable comparison in Help under Bloop basics. It explains why a forwarded link still needs approval by default and what FilePizza, ToffeeShare, Weblink and Miseshare offer.
+
+- Licensed Bloop under Apache 2.0 and added a comparison of file encryption, sender approval and device verification across five sharing tools.
+
+- Added experimental hybrid encryption to the file and control channels. Both peers need an updated client. Live media keeps its existing WebRTC encryption. File acknowledgements now use a separate rate limit so faster connections can advance sooner.
+
 - Removed the retired call file player and the unused Expressive stylesheet. File thumbnails and live camera previews remain available.
 
 - Queued early control messages until both WebRTC channels open and preserved recovery state when a queued acknowledgement encounters a closing channel. Added startup and teardown regression cases.

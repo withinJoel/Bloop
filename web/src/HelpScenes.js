@@ -52,6 +52,15 @@ const PEEK = [[0, 65], [0, 65], [0, -5, -8], []];
 const NOD = [[], [0, 0, -12], [0, 6, 8], []];
 
 export const scenes = {
+  whyBloop: [
+    "The link got around. The guest list is still yours.",
+    jane(50, 58, NOD),
+    prop(LINK, 119, 54, [[-44, 0, -35, 0], [], []]),
+    prop(label("🐰", 29), 181, 30, HOP),
+    prop(label("🐢", 29), 181, 81, PEEK),
+    prop(card("Admit", 72), 249, 30, POP),
+    prop(label("🔒", 26), 249, 81, [[0, -51, 0, 0], [0, -51, 0, 0], []]),
+  ],
   about: [
     "My version? Mostly water, with a few patches.",
     jane(78, 60, HOP),

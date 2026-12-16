@@ -44,6 +44,11 @@ const directionKeys = ["send", "receive"];
 const HASH = /^[0-9a-f]{64}$/;
 const DOWNLOAD_HANDOFF_GRACE_MS = 60000;
 const FILE_CONTROL_BYTES = 4096;
+const ACK_INTERVAL_MS = 16;
+const ACK_BURST = 16;
+const ACKS_PER_SECOND = 80;
+const CONTROL_BURST = 40;
+const CONTROLS_PER_SECOND = 20;
 const encoder = new TextEncoder();
 const CONTROL_KEYS = {
   offer: "name size chunk",
@@ -185,7 +190,9 @@ export class TransferPair {
       ({ data }) => this.controlMessage(data),
       options,
     );
-    this.tokens = 40;
+    this.tokens = CONTROL_BURST;
+    this.ackTokens = ACK_BURST;
+    this.parseTokens = CONTROL_BURST + ACK_BURST;
     this.tokenTime = performance.now();
   }
 
@@ -525,16 +532,43 @@ export class TransferPair {
     try {
       requireValue(typeof raw === "string" && raw.length <= FILE_CONTROL_BYTES);
       const now = performance.now();
-      this.tokens = Math.min(40, this.tokens + (now - this.tokenTime) * 0.02);
+      const elapsed = now - this.tokenTime;
+      this.tokens = Math.min(
+        CONTROL_BURST,
+        this.tokens + (elapsed * CONTROLS_PER_SECOND) / 1000,
+      );
+      this.ackTokens = Math.min(
+        ACK_BURST,
+        this.ackTokens + (elapsed * ACKS_PER_SECOND) / 1000,
+      );
       this.tokenTime = now;
-      requireValue(this.tokens >= 1);
-      this.tokens--;
+      // Charge even malformed JSON before decoding or classifying a frame.
+      this.parseTokens = Math.min(
+        CONTROL_BURST + ACK_BURST,
+        this.parseTokens +
+          (elapsed * (CONTROLS_PER_SECOND + ACKS_PER_SECOND)) / 1000,
+      );
+      requireValue(this.parseTokens >= 1);
+      this.parseTokens--;
       requireValue(
         encoder.encode(raw).length <=
           Math.min(FILE_CONTROL_BYTES, this.maxMessageSize),
       );
       const msg = JSON.parse(raw);
       const p = msg.payload;
+      // Only the current send can use the additional window-ACK capacity.
+      // The exact credit, cursor and durable prefix are checked below.
+      if (
+        msg.type === "ack" &&
+        this.tasks.send &&
+        p?.transferId === this.tasks.send.id
+      ) {
+        requireValue(this.ackTokens >= 1);
+        this.ackTokens--;
+      } else {
+        requireValue(this.tokens >= 1);
+        this.tokens--;
+      }
       requireValue(
         keysMatch(msg, ["v", "type", "operationId", "generation", "payload"]) &&
           typeof msg.type === "string" &&
@@ -751,6 +785,14 @@ export class TransferPair {
     }
   }
 
+  #canQueueFrame(length) {
+    if (this.waitingForDrain) return false;
+    const frameBytes = length + HEADER_BYTES + (this.file.overhead ?? 0);
+    if (this.file.bufferedAmount + frameBytes <= HIGH_WATER) return true;
+    this.waitingForDrain = true;
+    return false;
+  }
+
   async pump(t) {
     if (!this.active(t) || t.busy || t.state !== "streaming") return;
     t.busy = true;
@@ -766,11 +808,7 @@ export class TransferPair {
           return;
         }
         const length = Math.min(t.chunk, t.credit - t.cursor);
-        if (!length || this.waitingForDrain) return;
-        if (this.file.bufferedAmount + length + HEADER_BYTES > HIGH_WATER) {
-          this.waitingForDrain = true;
-          return;
-        }
+        if (!length || !this.#canQueueFrame(length)) return;
         // Keep a prepared frame if pause arrives during the worker read.
         t.frame ??= await readScheduler.read(() =>
           this.active(t) && !t.paused && !t.remotePaused
@@ -794,6 +832,9 @@ export class TransferPair {
           t.wake = undefined;
           if (!this.active(t) || t.paused || t.remotePaused) return;
         }
+        // Earlier encryptions can reach SCTP during the read or pacing delay.
+        // Retain this already-hashed frame until the channel drains.
+        if (!this.#canQueueFrame(length)) return;
         this.file.send(t.frame);
         t.frame = null;
         t.cursor += length;
@@ -865,7 +906,7 @@ export class TransferPair {
     // Budget control traffic independently of peer speed, including duplex transfers.
     const delay = Math.max(
       0,
-      110 - (performance.now() - (t.lastAck ?? -Infinity)),
+      ACK_INTERVAL_MS - (performance.now() - (t.lastAck ?? -Infinity)),
     );
     t.timer = setTimeout(() => {
       t.timer = null;

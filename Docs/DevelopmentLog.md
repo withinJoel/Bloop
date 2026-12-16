@@ -462,3 +462,23 @@ For current verification use the [recorded runs](EvidencePack.md#recorded-runs).
 
 - GPT-6.3 Astra / Medium. Matched 34 earlier chats to local sessions, documented Step 17’s requested and recorded settings, and kept the searchable transcripts outside Git.
 - Request sums matched the session counters. Checked ZIP integrity, script syntax and agreement between HTML and JSON messages. Maintainer documentation and browser checks pending.
+
+## 2026-12-16 — Hybrid encryption for live sharing
+
+- GPT-6, reasoning effort unavailable. Added worker-based X-Wing key exchange, per-direction AES-GCM data channels, transcript-bound emoji codes, separate file ACK pacing, regression coverage and a simpler README. Media encryption is unchanged.
+- Node 24.22.3 in-memory Vite compilation emitted the hybrid worker. An isolated Node profile of 550 batches of 15 full frames per run measured 65–144 MiB/s across four in-memory encrypt/decrypt runs. This excludes WebRTC, storage and file hashing. Application tests, browser throughput and independent security review are pending.
+
+## 2026-12-16 — Apache 2.0 and file encryption comparison
+
+- GPT-6, reasoning effort unavailable. Added Apache 2.0 and npm license metadata. Compared Bloop with FilePizza, ToffeeShare, Weblink and Miseshare using project documentation. Distinguished recorded traffic protection from access control and device recognition.
+- Checked the official license hash, npm metadata, package formatting and all 285 local link targets on disk. The Git-based checker flags only the new LICENSE until staged. Maintainer checks and application tests remain pending.
+
+## 2026-12-16 — Comparing sharing tools in Help
+
+- GPT-6, reasoning effort unavailable. Added a searchable Bloop basics comparison, a Jane illustration, mobile search coverage and a 50th answer. Prepared the encryption, license and comparison changes on a new branch for the requested draft PR.
+- Changed-file lint, in-memory Vite compilation and all 286 tracked documentation links passed on Node 24.22.3 after staging LICENSE. Maintainer tests, actual browser transfer speeds and independent security review remain pending.
+
+## 2026-12-16 — Backpressure during encryption
+
+- GPT-6, reasoning effort unavailable. [PR #13 CI](https://github.com/withinJoel/Bloop/actions/runs/49813527413) at f7cc05f passed the Node suite and 42 browser cases. The verified 256 MiB download measured 7.03 MiB/s on that runner. The simulated 100 MiB case timed out waiting for Pause.
+- Rechecked available channel capacity after asynchronous reads and pacing. Retain the prepared frame until drain and cover the race with a unit case. Changed-file lint and formatting passed. Follow-up CI and maintainer checks pending.

@@ -12,6 +12,30 @@ export const helpTopics = [
         scenes.basics,
       ],
       [
+        "Why use Bloop over other file-sharing tools?",
+        [
+          "If someone forwards your link, you still choose who gets in. By default, each visitor needs your approval before they see a filename. You can add a password, set an expiry or block one device while others keep downloading.",
+          "Share files or folders with up to ten people by link or QR code. Everyone keeps Bloop open in a browser. Nobody needs an account, and Bloop keeps no cloud copy. Choose Connect to chat or share your screen while you send files.",
+          "Bloop adds experimental hybrid post-quantum encryption to files and messages. It aims to protect your data if someone records the transfer today and tries to decrypt it years later. Calls and screen sharing use standard WebRTC encryption.",
+        ].join("\n\n"),
+        scenes.whyBloop,
+        [
+          ["FilePizza", "Share a download link with an optional password."],
+          [
+            "ToffeeShare",
+            "Send files directly between browsers with end-to-end encryption.",
+          ],
+          [
+            "Weblink",
+            "Pair devices so you can recognize them on later visits.",
+          ],
+          [
+            "Miseshare",
+            "Drop files into a screen-sharing room. Each person can accept or decline.",
+          ],
+        ],
+      ],
+      [
         "Do I need an account?",
         "No. Follow Jane’s welcome or choose Skip intro, then enter a display name of 1–40 characters. Guests following an invitation go straight to name setup. Your name and avatar are saved only in this browser. If storage is unavailable, settings last just for this visit.",
         scenes.account,
