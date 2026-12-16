@@ -457,3 +457,8 @@ For current verification use the [recorded runs](EvidencePack.md#recorded-runs).
 
 - GPT-6 family, exact variant and effort unavailable. Captured the Send-first layouts and eight handoff states, added three engineering examples and expandable architecture notes, and wired a tracked Markdown link check into CI.
 - Local Chromium on Windows with Node 26.13.0 downloaded the sample byte for byte and rejected a new join after stop. The first sandbox capture timed out before download. Reviewed all final frames for visible invite data. Full application tests remain pending.
+
+## 2026-12-16 — Codex activity archive
+
+- GPT-6.3 Astra / Medium. Matched 34 earlier chats to local sessions, documented Step 17’s requested and recorded settings, and kept the searchable transcripts outside Git.
+- Request sums matched the session counters. Checked ZIP integrity, script syntax and agreement between HTML and JSON messages. Maintainer documentation and browser checks pending.
