@@ -95,9 +95,15 @@ Use **Call** when the conversation comes first. The host can set an expiry, requ
 
 ## 3. Explore the rest of Bloop
 
-This earlier home screen featured **Connect**. The revised layout features **Send**. **Connect** opens a shared space, **Send** starts with a file, **Call** starts with a conversation and **Scan** opens an invitation.
+**Send** starts with a file. **Connect** opens a shared space, **Call** starts a conversation and **Scan** opens an invitation.
 
-![Bloop home with Jane and the Connect, Send, Call and Scan actions](../Screenshots/Home.png)
+| Desktop | Mobile layout |
+| --- | --- |
+| ![Jane beside the primary Send tile and three secondary actions](screenshots/Home.png) | ![Send first in a single column at 390 pixels wide](screenshots/HomeMobile.png) |
+
+These are local Chromium captures of version `2026.1216.0` at 1200 × 760 and 390 × 844 CSS pixels. The narrow capture includes the full scrollable page. [Earlier Connect-first layout](../Screenshots/Home.png)
+
+The [animated handoff](screenshots/Handoff.gif) uses cropped browser captures with sample names and a masked invitation. In this local run the downloaded Jane.png matched the source byte for byte. After Maya stopped the session, a fresh browser profile received a join error. The [physical phone captures](#the-phone-receives-the-file) document a separate session.
 
 <details>
 <summary><strong>First visit · Meet Jane and choose a display name</strong></summary>
