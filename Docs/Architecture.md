@@ -22,7 +22,11 @@ sequenceDiagram
         S->>A: Admit this device
         A-->>R: Issue scoped access
         Note over S,R: Browsers negotiate WebRTC via the API
-        S->>R: Share file list over WebRTC
+        S->>R: Send ephemeral hybrid public key
+        R->>S: Return encapsulated key and guest confirmation
+        S->>R: Confirm owner key
+        Note over S,R: Each side checks its peer's confirmation
+        S->>R: Share encrypted file list over WebRTC
         R->>S: Request selected file
         S->>R: Send chunks within receiver credit
         Note over R: Check integrity and request download
@@ -32,7 +36,7 @@ sequenceDiagram
     A-->>R: Reject join
 ```
 
-A successful stop closes future access. The recipient can still open saved files. A download request alone cannot prove a file opened. [Browser regression](../tests/e2e/Sharing.spec.js#L307) · [Hosted diagram](Architecture.png)
+A successful stop closes future access. The recipient can still open saved files. A download request alone cannot prove a file opened. [Browser regression](../tests/e2e/Sharing.spec.js#L315) · [Hosted diagram](Architecture.png)
 
 ## Run modes and data flow
 
@@ -107,7 +111,7 @@ The manifest targets Node 24.x, which Node lists as LTS and Vercel supports for 
 | Path          | Participants                                                                      | What crosses the boundary                                                                                                                                                                                 |
 | ------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Control plane | Browser ↔ same-origin HTTPS/WSS ↔ Vercel Node function ↔ Upstash Redis over HTTPS | Admission, scoped permissions, presence, short-lived routing and WebRTC negotiation. The server sees passwords transiently during checks and SDP/ICE network metadata.                                    |
-| Data plane    | Authorized browser ↔ WebRTC ↔ authorized browser                                  | Manifests, files, receipts, requests, chat, clipboard and location over DTLS-protected data channels. Media uses DTLS-SRTP. STUN helps find a route. Optional TURN forwards encrypted packets separately. |
+| Data plane    | Authorized browser ↔ WebRTC ↔ authorized browser                                  | Manifests, files, receipts, requests, chat, clipboard and location use AES-256-GCM on top of DTLS after hybrid key confirmation. Media uses DTLS-SRTP. STUN helps find a route. Optional TURN forwards encrypted packets separately. |
 
 The sender keeps the source open. No uploads, message history, previews or file proxy in Express, Redis or Vercel storage. Losing signalling cannot turn a transfer into a server download. Transport encryption depends on trusted signalling for peer binding. A display name does not establish identity.
 

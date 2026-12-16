@@ -1,16 +1,17 @@
 # Bloop final release checklist
 
-Keep the repository private until submission day. The maintainer controls visibility and authorizes submission. This file tracks preparation. Record actual results in the [evidence pack](EvidencePack.md) and [development log](DevelopmentLog.md).
+The [repository](https://github.com/withinJoel/Bloop) is public and uses the [Apache 2.0 license](../LICENSE). The maintainer authorizes submission separately. Record results in the [evidence pack](EvidencePack.md) and [development log](DevelopmentLog.md).
 
 To resume with Codex, ask “Read Docs/FinalRelease.md, check each item against the current repository, GitHub Actions and my latest results, then tell me what still blocks submission. Leave visibility to me and wait for my shipping-day request before entering anything.”
 
 ## Recorded verification
 
-- [x] **Deployed** · The [live site](https://bloop-flame.vercel.app/) served `2026.1214.2` on 14 December 2026. Health returned `ok`.
+- [x] **Deployed** · On 16 December 2026 the [live site](https://bloop-flame.vercel.app/) served `2026.1216.3` and health returned `ok`. The maintainer reported that the merged app works.
 - [x] **Real devices** · The maintainer confirmed shared files opened, voice and video calls worked and expired invitations were rejected. [Device evidence](EvidencePack.md#release-evidence-checked-on-14-december)
-- [x] **CI** · [Main run 85](EvidencePack.md#main-and-hosted-health-baseline) tested the PR #7 merge before the forwarded-link regression was added. [Earlier checks and fixes](EvidencePack.md#recorded-runs)
+- [x] **Hybrid data channels** · [PR #13](https://github.com/withinJoel/Bloop/pull/13) merged into main. See the [CI results and release evidence](EvidencePack.md#hybrid-encryption-and-release-checks) for the congestion fix, the verified 256 MiB transfer and the two integration skips.
+- [ ] Check the hosted invitation flow and shared Redis state with the configured integration environments. Repeat the [speed comparison](TestGuide.md#hybrid-encryption-and-transfer-speed) on physical devices. Independent review of the hybrid protocol remains open.
 
-## 1. Prepare privately
+## 1. Prepare the submission
 
 - [ ] Check the [program page](https://www.geeksforgeeks.org/build-with-codex-access-code) and [submission form](https://docs.google.com/forms/d/e/1FAIpQLScmhNGybHj5MBDIqfYy_u_bZWBR7xec9_VbiInaSVbRYESVjg/viewform) now. Confirm eligibility and timing. [Requirements](Requirements.md) estimates 22 December 2026 from attendance on 22 November. The exact cutoff is unconfirmed. Submit early.
 - [x] [CI run 52](https://github.com/withinJoel/Bloop/actions/runs/49113938412/job/151079809285) passed formatting on `d12dab8`, including WakeLock.js and ShareThumbnails.js.
@@ -113,9 +114,9 @@ For the most frequent obstacle, record the number affected, the observed behavio
 
 ## 4. Submission day
 
-- [ ] While still private, review tracked files, history, author metadata, workflow logs and media using the [publication guidance](../SECURITY.md#publishing-evidence). Resolve any sensitive disclosures before changing visibility. Confirm the latest evidence and README are on GitHub.
+- [ ] Review tracked files, history, author metadata, workflow logs and media against the [publication guidance](../SECURITY.md#publishing-evidence). Confirm the latest evidence and README are on GitHub.
 - [ ] Recheck the form and prepare registration details privately. Confirm the final app or release works without your signed-in session.
-- [ ] When ready to submit, the maintainer makes the repository public. Update time-sensitive visibility wording in the evidence pack and verify the published revision.
+- [x] GitHub reported the repository as public on 16 December 2026. No submission is implied.
 - [ ] In a signed-out window, open the [repository](https://github.com/withinJoel/Bloop), [evidence pack](https://github.com/withinJoel/Bloop/blob/main/Docs/EvidencePack.md) and chosen app or release URL. Confirm the source, history, tests and AGENTS.md are visible and links work.
 - [ ] When the maintainer says they are shipping today, open the form from the [official challenge page](https://www.geeksforgeeks.org/build-with-codex-access-code). The 14 December visit required Google sign-in. Leave sign-in to the maintainer. Check that responses are open and compare the current fields with [Requirements](Requirements.md).
 - [ ] Ask privately for missing answers, including the response and registration emails, name, attendance date and preferred project title. Confirm the intended account, details, repository URL, live or release URL and one sanitized evidence file of at most 10 MB before entering them. Keep personal details out of Git.

@@ -4,7 +4,7 @@
 
 [**See the desktop-to-phone walkthrough and video call**](Walkthrough.md)
 
-**Three places to start** · [Check the approval gate](../tests/e2e/Sharing.spec.js#L94) · [See the recovery fix](https://github.com/withinJoel/Bloop/pull/3/files) · [Inspect CI run 85](https://github.com/withinJoel/Bloop/actions/runs/49313842545/job/151738331538)
+**Three places to start** · [Check the approval gate](../tests/e2e/Sharing.spec.js#L94) · [See the recovery fix](https://github.com/withinJoel/Bloop/pull/3/files) · [Inspect main CI run 103](https://github.com/withinJoel/Bloop/actions/runs/49824519568/job/153515728327)
 
 | Stage | What changed and why |
 | --- | --- |
@@ -14,8 +14,8 @@
 | Test | Sol / High isolated recipients and compared saved bytes with the source. |
 | Review | A workspace review led to immediate local disconnection even if server revocation fails. |
 | Document | The walkthrough separates a download request from a file opened on disk. |
-| Ship | The [live site](https://bloop-flame.vercel.app/) served version `2026.1214.2`. The maintainer opened shared files, made voice and video calls and confirmed that expired invitations were rejected. |
-| Automate | Luna / Low reused existing npm scripts. [Run 85](https://github.com/withinJoel/Bloop/actions/runs/49313842545/job/151738331538) passed 161 unit and integration tests and 41 browser tests. Two live-service checks skipped. |
+| Ship | [PR #13](https://github.com/withinJoel/Bloop/pull/13) merged on 16 December. The [live site](https://bloop-flame.vercel.app/) served `2026.1216.3`. The maintainer confirmed the merged app worked. |
+| Automate | [Main run 103](https://github.com/withinJoel/Bloop/actions/runs/49824519568/job/153515728327) passed 166 Node tests and 43 browser tests. Two live-service cases skipped. [Checks by revision](#hybrid-encryption-and-release-checks) |
 
 [Compare the sender workflow](Requirements.md#existing-products) · [Test a forwarded invitation](Walkthrough.md#test-the-forwarded-link) [Try the handoff](../README.md#try-a-protected-handoff) · [Stage evidence](#lifecycle) · [Model choices](ModelUsage.md) · [Demo](#90-second-demo-story) · [Release checklist](FinalRelease.md)
 
@@ -29,6 +29,21 @@
 
 ## Recorded runs
 
+### Hybrid encryption and release checks
+
+On 16 December 2026 the maintainer merged [PR #13](https://github.com/withinJoel/Bloop/pull/13) and reported that the app worked. The report did not specify a device, network or transfer speed. The [earlier device results](#release-evidence-checked-on-14-december) remain separate.
+
+| Revision | Result | What it demonstrates |
+| --- | --- | --- |
+| [Initial PR run](https://github.com/withinJoel/Bloop/actions/runs/49813527413) · `f7cc05f` | 42 browser cases passed. The simulated 100 MiB transfer timed out waiting for Pause. | A chunk could finish preparation after the channel filled. The [fix](https://github.com/withinJoel/Bloop/commit/64fc662) checks capacity again before sending and retains that frame until the queue drains. |
+| [PR rerun](https://github.com/withinJoel/Bloop/actions/runs/49816223484/job/153486109149) · `64fc662` | 166 Node tests passed, two skipped and all 43 browser cases passed. The 256 MiB download took 28.83 s (8.88 MiB/s). | The congestion case passed alongside recovery, receipt and integrity checks. |
+| [Main push run 103](https://github.com/withinJoel/Bloop/actions/runs/49824519568/job/153515728327) · [`f24f5df`](https://github.com/withinJoel/Bloop/commit/f24f5df) | Lint, formatting, build, 166 Node tests and all 43 browser cases passed. Two integration cases skipped. The verified 256 MiB transfer took 33.72 s (7.59 MiB/s). | The merge was tested on Linux. The skips covered the hosted invitation and WebSocket flow and two independent Redis clients. |
+| [Version workflow](https://github.com/withinJoel/Bloop/actions/runs/49824519445) · [`9c3457c`](https://github.com/withinJoel/Bloop/commit/9c3457c) | Only `web/src/Version.json` changed after the tested merge. | The production home page returned HTTP 200. Its referenced client bundle contained `2026.1216.3` and `bloop-data-v1`. The [health endpoint](https://bloop-flame.vercel.app/api/health) returned `ok`. |
+
+The [browser timing](../tests/e2e/Sharing.spec.js#L228) runs from accepting the offer until the saved path is available. Size and SHA-256 must match before the speed is reported. These are separate CI samples. The [controlled comparison on real devices](TestGuide.md#hybrid-encryption-and-transfer-speed) remains open. The production checks covered the served client and API health only.
+
+The [PR timeline](https://github.com/withinJoel/Bloop/pull/13) shows a deployment bot comment and a maintainer merge. GitHub listed no submitted reviews when checked. The [experimental handshake](Protocol.md#hybrid-data-encryption) still needs independent security review.
+
 ### Windows review branch checks
 
 At the maintainer’s request, Codex ran the checks locally on Windows with Node 24.22.1. The tested code is [88f67ce](https://github.com/withinJoel/Bloop/commit/88f67ce24ef7510432d90aaf47e3ee7dd86253fbe75da2e263240607a2dcff18). The locked install, lint, formatting and production build succeeded. npm audit reported zero known vulnerabilities.
@@ -36,13 +51,13 @@ At the maintainer’s request, Codex ran the checks locally on Windows with Node
 | Check | Observed result |
 | --- | --- |
 | Unit and integration | 162 passed, including live WebSocket delivery using a local Bloop server. The independent Redis clients case skipped because no test credentials were configured. |
-| Playwright | 41 passed, including [manual stop and forwarded link rejection](../tests/e2e/Sharing.spec.js#L307). One skipped. The focused rerun confirmed Firefox connected and the Windows WebKit build lacked WebRTC. |
+| Playwright | 41 passed, including [manual stop and forwarded link rejection](../tests/e2e/Sharing.spec.js#L315). One skipped. The focused rerun confirmed Firefox connected and the Windows WebKit build lacked WebRTC. |
 
 The browser test admitted one guest and displayed the download action. After the sender stopped the session, a fresh browser submitted the same invitation and received HTTP 403. Testing this on separate physical devices is still pending.
 
 ### Main and hosted health baseline
 
-On 14 December 2026, [push run 85](https://github.com/withinJoel/Bloop/actions/runs/49313842545/job/151738331538) tested the [PR #7 merge](https://github.com/withinJoel/Bloop/pull/7) at `2432bd9`. The job log shows 161 unit and integration passes, two skips and 41 browser passes. The next commit `f352fbb` changed only Version.json to `2026.1214.3`. This run predates the [manual stop regression test](../tests/e2e/Sharing.spec.js#L307).
+On 14 December 2026, [push run 85](https://github.com/withinJoel/Bloop/actions/runs/49313842545/job/151738331538) tested the [PR #7 merge](https://github.com/withinJoel/Bloop/pull/7) at `2432bd9`. The job log shows 161 unit and integration passes, two skips and 41 browser passes. The next commit `f352fbb` changed only Version.json to `2026.1214.3`. This run predates the [manual stop regression test](../tests/e2e/Sharing.spec.js#L315).
 
 A separate read-only [health check](https://bloop-flame.vercel.app/api/health) returned HTTP 200 with `{"status":"ok"}`. It confirms service health only. It cannot identify the deployed version or demonstrate a transfer.
 
@@ -229,7 +244,7 @@ Codex compared [failed CI](https://github.com/withinJoel/Bloop/actions/runs/4910
 
 ## Publication status
 
-The [live site](https://bloop-flame.vercel.app/) is available. Before submission, confirm repository access, review the [original screenshots](Walkthrough.md) for public visibility and check the final revision. Review existing Git metadata and history before any visibility change. Use sample files and display names in future captures and remove live links, QR codes, credentials, private names and personal content. [Security guidance](../SECURITY.md#publishing-evidence)
+GitHub reported the [repository](https://github.com/withinJoel/Bloop) as public on 16 December 2026. It includes the [Apache 2.0 license](../LICENSE). Before submitting, check signed-out access to the final revision, the [live site](https://bloop-flame.vercel.app/) and the [walkthrough](Walkthrough.md). Use sample files and display names in future captures and remove active invitations, QR codes, credentials and personal data. [Security guidance](../SECURITY.md#publishing-evidence)
 
 ## Step 21 — submission
 

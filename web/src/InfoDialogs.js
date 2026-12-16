@@ -44,20 +44,11 @@ function createDialog(id, title, closeLabel) {
 
 function accordion(items) {
   const list = make("div", "help-list");
-  for (const [question, answer, scene, alternatives] of items) {
+  for (const [question, answer, scene] of items) {
     const details = make("details");
     details.append(make("summary", "", question));
     for (const paragraph of answer.split("\n\n"))
       details.append(make("p", "", paragraph));
-    if (alternatives) {
-      const choices = make("ul", "help-alternatives");
-      for (const [name, description] of alternatives) {
-        const item = make("li");
-        item.append(make("strong", "", name), " · ", description);
-        choices.append(item);
-      }
-      details.append(make("h4", "", "What other tools offer"), choices);
-    }
     attachScene(details, scene);
     list.append(details);
   }
@@ -121,14 +112,10 @@ function buildHelp() {
       make("p", "info-intro", intro),
       list,
     );
-    const answers = items.map(
-      ([question, answer, , alternatives = []], position) => ({
-        node: list.children[position],
-        text: normalize(
-          [title, question, answer, ...alternatives.flat()].join(" "),
-        ),
-      }),
-    );
+    const answers = items.map(([question, answer], position) => ({
+      node: list.children[position],
+      text: normalize([title, question, answer].join(" ")),
+    }));
     return { section, heading, button, answers };
   });
 

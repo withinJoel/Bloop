@@ -6,6 +6,10 @@ Please do not publish sensitive exploit details or credentials in a public issue
 
 ## Current security status
 
+Version `2026.1216.3` includes an experimental [hybrid data protocol](Docs/Protocol.md#hybrid-data-encryption). A fresh X25519 and ML-KEM-768 exchange establishes AES-256-GCM keys for files and messages. Both clients must support the protocol. Audio, video and shared screens retain WebRTC media encryption. This release does not encrypt saved copies or local recovery files on disk.
+
+Confirm the person separately before approving them. The catalog may appear immediately after approval. When tampering protection is enabled, compare all four emojis over a trusted channel. Stop if they differ. [CI results](Docs/EvidencePack.md#hybrid-encryption-and-release-checks) cover functionality and regression cases. Independent security review remains pending. See the [trust boundaries](Docs/ThreatModel.md#trust-boundaries).
+
 Treat invitation fragments and every bearer or ticket as secrets. Disable body, URL fragment, header and frame capture in telemetry and proxies. Use a dedicated single-region Redis database, HTTPS and WSS on the configured origin. Supply the bare HTTPS Redis origin and a separate server-side token. Never expose the local adapter to a network. Rotation stops new joins with the old link. Revocation cannot recall issued relay credentials or previously disclosed content.
 
 Never commit credentials. Keep future service secrets server-side, use placeholders in `.env.example`, and review staged changes before committing.
@@ -14,7 +18,7 @@ Never commit credentials. Keep future service secrets server-side, use placehold
 
 Use disposable sessions, sample files and fictitious display names. Remove live invite URLs and QR codes, passwords, keys, personal data, network identifiers and account details from screenshots, demos and test reports. Summarize failures in prose. Keep raw network captures, headers and service logs private.
 
-Review tracked files, links, author attribution, workflow logs and Git history before publishing. The history contains a personal email address in commit metadata. Confirm that the address can be public before changing repository visibility. Using a [GitHub noreply address](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address) for future commits leaves existing commits unchanged.
+The repository is public. Review tracked files, links, author attribution, workflow logs and Git history before publishing updates. The history contains a personal email address in commit metadata. Using a [GitHub noreply address](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address) for future commits leaves existing commits unchanged.
 
 ## Step 17 review · 12 December 2026
 

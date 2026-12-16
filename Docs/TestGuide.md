@@ -1,6 +1,6 @@
 # Test Guide
 
-See [completed device checks and CI results](EvidencePack.md#release-evidence-checked-on-14-december) for current status and the [release checklist](FinalRelease.md) for remaining work. The procedures below explain how to repeat checks.
+See the [merged build checks](EvidencePack.md#hybrid-encryption-and-release-checks), [earlier device observations](EvidencePack.md#release-evidence-checked-on-14-december) and [release checklist](FinalRelease.md). The procedures below explain how to repeat checks.
 
 ## Hybrid encryption and transfer speed
 
@@ -90,7 +90,16 @@ Review [the release checklist](FinalRelease.md) and [demo script](EvidencePack.m
 
 ## Current status
 
-See the [CI and device observations](EvidencePack.md#release-evidence-checked-on-14-december) for the tested revisions and remaining checks. The local suite does not measure physical-device performance or hosted availability.
+[Main CI run 103](EvidencePack.md#hybrid-encryption-and-release-checks) tested the merge of PR #13 before the new Help wording. The hosted invitation and two-client Redis cases skipped. Check those environments separately.
+
+### Why use Bloop in Help
+
+On a narrow screen and a desktop, open **Help → Bloop basics**. Search for `why use Bloop`, `approval filename` and `post quantum` in turn. Each search should find the same answer. Confirm that the text explains approval before filenames, blocking a device, the extra protection for files and messages, and standard WebRTC encryption for calls. There should be no competitor feature list. Check the Jane illustration with reduced motion on and off.
+
+```cmd
+npm run build
+npx --no-install playwright test tests/e2e/Shell.spec.js -g "Help" --workers=1 --output=trace-help
+```
 
 ## Step 18 documentation and evidence checks
 

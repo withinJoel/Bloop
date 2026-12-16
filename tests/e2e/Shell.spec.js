@@ -369,26 +369,29 @@ test("Help follows the sharing steps and searches across topics", async ({
   await expect(open).toBeFocused();
 });
 
-test("Help compares file sharing tools and explains the limits of hybrid encryption", async ({
+test("Help explains why to use Bloop and the scope of hybrid encryption", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await onboard(page);
   await page.getByRole("button", { name: "Help", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Help" });
-  const question = "Why use Bloop over other file-sharing tools?";
-  const names = ["FilePizza", "ToffeeShare", "Weblink", "Miseshare"];
+  const question = "Why use Bloop instead of other file-sharing apps?";
   await expect(dialog.getByText(question)).toBeVisible();
-  for (const query of [...names, "post quantum"]) {
+  for (const query of ["why use Bloop", "approval filename", "post quantum"]) {
     await dialog.getByRole("searchbox").fill(query);
     await expect(dialog.locator("summary:visible")).toHaveText([question]);
   }
   await dialog.getByText(question).click();
   const answer = dialog.locator("details[open]");
   await expect(answer).toContainText("before they see a filename");
+  await expect(answer).toContainText("block one device");
+  await expect(answer).toContainText("only Bloop documented");
   await expect(answer).toContainText("experimental hybrid post-quantum");
   await expect(answer).toContainText("standard WebRTC encryption");
-  await expect(answer.locator("li strong")).toHaveText(names);
+  await expect(answer).not.toContainText(
+    /FilePizza|ToffeeShare|Weblink|Miseshare/,
+  );
   expect(
     await answer.evaluate((node) => node.scrollWidth <= node.clientWidth),
   ).toBe(true);
