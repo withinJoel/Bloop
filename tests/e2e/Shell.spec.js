@@ -378,10 +378,24 @@ test("Help explains why to use Bloop and the scope of hybrid encryption", async 
   const dialog = page.getByRole("dialog", { name: "Help" });
   const question = "Why use Bloop instead of other file-sharing apps?";
   await expect(dialog.getByText(question)).toBeVisible();
+  const encryption = "What does hybrid encryption protect?";
+  const search = dialog.getByRole("searchbox");
+  await search.fill("post quantum");
+  await expect(dialog.locator("summary:visible")).toHaveText([
+    question,
+    encryption,
+  ]);
+  await search.fill("security hybrid");
+  await dialog.getByText(encryption).click();
+  await expect(dialog.locator("details[open]")).toContainText(
+    "experimental and awaits independent review",
+  );
+  await expect(dialog.locator("details[open]")).toContainText(
+    "Calls and screen sharing use standard WebRTC encryption",
+  );
   for (const query of [
     "why use Bloop",
     "approval filename",
-    "post quantum",
     "ToffeeShare folder",
   ]) {
     await dialog.getByRole("searchbox").fill(query);
@@ -515,7 +529,7 @@ test("each Help answer has its own replayable Jane scene", async ({ page }) => {
   const dialog = page.getByRole("dialog", { name: "Help" });
   const answers = dialog.locator("details:visible");
   const topics = dialog.getByRole("navigation").getByRole("button");
-  await expect(topics).toHaveCount(9);
+  await expect(topics).toHaveCount(10);
   const captions = new Set();
   for (const topic of await topics.all()) {
     await topic.click();
@@ -533,7 +547,7 @@ test("each Help answer has its own replayable Jane scene", async ({ page }) => {
       await expect(scene).toHaveCount(0);
     }
   }
-  expect(captions.size).toBe(50);
+  expect(captions.size).toBe(55);
   await topics.first().click();
   await dialog.getByText("Do I need an account?").click();
   await expect(dialog.getByText(/saved only in this browser/)).toBeVisible();

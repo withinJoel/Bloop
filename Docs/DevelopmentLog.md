@@ -507,3 +507,7 @@ For current verification use the [recorded runs](EvidencePack.md#recorded-runs).
 ## 2026-12-16 — Sharing guide and session buttons
 
 - GPT-6.3 Astra, Medium (maintainer-reported). Added [Help.pdf](Help.pdf) and reviewed all nine rendered pages. Added loading labels, screen reader announcements and a wave to the disabled create and join buttons. Added browser coverage for failed requests and reduced motion. Maintainer tests and device checks pending.
+
+## 2026-12-16 — Security in Help
+
+- GPT-6.3 Astra, Medium (maintainer-reported). Added a Security chapter to the PDF and five searchable, illustrated answers to in-app Help. Reviewed the rendered guide and checked PDF navigation. Updated browser coverage. Maintainer tests and device checks pending.

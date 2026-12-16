@@ -52,6 +52,39 @@ const PEEK = [[0, 65], [0, 65], [0, -5, -8], []];
 const NOD = [[], [0, 0, -12], [0, 6, 8], []];
 
 export const scenes = {
+  guestCheck: [
+    "A familiar name deserves a second look.",
+    jane(49, 58, NOD),
+    prop(card("Alex"), 137, 56),
+    prop(GLASS, 155, 51, [[-43, 0], [-20, 0], []]),
+    prop(DOOR, 247, 56),
+  ],
+  fileRoute: [
+    "Keep both tabs open while the file travels.",
+    prop(PHONE, 35, 56),
+    jane(150, 72, NOD, 0.77),
+    prop(PHONE, 265, 56),
+    prop(FILE, 265, 53, [[-230, 0], [-115, -29], []]),
+  ],
+  hybridKeys: [
+    "Two methods help the browsers agree on fresh keys.",
+    jane(56, 58, HOP),
+    prop(card("1 + 2"), 149, 56, POP),
+    prop(label("🔑", 36), 246, 56, PEEK),
+  ],
+  beforeSharing: [
+    "Check all twelve before you add the first file.",
+    jane(45, 59, NOD),
+    prop(card("12 / 12", 94), 145, 56),
+    prop(FILE, 246, 56, PEEK),
+  ],
+  savedCopy: [
+    "The session ended. The saved file is still there.",
+    jane(54, 59, NOD),
+    prop(card("Ended"), 147, 56, POP),
+    prop(PHONE, 247, 56),
+    prop(FILE, 247, 53),
+  ],
   whyBloop: [
     "The link got around. The guest list is still yours.",
     jane(50, 58, NOD),

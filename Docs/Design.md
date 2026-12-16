@@ -29,7 +29,7 @@ Implemented in `web/src/Shell.css` (rewritten around morphing blob shapes, a pri
 
 ## Journeys and states
 
-**Help** groups 50 FAQs into nine numbered topics. Start with Bloop basics, choose an action, set link options, invite or join, check the connection, transfer files, use messages and location, explore calls and screens, then troubleshoot. Each topic has a large heading and a short introduction. Next follows that order. The desktop dialog spans up to 59rem with a topic sidebar. Phones use a topic picker. Search covers every topic and clearing it returns to the previous one.
+**Help** groups 55 FAQs into ten numbered topics. Start with Bloop basics, choose an action, set link options, invite or join, review security, check the connection, transfer files, use messages and location, explore calls and screens, then troubleshoot. Each topic has a large heading and a short introduction. Next follows that order. The desktop dialog spans up to 59rem with a topic sidebar. Phones use a topic picker. Search covers every topic and clearing it returns to the previous one.
 
 In Bloop basics, “Why use Bloop instead of other file-sharing apps?” explains sender approval and distinguishes experimental file and message protection from media encryption. Search by app or feature. The comparison keeps feature names on the left and app names at the top as you scroll. Use ✓ for support, ✕ for an established limitation and — when the [published sources](Requirements.md#file-encryption-and-peer-verification) leave support unclear.
 

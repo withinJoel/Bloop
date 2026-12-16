@@ -146,6 +146,38 @@ export const helpTopics = [
     ],
   },
   {
+    title: "Security",
+    intro:
+      "You choose who gets in. Bloop protects the data in transit. Here’s what that means when you share something private.",
+    items: [
+      [
+        "What if someone forwards my link?",
+        "Keep Approve each recipient on. A forwarded link lets someone ask to join, but you decide whether to admit them. Confirm the person separately first. A familiar name or avatar is easy to copy, and guests may see file names and previews as soon as you admit them.",
+        scenes.guestCheck,
+      ],
+      [
+        "Does Bloop store my files?",
+        "Bloop’s server helps the browsers find each other. The file travels between them directly or through a relay that carries encrypted traffic. Bloop keeps no cloud copy. Keep your tab open until the other person has saved the file.",
+        scenes.fileRoute,
+      ],
+      [
+        "What does hybrid encryption protect?",
+        "Your browsers combine two methods to make fresh keys for each connection. One is a post-quantum method designed to help protect recorded transfers against future attacks. This extra layer covers files, names, previews and messages. It’s experimental and awaits independent review. Calls and screen sharing use standard WebRTC encryption.",
+        scenes.hybridKeys,
+      ],
+      [
+        "How can I check the connection before sharing?",
+        "Start Connect with no files. Under More options, turn on Tampering protection before creating the link. Once connected, tap the QR-style button beside each other’s names. Compare all 12 emojis in order over a separate trusted call. If any differ, stop the session. If they match and you’ve confirmed the person, add your files.",
+        scenes.beforeSharing,
+      ],
+      [
+        "Can I take a file back?",
+        "Stop session ends access through the live link. Anyone who already saved a copy can keep it. Bloop’s transfer encryption doesn’t protect downloaded files or local recovery copies on disk. On a shared device, check Downloads and clear inactive partial downloads when you’re done.",
+        scenes.savedCopy,
+      ],
+    ],
+  },
+  {
     title: "Tampering protection",
     intro:
       "If the host enabled this optional check, compare the codes before sharing. Otherwise, go straight to the topic you need.",
