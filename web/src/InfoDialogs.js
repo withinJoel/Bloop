@@ -6,7 +6,7 @@ import "./InfoDialogs.css";
 
 // The version is the same one the profile shows: Version.json, which the
 // Version workflow bumps on every push to main.
-const PORTFOLIO_URL = "https://joeljolly.vercel.app";
+const PORTFOLIO_URL = "https://joeljolly.vercel.app?source=bloop";
 const TAGLINE = "Made with too much love and one very small cloud named Jane.";
 const CLOSE_ICON =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>';
