@@ -1,0 +1,13 @@
+# Bloop
+
+> Browser-based live sharing with explicit sender control and no accounts or permanent cloud content storage.
+
+- [README](https://github.com/withinJoel/Bloop/blob/main/README.md): product overview, setup, architecture, limits and privacy.
+- [Blueprint](https://github.com/withinJoel/Bloop/blob/main/Blueprint.html): product requirements and implementation steps.
+- [Architecture](https://github.com/withinJoel/Bloop/blob/main/Docs/Architecture.md): system boundaries and data flow.
+- [Protocol](https://github.com/withinJoel/Bloop/blob/main/Docs/Protocol.md): session and transfer protocol.
+- [Threat model](https://github.com/withinJoel/Bloop/blob/main/Docs/ThreatModel.md): security assumptions and risks.
+- [Test guide](https://github.com/withinJoel/Bloop/blob/main/Docs/TestGuide.md): local, browser and device verification.
+- [Security policy](https://github.com/withinJoel/Bloop/blob/main/SECURITY.md): reporting vulnerabilities.
+
+Bloop is an active project. Check the linked documentation for current implementation status and limitations; the blueprint describes goals and is not evidence that every planned feature is implemented.

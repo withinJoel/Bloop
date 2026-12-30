@@ -1,5 +1,9 @@
 # Development log
 
+## 2026-12-30 — Repository checklist
+
+- GPT-6; reasoning effort unavailable. Added contribution guidance, the Claude pointer to `AGENTS.md`, model discovery notes, and the production sitemap and robots link. Added the requested feature documentation, test and image rules to `AGENTS.md`. Existing README, changelog, security policy, Apache 2.0 license, `.gitignore` and automated tests were retained. Image conversion and checklist-file removal remain pending: no checklist file was present, and the environment has no dedicated converter for the still images or animated GIF. No tests run for this documentation and metadata change.
+
 For current verification use the [recorded runs](EvidencePack.md#recorded-runs). Earlier failures and pending checks describe the status at the time of each entry. Model notes reflect what was visible at the time. The [thread comparison](EvidencePack.md#model-and-effort-record) adds the settings recovered on 13 December. Manual, hosted and device checks are distinct from local browser automation.
 
 ## 2026-12-10

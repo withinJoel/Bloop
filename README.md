@@ -10,6 +10,8 @@ Bloop is an [open-source](#license) way to send files from your browser. Choose 
 
 [**Try Bloop**](https://bloop-flame.vercel.app/) · [**Sharing guide (PDF)**](Docs/Help.pdf) · [**Judge walkthrough**](Docs/Walkthrough.md) · [**Codex evidence**](Docs/EvidencePack.md) · [Compare all 34 features](#how-does-bloop-compare)
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development and verification guidance, and [SECURITY.md](SECURITY.md) to report a vulnerability. A concise index for language models is available in [llms.txt](llms.txt).
+
 ## Why use Bloop?
 
 **A forwarded link still needs your approval.** Share a draft with a client and Bloop asks you about each new visitor before showing them a filename. Approval is on by default. If the link gets out, block a device and send a replacement link to future guests. Other approved guests can keep downloading.
