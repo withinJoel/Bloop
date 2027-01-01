@@ -450,7 +450,7 @@ test("About credits the author and shows the version", async ({ page }) => {
   const dialog = page.getByRole("dialog", { name: "About Bloop" });
   await expect(dialog).toBeVisible();
   const author = dialog.getByRole("link", { name: "Joel Jolly" });
-  await expect(author).toHaveAttribute("href", "https://joeljolly.vercel.app");
+  await expect(author).toHaveAttribute("href", "https://joeljolly.com");
   await expect(dialog).toContainText(/Version: \d{4}\.\d{4}\.\d+/);
   await dialog.getByRole("button", { name: "Close about" }).click();
   await expect(dialog).toBeHidden();
@@ -482,7 +482,7 @@ test("the footer credits the author and links to the portfolio", async ({
 }) => {
   await page.goto("/");
   const link = page.getByRole("link", { name: "Joel Jolly" });
-  await expect(link).toHaveAttribute("href", "https://joeljolly.vercel.app");
+  await expect(link).toHaveAttribute("href", "https://joeljolly.com");
   await expect(link).toHaveAttribute("rel", /noopener/);
   await expect(page.locator(".site-footer")).toContainText("Made with love");
 });
